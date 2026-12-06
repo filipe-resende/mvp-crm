@@ -1,0 +1,888 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Relatórios &amp; Inteligência Comercial — JPAIVA IMOB</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#D97706',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#004335',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0D5C4B',
+        'light-on-primary-container': '#8DD2BC',
+        'light-secondary': '#904D00',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FE932C',
+        'light-on-secondary-container': '#663500',
+        'light-tertiary': '#602A1F',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#7C4034',
+        'light-on-tertiary-container': '#FFB1A1',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F4F7F6',
+        'light-on-background': '#181C1C',
+        'light-surface': '#F7FAF9',
+        'light-surface-dim': '#D7DBDA',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F4F3',
+        'light-surface-container': '#EBEEED',
+        'light-surface-container-high': '#E6E9E8',
+        'light-surface-container-highest': '#E0E3E2',
+        'light-on-surface': '#181C1C',
+        'light-surface-variant': '#DBE5DF',
+        'light-on-surface-variant': '#3F4945',
+        'light-outline': '#6F7975',
+        'light-outline-variant': '#BFC9C4',
+        'light-inverse-surface': '#2D3131',
+        'light-inverse-on-surface': '#EEF1F0',
+        'light-inverse-primary': '#8FD4BE',
+        'dark-primary': '#8FD4BE',
+        'dark-on-primary': '#00382C',
+        'dark-primary-container': '#0D5C4B',
+        'dark-on-primary-container': '#8DD2BC',
+        'dark-secondary': '#FFB77D',
+        'dark-on-secondary': '#4D2600',
+        'dark-secondary-container': '#D97707',
+        'dark-on-secondary-container': '#3C1C00',
+        'dark-tertiary': '#FFB4A5',
+        'dark-on-tertiary': '#542117',
+        'dark-tertiary-container': '#7C4034',
+        'dark-on-tertiary-container': '#FFB1A1',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101414',
+        'dark-on-background': '#E0E3E2',
+        'dark-surface': '#101414',
+        'dark-surface-dim': '#101414',
+        'dark-surface-bright': '#363A3A',
+        'dark-surface-container-lowest': '#0B0F0F',
+        'dark-surface-container-low': '#181C1C',
+        'dark-surface-container': '#1C2020',
+        'dark-surface-container-high': '#272B2A',
+        'dark-surface-container-highest': '#313635',
+        'dark-on-surface': '#E0E3E2',
+        'dark-surface-variant': '#3F4945',
+        'dark-on-surface-variant': '#BFC9C4',
+        'dark-outline': '#89938E',
+        'dark-outline-variant': '#3F4945',
+        'dark-inverse-surface': '#E0E3E2',
+        'dark-inverse-on-surface': '#2D3131',
+        'dark-inverse-primary': '#216A58',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '20px',
+        'gutter-xl': '28px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;family=Space+Mono&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased selection:bg-light-primary/15 selection:text-light-primary">
+
+  <!-- Root Layout Container -->
+  <div class="relative min-h-[1024px] flex flex-col lg:flex-row overflow-x-hidden bg-light-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Ambient Glassmorphism Backdrop Layers -->
+    <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden z-0">
+      <div class="absolute -top-32 -left-24 w-[520px] h-[520px] rounded-full bg-light-primary-container/15 blur-3xl"></div>
+      <div class="absolute top-1/4 right-0 w-[460px] h-[460px] rounded-full bg-accent/10 blur-3xl"></div>
+      <div class="absolute -bottom-32 left-1/3 w-[540px] h-[540px] rounded-full bg-light-surface-variant/60 blur-3xl"></div>
+    </div>
+
+    <!-- Mobile Top Bar -->
+    <div class="lg:hidden relative z-20 flex items-center justify-between px-4 py-3 bg-light-surface-container-lowest/80 backdrop-blur-xl border-b border-light-outline-variant/40">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center shadow-sm">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-headline text-title-md text-light-on-surface leading-none">JPAIVA IMOB</span>
+          <span class="font-body text-body-sm text-light-on-surface-variant">CRM Imobiliário</span>
+        </div>
+      </div>
+      <button type="button" id="mobile-menu-btn" aria-label="Abrir menu lateral" class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-light-surface-container-lowest/80 border border-light-outline-variant/50 text-light-on-surface">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+      </button>
+    </div>
+
+    <!-- Left Glass Sidebar Navigation -->
+    <aside id="sidebar" class="hidden lg:flex lg:flex-col lg:justify-between w-full lg:w-64 shrink-0 min-h-[1024px] relative z-20 p-5 bg-light-surface-container-lowest/70 backdrop-blur-xl border-r border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/30" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-6">
+        <!-- Manager Profile Header + Quick Icons -->
+        <div class="flex flex-col gap-3 pb-4 border-b border-light-outline-variant/40">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDhBYrGnFA6jzO0fEfKAFtSrVJVDLl-nCfnBUCu2Rv2dOelwG_MZOG_Ym4NjnKVcQjhTItQe_M2sqka3aocYaRVxQxgj2mloEag57kQ2cDRAs35nZqwfJVXYWhm4EZpOLccZBzKnoV9WePniTGSPP1vnercwK7k6_YSkZ6RDsJHd7I7gsC3-BCluYWexxGCiXQWqr0_KbMmxaD8mxSvDOb7PKUsiutiRont_tdryYKl4ujV8OOyDAzz" alt="João Paiva, Diretor Comercial" class="w-9 h-9 rounded-full object-cover shrink-0 border border-light-outline-variant/50">
+              <div class="min-w-0 flex flex-col">
+                <span data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface truncate">João Paiva</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant truncate">Diretor Comercial</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" aria-label="Agenda e calendário" class="w-8 h-8 rounded-full bg-light-surface-container-lowest/80 border border-light-outline-variant/50 text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-variant/60 inline-flex items-center justify-center transition-colors">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">calendar_today</span>
+              </button>
+              <button type="button" aria-label="Notificações" class="relative w-8 h-8 rounded-full bg-light-surface-container-lowest/80 border border-light-outline-variant/50 text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-variant/60 inline-flex items-center justify-center transition-colors">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">notifications</span>
+                <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-accent"></span>
+              </button>
+            </div>
+          </div>
+          <div role="status" class="flex items-start gap-2.5 px-3 py-2.5 rounded-md bg-warning-container/50 border border-warning/40 text-on-warning-container">
+            <span class="material-symbols-outlined text-title-md text-on-warning-container shrink-0 mt-0.5" aria-hidden="true">notifications_active</span>
+            <div class="min-w-0 flex flex-col gap-0.5">
+              <span class="font-body text-label-sm font-semibold uppercase tracking-wide">Aviso Urgente</span>
+              <p class="font-body text-body-sm leading-snug">3 leads quentes aguardam retorno há mais de 2h.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary Navigation -->
+        <div class="flex flex-col gap-3 -mx-5">
+          <button type="button" class="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-none bg-accent text-light-on-surface font-body text-label-lg font-semibold shadow-sm hover:opacity-90 transition-opacity">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">person_add</span>
+            <span>Criar Lead</span>
+          </button>
+
+          <nav aria-label="Menu principal" class="flex flex-col gap-1">
+            <a href="#pipeline" class="w-full flex items-center justify-between px-5 py-2.5 rounded-none text-light-on-surface-variant hover:bg-light-surface-container-lowest/80 hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+              <span class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">view_kanban</span>
+                <span data-design-text-token="label-lg" class="font-body text-label-lg">Pipeline</span>
+              </span>
+              <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="inline-flex items-center justify-center min-w-[24px] h-5 px-1.5 rounded-full bg-light-surface-variant text-light-on-surface-variant tabular-nums">
+                <span data-design-text-token="label-md" class="font-body text-label-md">42</span>
+              </span>
+            </a>
+
+            <a href="#dashboard" class="w-full flex items-center gap-2.5 px-5 py-2.5 rounded-none text-light-on-surface-variant hover:bg-light-surface-container-lowest/80 hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">dashboard</span>
+              <span data-design-text-token="label-lg" class="font-body text-label-lg">Dashboard</span>
+            </a>
+
+            <a href="#relatorios" aria-current="page" class="w-full flex items-center gap-2.5 px-5 py-2.5 rounded-none bg-light-primary text-light-on-primary shadow-sm transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">assessment</span>
+              <span data-design-text-token="label-lg" class="font-body text-label-lg">Relatórios</span>
+            </a>
+
+            <a href="#importar" class="w-full flex items-center gap-2.5 px-5 py-2.5 rounded-none text-light-on-surface-variant hover:bg-light-surface-container-lowest/80 hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">upload_file</span>
+              <span data-design-text-token="label-lg" class="font-body text-label-lg">Importar</span>
+            </a>
+
+            <a href="#equipe" class="w-full flex items-center gap-2.5 px-5 py-2.5 rounded-none text-light-on-surface-variant hover:bg-light-surface-container-lowest/80 hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">groups</span>
+              <span data-design-text-token="label-lg" class="font-body text-label-lg">Equipe de Corretores</span>
+            </a>
+
+            <a href="#configuracao" class="w-full flex items-center gap-2.5 px-5 py-2.5 rounded-none text-light-on-surface-variant hover:bg-light-surface-container-lowest/80 hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">settings</span>
+              <span data-design-text-token="label-lg" class="font-body text-label-lg">Configuração</span>
+            </a>
+          </nav>
+        </div>
+      </div>
+
+      <!-- Brand Footer -->
+      <div class="pt-4 border-t border-light-outline-variant/40 flex flex-col gap-3">
+        <button type="button" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-light-surface-container-low/80 border border-light-outline-variant/50 text-light-on-surface-variant hover:bg-light-error-container hover:text-light-on-error-container hover:border-light-error/30 font-body text-label-md transition-colors">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">logout</span>
+          <span>Sair da conta</span>
+        </button>
+        <div class="flex items-center gap-3 px-2">
+          <div class="w-10 h-10 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center shadow-sm shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface tracking-tight">JPAIVA IMOB</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">CRM Imobiliário</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="relative z-10 flex-1 min-w-0 p-5 lg:p-6 flex flex-col gap-5">
+
+      <!-- Page Header -->
+      <header class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+        <div class="flex flex-col gap-1">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface text-balance">Relatórios &amp; Inteligência Comercial</h1>
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-surface-variant text-light-primary font-body text-label-sm">
+              <span class="material-symbols-outlined text-body-sm" aria-hidden="true">verified_user</span>
+              <span>Acesso Gerencial</span>
+            </span>
+          </div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant max-w-3xl text-pretty">Visão estratégica das etapas do pipeline, prazos, gargalos, alertas de perdas e performance da equipe</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-md bg-light-surface-container-lowest/85 border border-light-outline-variant/60 text-light-on-surface hover:bg-light-surface-container-low font-body text-label-md shadow-sm transition-colors">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">refresh</span>
+            <span>Atualizar</span>
+          </button>
+          <button type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-md bg-light-surface-container-lowest/85 border border-light-outline-variant/60 text-light-on-surface hover:bg-light-surface-container-low font-body text-label-md shadow-sm transition-colors">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">table_view</span>
+            <span>Baixar CSV / Excel</span>
+          </button>
+          <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-light-primary text-light-on-primary hover:opacity-90 font-body text-label-md shadow-sm transition-opacity">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">picture_as_pdf</span>
+            <span>Baixar PDF Completo</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Mode Switcher -->
+      <nav aria-label="Tipo de relatório" class="inline-flex flex-wrap items-center gap-1 p-1 rounded-md bg-light-surface-container-lowest/80 backdrop-blur-xl border border-light-outline-variant/50 shadow-sm self-start">
+        <button type="button" aria-current="page" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-sm bg-light-primary text-light-on-primary font-body text-label-md shadow-sm">
+          <span>Relatórios Gerenciais (Pipeline, Gargalos &amp; Equipe)</span>
+          <span class="px-1.5 py-0.5 rounded-full bg-accent text-light-on-surface font-body text-label-sm font-semibold">Novo</span>
+        </button>
+        <button type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-body text-label-md transition-colors">
+          <span>Relatórios Comerciais Clássicos (Funil 14, Origens &amp; Regiões)</span>
+        </button>
+      </nav>
+
+      <!-- Sub-header + Period Filter + Section Pills -->
+      <section class="p-4 rounded-lg bg-light-surface-container-lowest/75 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-sm flex flex-col gap-3">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="flex flex-col gap-0.5">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Relatórios Gerenciais Avançados</h2>
+            <p class="font-body text-body-sm text-light-on-surface-variant">Inteligência comercial: funil de cada etapa, prazos, gargalos, alertas de perda e performance da equipe</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+            <span class="font-body text-label-md text-light-on-surface-variant mr-1">Período:</span>
+            <button type="button" class="px-2.5 py-1 rounded-full bg-light-surface-container text-light-on-surface-variant font-body text-label-md hover:bg-light-surface-variant">Hoje</button>
+            <button type="button" class="px-2.5 py-1 rounded-full bg-light-surface-container text-light-on-surface-variant font-body text-label-md hover:bg-light-surface-variant">7 Dias</button>
+            <button type="button" class="px-2.5 py-1 rounded-full bg-light-primary text-light-on-primary font-body text-label-md">30 Dias</button>
+            <button type="button" class="px-2.5 py-1 rounded-full bg-light-surface-container text-light-on-surface-variant font-body text-label-md hover:bg-light-surface-variant">Mês Atual</button>
+            <button type="button" class="px-2.5 py-1 rounded-full bg-light-surface-container text-light-on-surface-variant font-body text-label-md hover:bg-light-surface-variant">Tudo (Geral)</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5 pt-2.5 border-t border-light-outline-variant/35">
+          <button type="button" class="px-3 py-1.5 rounded-md bg-light-primary text-light-on-primary font-body text-label-md shadow-sm">Visão Completa</button>
+          <button type="button" class="px-3 py-1.5 rounded-md bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-variant font-body text-label-md">Etapas do Pipeline (15)</button>
+          <button type="button" class="px-3 py-1.5 rounded-md bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-variant font-body text-label-md">Gargalos &amp; Prazos</button>
+          <button type="button" class="px-3 py-1.5 rounded-md bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-variant font-body text-label-md">Dicas &amp; Perdas (5)</button>
+          <button type="button" class="px-3 py-1.5 rounded-md bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-variant font-body text-label-md">Performance da Equipe (21)</button>
+        </div>
+      </section>
+
+      <!-- 5 KPI Cards -->
+      <section aria-label="Indicadores do Período" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-stretch">
+        <article class="p-4 rounded-lg bg-light-surface-container-lowest/75 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-sm flex flex-col justify-between gap-2">
+          <span class="font-body text-label-sm uppercase tracking-wider text-light-on-surface-variant">Volume no Período</span>
+          <span class="font-headline text-display-lg text-light-on-surface tabular-nums">737</span>
+          <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums">496 ativos em fluxo</span>
+        </article>
+
+        <article class="p-4 rounded-lg bg-light-surface-container-lowest/75 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-sm flex flex-col justify-between gap-2">
+          <span class="font-body text-label-sm uppercase tracking-wider text-light-on-surface-variant">Conversão Geral</span>
+          <span class="font-headline text-display-lg text-light-primary tabular-nums">0.1%</span>
+          <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums">1 vendas concluídas</span>
+        </article>
+
+        <article class="p-4 rounded-lg bg-light-error-container/35 border border-light-error/30 shadow-sm flex flex-col justify-between gap-2">
+          <span class="font-body text-label-sm uppercase tracking-wider text-light-on-error-container">Taxa de Perda</span>
+          <span class="font-headline text-display-lg text-light-error tabular-nums">32.6%</span>
+          <span class="font-body text-body-sm text-light-on-error-container tabular-nums">240 marcados perdidos</span>
+        </article>
+
+        <article class="p-4 rounded-lg bg-warning-container/40 border border-warning/40 shadow-sm flex flex-col justify-between gap-2">
+          <span class="font-body text-label-sm uppercase tracking-wider text-on-warning-container">No-Show de Visitas</span>
+          <span class="font-headline text-display-lg text-on-warning-container tabular-nums">20.9%</span>
+          <span class="font-body text-body-sm text-on-warning-container">Não compareceram à visita</span>
+        </article>
+
+        <article class="p-4 rounded-lg bg-light-surface-container-lowest/75 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-sm flex flex-col justify-between gap-2">
+          <span class="font-body text-label-sm uppercase tracking-wider text-light-on-surface-variant">Tempo Médio até Venda</span>
+          <span class="font-headline text-display-lg text-light-on-surface tabular-nums">12 dias</span>
+          <span class="font-body text-body-sm text-light-on-surface-variant">Ciclo captura → fechamento</span>
+        </article>
+      </section>
+
+      <!-- Gargalo Atual Identificado no Pipeline -->
+      <section aria-label="Gargalo Atual Identificado no Pipeline" class="p-5 rounded-lg bg-warning-container/45 border border-warning/40 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex flex-col gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="material-symbols-outlined text-title-lg text-on-warning-container" aria-hidden="true">warning</span>
+            <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-warning-container">Gargalo Atual Identificado no Pipeline</h2>
+            <span class="px-2.5 py-0.5 rounded-full bg-warning text-on-warning font-body text-label-sm">Prioridade Gerencial</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 font-body text-body-md text-on-warning-container">
+            <span class="font-semibold">Etapa: Tentativa de Contato</span>
+            <span class="px-2 py-0.5 rounded-full bg-light-surface-container-lowest/80 text-on-warning-container font-mono text-mono-sm tabular-nums">164 leads retidos</span>
+            <span class="px-2 py-0.5 rounded-full bg-light-surface-container-lowest/80 text-on-warning-container font-mono text-mono-sm tabular-nums">Tempo médio: 5 dias</span>
+          </div>
+          <p class="font-body text-body-sm text-on-warning-container">Maior retenção do fluxo: 164 leads na etapa, com tempo médio de 5 dias.</p>
+          <p class="font-body text-body-sm text-on-warning-container font-medium">Dica de Ação: Cobrar primeiras ligações e WhatsApps da equipe com urgência (cadência).</p>
+        </div>
+
+        <button type="button" class="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-md bg-light-primary text-light-on-primary font-body text-label-md shadow-sm hover:opacity-90 transition-opacity">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">visibility</span>
+          <span>Ver 164 Leads Desta Etapa</span>
+        </button>
+      </section>
+
+      <!-- Relatório Detalhado de Cada Etapa do Pipeline (15 Estágios Oficiais) -->
+      <section class="p-5 rounded-lg bg-light-surface-container-lowest/75 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-sm flex flex-col gap-4">
+        <div class="flex flex-col gap-0.5">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Relatório Detalhado de Cada Etapa do Pipeline (15 Estágios Oficiais)</h2>
+          <p class="font-body text-body-sm text-light-on-surface-variant">Volume exato de leads, tempo médio de permanência, conversão para o próximo estágio e contagem de leads parados</p>
+        </div>
+
+        <div class="flex flex-col gap-2.5">
+          <!-- 1 -->
+          <article class="px-4 py-3 rounded-md bg-light-surface-container-lowest/85 border border-light-outline-variant/50 flex flex-col gap-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-6 h-6 rounded-full bg-light-surface-container text-light-on-surface-variant font-mono text-label-sm inline-flex items-center justify-center shrink-0 border border-light-outline-variant/40">1</span>
+                <h3 class="font-body text-title-md text-light-on-surface font-semibold">Lead Recebido</h3>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 font-body text-body-sm tabular-nums">
+                <span class="text-light-on-surface font-semibold mr-1">22 <span class="font-normal text-light-on-surface-variant">(3%)</span></span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-surface-container-low border border-light-outline-variant/50 text-light-on-surface-variant text-label-sm"><span class="material-symbols-outlined text-body-sm" aria-hidden="true">schedule</span>Média: <strong class="text-light-on-surface">3 dias</strong></span>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-warning-container/40 border border-warning/30 text-on-warning-container text-label-sm">Avanço: 745.5%</span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-error-container/50 border border-light-error/30 text-light-on-error-container text-label-sm font-medium"><span class="material-symbols-outlined text-body-sm" aria-hidden="true">warning</span>10 parados &gt;5d</span>
+                <button type="button" class="ml-1 px-2 py-0.5 rounded-sm text-light-primary hover:bg-light-surface-variant font-body text-label-md font-medium whitespace-nowrap">Ver Leads (22)</button>
+              </div>
+            </div>
+            <div class="w-full h-2 rounded-full bg-light-surface-variant/70 overflow-hidden"><div class="h-full rounded-full bg-sky-500" style="width: 3%"></div></div>
+          </article>
+
+          <!-- 2 Gargalo -->
+          <article class="px-4 py-3 rounded-md bg-warning-container/25 border border-warning/60 flex flex-col gap-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <span class="w-6 h-6 rounded-full bg-light-surface-container-lowest text-on-warning-container font-mono text-label-sm inline-flex items-center justify-center shrink-0 border border-warning/50">2</span>
+                <h3 class="font-body text-title-md text-light-on-surface font-semibold">Tentativa de Contato</h3>
+                <span class="px-2 py-0.5 rounded-full bg-warning text-on-warning font-body text-label-sm font-semibold">Gargalo</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 font-body text-body-sm tabular-nums">
+                <span class="text-light-on-surface font-semibold mr-1">164 <span class="font-normal text-light-on-surface-variant">(22.3%)</span></span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-surface-container-lowest/90 border border-light-outline-variant/50 text-light-on-surface-variant text-label-sm"><span class="material-symbols-outlined text-body-sm" aria-hidden="true">schedule</span>Média: <strong class="text-light-on-surface">5 dias</strong></span>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-warning-container/60 border border-warning/40 text-on-warning-container text-label-sm">Avanço: 52.4%</span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-error-container/60 border border-light-error/30 text-light-on-error-container text-label-sm font-medium"><span class="material-symbols-outlined text-body-sm" aria-hidden="true">warning</span>57 parados &gt;5d</span>
+                <button type="button" class="ml-1 px-2 py-0.5 rounded-sm text-light-primary hover:bg-light-surface-container-lowest font-body text-label-md font-semibold whitespace-nowrap">Ver Leads (164)</button>
+              </div>
+            </div>
+            <div class="w-full h-2 rounded-full bg-light-surface-container-lowest/80 overflow-hidden"><div class="h-full rounded-full bg-indigo-500" style="width: 22.3%"></div></div>
+          </article>
+
+          <!-- 3 -->
+          <article class="px-4 py-3 rounded-md bg-light-surface-container-lowest/85 border border-light-outline-variant/50 flex flex-col gap-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-6 h-6 rounded-full bg-light-surface-container text-light-on-surface-variant font-mono text-label-sm inline-flex items-center justify-center shrink-0 border border-light-outline-variant/40">3</span>
+                <h3 class="font-body text-title-md text-light-on-surface font-semibold">Conversa Iniciada</h3>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 font-body text-body-sm tabular-nums">
+                <span class="text-light-on-surface font-semibold mr-1">86 <span class="font-normal text-light-on-surface-variant">(11.7%)</span></span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-surface-container-low border border-light-outline-variant/50 text-light-on-surface-variant text-label-sm"><span class="material-symbols-outlined text-body-sm" aria-hidden="true">schedule</span>Média: <strong class="text-light-on-surface">5 dias</strong></span>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-warning-container/40 border border-warning/30 text-on-warning-container text-label-sm">Avanço: 37.2%</span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-error-container/50 border border-light-error/30 text-light-on-error-container text-label-sm font-medium"><span class="material-symbols-outlined text-body-sm" aria-hidden="true">warning</span>28 parados &gt;5d</span>
+                <button type="button" class="ml-1 px-2 py-0.5 rounded-sm text-light-primary hover:bg-light-surface-variant font-body text-label-md font-medium whitespace-nowrap">Ver Leads (86)</button>
+              </div>
+            </div>
+            <div class="w-full h-2 rounded-full bg-light-surface-variant/70 overflow-hidden"><div class="h-full rounded-full bg-purple-500" style="width: 11.7%"></div></div>
+          </article>
+
+          <!-- 4 -->
+          <article class="px-4 py-3 rounded-md bg-light-surface-container-lowest/85 border border-light-outline-variant/50 flex flex-col gap-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-6 h-6 rounded-full bg-light-surface-container text-light-on-surface-variant font-mono text-label-sm inline-flex items-center justify-center shrink-0 border border-light-outline-variant/40">4</span>
+                <h3 class="font-body text-title-md text-light-on-surface font-semibold">Retorno</h3>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 font-body text-body-sm tabular-nums">
+                <span class="text-light-on-surface font-semibold mr-1">32 <span class="font-normal text-light-on-surface-variant">(4.3%)</span></span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-surface-container-low border border-light-outline-variant/50 text-light-on-surface-variant text-label-sm"><span class="material-symbols-outlined text-body-sm" aria-hidden="true">schedule</span>Média: <strong class="text-light-on-surface">8 dias</strong></span>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-warning-container/40 border border-warning/30 text-on-warning-container text-label-sm">Avanço: 275%</span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-error-container/50 border border-light-error/30 text-light-on-error-container text-label-sm font-medium"><span class="material-symbols-outlined text-body-sm" aria-hidden="true">warning</span>23 parados &gt;5d</span>
+                <button type="button" class="ml-1 px-2 py-0.5 rounded-sm text-light-primary hover:bg-light-surface-variant font-body text-label-md font-medium whitespace-nowrap">Ver Leads (32)</button>
+              </div>
+            </div>
+            <div class="w-full h-2 rounded-full bg-light-surface-variant/70 overflow-hidden"><div class="h-full rounded-full bg-pink-500" style="width: 4.3%"></div></div>
+          </article>
+
+          <!-- 5 -->
+          <article class="px-4 py-3 rounded-md bg-light-surface-container-lowest/85 border border-light-outline-variant/50 flex flex-col gap-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-6 h-6 rounded-full bg-light-surface-container text-light-on-surface-variant font-mono text-label-sm inline-flex items-center justify-center shrink-0 border border-light-outline-variant/40">5</span>
+                <h3 class="font-body text-title-md text-light-on-surface font-semibold">Follow-Up</h3>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 font-body text-body-sm tabular-nums">
+                <span class="text-light-on-surface font-semibold mr-1">88 <span class="font-normal text-light-on-surface-variant">(11.9%)</span></span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-surface-container-low border border-light-outline-variant/50 text-light-on-surface-variant text-label-sm"><span class="material-symbols-outlined text-body-sm" aria-hidden="true">schedule</span>Média: <strong class="text-light-on-surface">8 dias</strong></span>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-warning-container/40 border border-warning/30 text-on-warning-container text-label-sm">Avanço: 47.7%</span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-error-container/50 border border-light-error/30 text-light-on-error-container text-label-sm font-medium"><span class="material-symbols-outlined text-body-sm" aria-hidden="true">warning</span>33 parados &gt;5d</span>
+                <button type="button" class="ml-1 px-2 py-0.5 rounded-sm text-light-primary hover:bg-light-surface-variant font-body text-label-md font-medium whitespace-nowrap">Ver Leads (88)</button>
+              </div>
+            </div>
+            <div class="w-full h-2 rounded-full bg-light-surface-variant/70 overflow-hidden"><div class="h-full rounded-full bg-cyan-500" style="width: 11.9%"></div></div>
+          </article>
+
+          <!-- 6 -->
+          <article class="px-4 py-3 rounded-md bg-light-surface-container-lowest/85 border border-light-outline-variant/50 flex flex-col gap-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-6 h-6 rounded-full bg-light-surface-container text-light-on-surface-variant font-mono text-label-sm inline-flex items-center justify-center shrink-0 border border-light-outline-variant/40">6</span>
+                <h3 class="font-body text-title-md text-light-on-surface font-semibold">Agendar</h3>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 font-body text-body-sm tabular-nums">
+                <span class="text-light-on-surface font-semibold mr-1">42 <span class="font-normal text-light-on-surface-variant">(5.7%)</span></span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-surface-container-low border border-light-outline-variant/50 text-light-on-surface-variant text-label-sm"><span class="material-symbols-outlined text-body-sm" aria-hidden="true">schedule</span>Média: <strong class="text-light-on-surface">8 dias</strong></span>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-warning-container/40 border border-warning/30 text-on-warning-container text-label-sm">Avanço: 31%</span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-error-container/50 border border-light-error/30 text-light-on-error-container text-label-sm font-medium"><span class="material-symbols-outlined text-body-sm" aria-hidden="true">warning</span>24 parados &gt;5d</span>
+                <button type="button" class="ml-1 px-2 py-0.5 rounded-sm text-light-primary hover:bg-light-surface-variant font-body text-label-md font-medium whitespace-nowrap">Ver Leads (42)</button>
+              </div>
+            </div>
+            <div class="w-full h-2 rounded-full bg-light-surface-variant/70 overflow-hidden"><div class="h-full rounded-full bg-orange-500" style="width: 5.7%"></div></div>
+          </article>
+
+          <!-- 7 -->
+          <article class="px-4 py-3 rounded-md bg-light-surface-container-lowest/85 border border-light-outline-variant/50 flex flex-col gap-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-6 h-6 rounded-full bg-light-surface-container text-light-on-surface-variant font-mono text-label-sm inline-flex items-center justify-center shrink-0 border border-light-outline-variant/40">7</span>
+                <h3 class="font-body text-title-md text-light-on-surface font-semibold">Visita Agendada</h3>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 font-body text-body-sm tabular-nums">
+                <span class="text-light-on-surface font-semibold mr-1">13 <span class="font-normal text-light-on-surface-variant">(1.8%)</span></span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-surface-container-low border border-light-outline-variant/50 text-light-on-surface-variant text-label-sm"><span class="material-symbols-outlined text-body-sm" aria-hidden="true">schedule</span>Média: <strong class="text-light-on-surface">10 dias</strong></span>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-warning-container/40 border border-warning/30 text-on-warning-container text-label-sm">Avanço: 69.2%</span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-error-container/50 border border-light-error/30 text-light-on-error-container text-label-sm font-medium"><span class="material-symbols-outlined text-body-sm" aria-hidden="true">warning</span>10 parados &gt;5d</span>
+                <button type="button" class="ml-1 px-2 py-0.5 rounded-sm text-light-primary hover:bg-light-surface-variant font-body text-label-md font-medium whitespace-nowrap">Ver Leads (13)</button>
+              </div>
+            </div>
+            <div class="w-full h-2 rounded-full bg-light-surface-variant/70 overflow-hidden"><div class="h-full rounded-full bg-amber-500" style="width: 2%"></div></div>
+          </article>
+
+          <!-- 8 -->
+          <article class="px-4 py-3 rounded-md bg-light-surface-container-lowest/85 border border-light-outline-variant/50 flex flex-col gap-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-6 h-6 rounded-full bg-light-surface-container text-light-on-surface-variant font-mono text-label-sm inline-flex items-center justify-center shrink-0 border border-light-outline-variant/40">8</span>
+                <h3 class="font-body text-title-md text-light-on-surface font-semibold">Não Compareceu</h3>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 font-body text-body-sm tabular-nums">
+                <span class="text-light-on-surface font-semibold mr-1">9 <span class="font-normal text-light-on-surface-variant">(1.2%)</span></span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-surface-container-low border border-light-outline-variant/50 text-light-on-surface-variant text-label-sm"><span class="material-symbols-outlined text-body-sm" aria-hidden="true">schedule</span>Média: <strong class="text-light-on-surface">3 dias</strong></span>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-warning-container/40 border border-warning/30 text-on-warning-container text-label-sm">Avanço: 222.2%</span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-error-container/50 border border-light-error/30 text-light-on-error-container text-label-sm font-medium"><span class="material-symbols-outlined text-body-sm" aria-hidden="true">warning</span>2 parados &gt;5d</span>
+                <button type="button" class="ml-1 px-2 py-0.5 rounded-sm text-light-primary hover:bg-light-surface-variant font-body text-label-md font-medium whitespace-nowrap">Ver Leads (9)</button>
+              </div>
+            </div>
+            <div class="w-full h-2 rounded-full bg-light-surface-variant/70 overflow-hidden"><div class="h-full rounded-full bg-warning" style="width: 1.5%"></div></div>
+          </article>
+
+          <!-- 9 -->
+          <article class="px-4 py-3 rounded-md bg-light-surface-container-lowest/85 border border-light-outline-variant/50 flex flex-col gap-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-6 h-6 rounded-full bg-light-surface-container text-light-on-surface-variant font-mono text-label-sm inline-flex items-center justify-center shrink-0 border border-light-outline-variant/40">9</span>
+                <h3 class="font-body text-title-md text-light-on-surface font-semibold">Visita Realizada</h3>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 font-body text-body-sm tabular-nums">
+                <span class="text-light-on-surface font-semibold mr-1">20 <span class="font-normal text-light-on-surface-variant">(2.7%)</span></span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-surface-container-low border border-light-outline-variant/50 text-light-on-surface-variant text-label-sm"><span class="material-symbols-outlined text-body-sm" aria-hidden="true">schedule</span>Média: <strong class="text-light-on-surface">8 dias</strong></span>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-warning-container/40 border border-warning/30 text-on-warning-container text-label-sm">Avanço: 15%</span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-error-container/50 border border-light-error/30 text-light-on-error-container text-label-sm font-medium"><span class="material-symbols-outlined text-body-sm" aria-hidden="true">warning</span>9 parados &gt;5d</span>
+                <button type="button" class="ml-1 px-2 py-0.5 rounded-sm text-light-primary hover:bg-light-surface-variant font-body text-label-md font-medium whitespace-nowrap">Ver Leads (20)</button>
+              </div>
+            </div>
+            <div class="w-full h-2 rounded-full bg-light-surface-variant/70 overflow-hidden"><div class="h-full rounded-full bg-teal-500" style="width: 2.7%"></div></div>
+          </article>
+
+          <!-- 10 -->
+          <article class="px-4 py-3 rounded-md bg-light-surface-container-lowest/85 border border-light-outline-variant/50 flex flex-col gap-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-6 h-6 rounded-full bg-light-surface-container text-light-on-surface-variant font-mono text-label-sm inline-flex items-center justify-center shrink-0 border border-light-outline-variant/40">10</span>
+                <h3 class="font-body text-title-md text-light-on-surface font-semibold">Proposta Apresentada</h3>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 font-body text-body-sm tabular-nums">
+                <span class="text-light-on-surface font-semibold mr-1">3 <span class="font-normal text-light-on-surface-variant">(0.4%)</span></span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-surface-container-low border border-light-outline-variant/50 text-light-on-surface-variant text-label-sm"><span class="material-symbols-outlined text-body-sm" aria-hidden="true">schedule</span>Média: <strong class="text-light-on-surface">8 dias</strong></span>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-warning-container/40 border border-warning/30 text-on-warning-container text-label-sm">Avanço: 133.3%</span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-error-container/50 border border-light-error/30 text-light-on-error-container text-label-sm font-medium"><span class="material-symbols-outlined text-body-sm" aria-hidden="true">warning</span>1 parados &gt;5d</span>
+                <button type="button" class="ml-1 px-2 py-0.5 rounded-sm text-light-primary hover:bg-light-surface-variant font-body text-label-md font-medium whitespace-nowrap">Ver Leads (3)</button>
+              </div>
+            </div>
+            <div class="w-full h-2 rounded-full bg-light-surface-variant/70 overflow-hidden"><div class="h-full rounded-full bg-emerald-500" style="width: 1%"></div></div>
+          </article>
+
+          <!-- 11 -->
+          <article class="px-4 py-3 rounded-md bg-light-surface-container-lowest/85 border border-light-outline-variant/50 flex flex-col gap-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-6 h-6 rounded-full bg-light-surface-container text-light-on-surface-variant font-mono text-label-sm inline-flex items-center justify-center shrink-0 border border-light-outline-variant/40">11</span>
+                <h3 class="font-body text-title-md text-light-on-surface font-semibold">Negociação/Pasta</h3>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 font-body text-body-sm tabular-nums">
+                <span class="text-light-on-surface font-semibold mr-1">4 <span class="font-normal text-light-on-surface-variant">(0.5%)</span></span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-surface-container-low border border-light-outline-variant/50 text-light-on-surface-variant text-label-sm"><span class="material-symbols-outlined text-body-sm" aria-hidden="true">schedule</span>Média: <strong class="text-light-on-surface">10 dias</strong></span>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-warning-container/40 border border-warning/30 text-on-warning-container text-label-sm">Avanço: 0%</span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-error-container/50 border border-light-error/30 text-light-on-error-container text-label-sm font-medium"><span class="material-symbols-outlined text-body-sm" aria-hidden="true">warning</span>3 parados &gt;5d</span>
+                <button type="button" class="ml-1 px-2 py-0.5 rounded-sm text-light-primary hover:bg-light-surface-variant font-body text-label-md font-medium whitespace-nowrap">Ver Leads (4)</button>
+              </div>
+            </div>
+            <div class="w-full h-2 rounded-full bg-light-surface-variant/70 overflow-hidden"><div class="h-full rounded-full bg-blue-500" style="width: 1%"></div></div>
+          </article>
+
+          <!-- 12 -->
+          <article class="px-4 py-3 rounded-md bg-light-surface-container-lowest/85 border border-light-outline-variant/50 flex flex-col gap-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-6 h-6 rounded-full bg-light-surface-container text-light-on-surface-variant font-mono text-label-sm inline-flex items-center justify-center shrink-0 border border-light-outline-variant/40">12</span>
+                <h3 class="font-body text-title-md text-light-on-surface font-semibold">Reserva</h3>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 font-body text-body-sm tabular-nums">
+                <span class="text-light-on-surface font-semibold mr-1">0 <span class="font-normal text-light-on-surface-variant">(0%)</span></span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-surface-container-low border border-light-outline-variant/50 text-light-on-surface-variant text-label-sm"><span class="material-symbols-outlined text-body-sm" aria-hidden="true">schedule</span>Média: <strong class="text-light-on-surface">&lt; 1 hora</strong></span>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-warning-container/40 border border-warning/30 text-on-warning-container text-label-sm">Avanço: 0%</span>
+                <button type="button" class="ml-1 px-2 py-0.5 rounded-sm text-light-primary hover:bg-light-surface-variant font-body text-label-md font-medium whitespace-nowrap">Ver Leads (0)</button>
+              </div>
+            </div>
+            <div class="w-full h-2 rounded-full bg-light-surface-variant/70 overflow-hidden"><div class="h-full rounded-full bg-light-outline-variant" style="width: 0%"></div></div>
+          </article>
+
+          <!-- 13 -->
+          <article class="px-4 py-3 rounded-md bg-success-container/25 border border-success/40 flex flex-col gap-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-6 h-6 rounded-full bg-success text-on-success font-mono text-label-sm inline-flex items-center justify-center shrink-0">13</span>
+                <h3 class="font-body text-title-md text-on-success-container font-semibold">Venda Concluída</h3>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 font-body text-body-sm tabular-nums">
+                <span class="text-on-success-container font-semibold mr-1">1 <span class="font-normal opacity-80">(0.1%)</span></span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-surface-container-lowest/90 border border-success/30 text-on-success-container text-label-sm"><span class="material-symbols-outlined text-body-sm" aria-hidden="true">schedule</span>Média: <strong>3 dias</strong></span>
+                <button type="button" class="ml-1 px-2 py-0.5 rounded-sm text-success hover:bg-success-container/50 font-body text-label-md font-semibold whitespace-nowrap">Ver Leads (1)</button>
+              </div>
+            </div>
+            <div class="w-full h-2 rounded-full bg-success/20 overflow-hidden"><div class="h-full rounded-full bg-success" style="width: 1%"></div></div>
+          </article>
+
+          <!-- 14 -->
+          <article class="px-4 py-3 rounded-md bg-light-surface-container-lowest/85 border border-light-outline-variant/50 flex flex-col gap-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-6 h-6 rounded-full bg-light-surface-container text-light-on-surface-variant font-mono text-label-sm inline-flex items-center justify-center shrink-0 border border-light-outline-variant/40">14</span>
+                <h3 class="font-body text-title-md text-light-on-surface font-semibold">Ativações</h3>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 font-body text-body-sm tabular-nums">
+                <span class="text-light-on-surface font-semibold mr-1">8 <span class="font-normal text-light-on-surface-variant">(1.1%)</span></span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-surface-container-low border border-light-outline-variant/50 text-light-on-surface-variant text-label-sm"><span class="material-symbols-outlined text-body-sm" aria-hidden="true">schedule</span>Média: <strong class="text-light-on-surface">14 dias</strong></span>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-warning-container/40 border border-warning/30 text-on-warning-container text-label-sm">Avanço: 3000%</span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-error-container/50 border border-light-error/30 text-light-on-error-container text-label-sm font-medium"><span class="material-symbols-outlined text-body-sm" aria-hidden="true">warning</span>7 parados &gt;5d</span>
+                <button type="button" class="ml-1 px-2 py-0.5 rounded-sm text-light-primary hover:bg-light-surface-variant font-body text-label-md font-medium whitespace-nowrap">Ver Leads (8)</button>
+              </div>
+            </div>
+            <div class="w-full h-2 rounded-full bg-light-surface-variant/70 overflow-hidden"><div class="h-full rounded-full bg-violet-500" style="width: 1.5%"></div></div>
+          </article>
+
+          <!-- 15 -->
+          <article class="px-4 py-3 rounded-md bg-light-error-container/20 border border-light-error/35 flex flex-col gap-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-6 h-6 rounded-full bg-light-error text-light-on-error font-mono text-label-sm inline-flex items-center justify-center shrink-0">15</span>
+                <h3 class="font-body text-title-md text-light-on-error-container font-semibold">Lead Perdido</h3>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 font-body text-body-sm tabular-nums">
+                <span class="text-light-error font-semibold mr-1">240 <span class="font-normal text-light-on-error-container">(32.6%)</span></span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-surface-container-lowest/90 border border-light-error/30 text-light-on-error-container text-label-sm"><span class="material-symbols-outlined text-body-sm" aria-hidden="true">schedule</span>Média: <strong>5 dias</strong></span>
+                <button type="button" class="ml-1 px-2 py-0.5 rounded-sm text-light-error hover:bg-light-error-container/50 font-body text-label-md font-semibold whitespace-nowrap">Ver Leads (240)</button>
+              </div>
+            </div>
+            <div class="w-full h-2 rounded-full bg-light-error-container/50 overflow-hidden"><div class="h-full rounded-full bg-light-error" style="width: 32.6%"></div></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Painel de Insights Inteligentes & Alertas de Possíveis Perdas -->
+      <section class="p-5 rounded-lg bg-light-surface-container-lowest/75 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-sm flex flex-col gap-4">
+        <div class="flex flex-col gap-0.5">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Painel de Insights Inteligentes &amp; Alertas de Possíveis Perdas</h2>
+          <p class="font-body text-body-sm text-light-on-surface-variant">Detecção automática baseada em regras de negócio para prevenir perda de negócios e acelerar o atendimento</p>
+        </div>
+
+        <div class="flex flex-col gap-3">
+          <article class="p-4 rounded-md bg-light-error-container/30 border border-light-error/30 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="flex flex-col gap-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-body text-title-md text-light-on-surface font-semibold">208 leads há mais de 7 dias sem interação — Risco de Perda</span>
+                <span class="px-2 py-0.5 rounded-full bg-light-error text-light-on-error font-body text-label-sm">Risco Alto</span>
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-variant">Contatos sem nenhuma movimentação recente no pipeline. Leads esfriam rapidamente após 7 dias de silêncio comercial.</p>
+              <p class="font-body text-body-sm text-light-on-surface"><strong>Ação Recomendada:</strong> Cobre os corretores responsáveis ou transfira para a etapa de Ativações / outro corretor.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+              <span class="font-body text-label-md text-light-on-surface-variant tabular-nums">208 contato(s) impactado(s)</span>
+              <button type="button" class="shrink-0 px-3 py-1.5 rounded-md bg-light-primary text-light-on-primary font-body text-label-sm hover:opacity-90">Ver Lista de Leads (208)</button>
+            </div>
+          </article>
+
+          <article class="p-4 rounded-md bg-warning-container/35 border border-warning/40 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="flex flex-col gap-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-body text-title-md text-light-on-surface font-semibold">10 leads em Visita Agendada há mais de 4 dias</span>
+                <span class="px-2 py-0.5 rounded-full bg-warning text-on-warning font-body text-label-sm">Atenção</span>
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-variant">Leads marcados como visita agendada sem confirmação de realização ou atualização de resultado.</p>
+              <p class="font-body text-body-sm text-light-on-surface"><strong>Ação Recomendada:</strong> Verifique se a visita já ocorreu para atualizar para &#34;Visita Realizada&#34; ou reagendar se não compareceu.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+              <span class="font-body text-label-md text-light-on-surface-variant tabular-nums">10 contato(s) impactado(s)</span>
+              <button type="button" class="shrink-0 px-3 py-1.5 rounded-md bg-light-surface-container-lowest border border-light-outline-variant/60 text-light-on-surface font-body text-label-sm hover:bg-light-surface-variant">Ver Lista de Leads (10)</button>
+            </div>
+          </article>
+
+          <article class="p-4 rounded-md bg-light-error-container/30 border border-light-error/30 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="flex flex-col gap-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-body text-title-md text-light-on-surface font-semibold">242 leads com perfil Quente sem contato há mais de 3 dias</span>
+                <span class="px-2 py-0.5 rounded-full bg-light-error text-light-on-error font-body text-label-sm">Risco Alto</span>
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-variant">Clientes com alto potencial de compra e alta temperatura esfriando por falta de follow-up ágil.</p>
+              <p class="font-body text-body-sm text-light-on-surface text-balance"><strong>Ação Recomendada:</strong> Prioridade comercial máxima: priorize contato por ligação telefônica ainda hoje.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+              <span class="font-body text-label-md text-light-on-surface-variant tabular-nums">242 contato(s) impactado(s)</span>
+              <button type="button" class="shrink-0 px-3 py-1.5 rounded-md bg-light-primary text-light-on-primary font-body text-label-sm hover:opacity-90">Ver Lista de Leads (242)</button>
+            </div>
+          </article>
+
+          <article class="p-4 rounded-md bg-warning-container/35 border border-warning/40 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="flex flex-col gap-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-body text-title-md text-light-on-surface font-semibold">1 corretor(es) sem registrar atividade recente (Samuel Henrique Moreira)</span>
+                <span class="px-2 py-0.5 rounded-full bg-warning text-on-warning font-body text-label-sm">Atenção</span>
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-variant">Corretores com carteira ativa de leads sem registro de interações ou ligações nos últimos 4 dias.</p>
+              <p class="font-body text-body-sm text-light-on-surface"><strong>Ação Recomendada:</strong> Alinhe o andamento na reunião diária ou redistribua os leads não trabalhados.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+              <span class="font-body text-label-md text-light-on-surface-variant tabular-nums">20 contato(s) impactado(s)</span>
+              <button type="button" class="shrink-0 px-3 py-1.5 rounded-md bg-light-surface-container-lowest border border-light-outline-variant/60 text-light-on-surface font-body text-label-sm hover:bg-light-surface-variant">Ver Lista de Leads (20)</button>
+            </div>
+          </article>
+
+          <article class="p-4 rounded-md bg-warning-container/35 border border-warning/40 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="flex flex-col gap-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-body text-title-md text-light-on-surface font-semibold">4 propostas/negociações em aberto há mais de 6 dias</span>
+                <span class="px-2 py-0.5 rounded-full bg-warning text-on-warning font-body text-label-sm">Atenção</span>
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-variant">Leads no final do funil que podem ser convertidos em fechamento com auxílio gerencial.</p>
+              <p class="font-body text-body-sm text-light-on-surface"><strong>Ação Recomendada:</strong> Entre em contato com os clientes para oferecer condição especial de entrada ou aprovação de crédito.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+              <span class="font-body text-label-md text-light-on-surface-variant tabular-nums">4 contato(s) impactado(s)</span>
+              <button type="button" class="shrink-0 px-3 py-1.5 rounded-md bg-light-surface-container-lowest border border-light-outline-variant/60 text-light-on-surface font-body text-label-sm hover:bg-light-surface-variant">Ver Lista de Leads (4)</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Performance da Equipe: Desempenho Comercial por Corretor -->
+      <section class="p-5 rounded-lg bg-light-surface-container-lowest/75 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-sm flex flex-col gap-4">
+        <div class="flex flex-col gap-0.5">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Performance da Equipe: Desempenho Comercial por Corretor</h2>
+          <p class="font-body text-body-sm text-light-on-surface-variant">Leads atribuídos, vendas fechadas, taxa de conversão, tempo médio de primeiro contato e leads parados por corretor</p>
+        </div>
+
+        <div class="overflow-x-auto rounded-md border border-light-outline-variant/50 bg-light-surface-container-lowest/60">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-light-outline-variant/50 bg-light-surface-container-low/80 text-light-on-surface-variant font-body text-label-md">
+                <th class="py-2.5 px-3 font-semibold">Posição / Corretor</th>
+                <th class="py-2.5 px-3 font-semibold text-right">Leads Atribuídos</th>
+                <th class="py-2.5 px-3 font-semibold text-right">Ativos</th>
+                <th class="py-2.5 px-3 font-semibold text-right">Vendas Fechadas</th>
+                <th class="py-2.5 px-3 font-semibold text-right">% Conversão</th>
+                <th class="py-2.5 px-3 font-semibold text-right">Tempo 1º Contato</th>
+                <th class="py-2.5 px-3 font-semibold text-right">Parados (&gt;5d)</th>
+                <th class="py-2.5 px-3 font-semibold text-right">Ação</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-light-outline-variant/40 font-body text-body-sm tabular-nums">
+              <tr><td class="py-2 px-3 font-medium text-light-on-surface">1º Bernardo Guimarães Pinheiro</td><td class="py-2 px-3 text-right">64</td><td class="py-2 px-3 text-right">52</td><td class="py-2 px-3 text-right font-semibold text-success">1</td><td class="py-2 px-3 text-right">1.6%</td><td class="py-2 px-3 text-right">3d 1h</td><td class="py-2 px-3 text-right">48 leads</td><td class="py-2 px-3 text-right whitespace-nowrap"><span class="inline-block whitespace-nowrap px-2.5 py-0.5 rounded-full bg-light-error-container text-light-on-error-container text-label-sm">45 em Risco</span></td></tr>
+              <tr><td class="py-2 px-3 font-medium text-light-on-surface">2º ARTHUR VINICIUS SANTOS AMARAL</td><td class="py-2 px-3 text-right">2</td><td class="py-2 px-3 text-right">0</td><td class="py-2 px-3 text-right">0</td><td class="py-2 px-3 text-right">0%</td><td class="py-2 px-3 text-right">—</td><td class="py-2 px-3 text-right">0</td><td class="py-2 px-3 text-right whitespace-nowrap"><span class="inline-block whitespace-nowrap px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container text-label-sm">Em dia</span></td></tr>
+              <tr><td class="py-2 px-3 font-medium text-light-on-surface">3º Breno Campos</td><td class="py-2 px-3 text-right">0</td><td class="py-2 px-3 text-right">0</td><td class="py-2 px-3 text-right">0</td><td class="py-2 px-3 text-right">0%</td><td class="py-2 px-3 text-right">—</td><td class="py-2 px-3 text-right">0</td><td class="py-2 px-3 text-right whitespace-nowrap"><span class="inline-block whitespace-nowrap px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container text-label-sm">Em dia</span></td></tr>
+              <tr><td class="py-2 px-3 font-medium text-light-on-surface">4º Breno Campos</td><td class="py-2 px-3 text-right">0</td><td class="py-2 px-3 text-right">0</td><td class="py-2 px-3 text-right">0</td><td class="py-2 px-3 text-right">0%</td><td class="py-2 px-3 text-right">—</td><td class="py-2 px-3 text-right">0</td><td class="py-2 px-3 text-right whitespace-nowrap"><span class="inline-block whitespace-nowrap px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container text-label-sm">Em dia</span></td></tr>
+              <tr><td class="py-2 px-3 font-medium text-light-on-surface">5º Diretor DREAM TEM</td><td class="py-2 px-3 text-right">0</td><td class="py-2 px-3 text-right">0</td><td class="py-2 px-3 text-right">0</td><td class="py-2 px-3 text-right">0%</td><td class="py-2 px-3 text-right">—</td><td class="py-2 px-3 text-right">0</td><td class="py-2 px-3 text-right whitespace-nowrap"><span class="inline-block whitespace-nowrap px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container text-label-sm">Em dia</span></td></tr>
+              <tr><td class="py-2 px-3 font-medium text-light-on-surface">6º Leonardo Cesar</td><td class="py-2 px-3 text-right">0</td><td class="py-2 px-3 text-right">0</td><td class="py-2 px-3 text-right">0</td><td class="py-2 px-3 text-right">0%</td><td class="py-2 px-3 text-right">—</td><td class="py-2 px-3 text-right">0</td><td class="py-2 px-3 text-right whitespace-nowrap"><span class="inline-block whitespace-nowrap px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container text-label-sm">Em dia</span></td></tr>
+              <tr><td class="py-2 px-3 font-medium text-light-on-surface">7º Leonardo Cesar</td><td class="py-2 px-3 text-right">0</td><td class="py-2 px-3 text-right">0</td><td class="py-2 px-3 text-right">0</td><td class="py-2 px-3 text-right">0%</td><td class="py-2 px-3 text-right">—</td><td class="py-2 px-3 text-right">0</td><td class="py-2 px-3 text-right whitespace-nowrap"><span class="inline-block whitespace-nowrap px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container text-label-sm">Em dia</span></td></tr>
+              <tr><td class="py-2 px-3 font-medium text-light-on-surface">8º Lucas Aurelino de Miranda</td><td class="py-2 px-3 text-right">3</td><td class="py-2 px-3 text-right">0</td><td class="py-2 px-3 text-right">0</td><td class="py-2 px-3 text-right">0%</td><td class="py-2 px-3 text-right">—</td><td class="py-2 px-3 text-right">0</td><td class="py-2 px-3 text-right whitespace-nowrap"><span class="inline-block whitespace-nowrap px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container text-label-sm">Em dia</span></td></tr>
+              <tr><td class="py-2 px-3 font-medium text-light-on-surface">9º Lucas Junior Alves Matos</td><td class="py-2 px-3 text-right">2</td><td class="py-2 px-3 text-right">0</td><td class="py-2 px-3 text-right">0</td><td class="py-2 px-3 text-right">0%</td><td class="py-2 px-3 text-right">—</td><td class="py-2 px-3 text-right">0</td><td class="py-2 px-3 text-right whitespace-nowrap"><span class="inline-block whitespace-nowrap px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container text-label-sm">Em dia</span></td></tr>
+              <tr><td class="py-2 px-3 font-medium text-light-on-surface">10º Mikaelly Castro</td><td class="py-2 px-3 text-right">0</td><td class="py-2 px-3 text-right">0</td><td class="py-2 px-3 text-right">0</td><td class="py-2 px-3 text-right">0%</td><td class="py-2 px-3 text-right">—</td><td class="py-2 px-3 text-right">0</td><td class="py-2 px-3 text-right whitespace-nowrap"><span class="inline-block whitespace-nowrap px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container text-label-sm">Em dia</span></td></tr>
+              <tr><td class="py-2 px-3 font-medium text-light-on-surface">11º Otávio Luis Ferreira Gonçalves</td><td class="py-2 px-3 text-right">12</td><td class="py-2 px-3 text-right">11</td><td class="py-2 px-3 text-right">0</td><td class="py-2 px-3 text-right">0%</td><td class="py-2 px-3 text-right">3d</td><td class="py-2 px-3 text-right">0</td><td class="py-2 px-3 text-right whitespace-nowrap"><span class="inline-block whitespace-nowrap px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container text-label-sm">Em dia</span></td></tr>
+              <tr><td class="py-2 px-3 font-medium text-light-on-surface">12º RODNEY CÉSAR DA COSTA LISBOA</td><td class="py-2 px-3 text-right">5</td><td class="py-2 px-3 text-right">5</td><td class="py-2 px-3 text-right">0</td><td class="py-2 px-3 text-right">0%</td><td class="py-2 px-3 text-right">15 min</td><td class="py-2 px-3 text-right">0</td><td class="py-2 px-3 text-right whitespace-nowrap"><span class="inline-block whitespace-nowrap px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container text-label-sm">Em dia</span></td></tr>
+              <tr><td class="py-2 px-3 font-medium text-light-on-surface">13º Júlia Raizama</td><td class="py-2 px-3 text-right">35</td><td class="py-2 px-3 text-right">33</td><td class="py-2 px-3 text-right">0</td><td class="py-2 px-3 text-right">0%</td><td class="py-2 px-3 text-right">7d 18h</td><td class="py-2 px-3 text-right">1 leads</td><td class="py-2 px-3 text-right whitespace-nowrap"><span class="inline-block whitespace-nowrap px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container text-label-sm">1 em Risco</span></td></tr>
+              <tr><td class="py-2 px-3 font-medium text-light-on-surface">14º Thalita Stephanie Januario da Cunha</td><td class="py-2 px-3 text-right">22</td><td class="py-2 px-3 text-right">21</td><td class="py-2 px-3 text-right">0</td><td class="py-2 px-3 text-right">0%</td><td class="py-2 px-3 text-right">4d 4h</td><td class="py-2 px-3 text-right">5 leads</td><td class="py-2 px-3 text-right whitespace-nowrap"><span class="inline-block whitespace-nowrap px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container text-label-sm">5 em Risco</span></td></tr>
+              <tr><td class="py-2 px-3 font-medium text-light-on-surface">15º Samuel Henrique Moreira</td><td class="py-2 px-3 text-right">91</td><td class="py-2 px-3 text-right">20</td><td class="py-2 px-3 text-right">0</td><td class="py-2 px-3 text-right">0%</td><td class="py-2 px-3 text-right">9d 23h</td><td class="py-2 px-3 text-right">7 leads</td><td class="py-2 px-3 text-right whitespace-nowrap"><span class="inline-block whitespace-nowrap px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container text-label-sm">7 em Risco</span></td></tr>
+              <tr><td class="py-2 px-3 font-medium text-light-on-surface">16º JECIELI ELIAS DE ARAUJO OLIVEIRA</td><td class="py-2 px-3 text-right">63</td><td class="py-2 px-3 text-right">56</td><td class="py-2 px-3 text-right">0</td><td class="py-2 px-3 text-right">0%</td><td class="py-2 px-3 text-right">14d 6h</td><td class="py-2 px-3 text-right">10 leads</td><td class="py-2 px-3 text-right whitespace-nowrap"><span class="inline-block whitespace-nowrap px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container text-label-sm">10 em Risco</span></td></tr>
+              <tr><td class="py-2 px-3 font-medium text-light-on-surface">17º Vitor de Jesus gomes oliveira</td><td class="py-2 px-3 text-right">100</td><td class="py-2 px-3 text-right">76</td><td class="py-2 px-3 text-right">0</td><td class="py-2 px-3 text-right">0%</td><td class="py-2 px-3 text-right">14d 2h</td><td class="py-2 px-3 text-right">13 leads</td><td class="py-2 px-3 text-right whitespace-nowrap"><span class="inline-block whitespace-nowrap px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container text-label-sm">13 em Risco</span></td></tr>
+              <tr><td class="py-2 px-3 font-medium text-light-on-surface">18º Wendel rodrigues</td><td class="py-2 px-3 text-right">87</td><td class="py-2 px-3 text-right">44</td><td class="py-2 px-3 text-right">0</td><td class="py-2 px-3 text-right">0%</td><td class="py-2 px-3 text-right">13d 13h</td><td class="py-2 px-3 text-right">16 leads</td><td class="py-2 px-3 text-right whitespace-nowrap"><span class="inline-block whitespace-nowrap px-2.5 py-0.5 rounded-full bg-light-error-container text-light-on-error-container text-label-sm">16 em Risco</span></td></tr>
+              <tr><td class="py-2 px-3 font-medium text-light-on-surface">19º Kássia Evelyn Veloso Barroso Fernandes</td><td class="py-2 px-3 text-right">29</td><td class="py-2 px-3 text-right">29</td><td class="py-2 px-3 text-right">0</td><td class="py-2 px-3 text-right">0%</td><td class="py-2 px-3 text-right">16h 12m</td><td class="py-2 px-3 text-right">23 leads</td><td class="py-2 px-3 text-right whitespace-nowrap"><span class="inline-block whitespace-nowrap px-2.5 py-0.5 rounded-full bg-light-error-container text-light-on-error-container text-label-sm">23 em Risco</span></td></tr>
+              <tr><td class="py-2 px-3"><div class="flex flex-col"><span class="font-medium text-light-on-surface">20º Laura muniz de Sousa</span><span class="text-light-on-surface-variant">laura.muniz.rivavendas@gmail.com</span></div></td><td class="py-2 px-3 text-right">109</td><td class="py-2 px-3 text-right">90</td><td class="py-2 px-3 text-right">0</td><td class="py-2 px-3 text-right">0%</td><td class="py-2 px-3 text-right">7d 2h</td><td class="py-2 px-3 text-right">39 leads</td><td class="py-2 px-3 text-right whitespace-nowrap"><span class="inline-block whitespace-nowrap px-2.5 py-0.5 rounded-full bg-light-error-container text-light-on-error-container text-label-sm">38 em Risco</span></td></tr>
+              <tr><td class="py-2 px-3 font-medium text-light-on-surface">21º Ludmilla Simmer Costa</td><td class="py-2 px-3 text-right">103</td><td class="py-2 px-3 text-right">49</td><td class="py-2 px-3 text-right">0</td><td class="py-2 px-3 text-right">0%</td><td class="py-2 px-3 text-right">2d 20h</td><td class="py-2 px-3 text-right">45 leads</td><td class="py-2 px-3 text-right whitespace-nowrap"><span class="inline-block whitespace-nowrap px-2.5 py-0.5 rounded-full bg-light-error-container text-light-on-error-container text-label-sm">45 em Risco</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Ranking dos Leads Mais Velhos Parados na Etapa Atual -->
+      <section class="p-5 rounded-lg bg-light-surface-container-lowest/75 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-sm flex flex-col gap-4">
+        <div class="flex flex-col gap-0.5">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Ranking dos Leads Mais Velhos Parados na Etapa Atual</h2>
+          <p class="font-body text-body-sm text-light-on-surface-variant">Contatos parados há mais tempo sem mudança de estágio ou interação — prioridade para redistribuição ou reativação</p>
+        </div>
+
+        <div class="overflow-x-auto rounded-md border border-light-outline-variant/50 bg-light-surface-container-lowest/60">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-light-outline-variant/50 bg-light-surface-container-low/80 text-light-on-surface-variant font-body text-label-md">
+                <th class="py-2.5 px-3 font-semibold">Lead</th>
+                <th class="py-2.5 px-3 font-semibold">Telefone</th>
+                <th class="py-2.5 px-3 font-semibold">Etapa Atual</th>
+                <th class="py-2.5 px-3 font-semibold">Corretor Responsável</th>
+                <th class="py-2.5 px-3 font-semibold text-right">Dias Parado</th>
+                <th class="py-2.5 px-3 font-semibold text-right">Ação</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-light-outline-variant/40 font-body text-body-sm tabular-nums">
+              <tr><td class="py-2 px-3 font-medium text-light-on-surface">Laura</td><td class="py-2 px-3">(31) 9 8696-6154</td><td class="py-2 px-3">Retorno</td><td class="py-2 px-3">Samuel Henrique Moreira</td><td class="py-2 px-3 text-right font-semibold text-light-error">28 dias</td><td class="py-2 px-3 text-right"><button type="button" class="min-w-[92px] px-2.5 py-1 rounded-sm bg-light-primary text-light-on-primary text-label-sm hover:opacity-90">Abrir Lead</button></td></tr>
+              <tr><td class="py-2 px-3 font-medium text-light-on-surface">Junior Giovanni</td><td class="py-2 px-3">(31) 9 9999-9411</td><td class="py-2 px-3">Visita Realizada</td><td class="py-2 px-3">Samuel Henrique Moreira</td><td class="py-2 px-3 text-right font-semibold text-light-error">28 dias</td><td class="py-2 px-3 text-right"><button type="button" class="min-w-[92px] px-2.5 py-1 rounded-sm bg-light-primary text-light-on-primary text-label-sm hover:opacity-90">Abrir Lead</button></td></tr>
+              <tr><td class="py-2 px-3 font-medium text-light-on-surface">Felipe Almeida</td><td class="py-2 px-3">(31) 9 9807-0862</td><td class="py-2 px-3">Tentativa de Contato</td><td class="py-2 px-3">Laura muniz de Sousa</td><td class="py-2 px-3 text-right font-semibold text-light-error">24 dias</td><td class="py-2 px-3 text-right"><button type="button" class="min-w-[92px] px-2.5 py-1 rounded-sm bg-light-primary text-light-on-primary text-label-sm hover:opacity-90">Abrir Lead</button></td></tr>
+              <tr><td class="py-2 px-3 font-medium text-light-on-surface">Gabriel</td><td class="py-2 px-3">(31) 9 8573-2356</td><td class="py-2 px-3">Tentativa de Contato</td><td class="py-2 px-3">Laura muniz de Sousa</td><td class="py-2 px-3 text-right font-semibold text-light-error">24 dias</td><td class="py-2 px-3 text-right"><button type="button" class="min-w-[92px] px-2.5 py-1 rounded-sm bg-light-primary text-light-on-primary text-label-sm hover:opacity-90">Abrir Lead</button></td></tr>
+              <tr><td class="py-2 px-3 font-medium text-light-on-surface">PAOLA SANTOS</td><td class="py-2 px-3">(31) 9 7538-6732</td><td class="py-2 px-3">Tentativa de Contato</td><td class="py-2 px-3">Laura muniz de Sousa</td><td class="py-2 px-3 text-right font-semibold text-light-error">24 dias</td><td class="py-2 px-3 text-right"><button type="button" class="min-w-[92px] px-2.5 py-1 rounded-sm bg-light-primary text-light-on-primary text-label-sm hover:opacity-90">Abrir Lead</button></td></tr>
+              <tr><td class="py-2 px-3 font-medium text-light-on-surface">gh silva</td><td class="py-2 px-3">(31) 9 9594-2042</td><td class="py-2 px-3">Conversa Iniciada</td><td class="py-2 px-3">Laura muniz de Sousa</td><td class="py-2 px-3 text-right font-semibold text-light-error">24 dias</td><td class="py-2 px-3 text-right"><button type="button" class="min-w-[92px] px-2.5 py-1 rounded-sm bg-light-primary text-light-on-primary text-label-sm hover:opacity-90">Abrir Lead</button></td></tr>
+              <tr><td class="py-2 px-3 font-medium text-light-on-surface">Adriana paiva</td><td class="py-2 px-3">(31) 9 9929-8415</td><td class="py-2 px-3">Tentativa de Contato</td><td class="py-2 px-3">Laura muniz de Sousa</td><td class="py-2 px-3 text-right font-semibold text-light-error">24 dias</td><td class="py-2 px-3 text-right"><button type="button" class="min-w-[92px] px-2.5 py-1 rounded-sm bg-light-primary text-light-on-primary text-label-sm hover:opacity-90">Abrir Lead</button></td></tr>
+              <tr><td class="py-2 px-3 font-medium text-light-on-surface">Lis Silva de Moura</td><td class="py-2 px-3">(94) 9 8160-6960</td><td class="py-2 px-3">Tentativa de Contato</td><td class="py-2 px-3">Laura muniz de Sousa</td><td class="py-2 px-3 text-right font-semibold text-light-error">24 dias</td><td class="py-2 px-3 text-right"><button type="button" class="min-w-[92px] px-2.5 py-1 rounded-sm bg-light-primary text-light-on-primary text-label-sm hover:opacity-90">Abrir Lead</button></td></tr>
+              <tr><td class="py-2 px-3 font-medium text-light-on-surface">Marcilene Santos</td><td class="py-2 px-3">(31) 9 9313-5116</td><td class="py-2 px-3">Lead Recebido</td><td class="py-2 px-3">Vitor de Jesus gomes oliveira</td><td class="py-2 px-3 text-right font-semibold text-light-error">24 dias</td><td class="py-2 px-3 text-right"><button type="button" class="min-w-[92px] px-2.5 py-1 rounded-sm bg-light-primary text-light-on-primary text-label-sm hover:opacity-90">Abrir Lead</button></td></tr>
+              <tr><td class="py-2 px-3 font-medium text-light-on-surface">Maria Eduarda</td><td class="py-2 px-3">(31) 9 9377-9695</td><td class="py-2 px-3">Follow-Up</td><td class="py-2 px-3">Laura muniz de Sousa</td><td class="py-2 px-3 text-right font-semibold text-light-error">24 dias</td><td class="py-2 px-3 text-right"><button type="button" class="min-w-[92px] px-2.5 py-1 rounded-sm bg-light-primary text-light-on-primary text-label-sm hover:opacity-90">Abrir Lead</button></td></tr>
+              <tr><td class="py-2 px-3 font-medium text-light-on-surface">Sonia Timboiba Santana</td><td class="py-2 px-3">(31) 9 7198-2028</td><td class="py-2 px-3">Visita Realizada</td><td class="py-2 px-3">Laura muniz de Sousa</td><td class="py-2 px-3 text-right font-semibold text-light-error">24 dias</td><td class="py-2 px-3 text-right"><button type="button" class="min-w-[92px] px-2.5 py-1 rounded-sm bg-light-primary text-light-on-primary text-label-sm hover:opacity-90">Abrir Lead</button></td></tr>
+              <tr><td class="py-2 px-3 font-medium text-light-on-surface">Ana Flávia Melo Coelho</td><td class="py-2 px-3">(31) 7252-8208</td><td class="py-2 px-3">Lead Recebido</td><td class="py-2 px-3">Vitor de Jesus gomes oliveira</td><td class="py-2 px-3 text-right font-semibold text-light-error">24 dias</td><td class="py-2 px-3 text-right"><button type="button" class="min-w-[92px] px-2.5 py-1 rounded-sm bg-light-primary text-light-on-primary text-label-sm hover:opacity-90">Abrir Lead</button></td></tr>
+              <tr><td class="py-2 px-3 font-medium text-light-on-surface">Vanilda Gonçalves</td><td class="py-2 px-3">(31) 9 9925-0043</td><td class="py-2 px-3">Lead Recebido</td><td class="py-2 px-3">Vitor de Jesus gomes oliveira</td><td class="py-2 px-3 text-right font-semibold text-light-error">24 dias</td><td class="py-2 px-3 text-right"><button type="button" class="min-w-[92px] px-2.5 py-1 rounded-sm bg-light-primary text-light-on-primary text-label-sm hover:opacity-90">Abrir Lead</button></td></tr>
+              <tr><td class="py-2 px-3 font-medium text-light-on-surface">Konne</td><td class="py-2 px-3">(31) 9 7314-2349</td><td class="py-2 px-3">Retorno</td><td class="py-2 px-3">Samuel Henrique Moreira</td><td class="py-2 px-3 text-right font-semibold text-light-error">24 dias</td><td class="py-2 px-3 text-right"><button type="button" class="min-w-[92px] px-2.5 py-1 rounded-sm bg-light-primary text-light-on-primary text-label-sm hover:opacity-90">Abrir Lead</button></td></tr>
+              <tr><td class="py-2 px-3 font-medium text-light-on-surface">Charlene</td><td class="py-2 px-3">(31) 9 9911-3862</td><td class="py-2 px-3">Agendar</td><td class="py-2 px-3">Laura muniz de Sousa</td><td class="py-2 px-3 text-right font-semibold text-light-error">24 dias</td><td class="py-2 px-3 text-right"><button type="button" class="min-w-[92px] px-2.5 py-1 rounded-sm bg-light-primary text-light-on-primary text-label-sm hover:opacity-90">Abrir Lead</button></td></tr>
+              <tr><td class="py-2 px-3 font-medium text-light-on-surface">Lucas Cordeiro</td><td class="py-2 px-3">(31) 9 9666-1970</td><td class="py-2 px-3">Lead Recebido</td><td class="py-2 px-3">Vitor de Jesus gomes oliveira</td><td class="py-2 px-3 text-right font-semibold text-light-error">24 dias</td><td class="py-2 px-3 text-right"><button type="button" class="min-w-[92px] px-2.5 py-1 rounded-sm bg-light-primary text-light-on-primary text-label-sm hover:opacity-90">Abrir Lead</button></td></tr>
+              <tr><td class="py-2 px-3 font-medium text-light-on-surface">KA Achadinhos</td><td class="py-2 px-3">(31) 9 8940-0410</td><td class="py-2 px-3">Lead Recebido</td><td class="py-2 px-3">Vitor de Jesus gomes oliveira</td><td class="py-2 px-3 text-right font-semibold text-light-error">24 dias</td><td class="py-2 px-3 text-right"><button type="button" class="min-w-[92px] px-2.5 py-1 rounded-sm bg-light-primary text-light-on-primary text-label-sm hover:opacity-90">Abrir Lead</button></td></tr>
+              <tr><td class="py-2 px-3 font-medium text-light-on-surface">Amanda Rios</td><td class="py-2 px-3">(31) 9 9912-5769</td><td class="py-2 px-3">Visita Realizada</td><td class="py-2 px-3">Laura muniz de Sousa</td><td class="py-2 px-3 text-right font-semibold text-light-error">24 dias</td><td class="py-2 px-3 text-right"><button type="button" class="min-w-[92px] px-2.5 py-1 rounded-sm bg-light-primary text-light-on-primary text-label-sm hover:opacity-90">Abrir Lead</button></td></tr>
+              <tr><td class="py-2 px-3 font-medium text-light-on-surface">Reginaldo Minard</td><td class="py-2 px-3">(31) 9 8859-6356</td><td class="py-2 px-3">Follow-Up</td><td class="py-2 px-3">Laura muniz de Sousa</td><td class="py-2 px-3 text-right font-semibold text-light-error">24 dias</td><td class="py-2 px-3 text-right"><button type="button" class="min-w-[92px] px-2.5 py-1 rounded-sm bg-light-primary text-light-on-primary text-label-sm hover:opacity-90">Abrir Lead</button></td></tr>
+              <tr><td class="py-2 px-3 font-medium text-light-on-surface">Sampaio</td><td class="py-2 px-3">(31) 9 9060-0107</td><td class="py-2 px-3">Tentativa de Contato</td><td class="py-2 px-3">JECIELI ELIAS DE ARAUJO OLIVEIRA</td><td class="py-2 px-3 text-right font-semibold text-light-error">23 dias</td><td class="py-2 px-3 text-right"><button type="button" class="min-w-[92px] px-2.5 py-1 rounded-sm bg-light-primary text-light-on-primary text-label-sm hover:opacity-90">Abrir Lead</button></td></tr>
+              <tr><td class="py-2 px-3 font-medium text-light-on-surface">Dina Francisca</td><td class="py-2 px-3">(31) 9 7174-6137</td><td class="py-2 px-3">Conversa Iniciada</td><td class="py-2 px-3">Vitor de Jesus gomes oliveira</td><td class="py-2 px-3 text-right font-semibold text-light-error">23 dias</td><td class="py-2 px-3 text-right"><button type="button" class="min-w-[92px] px-2.5 py-1 rounded-sm bg-light-primary text-light-on-primary text-label-sm hover:opacity-90">Abrir Lead</button></td></tr>
+              <tr><td class="py-2 px-3 font-medium text-light-on-surface">Tatiana Silva</td><td class="py-2 px-3">(31) 9 9498-2967</td><td class="py-2 px-3">Conversa Iniciada</td><td class="py-2 px-3">Vitor de Jesus gomes oliveira</td><td class="py-2 px-3 text-right font-semibold text-light-error">23 dias</td><td class="py-2 px-3 text-right"><button type="button" class="min-w-[92px] px-2.5 py-1 rounded-sm bg-light-primary text-light-on-primary text-label-sm hover:opacity-90">Abrir Lead</button></td></tr>
+              <tr><td class="py-2 px-3 font-medium text-light-on-surface">Anna Donizetti</td><td class="py-2 px-3">(31) 9 8707-2781</td><td class="py-2 px-3">Conversa Iniciada</td><td class="py-2 px-3">Kássia Evelyn Veloso Barroso Fernandes</td><td class="py-2 px-3 text-right font-semibold text-light-error">22 dias</td><td class="py-2 px-3 text-right"><button type="button" class="min-w-[92px] px-2.5 py-1 rounded-sm bg-light-primary text-light-on-primary text-label-sm hover:opacity-90">Abrir Lead</button></td></tr>
+              <tr><td class="py-2 px-3 font-medium text-light-on-surface">Keneanne</td><td class="py-2 px-3">(31) 9 7165-4194</td><td class="py-2 px-3">Conversa Iniciada</td><td class="py-2 px-3">Kássia Evelyn Veloso Barroso Fernandes</td><td class="py-2 px-3 text-right font-semibold text-light-error">22 dias</td><td class="py-2 px-3 text-right"><button type="button" class="min-w-[92px] px-2.5 py-1 rounded-sm bg-light-primary text-light-on-primary text-label-sm hover:opacity-90">Abrir Lead</button></td></tr>
+              <tr><td class="py-2 px-3 font-medium text-light-on-surface">Bruna Carneiro de Faria</td><td class="py-2 px-3">(31) 9 9079-8869</td><td class="py-2 px-3">Tentativa de Contato</td><td class="py-2 px-3">Laura muniz de Sousa</td><td class="py-2 px-3 text-right font-semibold text-light-error">22 dias</td><td class="py-2 px-3 text-right"><button type="button" class="min-w-[92px] px-2.5 py-1 rounded-sm bg-light-primary text-light-on-primary text-label-sm hover:opacity-90">Abrir Lead</button></td></tr>
+              <tr><td class="py-2 px-3 font-medium text-light-on-surface">Daniel C</td><td class="py-2 px-3">(31) 9 9998-5366</td><td class="py-2 px-3">Visita Realizada</td><td class="py-2 px-3">Laura muniz de Sousa</td><td class="py-2 px-3 text-right font-semibold text-light-error">22 dias</td><td class="py-2 px-3 text-right"><button type="button" class="min-w-[92px] px-2.5 py-1 rounded-sm bg-light-primary text-light-on-primary text-label-sm hover:opacity-90">Abrir Lead</button></td></tr>
+              <tr><td class="py-2 px-3 font-medium text-light-on-surface">Larissa Alves</td><td class="py-2 px-3">(31) 9 9359-6361</td><td class="py-2 px-3">Tentativa de Contato</td><td class="py-2 px-3">Laura muniz de Sousa</td><td class="py-2 px-3 text-right font-semibold text-light-error">21 dias</td><td class="py-2 px-3 text-right"><button type="button" class="min-w-[92px] px-2.5 py-1 rounded-sm bg-light-primary text-light-on-primary text-label-sm hover:opacity-90">Abrir Lead</button></td></tr>
+              <tr><td class="py-2 px-3 font-medium text-light-on-surface">Delmina Paulina</td><td class="py-2 px-3">(31) 9 9820-4797</td><td class="py-2 px-3">Tentativa de Contato</td><td class="py-2 px-3">Thalita Stephanie Januario da Cunha</td><td class="py-2 px-3 text-right font-semibold text-light-error">21 dias</td><td class="py-2 px-3 text-right"><button type="button" class="min-w-[92px] px-2.5 py-1 rounded-sm bg-light-primary text-light-on-primary text-label-sm hover:opacity-90">Abrir Lead</button></td></tr>
+              <tr><td class="py-2 px-3 font-medium text-light-on-surface">Kariane Soares</td><td class="py-2 px-3">(31) 9 9251-4249</td><td class="py-2 px-3">Agendar</td><td class="py-2 px-3">Ludmilla Simmer Costa</td><td class="py-2 px-3 text-right font-semibold text-light-error">21 dias</td><td class="py-2 px-3 text-right"><button type="button" class="min-w-[92px] px-2.5 py-1 rounded-sm bg-light-primary text-light-on-primary text-label-sm hover:opacity-90">Abrir Lead</button></td></tr>
+              <tr><td class="py-2 px-3 font-medium text-light-on-surface">Karina</td><td class="py-2 px-3">(31) 9 8551-7743</td><td class="py-2 px-3">Follow-Up</td><td class="py-2 px-3">Ludmilla Simmer Costa</td><td class="py-2 px-3 text-right font-semibold text-light-error">21 dias</td><td class="py-2 px-3 text-right"><button type="button" class="min-w-[92px] px-2.5 py-1 rounded-sm bg-light-primary text-light-on-primary text-label-sm hover:opacity-90">Abrir Lead</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+
+</body></html>

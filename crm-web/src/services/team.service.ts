@@ -1,0 +1,59 @@
+import type { InviteCode, UserAccount } from '../types/settings'
+import type { BrokerStats, NewMemberInput } from '../types/team'
+import { toSaoPauloIsoString } from '../utils/format'
+import { generateInviteCode, INVITE_CODE_MAX_USES } from '../utils/invite-codes'
+import { apiDelete, apiGet, apiPatch, apiPost } from './api'
+import { fetchAccounts, fetchInviteCodes } from './settings.service'
+
+export interface TeamData {
+  accounts: UserAccount[]
+  inviteCodes: InviteCode[]
+  statsByBroker: Map<string, BrokerStats>
+}
+
+export async function fetchTeamData(): Promise<TeamData> {
+  const [accounts, inviteCodes, stats] = await Promise.all([
+    fetchAccounts(),
+    fetchInviteCodes(),
+    apiGet<BrokerStats[]>('/brokerStats'),
+  ])
+  return { accounts, inviteCodes, statsByBroker: new Map(stats.map((item) => [item.id, item])) }
+}
+
+export async function deleteAccount(id: string): Promise<void> {
+  await apiDelete(`/accounts/${id}`)
+}
+
+/** Na API mock a senha inicial fica em texto simples; o backend real fará o hash (bcrypt). */
+export function createMember(input: NewMemberInput): Promise<UserAccount> {
+  const account: Omit<UserAccount, 'id'> & { password: string } = {
+    name: input.name.trim(),
+    email: input.email.trim().toLowerCase(),
+    password: input.password,
+    role: input.role,
+    status: 'ativo',
+    phone: input.phone.trim() || null,
+    creci: input.creci.trim() || null,
+    createdAt: toSaoPauloIsoString(new Date()),
+    brokerId: null,
+    userId: null,
+    passwordResetRequestedAt: null,
+  }
+  return apiPost<UserAccount>('/accounts', account)
+}
+
+export function createInviteCode(existing: InviteCode[]): Promise<InviteCode> {
+  const code: Omit<InviteCode, 'id'> = {
+    code: generateInviteCode(existing.map((item) => item.code)),
+    uses: 0,
+    maxUses: INVITE_CODE_MAX_USES,
+    isDefault: false,
+    createdAt: toSaoPauloIsoString(new Date()),
+    revokedAt: null,
+  }
+  return apiPost<InviteCode>('/inviteCodes', code)
+}
+
+export function revokeInviteCode(id: string): Promise<InviteCode> {
+  return apiPatch<InviteCode>(`/inviteCodes/${id}`, { revokedAt: toSaoPauloIsoString(new Date()) })
+}

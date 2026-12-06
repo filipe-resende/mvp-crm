@@ -1,0 +1,285 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — JPAIVA IMOB</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#D97706',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#004335',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0D5C4B',
+        'light-on-primary-container': '#8DD2BC',
+        'light-secondary': '#904D00',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FE932C',
+        'light-on-secondary-container': '#663500',
+        'light-tertiary': '#602A1F',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#7C4034',
+        'light-on-tertiary-container': '#FFB1A1',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F4F7F6',
+        'light-on-background': '#181C1C',
+        'light-surface': '#F7FAF9',
+        'light-surface-dim': '#D7DBDA',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F4F3',
+        'light-surface-container': '#EBEEED',
+        'light-surface-container-high': '#E6E9E8',
+        'light-surface-container-highest': '#E0E3E2',
+        'light-on-surface': '#181C1C',
+        'light-surface-variant': '#DBE5DF',
+        'light-on-surface-variant': '#3F4945',
+        'light-outline': '#6F7975',
+        'light-outline-variant': '#BFC9C4',
+        'light-inverse-surface': '#2D3131',
+        'light-inverse-on-surface': '#EEF1F0',
+        'light-inverse-primary': '#8FD4BE',
+        'dark-primary': '#8FD4BE',
+        'dark-on-primary': '#00382C',
+        'dark-primary-container': '#0D5C4B',
+        'dark-on-primary-container': '#8DD2BC',
+        'dark-secondary': '#FFB77D',
+        'dark-on-secondary': '#4D2600',
+        'dark-secondary-container': '#D97707',
+        'dark-on-secondary-container': '#3C1C00',
+        'dark-tertiary': '#FFB4A5',
+        'dark-on-tertiary': '#542117',
+        'dark-tertiary-container': '#7C4034',
+        'dark-on-tertiary-container': '#FFB1A1',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101414',
+        'dark-on-background': '#E0E3E2',
+        'dark-surface': '#101414',
+        'dark-surface-dim': '#101414',
+        'dark-surface-bright': '#363A3A',
+        'dark-surface-container-lowest': '#0B0F0F',
+        'dark-surface-container-low': '#181C1C',
+        'dark-surface-container': '#1C2020',
+        'dark-surface-container-high': '#272B2A',
+        'dark-surface-container-highest': '#313635',
+        'dark-on-surface': '#E0E3E2',
+        'dark-surface-variant': '#3F4945',
+        'dark-on-surface-variant': '#BFC9C4',
+        'dark-outline': '#89938E',
+        'dark-outline-variant': '#3F4945',
+        'dark-inverse-surface': '#E0E3E2',
+        'dark-inverse-on-surface': '#2D3131',
+        'dark-inverse-primary': '#216A58',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '20px',
+        'gutter-xl': '28px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;family=Space+Mono&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased selection:bg-light-primary/15 selection:text-light-primary">
+
+  <!-- Root Layout Container -->
+  <div class="relative min-h-[1024px] flex flex-col items-center justify-center px-4 py-10 overflow-x-hidden bg-light-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Ambient Glassmorphism Backdrop Layers -->
+    <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden z-0">
+      <div class="absolute -top-32 -left-24 w-[520px] h-[520px] rounded-full bg-light-primary-container/15 blur-3xl"></div>
+      <div class="absolute top-1/4 right-0 w-[460px] h-[460px] rounded-full bg-accent/10 blur-3xl"></div>
+      <div class="absolute -bottom-32 -left-16 w-[520px] h-[520px] rounded-full bg-light-surface-variant/70 blur-3xl"></div>
+    </div>
+
+    <!-- Centered Auth Container -->
+    <main class="relative z-10 w-full max-w-[500px] flex flex-col items-center gap-5">
+
+      <!-- Brand Card -->
+      <div class="px-6 py-3.5 rounded-lg bg-light-surface-container-lowest/90 backdrop-blur-xl border border-light-surface-container-lowest shadow-sm ring-1 ring-light-outline-variant/40 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M4 19L10.5 5L14 12.5L16.5 8L20 19H4Z" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M10.5 19V13" stroke-linecap="round"></path>
+          </svg>
+        </div>
+        <div class="flex flex-col">
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-primary tracking-wider leading-none">JPAIVA CRM</span>
+          <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant tracking-widest uppercase mt-1">Inteligência Comercial Imobiliária</span>
+        </div>
+      </div>
+
+      <!-- AI Pill & Intro Heading -->
+      <div class="flex flex-col items-center text-center gap-2.5">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-surface-variant/80 border border-light-outline-variant/50 text-light-primary font-body text-label-sm font-medium">
+          <span class="material-symbols-outlined text-body-sm" aria-hidden="true">auto_awesome</span>
+          <span>Powered by AI</span>
+        </span>
+        <h1 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface text-balance">A Plataforma de Inteligência Comercial para Imobiliárias</h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant max-w-sm text-pretty">Acesse seu pipeline de atendimento, carteira de clientes e espelho de lançamentos.</p>
+      </div>
+
+      <!-- Login Card -->
+      <section aria-label="Acesso ao CRM" class="w-full p-6 rounded-xl bg-light-surface-container-lowest/90 backdrop-blur-xl border border-light-surface-container-lowest shadow-md ring-1 ring-light-outline-variant/40 flex flex-col gap-5">
+
+        <!-- Segmented Tab Switcher -->
+        <div role="tablist" aria-label="Modo de acesso" class="grid grid-cols-2 gap-1 p-1 rounded-lg bg-light-surface-container border border-light-outline-variant/40">
+          <button type="button" role="tab" aria-selected="true" class="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-md bg-light-surface-container-lowest text-light-on-surface font-body text-label-sm font-semibold shadow-sm transition-colors">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">lock</span>
+            <span>Entrar no CRM</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-md text-light-on-surface-variant hover:text-light-on-surface font-body text-label-sm transition-colors">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">person_add</span>
+            <span>Sou Corretor (Cadastre-se)</span>
+          </button>
+        </div>
+
+        <!-- Login Form -->
+        <form action="#dashboard" method="get" class="flex flex-col gap-4">
+          <!-- E-mail Corporativo -->
+          <div class="flex flex-col gap-1.5">
+            <label for="email" data-design-text-token="label-md" class="font-body text-label-md font-medium text-light-on-surface">E-mail Corporativo</label>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined text-title-md text-light-on-surface-variant absolute left-3 pointer-events-none" aria-hidden="true">mail</span>
+              <input id="email" name="email" type="email" autocomplete="email" required placeholder="corretor@jpaivaimob.com.br" class="w-full pl-10 pr-3.5 py-2.5 rounded-md bg-light-surface-container-low/70 border border-light-outline-variant/60 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant/70 focus:bg-light-surface-container-lowest focus:border-light-primary focus:ring-light-primary">
+            </div>
+          </div>
+
+          <!-- Senha -->
+          <div class="flex flex-col gap-1.5">
+            <label for="password" data-design-text-token="label-md" class="font-body text-label-md font-medium text-light-on-surface">Senha</label>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined text-title-md text-light-on-surface-variant absolute left-3 pointer-events-none" aria-hidden="true">lock</span>
+              <input id="password" name="password" type="password" autocomplete="current-password" required placeholder="••••••••" class="w-full pl-10 pr-10 py-2.5 rounded-md bg-light-surface-container-low/70 border border-light-outline-variant/60 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant/70 focus:bg-light-surface-container-lowest focus:border-light-primary focus:ring-light-primary">
+              <button type="button" id="toggle-password" aria-label="Mostrar senha" class="absolute right-2.5 p-1 rounded-sm text-light-on-surface-variant hover:text-light-on-surface inline-flex items-center justify-center">
+                <span id="toggle-password-icon" class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <button type="submit" class="w-full mt-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md bg-light-primary text-light-on-primary font-body text-label-lg font-semibold shadow-sm hover:opacity-90 transition-opacity">
+            <span data-design-text-token="label-lg">Entrar no Painel</span>
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+          </button>
+        </form>
+
+        <!-- Forgot Password Link -->
+        <div class="flex items-center justify-start pt-0.5">
+          <a href="#recuperar-senha" class="inline-flex items-center gap-1.5 font-body text-body-sm text-light-on-surface-variant hover:text-light-primary transition-colors">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">help</span>
+            <span>Esqueci minha senha</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Public Portal Footer Link -->
+      <a href="#portal-publico" class="inline-flex items-center gap-1.5 font-body text-body-sm text-light-on-surface-variant hover:text-light-primary transition-colors">
+        <span>Ver o portal público da imobiliária</span>
+        <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
+      </a>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('toggle-password');
+      var input = document.getElementById('password');
+      var icon = document.getElementById('toggle-password-icon');
+      if (btn && input && icon) {
+        btn.addEventListener('click', function () {
+          var isPassword = input.type === 'password';
+          input.type = isPassword ? 'text' : 'password';
+          icon.textContent = isPassword ? 'visibility_off' : 'visibility';
+          btn.setAttribute('aria-label', isPassword ? 'Ocultar senha' : 'Mostrar senha');
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,134 @@
+import type { Lead } from '../types/pipeline'
+import type {
+  AccountStatus,
+  InviteCode,
+  ManagerProfile,
+  ManagerProfileInput,
+  MetaAdsSettings,
+  RouletteDay,
+  UserAccount,
+} from '../types/settings'
+import { toSaoPauloIsoString } from '../utils/format'
+import { getTodayDate, isPoolLead, POOL_STAGE_ID } from '../utils/roulette'
+import { apiGet, apiPatch } from './api'
+import { authenticateMockUser } from './auth.service'
+import { fetchRouletteDay } from './roulette.service'
+import { updateSession } from './session.service'
+
+export class InvalidCurrentPasswordError extends Error {
+  constructor() {
+    super('A senha atual informada não confere.')
+    this.name = 'InvalidCurrentPasswordError'
+  }
+}
+
+interface UserRecord {
+  id: string
+  name: string
+  email: string
+  phone?: string | null
+  creci?: string | null
+  whatsappConnected?: boolean
+}
+
+function toManagerProfile(user: UserRecord): ManagerProfile {
+  return {
+    id: String(user.id),
+    name: user.name,
+    email: user.email,
+    phone: user.phone ?? '',
+    creci: user.creci ?? '',
+    whatsappConnected: user.whatsappConnected ?? false,
+  }
+}
+
+export async function fetchManagerProfile(userId: string): Promise<ManagerProfile> {
+  return toManagerProfile(await apiGet<UserRecord>(`/users/${userId}`))
+}
+
+export async function updateManagerProfile(
+  userId: string,
+  input: ManagerProfileInput,
+): Promise<ManagerProfile> {
+  const body: ManagerProfileInput = {
+    name: input.name.trim(),
+    email: input.email.trim().toLowerCase(),
+    phone: input.phone.trim(),
+    creci: input.creci.trim(),
+  }
+  const updated = await apiPatch<UserRecord>(`/users/${userId}`, body)
+  updateSession({ name: updated.name, email: updated.email })
+  return toManagerProfile(updated)
+}
+
+/**
+ * Valida a senha atual e grava a nova.
+ * Na API mock a senha fica em texto simples; o backend real fará o hash (bcrypt).
+ */
+export async function changePassword(
+  userId: string,
+  email: string,
+  currentPassword: string,
+  newPassword: string,
+): Promise<void> {
+  const user = await authenticateMockUser(email, currentPassword)
+  if (!user || String(user.id) !== userId) throw new InvalidCurrentPasswordError()
+  await apiPatch(`/users/${userId}`, { password: newPassword })
+}
+
+export async function fetchAccounts(): Promise<UserAccount[]> {
+  const accounts = await apiGet<UserAccount[]>('/accounts')
+  return [...accounts].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))
+}
+
+export function updateAccountStatus(id: string, status: AccountStatus): Promise<UserAccount> {
+  return apiPatch<UserAccount>(`/accounts/${id}`, { status })
+}
+
+/** Registra a solicitação de redefinição; o envio do link/senha temporária é responsabilidade do backend. */
+export function requestPasswordReset(id: string): Promise<UserAccount> {
+  return apiPatch<UserAccount>(`/accounts/${id}`, {
+    passwordResetRequestedAt: toSaoPauloIsoString(new Date()),
+  })
+}
+
+export async function fetchInviteCodes(): Promise<InviteCode[]> {
+  const codes = await apiGet<InviteCode[]>('/inviteCodes')
+  return [...codes].sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+}
+
+export function fetchMetaAdsSettings(): Promise<MetaAdsSettings> {
+  return apiGet<MetaAdsSettings>('/metaAdsSettings')
+}
+
+export function updateMetaAdsSettings(
+  changes: Partial<Pick<MetaAdsSettings, 'extraTabs' | 'campaignRegions'>>,
+): Promise<MetaAdsSettings> {
+  return apiPatch<MetaAdsSettings>('/metaAdsSettings', changes)
+}
+
+export async function fetchPoolLeads(): Promise<Lead[]> {
+  const leads = await apiGet<Lead[]>(`/leads?stageId=${POOL_STAGE_ID}`)
+  return leads.filter(isPoolLead)
+}
+
+export interface GeneralSettingsData {
+  profile: ManagerProfile
+  accounts: UserAccount[]
+  inviteCodes: InviteCode[]
+  rouletteDay: RouletteDay | null
+  poolLeads: Lead[]
+  metaAds: MetaAdsSettings
+}
+
+export async function fetchGeneralSettings(userId: string): Promise<GeneralSettingsData> {
+  const [profile, accounts, inviteCodes, rouletteDay, poolLeads, metaAds] = await Promise.all([
+    fetchManagerProfile(userId),
+    fetchAccounts(),
+    fetchInviteCodes(),
+    fetchRouletteDay(getTodayDate()),
+    fetchPoolLeads(),
+    fetchMetaAdsSettings(),
+  ])
+  return { profile, accounts, inviteCodes, rouletteDay, poolLeads, metaAds }
+}

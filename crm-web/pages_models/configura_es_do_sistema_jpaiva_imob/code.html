@@ -1,0 +1,1137 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Configurações do Sistema — JPAIVA IMOB</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#D97706',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#004335',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0D5C4B',
+        'light-on-primary-container': '#8DD2BC',
+        'light-secondary': '#904D00',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FE932C',
+        'light-on-secondary-container': '#663500',
+        'light-tertiary': '#602A1F',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#7C4034',
+        'light-on-tertiary-container': '#FFB1A1',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F4F7F6',
+        'light-on-background': '#181C1C',
+        'light-surface': '#F7FAF9',
+        'light-surface-dim': '#D7DBDA',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F4F3',
+        'light-surface-container': '#EBEEED',
+        'light-surface-container-high': '#E6E9E8',
+        'light-surface-container-highest': '#E0E3E2',
+        'light-on-surface': '#181C1C',
+        'light-surface-variant': '#DBE5DF',
+        'light-on-surface-variant': '#3F4945',
+        'light-outline': '#6F7975',
+        'light-outline-variant': '#BFC9C4',
+        'light-inverse-surface': '#2D3131',
+        'light-inverse-on-surface': '#EEF1F0',
+        'light-inverse-primary': '#8FD4BE',
+        'dark-primary': '#8FD4BE',
+        'dark-on-primary': '#00382C',
+        'dark-primary-container': '#0D5C4B',
+        'dark-on-primary-container': '#8DD2BC',
+        'dark-secondary': '#FFB77D',
+        'dark-on-secondary': '#4D2600',
+        'dark-secondary-container': '#D97707',
+        'dark-on-secondary-container': '#3C1C00',
+        'dark-tertiary': '#FFB4A5',
+        'dark-on-tertiary': '#542117',
+        'dark-tertiary-container': '#7C4034',
+        'dark-on-tertiary-container': '#FFB1A1',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101414',
+        'dark-on-background': '#E0E3E2',
+        'dark-surface': '#101414',
+        'dark-surface-dim': '#101414',
+        'dark-surface-bright': '#363A3A',
+        'dark-surface-container-lowest': '#0B0F0F',
+        'dark-surface-container-low': '#181C1C',
+        'dark-surface-container': '#1C2020',
+        'dark-surface-container-high': '#272B2A',
+        'dark-surface-container-highest': '#313635',
+        'dark-on-surface': '#E0E3E2',
+        'dark-surface-variant': '#3F4945',
+        'dark-on-surface-variant': '#BFC9C4',
+        'dark-outline': '#89938E',
+        'dark-outline-variant': '#3F4945',
+        'dark-inverse-surface': '#E0E3E2',
+        'dark-inverse-on-surface': '#2D3131',
+        'dark-inverse-primary': '#216A58',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '20px',
+        'gutter-xl': '28px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;family=Space+Mono&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased selection:bg-light-primary/15 selection:text-light-primary">
+
+  <!-- Root Layout Container -->
+  <div class="relative min-h-[1024px] flex flex-col lg:flex-row overflow-x-hidden bg-light-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Ambient Glassmorphism Backdrop Layers -->
+    <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden z-0">
+      <div class="absolute -top-32 -left-24 w-[520px] h-[520px] rounded-full bg-light-primary-container/15 blur-3xl"></div>
+      <div class="absolute top-1/4 right-0 w-[460px] h-[460px] rounded-full bg-accent/10 blur-3xl"></div>
+      <div class="absolute -bottom-32 left-1/3 w-[540px] h-[540px] rounded-full bg-light-surface-variant/60 blur-3xl"></div>
+    </div>
+
+    <!-- Mobile Top Bar -->
+    <div class="lg:hidden relative z-20 flex items-center justify-between px-4 py-3 bg-light-surface-container-lowest/80 backdrop-blur-xl border-b border-light-outline-variant/40">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center shadow-sm">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-headline text-title-md text-light-on-surface leading-none">JPAIVA IMOB</span>
+          <span class="font-body text-body-sm text-light-on-surface-variant">CRM Imobiliário</span>
+        </div>
+      </div>
+      <button type="button" id="mobile-menu-btn" aria-label="Abrir menu lateral" class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-light-surface-container-lowest/80 border border-light-outline-variant/50 text-light-on-surface">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+      </button>
+    </div>
+
+    <!-- Left Glass Sidebar Navigation -->
+    <aside id="sidebar" class="hidden lg:flex lg:flex-col lg:justify-between w-full lg:w-64 shrink-0 min-h-[1024px] relative z-20 p-5 bg-light-surface-container-lowest/70 backdrop-blur-xl border-r border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/30" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-6">
+        <!-- Manager Profile Header + Quick Icons -->
+        <div class="flex flex-col gap-3 pb-4 border-b border-light-outline-variant/40">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDhBYrGnFA6jzO0fEfKAFtSrVJVDLl-nCfnBUCu2Rv2dOelwG_MZOG_Ym4NjnKVcQjhTItQe_M2sqka3aocYaRVxQxgj2mloEag57kQ2cDRAs35nZqwfJVXYWhm4EZpOLccZBzKnoV9WePniTGSPP1vnercwK7k6_YSkZ6RDsJHd7I7gsC3-BCluYWexxGCiXQWqr0_KbMmxaD8mxSvDOb7PKUsiutiRont_tdryYKl4ujV8OOyDAzz" alt="João Paiva, Diretor Comercial" class="w-9 h-9 rounded-full object-cover shrink-0 border border-light-outline-variant/50">
+              <div class="min-w-0 flex flex-col">
+                <span data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface truncate">João Paiva</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant truncate">Diretor Comercial</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" aria-label="Agenda e calendário" class="w-8 h-8 rounded-full bg-light-surface-container-lowest/80 border border-light-outline-variant/50 text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-variant/60 inline-flex items-center justify-center transition-colors">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">calendar_today</span>
+              </button>
+              <button type="button" aria-label="Notificações" class="relative w-8 h-8 rounded-full bg-light-surface-container-lowest/80 border border-light-outline-variant/50 text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-variant/60 inline-flex items-center justify-center transition-colors">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">notifications</span>
+                <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-accent"></span>
+              </button>
+            </div>
+          </div>
+          <div role="status" class="flex items-start gap-2.5 px-3 py-2.5 rounded-md bg-warning-container/50 border border-warning/40 text-on-warning-container">
+            <span class="material-symbols-outlined text-title-md text-on-warning-container shrink-0 mt-0.5" aria-hidden="true">notifications_active</span>
+            <div class="min-w-0 flex flex-col gap-0.5">
+              <span class="font-body text-label-sm font-semibold uppercase tracking-wide">Aviso Urgente</span>
+              <p class="font-body text-body-sm leading-snug">3 leads quentes aguardam retorno há mais de 2h.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary Navigation -->
+        <div class="flex flex-col gap-3 -mx-5">
+          <button type="button" class="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-none bg-accent text-light-on-surface font-body text-label-lg font-semibold shadow-sm hover:opacity-90 transition-opacity">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">person_add</span>
+            <span>Criar Lead</span>
+          </button>
+
+          <nav aria-label="Menu principal" class="flex flex-col gap-1">
+            <a href="#pipeline" class="w-full flex items-center justify-between px-5 py-2.5 rounded-none text-light-on-surface-variant hover:bg-light-surface-container-lowest/80 hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+              <span class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">view_kanban</span>
+                <span data-design-text-token="label-lg" class="font-body text-label-lg">Pipeline</span>
+              </span>
+              <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="inline-flex items-center justify-center min-w-[24px] h-5 px-1.5 rounded-full bg-light-surface-variant text-light-on-surface-variant tabular-nums">
+                <span data-design-text-token="label-md" class="font-body text-label-md">42</span>
+              </span>
+            </a>
+
+            <a href="#dashboard" class="w-full flex items-center gap-2.5 px-5 py-2.5 rounded-none text-light-on-surface-variant hover:bg-light-surface-container-lowest/80 hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">dashboard</span>
+              <span data-design-text-token="label-lg" class="font-body text-label-lg">Dashboard</span>
+            </a>
+
+            <a href="#relatorios" class="w-full flex items-center gap-2.5 px-5 py-2.5 rounded-none text-light-on-surface-variant hover:bg-light-surface-container-lowest/80 hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">assessment</span>
+              <span data-design-text-token="label-lg" class="font-body text-label-lg">Relatórios</span>
+            </a>
+
+            <a href="#importar" class="w-full flex items-center gap-2.5 px-5 py-2.5 rounded-none text-light-on-surface-variant hover:bg-light-surface-container-lowest/80 hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">upload_file</span>
+              <span data-design-text-token="label-lg" class="font-body text-label-lg">Importar</span>
+            </a>
+
+            <a href="#equipe" class="w-full flex items-center gap-2.5 px-5 py-2.5 rounded-none text-light-on-surface-variant hover:bg-light-surface-container-lowest/80 hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">groups</span>
+              <span data-design-text-token="label-lg" class="font-body text-label-lg">Equipe de Corretores</span>
+            </a>
+
+            <a href="#configuracao" aria-current="page" class="w-full flex items-center gap-2.5 px-5 py-2.5 rounded-none bg-light-primary text-light-on-primary shadow-sm transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">settings</span>
+              <span data-design-text-token="label-lg" class="font-body text-label-lg">Configuração</span>
+            </a>
+          </nav>
+        </div>
+      </div>
+
+      <!-- Brand Footer -->
+      <div class="pt-4 border-t border-light-outline-variant/40 flex flex-col gap-3">
+        <button type="button" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-light-surface-container-low/80 border border-light-outline-variant/50 text-light-on-surface-variant hover:bg-light-error-container hover:text-light-on-error-container hover:border-light-error/30 font-body text-label-md transition-colors">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">logout</span>
+          <span>Sair da conta</span>
+        </button>
+        <div class="flex items-center gap-3 px-2">
+          <div class="w-10 h-10 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center shadow-sm shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface tracking-tight">JPAIVA IMOB</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">CRM Imobiliário</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="relative z-10 flex-1 min-w-0 p-5 lg:p-6 flex flex-col gap-5">
+
+      <!-- Page Header -->
+      <header class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+        <div class="flex flex-col gap-1">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface text-balance">Configurações do Sistema</h1>
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-error-container text-light-on-error-container font-body text-label-sm">
+              <span class="material-symbols-outlined text-body-sm" aria-hidden="true">lock</span>
+              <span>Acesso Restrito</span>
+            </span>
+          </div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant max-w-3xl text-pretty">Gestão centralizada de credenciais, senhas, contas de usuário e políticas de segurança da plataforma JPAIVA CRM.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-light-surface-container-lowest/85 border border-light-outline-variant/60 text-light-on-surface hover:bg-light-surface-container-low font-body text-label-md shadow-sm transition-colors">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">refresh</span>
+            <span>Atualizar Dados</span>
+          </button>
+          <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-light-primary text-light-on-primary hover:opacity-90 font-body text-label-md shadow-sm transition-opacity">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">groups</span>
+            <span>Ir para Gestão de Equipe</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Settings Navigation Tabs -->
+      <nav aria-label="Abas de Configurações" class="inline-flex flex-wrap items-center gap-1 p-1 rounded-md bg-light-surface-container-lowest/80 backdrop-blur-xl border border-light-outline-variant/50 shadow-sm self-start">
+        <button type="button" aria-current="page" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-sm bg-light-primary text-light-on-primary font-body text-label-md shadow-sm">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">tune</span>
+          <span>Geral &amp; Integrações</span>
+        </button>
+        <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-body text-label-md transition-colors">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">share</span>
+          <span>Origens de Leads</span>
+        </button>
+      </nav>
+
+      <!-- Section Heading: Política e Credenciais de Acesso -->
+      <div class="flex items-center gap-2 pt-1">
+        <span class="material-symbols-outlined text-title-lg text-light-primary" aria-hidden="true">shield_person</span>
+        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Política e Credenciais de Acesso</h2>
+      </div>
+
+      <!-- Top 2-Column Grid: Dados do Gerente Geral + Alterar Minha Senha -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
+
+        <!-- Card 1: Dados do Gerente Geral -->
+        <section class="xl:col-span-7 p-5 rounded-lg bg-light-surface-container-lowest/75 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-sm flex flex-col justify-between gap-4">
+          <div class="flex flex-col gap-4">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div class="flex flex-col gap-0.5">
+                <div class="flex items-center gap-2">
+                  <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Dados do Gerente Geral</h3>
+                  <span class="px-2.5 py-0.5 rounded-full bg-light-surface-variant text-light-primary font-body text-label-sm">Gerente Titular</span>
+                </div>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Altere suas informações de perfil exibidas na equipe e nas configurações.</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <label class="flex flex-col gap-1 sm:col-span-2">
+                <span class="font-body text-label-md text-light-on-surface">Nome Completo <span class="text-light-error">*</span></span>
+                <input type="text" value="João Paiva" class="w-full px-3 py-2 rounded-md bg-light-surface-container-lowest border border-light-outline-variant/70 text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              </label>
+
+              <label class="flex flex-col gap-1">
+                <span class="font-body text-label-md text-light-on-surface">E-mail Oficial</span>
+                <input type="email" value="joao.paiva@jpaivaimob.com.br" class="w-full px-3 py-2 rounded-md bg-light-surface-container-lowest border border-light-outline-variant/70 text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              </label>
+
+              <label class="flex flex-col gap-1">
+                <span class="font-body text-label-md text-light-on-surface">Telefone / WhatsApp</span>
+                <input type="tel" value="(31) 99812-4400" class="w-full px-3 py-2 rounded-md bg-light-surface-container-lowest border border-light-outline-variant/70 text-light-on-surface font-body text-body-md tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              </label>
+
+              <label class="flex flex-col gap-1 sm:col-span-2">
+                <span class="font-body text-label-md text-light-on-surface">CRECI (Opcional)</span>
+                <input type="text" value="CRECI-MG 48210" class="w-full px-3 py-2 rounded-md bg-light-surface-container-lowest border border-light-outline-variant/70 text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              </label>
+            </div>
+
+            <!-- Conta WhatsApp do Corretor -->
+            <div class="p-3.5 rounded-md bg-light-surface-container-low/80 border border-light-outline-variant/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex flex-col gap-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-body text-title-md text-light-on-surface">Conta WhatsApp do Corretor</span>
+                  <span class="px-2 py-0.5 rounded-full bg-light-error-container text-light-on-error-container font-body text-label-sm">Não Conectado</span>
+                </div>
+                <p class="font-body text-body-sm text-light-on-surface-variant text-pretty">Conecte sua conta do WhatsApp para disparos automáticos e campanhas com seu número Business.</p>
+              </div>
+              <button type="button" class="shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-md bg-success text-on-success font-body text-label-md shadow-sm hover:opacity-90 transition-opacity">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">chat</span>
+                <span>Conectar WhatsApp</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-light-outline-variant/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex flex-col gap-0.5">
+              <span class="inline-flex items-center gap-1.5 font-body text-label-md text-success">
+                <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+                <span>Atualizações em tempo real</span>
+              </span>
+              <span class="font-body text-body-sm text-light-on-surface-variant">Esta conta possui acesso irrestrito a todos os dados da plataforma JPAIVA CRM.</span>
+            </div>
+            <button type="button" class="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-md bg-light-primary text-light-on-primary font-body text-label-md shadow-sm hover:opacity-90 transition-opacity">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">save</span>
+              <span>Salvar Alterações</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Card 2: Alterar Minha Senha de Acesso -->
+        <section class="xl:col-span-5 p-5 rounded-lg bg-light-surface-container-lowest/75 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-sm flex flex-col justify-between gap-4">
+          <div class="flex flex-col gap-4">
+            <div class="flex flex-col gap-0.5">
+              <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Alterar Minha Senha de Acesso</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Atualize sua senha de gerente diretamente no banco de dados. A alteração tem efeito imediato.</p>
+            </div>
+
+            <div class="flex flex-col gap-3.5">
+              <label class="flex flex-col gap-1">
+                <span class="font-body text-label-md text-light-on-surface">Senha Atual <span class="text-light-error">*</span></span>
+                <input type="password" placeholder="••••••••" class="w-full px-3 py-2 rounded-md bg-light-surface-container-lowest border border-light-outline-variant/70 text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              </label>
+
+              <label class="flex flex-col gap-1">
+                <span class="font-body text-label-md text-light-on-surface">Nova Senha (mín. 8 caracteres) <span class="text-light-error">*</span></span>
+                <input type="password" placeholder="Mínimo de 8 caracteres" class="w-full px-3 py-2 rounded-md bg-light-surface-container-lowest border border-light-outline-variant/70 text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              </label>
+
+              <label class="flex flex-col gap-1">
+                <span class="font-body text-label-md text-light-on-surface">Confirmar Nova Senha <span class="text-light-error">*</span></span>
+                <input type="password" placeholder="Repita a nova senha" class="w-full px-3 py-2 rounded-md bg-light-surface-container-lowest border border-light-outline-variant/70 text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              </label>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-light-outline-variant/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <span class="font-body text-body-sm text-light-on-surface-variant">Mantenha sua nova senha em local seguro.</span>
+            <button type="button" class="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-md bg-accent text-light-on-surface font-body text-label-md font-semibold shadow-sm hover:opacity-90 transition-opacity">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">key</span>
+              <span>Confirmar Alteração de Senha</span>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Contas de Usuário do Sistema -->
+      <section class="p-5 rounded-lg bg-light-surface-container-lowest/75 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-sm flex flex-col gap-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Contas de Usuário do Sistema</h2>
+            <span class="px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-body text-label-sm">3 Pendente(s)</span>
+          </div>
+          <span class="font-body text-label-md text-light-on-surface-variant tabular-nums">Total de 21 conta(s) registrada(s)</span>
+        </div>
+
+        <div class="overflow-x-auto rounded-md border border-light-outline-variant/50 bg-light-surface-container-lowest/60">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-light-outline-variant/50 bg-light-surface-container-low/80 text-light-on-surface-variant font-body text-label-md">
+                <th class="py-2.5 px-3 font-semibold">Usuário</th>
+                <th class="py-2.5 px-3 font-semibold">Papel</th>
+                <th class="py-2.5 px-3 font-semibold">Status</th>
+                <th class="py-2.5 px-3 font-semibold">Telefone / CRECI</th>
+                <th class="py-2.5 px-3 font-semibold">Cadastro</th>
+                <th class="py-2.5 px-3 font-semibold text-right">Ações de Gerente</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-light-outline-variant/40 font-body text-body-sm">
+              <tr class="bg-warning-container/20">
+                <td class="py-2.5 px-3">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-full bg-warning-container text-on-warning-container font-headline text-label-md inline-flex items-center justify-center shrink-0">AV</span>
+                    <span class="font-medium text-light-on-surface">ARTHUR VINICIUS SANTOS AMARAL</span>
+                  </div>
+                </td>
+                <td class="py-2.5 px-3 text-light-on-surface-variant">corretor</td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full bg-warning-container text-on-warning-container text-label-sm">Pendente Aprovação</span></td>
+                <td class="py-2.5 px-3 tabular-nums text-light-on-surface-variant">31999052266</td>
+                <td class="py-2.5 px-3 tabular-nums text-light-on-surface-variant">03/09/2026</td>
+                <td class="py-2.5 px-3 text-right">
+                  <div class="inline-flex flex-wrap justify-end gap-1.5">
+                    <button type="button" class="px-2.5 py-1 rounded-sm bg-success text-on-success text-label-sm hover:opacity-90">Aprovar</button>
+                    <button type="button" class="px-2.5 py-1 rounded-sm bg-light-error-container text-light-on-error-container text-label-sm hover:opacity-90">Reprovar</button>
+                    <button type="button" class="min-w-[124px] px-2.5 py-1 rounded-sm bg-light-surface-container-low border border-light-outline-variant/60 text-light-on-surface text-label-sm hover:bg-light-surface-variant/60">Redefinir Senha</button>
+                  </div>
+                </td>
+              </tr>
+
+              <tr>
+                <td class="py-2.5 px-3">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-full bg-light-surface-variant text-light-primary font-headline text-label-md inline-flex items-center justify-center shrink-0">BG</span>
+                    <span class="font-medium text-light-on-surface">Bernardo Guimarães Pinheiro</span>
+                  </div>
+                </td>
+                <td class="py-2.5 px-3 text-light-on-surface-variant">corretor</td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container text-label-sm">Ativo</span></td>
+                <td class="py-2.5 px-3 tabular-nums text-light-on-surface-variant">31999910500 • CRECI: 54044</td>
+                <td class="py-2.5 px-3 tabular-nums text-light-on-surface-variant">19/11/2026</td>
+                <td class="py-2.5 px-3 text-right"><button type="button" class="min-w-[124px] px-2.5 py-1 rounded-sm bg-light-surface-container-low border border-light-outline-variant/60 text-light-on-surface text-label-sm hover:bg-light-surface-variant/60">Redefinir Senha</button></td>
+              </tr>
+
+              <tr>
+                <td class="py-2.5 px-3">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-full bg-light-surface-variant text-light-primary font-headline text-label-md inline-flex items-center justify-center shrink-0">BC</span>
+                    <span class="font-medium text-light-on-surface">Breno Campos</span>
+                  </div>
+                </td>
+                <td class="py-2.5 px-3 text-light-on-surface-variant">diretor</td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container text-label-sm">Ativo</span></td>
+                <td class="py-2.5 px-3 tabular-nums text-light-on-surface-variant">(31) 988139133 • CRECI: 52721</td>
+                <td class="py-2.5 px-3 tabular-nums text-light-on-surface-variant">03/09/2026</td>
+                <td class="py-2.5 px-3 text-right"><button type="button" class="min-w-[124px] px-2.5 py-1 rounded-sm bg-light-surface-container-low border border-light-outline-variant/60 text-light-on-surface text-label-sm hover:bg-light-surface-variant/60">Redefinir Senha</button></td>
+              </tr>
+
+              <tr>
+                <td class="py-2.5 px-3">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-full bg-light-surface-variant text-light-primary font-headline text-label-md inline-flex items-center justify-center shrink-0">BC</span>
+                    <span class="font-medium text-light-on-surface">Breno Campos</span>
+                  </div>
+                </td>
+                <td class="py-2.5 px-3 text-light-on-surface-variant">superadmin</td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container text-label-sm">Ativo</span></td>
+                <td class="py-2.5 px-3 text-light-on-surface-variant">Sem telefone</td>
+                <td class="py-2.5 px-3 tabular-nums text-light-on-surface-variant">03/12/2026</td>
+                <td class="py-2.5 px-3 text-right"><button type="button" class="min-w-[124px] px-2.5 py-1 rounded-sm bg-light-surface-container-low border border-light-outline-variant/60 text-light-on-surface text-label-sm hover:bg-light-surface-variant/60">Redefinir Senha</button></td>
+              </tr>
+
+              <tr>
+                <td class="py-2.5 px-3">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-full bg-light-surface-variant text-light-primary font-headline text-label-md inline-flex items-center justify-center shrink-0">DD</span>
+                    <span class="font-medium text-light-on-surface">Diretor DREAM TEM</span>
+                  </div>
+                </td>
+                <td class="py-2.5 px-3 text-light-on-surface-variant">diretor</td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container text-label-sm">Ativo</span></td>
+                <td class="py-2.5 px-3 text-light-on-surface-variant">Sem telefone</td>
+                <td class="py-2.5 px-3 tabular-nums text-light-on-surface-variant">03/12/2026</td>
+                <td class="py-2.5 px-3 text-right"><button type="button" class="min-w-[124px] px-2.5 py-1 rounded-sm bg-light-surface-container-low border border-light-outline-variant/60 text-light-on-surface text-label-sm hover:bg-light-surface-variant/60">Redefinir Senha</button></td>
+              </tr>
+
+              <tr>
+                <td class="py-2.5 px-3">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-full bg-light-surface-variant text-light-primary font-headline text-label-md inline-flex items-center justify-center shrink-0">JE</span>
+                    <span class="font-medium text-light-on-surface">JECIELI ELIAS DE ARAUJO OLIVEIRA</span>
+                  </div>
+                </td>
+                <td class="py-2.5 px-3 text-light-on-surface-variant">corretor</td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container text-label-sm">Ativo</span></td>
+                <td class="py-2.5 px-3 tabular-nums text-light-on-surface-variant">31973193859</td>
+                <td class="py-2.5 px-3 tabular-nums text-light-on-surface-variant">03/09/2026</td>
+                <td class="py-2.5 px-3 text-right"><button type="button" class="min-w-[124px] px-2.5 py-1 rounded-sm bg-light-surface-container-low border border-light-outline-variant/60 text-light-on-surface text-label-sm hover:bg-light-surface-variant/60">Redefinir Senha</button></td>
+              </tr>
+
+              <tr>
+                <td class="py-2.5 px-3">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-full bg-light-surface-variant text-light-primary font-headline text-label-md inline-flex items-center justify-center shrink-0">JR</span>
+                    <span class="font-medium text-light-on-surface">Júlia Raizama</span>
+                  </div>
+                </td>
+                <td class="py-2.5 px-3 text-light-on-surface-variant">corretor</td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container text-label-sm">Ativo</span></td>
+                <td class="py-2.5 px-3 tabular-nums text-light-on-surface-variant">31996860323</td>
+                <td class="py-2.5 px-3 tabular-nums text-light-on-surface-variant">03/09/2026</td>
+                <td class="py-2.5 px-3 text-right"><button type="button" class="min-w-[124px] px-2.5 py-1 rounded-sm bg-light-surface-container-low border border-light-outline-variant/60 text-light-on-surface text-label-sm hover:bg-light-surface-variant/60">Redefinir Senha</button></td>
+              </tr>
+
+              <tr>
+                <td class="py-2.5 px-3">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-full bg-light-surface-variant text-light-primary font-headline text-label-md inline-flex items-center justify-center shrink-0">KE</span>
+                    <span class="font-medium text-light-on-surface">Kássia Evelyn Veloso Barroso Fernandes</span>
+                  </div>
+                </td>
+                <td class="py-2.5 px-3 text-light-on-surface-variant">corretor</td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container text-label-sm">Ativo</span></td>
+                <td class="py-2.5 px-3 tabular-nums text-light-on-surface-variant">31997688644</td>
+                <td class="py-2.5 px-3 tabular-nums text-light-on-surface-variant">09/11/2026</td>
+                <td class="py-2.5 px-3 text-right"><button type="button" class="min-w-[124px] px-2.5 py-1 rounded-sm bg-light-surface-container-low border border-light-outline-variant/60 text-light-on-surface text-label-sm hover:bg-light-surface-variant/60">Redefinir Senha</button></td>
+              </tr>
+
+              <tr class="bg-light-primary-container/10">
+                <td class="py-2.5 px-3">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-full bg-light-primary text-light-on-primary font-headline text-label-md inline-flex items-center justify-center shrink-0">LM</span>
+                    <div class="flex flex-col">
+                      <div class="flex items-center gap-1.5">
+                        <span class="font-medium text-light-on-surface">Laura muniz de Sousa</span>
+                        <span class="px-1.5 py-0.5 rounded-sm bg-light-primary text-light-on-primary text-label-sm">Você</span>
+                      </div>
+                      <span class="text-light-on-surface-variant">laura.muniz.rivavendas@gmail.com</span>
+                    </div>
+                  </div>
+                </td>
+                <td class="py-2.5 px-3 text-light-on-surface-variant">gerente</td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container text-label-sm">Ativo</span></td>
+                <td class="py-2.5 px-3 tabular-nums text-light-on-surface-variant">31995369520 • CRECI: 61373</td>
+                <td class="py-2.5 px-3 tabular-nums text-light-on-surface-variant">03/09/2026</td>
+                <td class="py-2.5 px-3 text-right"><button type="button" class="min-w-[124px] px-2.5 py-1 rounded-sm bg-light-surface-container-low border border-light-outline-variant/60 text-light-on-surface text-label-sm hover:bg-light-surface-variant/60">Redefinir Senha</button></td>
+              </tr>
+
+              <tr>
+                <td class="py-2.5 px-3">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-full bg-light-surface-variant text-light-primary font-headline text-label-md inline-flex items-center justify-center shrink-0">LC</span>
+                    <span class="font-medium text-light-on-surface">Leonardo Cesar</span>
+                  </div>
+                </td>
+                <td class="py-2.5 px-3 text-light-on-surface-variant">diretor</td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container text-label-sm">Ativo</span></td>
+                <td class="py-2.5 px-3 text-light-on-surface-variant">Sem telefone</td>
+                <td class="py-2.5 px-3 tabular-nums text-light-on-surface-variant">04/12/2026</td>
+                <td class="py-2.5 px-3 text-right"><button type="button" class="min-w-[124px] px-2.5 py-1 rounded-sm bg-light-surface-container-low border border-light-outline-variant/60 text-light-on-surface text-label-sm hover:bg-light-surface-variant/60">Redefinir Senha</button></td>
+              </tr>
+
+              <tr>
+                <td class="py-2.5 px-3">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-full bg-light-surface-variant text-light-primary font-headline text-label-md inline-flex items-center justify-center shrink-0">LC</span>
+                    <span class="font-medium text-light-on-surface">Leonardo Cesar</span>
+                  </div>
+                </td>
+                <td class="py-2.5 px-3 text-light-on-surface-variant">gerente</td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container text-label-sm">Ativo</span></td>
+                <td class="py-2.5 px-3 text-light-on-surface-variant">Sem telefone</td>
+                <td class="py-2.5 px-3 tabular-nums text-light-on-surface-variant">04/12/2026</td>
+                <td class="py-2.5 px-3 text-right"><button type="button" class="min-w-[124px] px-2.5 py-1 rounded-sm bg-light-surface-container-low border border-light-outline-variant/60 text-light-on-surface text-label-sm hover:bg-light-surface-variant/60">Redefinir Senha</button></td>
+              </tr>
+
+              <tr class="bg-warning-container/20">
+                <td class="py-2.5 px-3">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-full bg-warning-container text-on-warning-container font-headline text-label-md inline-flex items-center justify-center shrink-0">LA</span>
+                    <span class="font-medium text-light-on-surface">Lucas Aurelino de Miranda</span>
+                  </div>
+                </td>
+                <td class="py-2.5 px-3 text-light-on-surface-variant">corretor</td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full bg-warning-container text-on-warning-container text-label-sm">Pendente Aprovação</span></td>
+                <td class="py-2.5 px-3 tabular-nums text-light-on-surface-variant">31980215886</td>
+                <td class="py-2.5 px-3 tabular-nums text-light-on-surface-variant">03/09/2026</td>
+                <td class="py-2.5 px-3 text-right">
+                  <div class="inline-flex flex-wrap justify-end gap-1.5">
+                    <button type="button" class="px-2.5 py-1 rounded-sm bg-success text-on-success text-label-sm hover:opacity-90">Aprovar</button>
+                    <button type="button" class="px-2.5 py-1 rounded-sm bg-light-error-container text-light-on-error-container text-label-sm hover:opacity-90">Reprovar</button>
+                    <button type="button" class="min-w-[124px] px-2.5 py-1 rounded-sm bg-light-surface-container-low border border-light-outline-variant/60 text-light-on-surface text-label-sm hover:bg-light-surface-variant/60">Redefinir Senha</button>
+                  </div>
+                </td>
+              </tr>
+
+              <tr class="bg-warning-container/20">
+                <td class="py-2.5 px-3">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-full bg-warning-container text-on-warning-container font-headline text-label-md inline-flex items-center justify-center shrink-0">LJ</span>
+                    <span class="font-medium text-light-on-surface">Lucas Junior Alves Matos</span>
+                  </div>
+                </td>
+                <td class="py-2.5 px-3 text-light-on-surface-variant">corretor</td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full bg-warning-container text-on-warning-container text-label-sm">Pendente Aprovação</span></td>
+                <td class="py-2.5 px-3 tabular-nums text-light-on-surface-variant">31993275000 • CRECI: lucasjmatos.rivavendas@gmail.com</td>
+                <td class="py-2.5 px-3 tabular-nums text-light-on-surface-variant">03/09/2026</td>
+                <td class="py-2.5 px-3 text-right">
+                  <div class="inline-flex flex-wrap justify-end gap-1.5">
+                    <button type="button" class="px-2.5 py-1 rounded-sm bg-success text-on-success text-label-sm hover:opacity-90">Aprovar</button>
+                    <button type="button" class="px-2.5 py-1 rounded-sm bg-light-error-container text-light-on-error-container text-label-sm hover:opacity-90">Reprovar</button>
+                    <button type="button" class="min-w-[124px] px-2.5 py-1 rounded-sm bg-light-surface-container-low border border-light-outline-variant/60 text-light-on-surface text-label-sm hover:bg-light-surface-variant/60">Redefinir Senha</button>
+                  </div>
+                </td>
+              </tr>
+
+              <tr>
+                <td class="py-2.5 px-3">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-full bg-light-surface-variant text-light-primary font-headline text-label-md inline-flex items-center justify-center shrink-0">LS</span>
+                    <span class="font-medium text-light-on-surface">Ludmilla Simmer Costa</span>
+                  </div>
+                </td>
+                <td class="py-2.5 px-3 text-light-on-surface-variant">corretor</td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container text-label-sm">Ativo</span></td>
+                <td class="py-2.5 px-3 tabular-nums text-light-on-surface-variant">31983381525</td>
+                <td class="py-2.5 px-3 tabular-nums text-light-on-surface-variant">09/11/2026</td>
+                <td class="py-2.5 px-3 text-right"><button type="button" class="min-w-[124px] px-2.5 py-1 rounded-sm bg-light-surface-container-low border border-light-outline-variant/60 text-light-on-surface text-label-sm hover:bg-light-surface-variant/60">Redefinir Senha</button></td>
+              </tr>
+
+              <tr>
+                <td class="py-2.5 px-3">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-full bg-light-surface-variant text-light-primary font-headline text-label-md inline-flex items-center justify-center shrink-0">MC</span>
+                    <span class="font-medium text-light-on-surface">Mikaelly Castro</span>
+                  </div>
+                </td>
+                <td class="py-2.5 px-3 text-light-on-surface-variant">gerente</td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container text-label-sm">Ativo</span></td>
+                <td class="py-2.5 px-3 text-light-on-surface-variant">Sem telefone</td>
+                <td class="py-2.5 px-3 tabular-nums text-light-on-surface-variant">04/12/2026</td>
+                <td class="py-2.5 px-3 text-right"><button type="button" class="min-w-[124px] px-2.5 py-1 rounded-sm bg-light-surface-container-low border border-light-outline-variant/60 text-light-on-surface text-label-sm hover:bg-light-surface-variant/60">Redefinir Senha</button></td>
+              </tr>
+
+              <tr>
+                <td class="py-2.5 px-3">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-full bg-light-surface-variant text-light-primary font-headline text-label-md inline-flex items-center justify-center shrink-0">OL</span>
+                    <span class="font-medium text-light-on-surface">Otávio Luis Ferreira Gonçalves</span>
+                  </div>
+                </td>
+                <td class="py-2.5 px-3 text-light-on-surface-variant">corretor</td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container text-label-sm">Ativo</span></td>
+                <td class="py-2.5 px-3 tabular-nums text-light-on-surface-variant">31982334797</td>
+                <td class="py-2.5 px-3 tabular-nums text-light-on-surface-variant">03/12/2026</td>
+                <td class="py-2.5 px-3 text-right"><button type="button" class="min-w-[124px] px-2.5 py-1 rounded-sm bg-light-surface-container-low border border-light-outline-variant/60 text-light-on-surface text-label-sm hover:bg-light-surface-variant/60">Redefinir Senha</button></td>
+              </tr>
+
+              <tr>
+                <td class="py-2.5 px-3">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-full bg-light-surface-variant text-light-primary font-headline text-label-md inline-flex items-center justify-center shrink-0">RC</span>
+                    <span class="font-medium text-light-on-surface">RODNEY CÉSAR DA COSTA LISBOA</span>
+                  </div>
+                </td>
+                <td class="py-2.5 px-3 text-light-on-surface-variant">corretor</td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container text-label-sm">Ativo</span></td>
+                <td class="py-2.5 px-3 tabular-nums text-light-on-surface-variant">32984345055</td>
+                <td class="py-2.5 px-3 tabular-nums text-light-on-surface-variant">03/12/2026</td>
+                <td class="py-2.5 px-3 text-right"><button type="button" class="min-w-[124px] px-2.5 py-1 rounded-sm bg-light-surface-container-low border border-light-outline-variant/60 text-light-on-surface text-label-sm hover:bg-light-surface-variant/60">Redefinir Senha</button></td>
+              </tr>
+
+              <tr>
+                <td class="py-2.5 px-3">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-full bg-light-surface-variant text-light-primary font-headline text-label-md inline-flex items-center justify-center shrink-0">SH</span>
+                    <span class="font-medium text-light-on-surface">Samuel Henrique Moreira</span>
+                  </div>
+                </td>
+                <td class="py-2.5 px-3 text-light-on-surface-variant">corretor</td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container text-label-sm">Ativo</span></td>
+                <td class="py-2.5 px-3 tabular-nums text-light-on-surface-variant">(31) 98334-6110</td>
+                <td class="py-2.5 px-3 tabular-nums text-light-on-surface-variant">12/09/2026</td>
+                <td class="py-2.5 px-3 text-right"><button type="button" class="min-w-[124px] px-2.5 py-1 rounded-sm bg-light-surface-container-low border border-light-outline-variant/60 text-light-on-surface text-label-sm hover:bg-light-surface-variant/60">Redefinir Senha</button></td>
+              </tr>
+
+              <tr>
+                <td class="py-2.5 px-3">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-full bg-light-surface-variant text-light-primary font-headline text-label-md inline-flex items-center justify-center shrink-0">TS</span>
+                    <span class="font-medium text-light-on-surface">Thalita Stephanie Januario da Cunha</span>
+                  </div>
+                </td>
+                <td class="py-2.5 px-3 text-light-on-surface-variant">corretor</td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container text-label-sm">Ativo</span></td>
+                <td class="py-2.5 px-3 tabular-nums text-light-on-surface-variant">31992884637</td>
+                <td class="py-2.5 px-3 tabular-nums text-light-on-surface-variant">23/09/2026</td>
+                <td class="py-2.5 px-3 text-right"><button type="button" class="min-w-[124px] px-2.5 py-1 rounded-sm bg-light-surface-container-low border border-light-outline-variant/60 text-light-on-surface text-label-sm hover:bg-light-surface-variant/60">Redefinir Senha</button></td>
+              </tr>
+
+              <tr>
+                <td class="py-2.5 px-3">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-full bg-light-surface-variant text-light-primary font-headline text-label-md inline-flex items-center justify-center shrink-0">VD</span>
+                    <span class="font-medium text-light-on-surface">Vitor de Jesus gomes oliveira</span>
+                  </div>
+                </td>
+                <td class="py-2.5 px-3 text-light-on-surface-variant">corretor</td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container text-label-sm">Ativo</span></td>
+                <td class="py-2.5 px-3 tabular-nums text-light-on-surface-variant">31972719025</td>
+                <td class="py-2.5 px-3 tabular-nums text-light-on-surface-variant">08/09/2026</td>
+                <td class="py-2.5 px-3 text-right"><button type="button" class="min-w-[124px] px-2.5 py-1 rounded-sm bg-light-surface-container-low border border-light-outline-variant/60 text-light-on-surface text-label-sm hover:bg-light-surface-variant/60">Redefinir Senha</button></td>
+              </tr>
+
+              <tr>
+                <td class="py-2.5 px-3">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-full bg-light-surface-variant text-light-primary font-headline text-label-md inline-flex items-center justify-center shrink-0">WR</span>
+                    <span class="font-medium text-light-on-surface">Wendel rodrigues</span>
+                  </div>
+                </td>
+                <td class="py-2.5 px-3 text-light-on-surface-variant">corretor</td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container text-label-sm">Ativo</span></td>
+                <td class="py-2.5 px-3 tabular-nums text-light-on-surface-variant">31973062556</td>
+                <td class="py-2.5 px-3 tabular-nums text-light-on-surface-variant">04/09/2026</td>
+                <td class="py-2.5 px-3 text-right"><button type="button" class="px-2.5 py-1 rounded-sm bg-light-surface-container-low border border-light-outline-variant/60 text-light-on-surface text-label-sm hover:bg-light-surface-variant/60">Redefinir Senha</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Códigos de Convite do Sistema + Segurança & Boas Práticas -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
+
+        <!-- Códigos de Convite do Sistema -->
+        <section class="xl:col-span-7 p-5 rounded-lg bg-light-surface-container-lowest/75 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-sm flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Códigos de Convite do Sistema</h2>
+            <a href="#equipe" class="font-body text-label-md text-light-primary hover:underline">Gerenciar e emitir novos convites na aba Equipe</a>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="p-3.5 rounded-md bg-light-surface-container-low/80 border border-light-outline-variant/50 flex flex-col gap-1">
+              <span class="font-body text-label-sm text-light-on-surface-variant">Código de Convite Padrão</span>
+              <span class="font-mono text-title-md text-light-on-surface font-semibold">FORJA2025</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant">Oficial (Até 10 usos)</span>
+              <span class="font-body text-label-sm text-light-error tabular-nums">Utilizações: 10/10 usos</span>
+            </div>
+
+            <div class="p-3.5 rounded-md bg-light-surface-container-low/80 border border-light-outline-variant/50 flex flex-col gap-1">
+              <span class="font-body text-label-sm text-light-on-surface-variant">Convites Ativos Disponíveis</span>
+              <span class="font-headline text-headline-lg text-light-primary tabular-nums">2</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant">Códigos ativos e com vagas de cadastro disponíveis (até 10 usos cada).</span>
+            </div>
+
+            <div class="p-3.5 rounded-md bg-light-surface-container-low/80 border border-light-outline-variant/50 flex flex-col gap-1">
+              <span class="font-body text-label-sm text-light-on-surface-variant">Cadastros Realizados por Convite</span>
+              <span class="font-headline text-headline-lg text-light-on-surface tabular-nums">17</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant">Total de cadastros de corretores realizados através de códigos de convite.</span>
+            </div>
+          </div>
+
+          <p class="font-body text-body-sm text-light-on-surface-variant">Código oficial utilizado para onboarding de novos corretores da equipe.</p>
+
+          <div class="flex flex-col gap-2 pt-2 border-t border-light-outline-variant/40">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-body text-title-md text-light-on-surface">Últimos Códigos Registrados</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant">Para revogar ou criar novos códigos, acesse a aba Equipe.</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div class="p-3 rounded-md bg-light-surface-container-lowest border border-light-outline-variant/50 flex items-center justify-between gap-2">
+                <div class="flex flex-col">
+                  <span class="font-mono text-label-lg text-light-on-surface font-semibold">FORJANOVEMBRO</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums">1/10 usos • Disponível</span>
+                </div>
+                <span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-body text-label-sm">Ativo</span>
+              </div>
+
+              <div class="p-3 rounded-md bg-light-surface-container-lowest border border-light-outline-variant/50 flex items-center justify-between gap-2">
+                <div class="flex flex-col">
+                  <span class="font-mono text-label-lg text-light-on-surface font-semibold">FORJA-59H58</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums">6/10 usos • Disponível</span>
+                </div>
+                <span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-body text-label-sm">Ativo</span>
+              </div>
+
+              <div class="p-3 rounded-md bg-light-surface-container-lowest border border-light-outline-variant/50 flex items-center justify-between gap-2">
+                <div class="flex flex-col">
+                  <span class="font-mono text-label-lg text-light-on-surface font-semibold">FORJA2025</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums">10/10 usos • Esgotado</span>
+                </div>
+                <span class="px-2 py-0.5 rounded-full bg-light-error-container text-light-on-error-container font-body text-label-sm">Esgotado</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Segurança & Boas Práticas -->
+        <section class="xl:col-span-5 p-5 rounded-lg bg-light-surface-container-lowest/75 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-sm flex flex-col gap-4">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-title-lg text-light-primary" aria-hidden="true">verified_user</span>
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Segurança &amp; Boas Práticas</h2>
+          </div>
+
+          <div class="p-3.5 rounded-md bg-light-surface-container-low/80 border border-light-outline-variant/50 flex flex-col gap-1.5">
+            <span class="font-body text-title-md text-light-on-surface">Armazenamento Irreversível de Senhas (Hash Bcrypt)</span>
+            <p class="font-body text-body-sm text-light-on-surface-variant text-pretty">As senhas de todos os usuários são processadas por algoritmos criptográficos unidirecionais (bcrypt) com sal de alta entropia. Elas nunca são gravadas em texto simples no banco de dados e jamais ficam visíveis — nem mesmo para o gerente geral ou desenvolvedores do sistema.</p>
+          </div>
+
+          <div class="p-3.5 rounded-md bg-light-surface-container-low/80 border border-light-outline-variant/50 flex flex-col gap-1.5">
+            <span class="font-body text-title-md text-light-on-surface">Recomendações e Higiene de Credenciais</span>
+            <p class="font-body text-body-sm text-light-on-surface-variant text-pretty">Recomenda-se que o gerente atualize sua senha periodicamente a cada 90 dias, evite reaproveitar senhas de e-mails pessoais e solicite aos corretores que personalizem sua senha temporária logo após a aprovação da conta.</p>
+          </div>
+        </section>
+      </div>
+
+      <!-- Roleta do Dia Warning Banner -->
+      <div role="alert" class="p-4 rounded-lg bg-warning-container/60 border border-warning/40 text-on-warning-container flex items-start gap-3">
+        <span class="material-symbols-outlined text-title-lg shrink-0 mt-0.5" aria-hidden="true">warning</span>
+        <div class="flex flex-col gap-1">
+          <span class="font-body text-title-md font-semibold">Nenhuma roleta ativa para hoje — distribuição automática pausada. Cadastre a roleta de hoje.</span>
+          <p class="font-body text-body-sm text-pretty">Enquanto a roleta de hoje não for cadastrada e salva com corretores, os novos leads de Meta ADS, Lead MVP e Site não serão distribuídos automaticamente e ficarão aguardando no pool (coluna Encaminhar) para distribuição manual pelo gerente.</p>
+        </div>
+      </div>
+
+      <!-- Roleta do Dia — Distribuição Automática Meta ADS -->
+      <section class="p-5 rounded-lg bg-light-surface-container-lowest/75 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-sm flex flex-col gap-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="flex flex-col gap-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Roleta do Dia — Distribuição Automática Meta ADS</h2>
+              <span class="px-2.5 py-0.5 rounded-full bg-light-surface-variant text-light-primary font-body text-label-sm">Round-Robin</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-accent/15 text-light-on-surface font-body text-label-sm">Hoje</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-light-surface-container-high text-light-on-surface-variant font-body text-label-sm">Roleta Ativa</span>
+            </div>
+            <p class="font-body text-body-sm text-light-on-surface-variant text-pretty">Defina diariamente quais corretores receberão os leads novos importados da campanha da Meta ADS (Google Sheets / Webhook). Cada lead importado é atribuído ao próximo corretor da fila em rodízio contínuo.</p>
+          </div>
+        </div>
+
+        <!-- 4 KPIs -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+          <div class="p-3.5 rounded-md bg-light-surface-container-low/80 border border-light-outline-variant/50 flex flex-col gap-1">
+            <span class="font-body text-label-sm text-light-on-surface-variant">Próximo da Fila</span>
+            <span class="font-body text-body-md font-medium text-light-on-surface">Nenhum corretor selecionado</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant">(leads irão para o pool)</span>
+          </div>
+
+          <div class="p-3.5 rounded-md bg-light-surface-container-low/80 border border-light-outline-variant/50 flex flex-col gap-1">
+            <span class="font-body text-label-sm text-light-on-surface-variant">Corretores no Rodízio</span>
+            <span class="font-headline text-headline-md text-light-on-surface tabular-nums">0 de 11 ativos</span>
+          </div>
+
+          <div class="p-3.5 rounded-md bg-light-surface-container-low/80 border border-light-outline-variant/50 flex flex-col gap-1">
+            <span class="font-body text-label-sm text-light-on-surface-variant">Distribuídos na Roleta (Dia)</span>
+            <span class="font-headline text-headline-md text-light-on-surface tabular-nums">0 lead(s) no total</span>
+          </div>
+
+          <div class="p-3.5 rounded-md bg-warning-container/40 border border-warning/40 flex flex-col gap-1">
+            <span class="font-body text-label-sm text-on-warning-container">Pool Pendente (Meta ADS / Lead MVP / Site)</span>
+            <span class="font-headline text-headline-md text-on-warning-container tabular-nums">4 sem corretor</span>
+          </div>
+        </div>
+
+        <!-- 2 Columns: Selecionar Corretores + Ordem do Rodízio -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="p-4 rounded-md bg-light-surface-container-low/70 border border-light-outline-variant/50 flex flex-col gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="font-body text-title-md text-light-on-surface">1. Selecionar Corretores do Dia</span>
+                <span class="px-2 py-0.5 rounded-full bg-light-surface-variant text-light-on-surface-variant font-body text-label-sm tabular-nums">11 disponíveis</span>
+              </div>
+              <div class="flex items-center gap-2 font-body text-label-md">
+                <button type="button" class="text-light-primary hover:underline">Marcar Todos</button>
+                <span class="text-light-outline-variant">|</span>
+                <button type="button" class="text-light-on-surface-variant hover:underline">Limpar</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <label class="flex items-center gap-2 p-2 rounded-sm bg-light-surface-container-lowest border border-light-outline-variant/50 font-body text-body-sm cursor-pointer"><input type="checkbox" class="rounded text-light-primary focus:ring-light-primary"><span>Bernardo Guimarães</span></label>
+              <label class="flex items-center gap-2 p-2 rounded-sm bg-light-surface-container-lowest border border-light-outline-variant/50 font-body text-body-sm cursor-pointer"><input type="checkbox" class="rounded text-light-primary focus:ring-light-primary"><span>Jecieli Oliveira</span></label>
+              <label class="flex items-center gap-2 p-2 rounded-sm bg-light-surface-container-lowest border border-light-outline-variant/50 font-body text-body-sm cursor-pointer"><input type="checkbox" class="rounded text-light-primary focus:ring-light-primary"><span>Júlia Raizama</span></label>
+              <label class="flex items-center gap-2 p-2 rounded-sm bg-light-surface-container-lowest border border-light-outline-variant/50 font-body text-body-sm cursor-pointer"><input type="checkbox" class="rounded text-light-primary focus:ring-light-primary"><span>Kássia Evelyn</span></label>
+              <label class="flex items-center gap-2 p-2 rounded-sm bg-light-surface-container-lowest border border-light-outline-variant/50 font-body text-body-sm cursor-pointer"><input type="checkbox" class="rounded text-light-primary focus:ring-light-primary"><span>Ludmilla Simmer</span></label>
+              <label class="flex items-center gap-2 p-2 rounded-sm bg-light-surface-container-lowest border border-light-outline-variant/50 font-body text-body-sm cursor-pointer"><input type="checkbox" class="rounded text-light-primary focus:ring-light-primary"><span>Otávio Luis</span></label>
+              <label class="flex items-center gap-2 p-2 rounded-sm bg-light-surface-container-lowest border border-light-outline-variant/50 font-body text-body-sm cursor-pointer"><input type="checkbox" class="rounded text-light-primary focus:ring-light-primary"><span>Rodney César</span></label>
+              <label class="flex items-center gap-2 p-2 rounded-sm bg-light-surface-container-lowest border border-light-outline-variant/50 font-body text-body-sm cursor-pointer"><input type="checkbox" class="rounded text-light-primary focus:ring-light-primary"><span>Samuel Henrique</span></label>
+              <label class="flex items-center gap-2 p-2 rounded-sm bg-light-surface-container-lowest border border-light-outline-variant/50 font-body text-body-sm cursor-pointer"><input type="checkbox" class="rounded text-light-primary focus:ring-light-primary"><span>Thalita Stephanie</span></label>
+              <label class="flex items-center gap-2 p-2 rounded-sm bg-light-surface-container-lowest border border-light-outline-variant/50 font-body text-body-sm cursor-pointer"><input type="checkbox" class="rounded text-light-primary focus:ring-light-primary"><span>Vitor de Jesus</span></label>
+              <label class="flex items-center gap-2 p-2 rounded-sm bg-light-surface-container-lowest border border-light-outline-variant/50 font-body text-body-sm cursor-pointer"><input type="checkbox" class="rounded text-light-primary focus:ring-light-primary"><span>Wendel Rodrigues</span></label>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-md bg-light-surface-container-low/70 border border-light-outline-variant/50 flex flex-col justify-between gap-3">
+            <div class="flex flex-col gap-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-body text-title-md text-light-on-surface">2. Ordem do Rodízio (0)</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant">(Use as setas para definir a ordem da roleta)</span>
+              </div>
+
+              <div class="p-6 rounded-md border border-dashed border-light-outline-variant text-center flex flex-col items-center gap-1.5 bg-light-surface-container-lowest/60">
+                <span class="material-symbols-outlined text-headline-md text-light-on-surface-variant" aria-hidden="true">casino</span>
+                <span class="font-body text-title-md text-light-on-surface">Nenhum corretor na roleta de hoje</span>
+                <p class="font-body text-body-sm text-light-on-surface-variant max-w-md text-pretty">Marque corretores na coluna da esquerda para compor a ordem do rodízio. Sem corretores selecionados, os novos leads do Meta ADS ficarão sem atribuição (pool/encaminhar), mantendo o comportamento padrão.</p>
+              </div>
+            </div>
+
+            <p class="font-body text-body-sm text-light-on-surface-variant text-pretty"><strong>Regra de entrega:</strong> Apenas leads NOVOS recebem corretor pela roleta. Leads já importados anteriormente ou duplicados nunca são alterados. Ao receber o lead, o corretor ganha a notificação pop-up persistente e som de novo lead em seu painel automaticamente.</p>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-light-outline-variant/40 flex flex-wrap items-center justify-end gap-3">
+          <button type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-light-surface-container-lowest border border-light-outline-variant/60 text-light-on-surface hover:bg-light-surface-container-low font-body text-label-md shadow-sm transition-colors">
+            <span>Distribuir leads pendentes agora</span>
+            <span class="px-1.5 py-0.5 rounded-full bg-warning-container text-on-warning-container text-label-sm tabular-nums">4</span>
+          </button>
+          <button type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-light-primary text-light-on-primary font-body text-label-md shadow-sm hover:opacity-90 transition-opacity">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">save</span>
+            <span>Salvar Roleta do Dia</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Integração Meta Ads (Facebook Lead Ads) -->
+      <section class="p-5 rounded-lg bg-light-surface-container-lowest/75 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-sm flex flex-col gap-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Integração Meta Ads (Facebook Lead Ads)</h2>
+            <span class="px-2.5 py-0.5 rounded-full bg-light-surface-variant text-light-primary font-mono text-label-sm">v21.0 Leadgen</span>
+          </div>
+          <span class="font-mono text-label-md text-light-on-surface-variant tabular-nums">App ID: 882922168084619</span>
+        </div>
+
+        <!-- Ponte Alternativa Ativa: Planilha Google -->
+        <div class="p-4 rounded-md bg-success-container/35 border border-success/30 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="flex flex-col gap-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-body text-title-md text-light-on-surface font-semibold">Ponte Alternativa Ativa: Planilha Google (Meta Ads)</span>
+              <span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-body text-label-sm">Recomendado para campanhas ativas</span>
+              <span class="px-2 py-0.5 rounded-full bg-light-surface-container-lowest text-light-primary font-body text-label-sm">Sincronização Automática (15 min)</span>
+            </div>
+            <p class="font-body text-body-sm text-light-on-surface-variant text-pretty">Enquanto a autorização direta do Meta App segue pendente/travada, os leads das campanhas do Meta Ads podem ser lidos diretamente da sua Planilha Google conectada ao formulário. O backend executa a leitura automática a cada 15 minutos com deduplicação por telefone e e-mail.</p>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 font-body text-body-sm text-light-on-surface">
+              <span><strong>Status da Última Sincronização:</strong> <span class="font-mono tabular-nums">05/12/2026, 00:30:02</span></span>
+              <span><strong>Resultado:</strong> Automática (15m) via <span class="font-mono">google_sheets_service_account</span>. Importados: 0, Duplicados: 361, Erros: 0</span>
+            </div>
+          </div>
+          <button type="button" class="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-md bg-light-primary text-light-on-primary font-body text-label-md shadow-sm hover:opacity-90 transition-opacity">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">sync</span>
+            <span>Sincronizar Planilha Agora</span>
+          </button>
+        </div>
+
+        <!-- Abas Extras + Tabela de Conversão -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Abas Extras da Planilha -->
+          <div class="p-4 rounded-md bg-light-surface-container-low/70 border border-light-outline-variant/50 flex flex-col justify-between gap-3">
+            <div class="flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-body text-title-md text-light-on-surface">Abas Extras da Planilha</h3>
+                <button type="button" class="px-3 py-1 rounded-sm bg-light-primary text-light-on-primary font-body text-label-sm hover:opacity-90">Salvar Abas Extras</button>
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-variant">Cadastre outras abas desta mesma planilha para o sync também importar os leads delas (ex: a aba MCMV, da campanha CP - MCMV). Use o nome EXATO da aba como aparece no Google Sheets. A aba principal (SBPE) já é lida automaticamente.</p>
+              <div class="flex gap-2">
+                <input type="text" placeholder="Adicionar Nova Aba (ex: MCMV)" class="flex-1 px-3 py-1.5 rounded-md bg-light-surface-container-lowest border border-light-outline-variant/70 font-body text-body-sm focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                <button type="button" class="px-3 py-1.5 rounded-md bg-accent text-light-on-surface font-body text-label-md font-semibold">Adicionar aba</button>
+              </div>
+              <div class="flex items-center justify-between p-2.5 rounded-md bg-light-surface-container-lowest border border-light-outline-variant/50">
+                <div class="flex flex-col">
+                  <span class="font-mono text-label-lg text-light-on-surface font-semibold">MCMV</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant">Aba da mesma planilha</span>
+                </div>
+                <span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-body text-label-sm">Ativa</span>
+              </div>
+            </div>
+            <p class="font-body text-body-sm text-light-on-surface-variant">Após salvar, o sync automático (15 min) e o botão &#34;Sincronizar Planilha Agora&#34; leem as abas extras automaticamente, com a mesma deduplicação por telefone e e-mail.</p>
+          </div>
+
+          <!-- Tabela de Conversão: Código de Campanha -> Região -->
+          <div class="p-4 rounded-md bg-light-surface-container-low/70 border border-light-outline-variant/50 flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-body text-title-md text-light-on-surface">Tabela de Conversão: Código de Campanha → Região</h3>
+              <button type="button" class="shrink-0 px-3 py-1 rounded-sm bg-light-primary text-light-on-primary font-body text-label-sm hover:opacity-90">Salvar Conversões</button>
+            </div>
+            <p class="font-body text-body-sm text-light-on-surface-variant">Quando a coluna H da planilha trouxer apenas um identificador bruto do Meta (ex: <span class="font-mono">c:52643034345239</span>), o CRM consulta esta tabela e preenche a Região correspondente automaticamente.</p>
+            <div class="flex gap-2">
+              <input type="text" placeholder="Adicionar Nova Correspondência (c:... → Região)" class="flex-1 px-3 py-1.5 rounded-md bg-light-surface-container-lowest border border-light-outline-variant/70 font-body text-body-sm focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              <button type="button" class="px-3 py-1.5 rounded-md bg-accent text-light-on-surface font-body text-label-md font-semibold">Adicionar</button>
+            </div>
+            <div class="overflow-x-auto rounded-md border border-light-outline-variant/50 bg-light-surface-container-lowest">
+              <table class="w-full text-left border-collapse font-body text-body-sm">
+                <thead>
+                  <tr class="border-b border-light-outline-variant/50 bg-light-surface-container-low/80 text-light-on-surface-variant text-label-sm">
+                    <th class="py-2 px-3">Código da Campanha (Planilha / Coluna H)</th>
+                    <th class="py-2 px-3">Região Gravada no Lead</th>
+                    <th class="py-2 px-3 text-right">Ações</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td colspan="3" class="py-4 px-3 text-center text-light-on-surface-variant">Nenhuma correspondência cadastrada ainda.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Conexão Automática da Página do Facebook (OAuth Direto) -->
+        <div class="p-4 rounded-md bg-light-surface-container-low/70 border border-light-outline-variant/50 flex flex-col gap-4">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="flex flex-col gap-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="font-body text-title-md text-light-on-surface font-semibold">Conexão Automática da Página do Facebook (OAuth Direto)</h3>
+                <span class="px-2 py-0.5 rounded-full bg-light-error-container text-light-on-error-container font-body text-label-sm">Não Conectada</span>
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-variant max-w-3xl">Para que os leads cheguem ao CRM em tempo real, a sua Página do Facebook precisa instalar este aplicativo através de autorização OAuth oficial com as permissões <span class="font-mono">pages_show_list, pages_manage_metadata, pages_read_engagement, leads_retrieval</span>.</p>
+            </div>
+            <button type="button" class="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-md bg-light-primary text-light-on-primary font-body text-label-md shadow-sm hover:opacity-90 transition-opacity">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">link</span>
+              <span>Conectar Página do Facebook</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="p-3 rounded-md bg-light-surface-container-lowest border border-light-outline-variant/50 flex flex-col gap-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-body text-label-md text-light-on-surface font-medium">URL de Retorno de Chamada do Webhook (Leadgen)</span>
+                <button type="button" class="px-2 py-0.5 rounded-sm bg-light-surface-container-low border border-light-outline-variant/60 font-body text-label-sm hover:bg-light-surface-variant/60">Copiar</button>
+              </div>
+              <span class="font-mono text-body-sm text-light-primary">PocketBase Backend</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant">Cole no campo &#34;Callback URL&#34; do produto Webhooks da Página no Meta for Developers.</span>
+            </div>
+
+            <div class="p-3 rounded-md bg-light-surface-container-lowest border border-light-outline-variant/50 flex flex-col gap-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-body text-label-md text-light-on-surface font-medium">URI de Redirecionamento OAuth (Valid OAuth Redirect URI)</span>
+                <button type="button" class="px-2 py-0.5 rounded-sm bg-light-surface-container-low border border-light-outline-variant/60 font-body text-label-sm hover:bg-light-surface-variant/60">Copiar</button>
+              </div>
+              <span class="font-mono text-body-sm text-light-primary">Frontend Callback</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant">Cadastre este endereço em Login do Facebook → Configurações → URIs de redirecionamento do OAuth válidos.</span>
+            </div>
+
+            <div class="p-3 rounded-md bg-light-surface-container-lowest border border-light-outline-variant/50 flex flex-col gap-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-body text-label-md text-light-on-surface font-medium">Token de Verificação (Verify Token)</span>
+                <button type="button" class="px-2 py-0.5 rounded-sm bg-light-surface-container-low border border-light-outline-variant/60 font-body text-label-sm hover:bg-light-surface-variant/60">Copiar</button>
+              </div>
+              <span class="font-mono text-body-sm text-light-on-surface font-semibold">META_VERIFY_TOKEN</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant">Cole no campo &#34;Verify Token&#34; ao assinar o webhook no painel do Meta.</span>
+            </div>
+
+            <div class="p-3 rounded-md bg-light-surface-container-lowest border border-light-outline-variant/50 flex flex-col gap-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-body text-label-md text-light-on-surface font-medium">App Secret do Facebook (Chave Secreta)</span>
+                <button type="button" class="px-2 py-0.5 rounded-sm bg-light-surface-container-low border border-light-outline-variant/60 font-body text-label-sm hover:bg-light-surface-variant/60">Alterar Chave</button>
+              </div>
+              <span class="font-body text-body-sm text-success font-medium">Configurado no Servidor ✔</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant">Obtido em Meta for Developers → Configurações do App → Básico → Chave Secreta do Aplicativo.</span>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-md bg-light-surface-container-lowest/80 border border-light-outline-variant/40 flex flex-col gap-1.5">
+            <span class="font-body text-title-md text-light-on-surface">Como Funciona a Inscrição da Página no Leadgen:</span>
+            <ol class="list-decimal list-inside space-y-1 font-body text-body-sm text-light-on-surface-variant">
+              <li>O botão &#34;Conectar Página do Facebook&#34; abre o diálogo oficial de login do Meta solicitando permissões para listar suas páginas (pages_show_list), gerenciar metadados e Webhooks (pages_manage_metadata, pages_read_engagement) e ler dados dos leads (leads_retrieval).</li>
+              <li>Após a autorização, nosso backend realiza a troca segura do code pelo token de acesso, obtém a sua lista de páginas comerciais e aciona automaticamente a Graph API: <span class="font-mono">POST /{page-id}/subscribed_apps?subscribed_fields=leadgen</span>.</li>
+              <li>Com a página vinculada, todo lead submetido em qualquer formulário de anúncio é entregue instantaneamente na fila do CRM com origem Meta Ads e status lead_recebido, disparando o som de notificação no painel do Gerente.</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+
+</body></html>
