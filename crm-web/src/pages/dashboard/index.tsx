@@ -62,7 +62,7 @@ function DashboardLayout() {
       .catch(() => {
         if (isCancelled) return
         setLoadError(
-          'Não foi possível carregar o dashboard. Confirme se a API mock (json-server) está em execução.',
+          'Não foi possível carregar o dashboard. Confirme se a API do CRM (crm-app) está em execução.',
         )
       })
       .finally(() => {

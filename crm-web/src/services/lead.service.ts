@@ -1,7 +1,7 @@
 import type { Lead, NewLead, Origin, Stage } from '../types/pipeline'
 import { apiPatch, apiPost } from './api'
 
-/** Cria o lead e atualiza os contadores mantidos manualmente na API mock (total da etapa e leads por origem). */
+/** Cria o lead e atualiza os contadores mantidos pelo front (total da etapa e leads por origem). */
 export async function createLead(lead: NewLead, stage: Stage, origin: Origin): Promise<Lead> {
   const created = await apiPost<Lead>('/leads', lead)
   await Promise.all([

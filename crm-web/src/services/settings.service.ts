@@ -10,8 +10,7 @@ import type {
 } from '../types/settings'
 import { toSaoPauloIsoString } from '../utils/format'
 import { getTodayDate, isPoolLead, POOL_STAGE_ID } from '../utils/roulette'
-import { apiGet, apiPatch } from './api'
-import { authenticateMockUser } from './auth.service'
+import { ApiError, apiGet, apiPatch, apiPut } from './api'
 import { fetchRouletteDay } from './roulette.service'
 import { updateSession } from './session.service'
 
@@ -62,18 +61,20 @@ export async function updateManagerProfile(
 }
 
 /**
- * Valida a senha atual e grava a nova.
- * Na API mock a senha fica em texto simples; o backend real fará o hash (bcrypt).
+ * Troca a senha (PUT /api/users/{id}/password). A API confere a senha atual comparando o hash
+ * e responde 400 quando ela não confere; a senha nunca é gravada em texto.
  */
 export async function changePassword(
   userId: string,
-  email: string,
   currentPassword: string,
   newPassword: string,
 ): Promise<void> {
-  const user = await authenticateMockUser(email, currentPassword)
-  if (!user || String(user.id) !== userId) throw new InvalidCurrentPasswordError()
-  await apiPatch(`/users/${userId}`, { password: newPassword })
+  try {
+    await apiPut<void>(`/users/${userId}/password`, { currentPassword, newPassword })
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 400) throw new InvalidCurrentPasswordError()
+    throw error
+  }
 }
 
 export async function fetchAccounts(): Promise<UserAccount[]> {

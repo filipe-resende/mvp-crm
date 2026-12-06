@@ -29,7 +29,7 @@ function GeneralSettingsPage() {
   if (!data) {
     return error ? (
       <LoadErrorBanner
-        message="Não foi possível carregar as configurações. Confirme se a API mock (json-server) está em execução."
+        message="Não foi possível carregar as configurações. Confirme se a API do CRM (crm-app) está em execução."
         onRetry={retry}
       />
     ) : (
@@ -56,7 +56,7 @@ function GeneralSettingsPage() {
           profile={data.profile}
           onSaved={(profile) => setData((current) => ({ ...current, profile }))}
         />
-        <PasswordCard userId={data.profile.id} email={data.profile.email} />
+        <PasswordCard userId={data.profile.id} />
       </div>
 
       <AccountsTable accounts={data.accounts} currentUserId={userId} onAccountChange={handleAccountChange} />

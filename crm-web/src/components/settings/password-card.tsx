@@ -29,7 +29,6 @@ function validatePassword(form: PasswordForm): PasswordErrors {
 
 interface PasswordCardProps {
   userId: string
-  email: string
 }
 
 const FIELDS: { key: keyof PasswordForm; label: string; placeholder: string; autoComplete: string }[] = [
@@ -38,7 +37,7 @@ const FIELDS: { key: keyof PasswordForm; label: string; placeholder: string; aut
   { key: 'confirmation', label: 'Confirmar Nova Senha', placeholder: 'Repita a nova senha', autoComplete: 'new-password' },
 ]
 
-function PasswordCard({ userId, email }: PasswordCardProps) {
+function PasswordCard({ userId }: PasswordCardProps) {
   const [form, setForm] = useState<PasswordForm>(EMPTY_FORM)
   const [errors, setErrors] = useState<PasswordErrors>({})
   const [isSaving, setIsSaving] = useState(false)
@@ -58,7 +57,7 @@ function PasswordCard({ userId, email }: PasswordCardProps) {
 
     setIsSaving(true)
     try {
-      await changePassword(userId, email, form.current, form.next)
+      await changePassword(userId, form.current, form.next)
       setForm(EMPTY_FORM)
       setFeedback({ tone: 'success', text: 'Senha alterada com sucesso.' })
     } catch (error) {

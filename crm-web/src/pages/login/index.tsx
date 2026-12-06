@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
-import { authenticateMockUser } from '../../services/auth.service'
-import { getSession, saveSession } from '../../services/session.service'
+import { login } from '../../services/auth.service'
+import { getSession } from '../../services/session.service'
 
 type AccessMode = 'login' | 'register'
 type Feedback = { kind: 'error' | 'info'; message: string }
@@ -62,20 +62,19 @@ function LoginPage() {
     setFeedback(null)
 
     try {
-      const user = await authenticateMockUser(email, password)
+      const user = await login(email, password)
 
       if (!user) {
         setFeedback({ kind: 'error', message: 'E-mail ou senha inválidos.' })
         return
       }
 
-      saveSession(user)
       navigate(redirectPath, { replace: true })
     } catch {
       setFeedback({
         kind: 'error',
         message:
-          'Não foi possível conectar à API mock. Confirme se o json-server está em execução.',
+          'Não foi possível conectar à API. Confirme se a API do CRM (crm-app) está em execução.',
       })
     } finally {
       setIsSubmitting(false)

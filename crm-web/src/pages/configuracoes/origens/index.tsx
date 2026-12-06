@@ -12,7 +12,7 @@ function OriginSettingsPage() {
   if (!data) {
     return error ? (
       <LoadErrorBanner
-        message="Não foi possível carregar as origens. Confirme se a API mock (json-server) está em execução."
+        message="Não foi possível carregar as origens. Confirme se a API do CRM (crm-app) está em execução."
         onRetry={retry}
       />
     ) : (

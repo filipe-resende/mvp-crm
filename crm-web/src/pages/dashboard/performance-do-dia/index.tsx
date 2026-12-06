@@ -67,7 +67,7 @@ function DashboardPerformancePage() {
       .catch(() => {
         if (isCancelled) return
         setLoadError(
-          'Não foi possível carregar a performance do dia. Confirme se a API mock (json-server) está em execução.',
+          'Não foi possível carregar a performance do dia. Confirme se a API do CRM (crm-app) está em execução.',
         )
       })
       .finally(() => {

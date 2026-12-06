@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CrmApp.Api/CrmApp.Api.csproj" />
+    <Project Path="src/CrmApp.Application/CrmApp.Application.csproj" />
+    <Project Path="src/CrmApp.Domain/CrmApp.Domain.csproj" />
+    <Project Path="src/CrmApp.Infrastructure/CrmApp.Infrastructure.csproj" />
+  </Folder>
+</Solution>

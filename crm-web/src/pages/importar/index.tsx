@@ -92,7 +92,7 @@ function ImportPage() {
       .catch(() => {
         if (!isCancelled) {
           setHistoryError(
-            'Não foi possível carregar o histórico. Confirme se a API mock (json-server) está em execução.',
+            'Não foi possível carregar o histórico. Confirme se a API do CRM (crm-app) está em execução.',
           )
         }
       })

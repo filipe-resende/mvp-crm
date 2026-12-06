@@ -24,7 +24,7 @@ export async function deleteAccount(id: string): Promise<void> {
   await apiDelete(`/accounts/${id}`)
 }
 
-/** Na API mock a senha inicial fica em texto simples; o backend real fará o hash (bcrypt). */
+/** A senha inicial é enviada, mas a API ainda não cria login para membros e a descarta (nunca é gravada em texto). */
 export function createMember(input: NewMemberInput): Promise<UserAccount> {
   const account: Omit<UserAccount, 'id'> & { password: string } = {
     name: input.name.trim(),

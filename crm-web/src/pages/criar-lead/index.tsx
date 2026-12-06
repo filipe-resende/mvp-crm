@@ -48,7 +48,7 @@ function CreateLeadPage() {
       .catch(() => {
         if (!isCancelled) {
           setLoadError(
-            'Não foi possível carregar os dados do cadastro. Confirme se a API mock (json-server) está em execução.',
+            'Não foi possível carregar os dados do cadastro. Confirme se a API do CRM (crm-app) está em execução.',
           )
         }
       })

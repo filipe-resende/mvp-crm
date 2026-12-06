@@ -1,0 +1,83 @@
+using System.Text.Json.Serialization;
+using CrmApp.Api.Infrastructure;
+using CrmApp.Application;
+using CrmApp.Application.Abstractions.Services;
+using CrmApp.Infrastructure;
+using CrmApp.Infrastructure.Security;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.IdentityModel.Tokens;
+using Scalar.AspNetCore;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddApplication();
+builder.Services.AddInfrastructure(builder.Configuration);
+
+// Autenticação JWT Bearer: toda rota exige token, exceto as marcadas com [AllowAnonymous].
+var jwt = builder.Configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>() ?? new JwtOptions();
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(o =>
+    {
+        o.MapInboundClaims = false;
+        o.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = jwt.Issuer,
+            ValidateAudience = true,
+            ValidAudience = jwt.Audience,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = jwt.GetSecurityKey(),
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.FromSeconds(30),
+            NameClaimType = "name",
+            RoleClaimType = "role",
+        };
+    });
+builder.Services.AddAuthorizationBuilder()
+    .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentUser, CurrentUser>();
+
+builder.Services.AddControllers()
+    .AddJsonOptions(o => o.JsonSerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.Never);
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddOpenApi(o =>
+{
+    o.AddSchemaTransformer<OptionalSchemaTransformer>();
+    o.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
+});
+
+const string WebCorsPolicy = "crm-web";
+builder.Services.AddCors(o => o.AddPolicy(WebCorsPolicy, p => p
+    .WithOrigins(builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [])
+    .AllowAnyHeader()
+    .AllowAnyMethod()));
+
+var app = builder.Build();
+
+app.UseExceptionHandler();
+app.UseStatusCodePages();
+
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi().AllowAnonymous();
+    app.MapScalarApiReference(o => o.WithTitle("CRM App API")).AllowAnonymous();
+}
+
+app.UseCors(WebCorsPolicy);
+app.UseAuthentication();
+app.UseAuthorization();
+app.MapControllers();
+
+if (app.Configuration.GetValue("Database:ApplyMigrationsOnStartup", false))
+{
+    var seedPath = app.Configuration["Seed:DbJsonPath"];
+    await app.Services.InitializeDatabaseAsync(
+        string.IsNullOrWhiteSpace(seedPath) ? null : Path.GetFullPath(seedPath, app.Environment.ContentRootPath));
+}
+
+app.Run();
+
+public partial class Program;

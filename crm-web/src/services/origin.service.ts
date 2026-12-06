@@ -18,7 +18,7 @@ export async function fetchOriginMappingData(): Promise<OriginMappingData> {
 
 /**
  * Consolida as origens pendentes em lotes sequenciais, preservando a origem anterior nas observações.
- * Variantes legadas existem apenas como contagem na API mock e são removidas após a fusão.
+ * Variantes legadas existem apenas como contagem e são removidas após a fusão.
  */
 export async function mergeOrigins(
   origins: readonly Origin[],

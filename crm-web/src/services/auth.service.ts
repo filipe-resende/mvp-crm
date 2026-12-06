@@ -1,59 +1,54 @@
-export interface MockUser {
-  id: number | string
-  name: string
-  email: string
-  password: string
-  role: string
+import { saveSession, type SessionUser } from './session.service'
+
+interface LoginResponse {
+  accessToken: string
+  tokenType: string
+  expiresAt: string
+  user: SessionUser & { phone: string | null; creci: string | null; whatsappConnected: boolean }
 }
 
-function isMockUser(value: unknown): value is MockUser {
-  if (typeof value !== 'object' || value === null) {
-    return false
-  }
-
+function isLoginResponse(value: unknown): value is LoginResponse {
   return (
-    'id' in value &&
-    (typeof value.id === 'number' || typeof value.id === 'string') &&
-    'name' in value &&
-    typeof value.name === 'string' &&
-    'email' in value &&
-    typeof value.email === 'string' &&
-    'password' in value &&
-    typeof value.password === 'string' &&
-    'role' in value &&
-    typeof value.role === 'string'
+    typeof value === 'object' &&
+    value !== null &&
+    'accessToken' in value &&
+    typeof value.accessToken === 'string' &&
+    'expiresAt' in value &&
+    typeof value.expiresAt === 'string' &&
+    'user' in value &&
+    typeof value.user === 'object' &&
+    value.user !== null
   )
 }
 
-export async function authenticateMockUser(
-  email: string,
-  password: string,
-): Promise<MockUser | null> {
-  const normalizedEmail = email.trim().toLowerCase()
-  const query = new URLSearchParams({ email: normalizedEmail, password })
-  const response = await fetch(`/api/users?${query.toString()}`)
+/**
+ * Autentica na API (POST /api/auth/login). A API compara o hash da senha e devolve um JWT,
+ * que fica na sessão e é enviado como Bearer nas demais chamadas.
+ * Retorna null quando e-mail ou senha são inválidos (HTTP 401).
+ */
+export async function login(email: string, password: string): Promise<SessionUser | null> {
+  const response = await fetch('/api/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: email.trim().toLowerCase(), password }),
+  })
+
+  if (response.status === 401) {
+    return null
+  }
 
   if (!response.ok) {
-    throw new Error(`Mock API request failed with status ${response.status}`)
+    throw new Error(`A requisição de login falhou com status ${response.status}`)
   }
 
-  const users: unknown = await response.json()
+  const body: unknown = await response.json()
 
-  if (!Array.isArray(users)) {
-    throw new Error('Mock API returned an invalid user list')
+  if (!isLoginResponse(body)) {
+    throw new Error('A API devolveu uma resposta de login inválida')
   }
 
-  const mockUsers = users.filter(isMockUser)
-
-  if (mockUsers.length !== users.length) {
-    throw new Error('Mock API returned an invalid user list')
-  }
-
-  return (
-    mockUsers.find(
-      (user) =>
-        user.email.toLowerCase() === normalizedEmail &&
-        user.password === password,
-    ) ?? null
-  )
+  const { id, name, email: userEmail, role } = body.user
+  const user: SessionUser = { id, name, email: userEmail, role }
+  saveSession(user, body.accessToken, body.expiresAt)
+  return user
 }

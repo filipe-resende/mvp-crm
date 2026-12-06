@@ -5,7 +5,8 @@
   "type": "module",
   "packageManager": "pnpm@12.18.0",
   "scripts": {
-    "start": "concurrently -k -n api,web -c blue,green \"pnpm mock-api\" \"pnpm dev\"",
+    "start": "concurrently -k -n api,web -c blue,green \"pnpm api\" \"pnpm dev\"",
+    "api": "dotnet run --project ../crm-app/src/CrmApp.Api --launch-profile http",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",

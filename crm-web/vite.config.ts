@@ -6,10 +6,10 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
     proxy: {
+      // API .NET (crm-app), que já expõe as rotas sob /api.
       '/api': {
-        target: 'http://localhost:3001',
+        target: 'http://localhost:5217',
         changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/api/, ''),
       },
     },
   },

@@ -40,7 +40,7 @@ function requestImport(
 
 /**
  * Envia a planilha para processamento no backend.
- * Na API mock (json-server) apenas os metadados do arquivo são registrados;
+ * Por enquanto a API registra apenas os metadados do arquivo;
  * o backend real receberá o arquivo via multipart/form-data.
  */
 export function uploadLeadSpreadsheet(file: File): Promise<LeadImport> {

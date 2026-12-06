@@ -11,14 +11,21 @@ todo o código da aplicação.
 - `pnpm typecheck`: verificar os tipos TypeScript.
 - `pnpm build`: verificar os tipos e gerar a build de produção.
 
-## Login com API mock
+## API e login
 
-Execute `pnpm start` para subir o json-server e o Vite juntos (ou `pnpm mock-api`
-e `pnpm dev` em terminais separados). O Vite encaminha
-as chamadas `/api` para o json-server na porta `3001`.
+Os dados vêm da API .NET em [`crm-app`](../crm-app/README.md). Execute `pnpm start` para subir
+a API e o Vite juntos (ou `pnpm api` e `pnpm dev` em terminais separados); requer o .NET SDK 10
+e o SQL Server (LocalDB ou o container do `crm-app/docker-compose.yml`). O Vite encaminha as
+chamadas `/api` para a API em `http://localhost:5217`.
+
+- O login (`POST /api/auth/login`) devolve um token JWT, guardado na sessão (`sessionStorage`)
+  e enviado como `Authorization: Bearer` em todas as chamadas (`src/services/api.ts`).
+- Token expirado ou inválido (HTTP 401) encerra a sessão e volta para `/login`.
+- A senha nunca é armazenada: a API guarda só o hash (PBKDF2) e compara o hash no login.
 
 Credenciais de demonstração: `corretor@jpaivaimob.com.br` / `demo1234` (João Paiva).
-Essa autenticação é apenas mock local e não deve ser usada em produção.
+
+O `db.json` deixou de ser servido pelo json-server: agora ele é a carga inicial (seed) do banco da API.
 
 ## Rotas
 
