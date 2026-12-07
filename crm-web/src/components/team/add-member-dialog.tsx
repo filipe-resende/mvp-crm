@@ -1,14 +1,14 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { createMember } from '../../services/team.service'
-import type { AccountRole, UserAccount } from '../../types/settings'
-import type { NewMemberInput } from '../../types/team'
-import { formatPhoneInput } from '../../utils/phone'
+import { createMember } from '@/services/team.service'
+import type { AccountRole, UserAccount } from '@/types/settings'
+import type { NewMemberInput } from '@/types/team'
+import { formatPhoneInput } from '@/utils/phone'
 import {
   DEFAULT_MEMBER_PASSWORD,
   MIN_PASSWORD_LENGTH,
   validateNewMember,
   type NewMemberErrors,
-} from '../../utils/team'
+} from '@/utils/team'
 
 const ROLE_OPTIONS: { value: AccountRole; label: string }[] = [
   { value: 'corretor', label: 'Corretor de Imóveis' },

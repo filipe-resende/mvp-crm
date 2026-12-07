@@ -1,0 +1,1649 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pipeline — JPAIVA IMOB</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#D97706',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#004335',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0D5C4B',
+        'light-on-primary-container': '#8DD2BC',
+        'light-secondary': '#904D00',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FE932C',
+        'light-on-secondary-container': '#663500',
+        'light-tertiary': '#602A1F',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#7C4034',
+        'light-on-tertiary-container': '#FFB1A1',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F4F7F6',
+        'light-on-background': '#181C1C',
+        'light-surface': '#F7FAF9',
+        'light-surface-dim': '#D7DBDA',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F4F3',
+        'light-surface-container': '#EBEEED',
+        'light-surface-container-high': '#E6E9E8',
+        'light-surface-container-highest': '#E0E3E2',
+        'light-on-surface': '#181C1C',
+        'light-surface-variant': '#DBE5DF',
+        'light-on-surface-variant': '#3F4945',
+        'light-outline': '#6F7975',
+        'light-outline-variant': '#BFC9C4',
+        'light-inverse-surface': '#2D3131',
+        'light-inverse-on-surface': '#EEF1F0',
+        'light-inverse-primary': '#8FD4BE',
+        'dark-primary': '#8FD4BE',
+        'dark-on-primary': '#00382C',
+        'dark-primary-container': '#0D5C4B',
+        'dark-on-primary-container': '#8DD2BC',
+        'dark-secondary': '#FFB77D',
+        'dark-on-secondary': '#4D2600',
+        'dark-secondary-container': '#D97707',
+        'dark-on-secondary-container': '#3C1C00',
+        'dark-tertiary': '#FFB4A5',
+        'dark-on-tertiary': '#542117',
+        'dark-tertiary-container': '#7C4034',
+        'dark-on-tertiary-container': '#FFB1A1',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101414',
+        'dark-on-background': '#E0E3E2',
+        'dark-surface': '#101414',
+        'dark-surface-dim': '#101414',
+        'dark-surface-bright': '#363A3A',
+        'dark-surface-container-lowest': '#0B0F0F',
+        'dark-surface-container-low': '#181C1C',
+        'dark-surface-container': '#1C2020',
+        'dark-surface-container-high': '#272B2A',
+        'dark-surface-container-highest': '#313635',
+        'dark-on-surface': '#E0E3E2',
+        'dark-surface-variant': '#3F4945',
+        'dark-on-surface-variant': '#BFC9C4',
+        'dark-outline': '#89938E',
+        'dark-outline-variant': '#3F4945',
+        'dark-inverse-surface': '#E0E3E2',
+        'dark-inverse-on-surface': '#2D3131',
+        'dark-inverse-primary': '#216A58',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '20px',
+        'gutter-xl': '28px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;family=Space+Mono&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased selection:bg-light-primary/15 selection:text-light-primary">
+
+  <!-- Root Layout Container -->
+  <div class="relative min-h-[1024px] flex flex-col lg:flex-row overflow-x-hidden bg-light-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Ambient Glassmorphism Backdrop Layers -->
+    <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden z-0">
+      <div class="absolute -top-32 -left-24 w-[520px] h-[520px] rounded-full bg-light-primary-container/15 blur-3xl"></div>
+      <div class="absolute top-1/4 right-0 w-[460px] h-[460px] rounded-full bg-accent/10 blur-3xl"></div>
+      <div class="absolute -bottom-32 left-1/3 w-[540px] h-[540px] rounded-full bg-light-surface-variant/60 blur-3xl"></div>
+    </div>
+
+    <!-- Mobile Top Bar -->
+    <div class="lg:hidden relative z-20 flex items-center justify-between px-4 py-3 bg-light-surface-container-lowest/80 backdrop-blur-xl border-b border-light-outline-variant/40">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center shadow-sm">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-headline text-title-md text-light-on-surface leading-none">JPAIVA IMOB</span>
+          <span class="font-body text-body-sm text-light-on-surface-variant">CRM Imobiliário</span>
+        </div>
+      </div>
+      <button type="button" id="mobile-menu-btn" aria-label="Abrir menu lateral" class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-light-surface-container-lowest/80 border border-light-outline-variant/50 text-light-on-surface">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+      </button>
+    </div>
+
+    <!-- Left Glass Sidebar Navigation -->
+    <aside id="sidebar" class="hidden lg:flex lg:flex-col lg:justify-between w-full lg:w-64 shrink-0 min-h-[1024px] relative z-20 p-5 bg-light-surface-container-lowest/70 backdrop-blur-xl border-r border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/30" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-6">
+        <!-- Manager Profile Header + Quick Icons -->
+        <div class="flex flex-col gap-3 pb-4 border-b border-light-outline-variant/40">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrB0DVGU9h8j2JcVEmiSq0V2N89yr715FOD69CJeOAvGVtzwGRLjZKsk0ftDhWiFLz7VVDaTl5JlZjj4bYpOAjMML08vMEDYSK4QoDnjiO8vbLscBnNDa90YQlxqgDLg9ynbmXSgIiZX4ifjNF0KNe16NiBI8xHXtGhJjGoPwtWjoMAIgQ2jyZG8p9yWiH3Y8gGcA1g4bsX0SbEE6OFox5sadw8QZWWn2jsdvDSuN45p-4PVtRR5_pDk" alt="João Paiva, Diretor Comercial" class="w-9 h-9 rounded-full object-cover shrink-0 border border-light-outline-variant/50">
+              <div class="min-w-0 flex flex-col">
+                <span data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface truncate">João Paiva</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant truncate">Diretor Comercial</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" aria-label="Agenda e calendário" class="w-8 h-8 rounded-full bg-light-surface-container-lowest/80 border border-light-outline-variant/50 text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-variant/60 inline-flex items-center justify-center transition-colors">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">calendar_today</span>
+              </button>
+              <button type="button" aria-label="Notificações" class="relative w-8 h-8 rounded-full bg-light-surface-container-lowest/80 border border-light-outline-variant/50 text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-variant/60 inline-flex items-center justify-center transition-colors">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">notifications</span>
+                <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-accent"></span>
+              </button>
+            </div>
+          </div>
+          <div role="status" class="flex items-start gap-2.5 px-3 py-2.5 rounded-md bg-warning-container/50 border border-warning/40 text-on-warning-container">
+            <span class="material-symbols-outlined text-title-md text-on-warning-container shrink-0 mt-0.5" aria-hidden="true">notifications_active</span>
+            <div class="min-w-0 flex flex-col gap-0.5">
+              <span class="font-body text-label-sm font-semibold uppercase tracking-wide">Aviso Urgente</span>
+              <p class="font-body text-body-sm leading-snug">3 leads quentes aguardam retorno há mais de 2h.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary Navigation -->
+        <div class="flex flex-col gap-3 -mx-5">
+          <button type="button" class="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-none bg-accent text-light-on-surface font-body text-label-lg font-semibold shadow-sm hover:opacity-90 transition-opacity">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">person_add</span>
+            <span>Criar Lead</span>
+          </button>
+
+          <nav aria-label="Menu principal" class="flex flex-col gap-1">
+          <a href="#pipeline" aria-current="page" class="w-full flex items-center justify-between px-5 py-2.5 rounded-none bg-light-primary text-light-on-primary shadow-sm transition-colors duration-state-change ease-state-change">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">view_kanban</span>
+              <span data-design-text-token="label-lg" class="font-body text-label-lg">Pipeline</span>
+            </span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="inline-flex items-center justify-center min-w-[24px] h-5 px-1.5 rounded-full bg-light-on-primary/20 text-light-on-primary tabular-nums">
+              <span data-design-text-token="label-md" class="font-body text-label-md">42</span>
+            </span>
+          </a>
+
+
+
+          <a href="#dashboard" class="w-full flex items-center gap-2.5 px-5 py-1.5 rounded-none text-light-on-surface-variant hover:bg-light-surface-container-lowest/80 hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Dashboard</span>
+          </a>
+
+          <a href="#relatorios" class="w-full flex items-center gap-2.5 px-5 py-1.5 rounded-none text-light-on-surface-variant hover:bg-light-surface-container-lowest/80 hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">assessment</span>
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Relatórios</span>
+          </a>
+
+          <a href="#geracao-demanda" class="w-full flex items-center gap-2.5 px-5 py-1.5 rounded-none text-light-on-surface-variant hover:bg-light-surface-container-lowest/80 hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">calculate</span>
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Geração de Demanda</span>
+          </a>
+
+          <a href="#armazenamento" class="w-full flex items-center gap-2.5 px-5 py-1.5 rounded-none text-light-on-surface-variant hover:bg-light-surface-container-lowest/80 hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">folder_open</span>
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Armazenamento</span>
+          </a>
+
+
+          <a href="#agenda" class="w-full flex items-center gap-2.5 px-5 py-1.5 rounded-none text-light-on-surface-variant hover:bg-light-surface-container-lowest/80 hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">event_available</span>
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Agenda</span>
+          </a>
+
+
+          <a href="#propostas-comerciais" class="w-full flex items-center gap-2.5 px-5 py-1.5 rounded-none text-light-on-surface-variant hover:bg-light-surface-container-lowest/80 hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">description</span>
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Propostas Comerciais</span>
+          </a>
+
+
+
+          <a href="#lancamentos" class="w-full flex items-center gap-2.5 px-5 py-1.5 rounded-none text-light-on-surface-variant hover:bg-light-surface-container-lowest/80 hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">apartment</span>
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Lançamentos</span>
+          </a>
+
+          <a href="#equipe" class="w-full flex items-center gap-2.5 px-5 py-1.5 rounded-none text-light-on-surface-variant hover:bg-light-surface-container-lowest/80 hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">groups</span>
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Equipe de Corretores</span>
+          </a>
+
+          <a href="#importar" class="w-full flex items-center gap-2.5 px-5 py-1.5 rounded-none text-light-on-surface-variant hover:bg-light-surface-container-lowest/80 hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">upload_file</span>
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Importar Leads (CSV)</span>
+          </a>
+
+          <a href="#configuracao" class="w-full flex items-center gap-2.5 px-5 py-1.5 rounded-none text-light-on-surface-variant hover:bg-light-surface-container-lowest/80 hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Configurações</span>
+          </a>
+        </nav>
+        </div>
+      </div>
+
+      <!-- Brand Footer -->
+      <div class="pt-4 border-t border-light-outline-variant/40 flex flex-col gap-3">
+        <button type="button" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-light-surface-container-low/80 border border-light-outline-variant/50 text-light-on-surface-variant hover:bg-light-error-container hover:text-light-on-error-container hover:border-light-error/30 font-body text-label-md transition-colors">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">logout</span>
+          <span>Sair da conta</span>
+        </button>
+        <div class="flex items-center gap-3 px-2">
+          <div class="w-10 h-10 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center shadow-sm shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface tracking-tight">JPAIVA IMOB</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">CRM Imobiliário</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="relative z-10 flex-1 min-w-0 p-5 lg:p-6 flex flex-col gap-4">
+
+      <!-- Top Header -->
+      <header class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+        <div class="flex flex-col gap-1">
+          <div class="flex items-center gap-3">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">
+              Pipeline
+            </h1>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-container text-on-success-container shrink-0">
+              <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+              <span data-design-text-token="label-md" class="font-body text-label-md">Sincronizado em Tempo Real</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="inline-flex flex-wrap items-center p-1 rounded-md bg-light-surface-container-lowest/80 backdrop-blur-xl border border-light-outline-variant/50 shadow-sm gap-1 shrink-0">
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md text-accent" aria-hidden="true">casino</span>
+            <span data-design-text-token="label-md" class="font-body text-label-md">Roleta do Dia</span>
+          </button>
+
+          <span aria-hidden="true" class="h-5 w-px bg-light-outline-variant/40"></span>
+
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">sync</span>
+            <span data-design-text-token="label-md" class="font-body text-label-md">Sincronizar Meta</span>
+          </button>
+
+          <span aria-hidden="true" class="h-5 w-px bg-light-outline-variant/40"></span>
+
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">auto_awesome</span>
+            <span data-design-text-token="label-md" class="font-body text-label-md">Texto Inteligente</span>
+          </button>
+
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-sm bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change shadow-sm ml-1">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Novo Lead</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Tabs & Lead Counter -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="inline-flex items-center gap-1 p-1 rounded-md bg-light-surface-container-lowest/75 backdrop-blur-xl border border-light-outline-variant/40">
+          <button type="button" id="tab-geral" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-sm bg-light-primary text-light-on-primary shadow-sm">
+            <span data-design-text-token="label-md" class="font-body text-label-md">Pipeline Geral</span>
+            <span class="px-1.5 py-0.5 rounded-full bg-light-on-primary/20 text-light-on-primary font-mono text-mono-sm tabular-nums">1891</span>
+          </button>
+          <button type="button" id="tab-followup" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-sm text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">
+            <span data-design-text-token="label-md" class="font-body text-label-md">Follow-Up</span>
+            <span class="px-1.5 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-mono text-mono-sm tabular-nums">144</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-3">
+          
+        </div>
+      </div>
+
+      <!-- Glass Filter Panel -->
+      <section aria-label="Filtros avançados do pipeline" class="p-4 rounded-lg bg-light-surface-container-lowest/75 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-sm flex flex-col gap-3">
+
+        <!-- Row 1: Primary Selects -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <label class="flex flex-col gap-1">
+            <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant">Corretor</span>
+            <select class="w-full rounded-md border-light-outline-variant/60 bg-light-surface-container-lowest/85 text-body-sm font-body text-light-on-surface focus:border-light-primary focus:ring-light-primary">
+              <option>Todos os Corretores</option>
+              <option>Sem Atribuição</option>
+              <option>Arthur Vinicius Santos Amaral</option>
+              <option>Bernardo Guimarães Pinheiro (CRECI 54044)</option>
+              <option>Breno Campos (CRECI 52721)</option>
+              <option>Breno Campos Diretor DREAM TEM</option>
+              <option>Jecieli Elias de Araujo Oliveira</option>
+              <option>Júlia Raizama</option>
+              <option>Kássia Evelyn Veloso Barroso Fernandes</option>
+              <option>Laura Muniz de Sousa (CRECI 61373)</option>
+              <option>Leonardo Cesar</option>
+              <option>Lucas Aurelino de Miranda</option>
+              <option>Lucas Junior Alves Matos</option>
+              <option>Ludmilla Simmer Costa</option>
+              <option>Mikaelly Castro</option>
+              <option>Otávio Luis Ferreira Gonçalves</option>
+              <option>Rodney César da Costa Lisboa</option>
+              <option>Samuel Henrique Moreira</option>
+              <option>Thalita Stephanie Januario da Cunha</option>
+              <option>Vitor de Jesus Gomes Oliveira</option>
+              <option>Wendel Rodrigues</option>
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-1">
+            <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant">Origem</span>
+            <select class="w-full rounded-md border-light-outline-variant/60 bg-light-surface-container-lowest/85 text-body-sm font-body text-light-on-surface focus:border-light-primary focus:ring-light-primary">
+              <option>Origem (Todas)</option>
+              <option>Meta ADS (todas as fontes) (815)</option>
+              <option>Encaminhados por mim (43)</option>
+              <option>Meta ADS (544)</option>
+              <option>Site Forja (12)</option>
+              <option>Lead gerente (0)</option>
+              <option>Instagram orgânico (13)</option>
+              <option>Indicação (39)</option>
+              <option>Blip (16)</option>
+              <option>G.A (12)</option>
+              <option>Ação externa (1)</option>
+              <option>Lead MVP (99)</option>
+              <option>Bolsão (31)</option>
+              <option>Base discador/Bases gerais (37)</option>
+              <option>Lead outro corretor (335)</option>
+              <option>Outros (9)</option>
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-1">
+            <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant">Página de Origem</span>
+            <select class="w-full rounded-md border-light-outline-variant/60 bg-light-surface-container-lowest/85 text-body-sm font-body text-light-on-surface focus:border-light-primary focus:ring-light-primary">
+              <option>Sem página definida</option>
+              <option>bairrocaicara</option>
+              <option>meta-sheets-c:52642689916639</option>
+              <option>meta-sheets-c:52643034345239</option>
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-1">
+            <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant">Renda Mensal</span>
+            <select class="w-full rounded-md border-light-outline-variant/60 bg-light-surface-container-lowest/85 text-body-sm font-body text-light-on-surface focus:border-light-primary focus:ring-light-primary">
+              <option>Renda Mensal (Todas)</option>
+              <option>R$ 1.000,00 a 8.000,00 (36)</option>
+              <option>R$ 9.000,00 a 12.000,00 (300)</option>
+              <option>R$ 13.000,00 a 17.000,00 (84)</option>
+              <option>R$ 17.000,00 a 22.000,00 (22)</option>
+              <option>R$ 23.000,00 acima (33)</option>
+            </select>
+          </label>
+        </div>
+
+        <!-- Row 2: Quick Attribute Filter Chips + Painel do Gerente Date Range Model -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-light-outline-variant/30">
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="flex items-center gap-1.5">
+              <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant mr-0.5">Temperatura:</span>
+              <button type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-light-error-container text-light-on-error-container font-body text-label-md">
+                <span class="material-symbols-outlined text-body-md text-light-error" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">local_fire_department</span>
+                <span>Quente</span>
+              </button>
+              <button type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-warning-container text-on-warning-container font-body text-label-md hover:opacity-90 transition-opacity">
+                <span class="material-symbols-outlined text-body-md text-warning" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">wb_sunny</span>
+                <span>Morno</span>
+              </button>
+              <button type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-light-surface-variant text-light-primary font-body text-label-md hover:opacity-90 transition-opacity">
+                <span class="material-symbols-outlined text-body-md text-light-primary" aria-hidden="true">ac_unit</span>
+                <span>Frio</span>
+              </button>
+            </div>
+
+            <div class="flex items-center gap-1">
+              <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant mr-1">Consciência:</span>
+              <button type="button" class="px-2 py-1 rounded-full bg-light-surface-container text-light-on-surface-variant font-mono text-mono-sm hover:bg-light-surface-variant">NC0</button>
+              <button type="button" class="px-2 py-1 rounded-full bg-light-surface-container text-light-on-surface-variant font-mono text-mono-sm hover:bg-light-surface-variant">NC1</button>
+              <button type="button" class="px-2 py-1 rounded-full bg-light-surface-container text-light-on-surface-variant font-mono text-mono-sm hover:bg-light-surface-variant">NC2</button>
+              <button type="button" class="px-2 py-1 rounded-full bg-light-surface-container text-light-on-surface-variant font-mono text-mono-sm hover:bg-light-surface-variant">NC3</button>
+            </div>
+
+            <div class="flex items-center gap-1">
+              <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant mr-1">Tipologia:</span>
+              <select aria-label="Tipologia" class="rounded-full border-light-outline-variant/60 bg-light-surface-container-lowest/85 py-1 pl-3 pr-7 text-label-md font-body text-light-on-surface focus:border-light-primary focus:ring-light-primary">
+                <option>Todas</option>
+                <option>Studio</option>
+                <option>1 Quarto</option>
+                <option>2 Quartos</option>
+                <option>3 Quartos</option>
+                <option>Cobertura</option>
+                <option>Área Privativa</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="filtro-data-de" data-design-text-token="label-sm" class="font-body text-label-sm uppercase tracking-wider text-light-on-surface-variant">De</label>
+            <input id="filtro-data-de" type="date" value="2026-12-01" class="px-2.5 py-1 rounded-md bg-light-surface-container-lowest/90 border border-light-outline-variant/60 font-mono text-mono-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            <label for="filtro-data-para" data-design-text-token="label-sm" class="font-body text-label-sm uppercase tracking-wider text-light-on-surface-variant ml-1">Até</label>
+            <input id="filtro-data-para" type="date" value="2026-12-31" class="px-2.5 py-1 rounded-md bg-light-surface-container-lowest/90 border border-light-outline-variant/60 font-mono text-mono-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            <button id="btn-aplicar-periodo" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-light-primary text-light-on-primary font-body text-label-md shadow-sm hover:opacity-90 transition-opacity">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">filter_alt</span>
+              <span>Aplicar</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Horizontal Scroll Controls -->
+      <div class="flex flex-col gap-2">
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant px-1">
+          Arraste os cards entre as 14 etapas ou use a barra para navegar.
+        </p>
+        <div class="flex items-center p-2.5 rounded-lg bg-light-surface-container-lowest/75 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-sm">
+          <input type="range" id="pipeline-scrollbar" min="0" max="1000" value="0" aria-label="Barra de rolagem horizontal das 14 etapas" class="w-full h-2.5 rounded-full bg-light-surface-container-high appearance-none cursor-pointer accent-light-primary focus:outline-none focus:ring-2 focus:ring-light-primary/40">
+        </div>
+      </div>
+
+      <!-- 14+ Stages Horizontal Kanban Board -->
+      <section id="kanban-board" aria-label="Etapas do Pipeline" class="flex gap-4 overflow-x-auto pb-4 items-start">
+
+        <!-- 1. Encaminhar -->
+        <div class="w-80 shrink-0 p-3.5 rounded-lg overflow-hidden bg-light-surface-container-low/70 backdrop-blur-xl border border-light-outline-variant/90 ring-1 ring-light-outline/30 flex flex-col gap-3 shadow-sm">
+          <header class="flex items-center justify-between gap-2 -mx-3.5 -mt-3.5 px-4 py-3 border-b border-light-outline-variant/40 bg-light-inverse-surface text-light-inverse-on-surface">
+            <h2 data-design-text-token="title-md" class="font-headline text-title-md">1. Encaminhar</h2>
+            <span class="px-2.5 py-0.5 rounded-full bg-light-inverse-on-surface/20 text-light-inverse-on-surface font-mono text-mono-sm tabular-nums shrink-0">28</span>
+          </header>
+          <div class="flex flex-col gap-2 p-2.5 rounded-md bg-light-surface-container-lowest/70 border border-light-outline-variant/30">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" id="select-all-encaminhar" class="rounded-sm border-light-outline-variant text-light-primary focus:ring-light-primary">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Selecionar todos</span>
+            </label>
+            <button type="button" id="bulk-forward-btn" class="w-full py-1.5 px-3 rounded-md bg-light-surface-variant text-light-primary font-body text-label-md hover:bg-light-primary hover:text-light-on-primary transition-colors duration-state-change">
+              Encaminhar em massa (<span id="bulk-count">0</span>)
+            </button>
+          </div>
+          <div class="flex flex-col gap-3">
+            <!-- Lead Card -->
+            <article class="p-3.5 rounded-md bg-light-surface-container-lowest/90 border border-light-surface-container-lowest ring-1 ring-light-outline-variant/30 shadow-sm flex flex-col gap-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="font-body text-title-md text-light-on-surface">Lucas Ferreira</h3>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-error text-light-on-error font-body text-label-lg font-semibold shadow-sm shrink-0"><span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">local_fire_department</span><span>Quente</span></span>
+              </div>
+              <div class="flex flex-col gap-1 font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-body-md text-light-primary shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">call</span>
+                  <span>(31) 99812-4410</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-body-md text-light-on-surface-variant/70 shrink-0" aria-hidden="true">call</span>
+                  <span>(31) 98744-1029</span>
+                </span>
+              </div>
+              <div class="flex items-center justify-between gap-2 px-2.5 py-1 rounded-md bg-light-surface-variant text-light-primary border border-light-primary/25 tabular-nums">
+                <span class="inline-flex items-center gap-1.5 font-body text-label-sm">
+                  <span class="material-symbols-outlined text-body-md text-light-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">payments</span>
+                  <span>Renda</span>
+                </span>
+                <span class="font-mono text-body-sm font-bold">R$ 9.000 a 12.000</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-body text-label-sm">Origem: Meta ADS</span>
+                <span class="px-2 py-0.5 rounded-full bg-accent/15 text-light-secondary font-body text-label-sm">Indicação: Breno C.</span>
+                <span class="px-2 py-0.5 rounded-full bg-light-surface-variant text-light-primary font-body text-label-sm">Corretor: Sem corretor</span>
+                <span class="px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-mono text-mono-sm tabular-nums">04/12/2026 14:20</span>
+              </div>
+              <div class="grid grid-cols-2 rounded-sm overflow-hidden border border-light-outline-variant/60 divide-x divide-light-outline-variant/50 bg-light-surface-container/60">
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 text-light-on-surface font-body text-label-md hover:bg-light-surface-variant transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">person</span>
+                  <span class="truncate">Sem corretor</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 bg-light-surface-variant/80 text-light-primary font-body text-label-md hover:bg-light-primary hover:text-light-on-primary transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">send</span>
+                  <span>Encaminhar</span>
+                </button>
+              </div>
+              <div class="grid grid-cols-2 rounded-sm overflow-hidden border border-light-outline-variant/60 divide-x divide-light-outline-variant/50">
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 bg-success-container text-on-success-container font-body text-label-md hover:opacity-90 transition-opacity duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-success" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">chat</span>
+                  <span>Whatsapp</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 bg-warning-container text-on-warning-container font-body text-label-md hover:opacity-90 transition-opacity duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-warning" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">phone_callback</span>
+                  <span>Retornar</span>
+                </button>
+              </div>
+              <div class="grid grid-cols-3 rounded-sm overflow-hidden border border-light-outline-variant/60 divide-x divide-light-outline-variant/50 bg-light-surface-container-low/70">
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 py-2 px-2 text-light-on-surface hover:bg-light-surface-variant font-body text-label-sm transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">drive_file_move</span>
+                  <span>Mover</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 py-2 px-2 text-light-on-error-container hover:bg-light-error-container/70 font-body text-label-sm transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-error" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">delete_forever</span>
+                  <span>Excluir</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 py-2 px-2 text-light-on-surface hover:bg-light-surface-variant font-body text-label-sm transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">visibility</span>
+                  <span>Ver lead</span>
+                </button>
+              </div>
+            </article>
+
+            <!-- Lead Card 2 -->
+            <article class="p-3.5 rounded-md bg-light-surface-container-lowest/90 border border-light-surface-container-lowest ring-1 ring-light-outline-variant/30 shadow-sm flex flex-col gap-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="font-body text-title-md text-light-on-surface">Mariana Tavares</h3>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent text-light-on-primary font-body text-label-lg font-semibold shadow-sm shrink-0"><span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">wb_sunny</span><span>Morno</span></span>
+              </div>
+              <div class="flex flex-col gap-1 font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-body-md text-light-primary shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">call</span>
+                  <span>(31) 99401-8832</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-body-md text-light-on-surface-variant/70 shrink-0" aria-hidden="true">call</span>
+                  <span>(31) 3224-9100</span>
+                </span>
+              </div>
+              <div class="flex items-center justify-between gap-2 px-2.5 py-1 rounded-md bg-warning-container text-on-warning-container border border-accent/40 tabular-nums">
+                <span class="inline-flex items-center gap-1.5 font-body text-label-sm">
+                  <span class="material-symbols-outlined text-body-md text-warning" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">payments</span>
+                  <span>Renda</span>
+                </span>
+                <span class="font-mono text-body-sm font-bold">R$ 13.000 a 17.000</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-body text-label-sm">Origem: Instagram orgânico</span>
+                <span class="px-2 py-0.5 rounded-full bg-accent/15 text-light-secondary font-body text-label-sm">Indicação: Direta</span>
+                <span class="px-2 py-0.5 rounded-full bg-light-surface-variant text-light-primary font-body text-label-sm">Corretor: Sem corretor</span>
+                <span class="px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-mono text-mono-sm tabular-nums">04/12/2026 11:05</span>
+              </div>
+              <div class="grid grid-cols-2 rounded-sm overflow-hidden border border-light-outline-variant/60 divide-x divide-light-outline-variant/50 bg-light-surface-container/60">
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 text-light-on-surface font-body text-label-md hover:bg-light-surface-variant transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">person</span>
+                  <span class="truncate">Sem corretor</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 bg-light-surface-variant/80 text-light-primary font-body text-label-md hover:bg-light-primary hover:text-light-on-primary transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">send</span>
+                  <span>Encaminhar</span>
+                </button>
+              </div>
+              <div class="grid grid-cols-2 rounded-sm overflow-hidden border border-light-outline-variant/60 divide-x divide-light-outline-variant/50">
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 bg-success-container text-on-success-container font-body text-label-md hover:opacity-90 transition-opacity duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-success" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">chat</span>
+                  <span>WhatsApp</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 bg-warning-container text-on-warning-container font-body text-label-md hover:opacity-90 transition-opacity duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-warning" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">phone_callback</span>
+                  <span>Retornar</span>
+                </button>
+              </div>
+              <div class="grid grid-cols-3 rounded-sm overflow-hidden border border-light-outline-variant/60 divide-x divide-light-outline-variant/50 bg-light-surface-container-low/70">
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 py-2 px-2 text-light-on-surface hover:bg-light-surface-variant font-body text-label-sm transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">drive_file_move</span>
+                  <span>Mover</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 py-2 px-2 text-light-on-error-container hover:bg-light-error-container/70 font-body text-label-sm transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-error" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">delete_forever</span>
+                  <span>Excluir</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 py-2 px-2 text-light-on-surface hover:bg-light-surface-variant font-body text-label-sm transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">visibility</span>
+                  <span>Ver lead</span>
+                </button>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- 2. Tentativa de Contato -->
+        <div class="w-80 shrink-0 p-3.5 rounded-lg overflow-hidden bg-light-surface-container-low/70 backdrop-blur-xl border border-light-outline-variant/90 ring-1 ring-light-outline/30 flex flex-col gap-3 shadow-sm">
+          <header class="flex items-center justify-between gap-2 -mx-3.5 -mt-3.5 px-4 py-3 border-b border-light-outline-variant/40 bg-warning-container text-on-warning-container">
+            <h2 data-design-text-token="title-md" class="font-headline text-title-md truncate">2. Tentativa de Contato</h2>
+            <span class="px-2.5 py-0.5 rounded-full bg-warning/15 text-on-warning-container font-mono text-mono-sm tabular-nums shrink-0">596</span>
+          </header>
+          <article class="p-3.5 rounded-md bg-light-surface-container-lowest/90 border border-light-surface-container-lowest ring-1 ring-light-outline-variant/30 shadow-sm flex flex-col gap-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="font-body text-title-md text-light-on-surface">Eduardo Salles</h3>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-error text-light-on-error font-body text-label-lg font-semibold shadow-sm shrink-0"><span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">local_fire_department</span><span>Quente</span></span>
+            </div>
+            <div class="flex flex-col gap-1 font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-body-md text-light-primary shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">call</span>
+                  <span>(31) 99123-7745</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-body-md text-light-on-surface-variant/70 shrink-0" aria-hidden="true">call</span>
+                  <span>(31) 98210-3304</span>
+                </span>
+              </div>
+            <div class="flex items-center justify-between gap-2 px-2.5 py-1 rounded-md bg-light-surface-variant text-light-primary border border-light-primary/25 tabular-nums">
+                <span class="inline-flex items-center gap-1.5 font-body text-label-sm">
+                  <span class="material-symbols-outlined text-body-md text-light-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">payments</span>
+                  <span>Renda</span>
+                </span>
+                <span class="font-mono text-body-sm font-bold">R$ 9.000 a 12.000</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-body text-label-sm">Origem: Meta ADS</span>
+                <span class="px-2 py-0.5 rounded-full bg-light-surface-variant text-light-primary font-body text-label-sm">Corretor: Breno C.</span>
+                <span class="px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-mono text-mono-sm tabular-nums">03/12/2026 18:40</span>
+              </div>
+            <div class="grid grid-cols-2 rounded-sm overflow-hidden border border-light-outline-variant/60 divide-x divide-light-outline-variant/50 bg-light-surface-container/60">
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 text-light-on-surface font-body text-label-md hover:bg-light-surface-variant transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">person</span>
+                  <span class="truncate">Breno C.</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 bg-light-surface-variant/80 text-light-primary font-body text-label-md hover:bg-light-primary hover:text-light-on-primary transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">send</span>
+                  <span>Encaminhar</span>
+                </button>
+              </div>
+            <div class="grid grid-cols-2 rounded-sm overflow-hidden border border-light-outline-variant/60 divide-x divide-light-outline-variant/50">
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 bg-success-container text-on-success-container font-body text-label-md hover:opacity-90 transition-opacity duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-success" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">chat</span>
+                  <span>WhatsApp</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 bg-warning-container text-on-warning-container font-body text-label-md hover:opacity-90 transition-opacity duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-warning" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">phone_callback</span>
+                  <span>Retornar</span>
+                </button>
+              </div>
+            <div class="grid grid-cols-3 rounded-sm overflow-hidden border border-light-outline-variant/60 divide-x divide-light-outline-variant/50 bg-light-surface-container-low/70">
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 py-2 px-2 text-light-on-surface hover:bg-light-surface-variant font-body text-label-sm transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">drive_file_move</span>
+                  <span>Mover</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 py-2 px-2 text-light-on-error-container hover:bg-light-error-container/70 font-body text-label-sm transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-error" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">delete_forever</span>
+                  <span>Excluir</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 py-2 px-2 text-light-on-surface hover:bg-light-surface-variant font-body text-label-sm transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">visibility</span>
+                  <span>Ver lead</span>
+                </button>
+              </div>
+          </article>
+        </div>
+
+        <!-- 3. Conversa Iniciada -->
+        <div class="w-80 shrink-0 p-3.5 rounded-lg overflow-hidden bg-light-surface-container-low/70 backdrop-blur-xl border border-light-outline-variant/90 ring-1 ring-light-outline/30 flex flex-col gap-3 shadow-sm">
+          <header class="flex items-center justify-between gap-2 -mx-3.5 -mt-3.5 px-4 py-3 border-b border-light-outline-variant/40 bg-light-surface-variant text-light-primary">
+            <h2 data-design-text-token="title-md" class="font-headline text-title-md">3. Conversa Iniciada</h2>
+            <span class="px-2.5 py-0.5 rounded-full bg-light-primary/15 text-light-primary font-mono text-mono-sm tabular-nums shrink-0">286</span>
+          </header>
+          <article class="p-3.5 rounded-md bg-light-surface-container-lowest/90 border border-light-surface-container-lowest ring-1 ring-light-outline-variant/30 shadow-sm flex flex-col gap-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="font-body text-title-md text-light-on-surface">Fernanda Oliveira</h3>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-error text-light-on-error font-body text-label-lg font-semibold shadow-sm shrink-0"><span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">local_fire_department</span><span>Quente</span></span>
+            </div>
+            <div class="flex flex-col gap-1 font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-body-md text-light-primary shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">call</span>
+                  <span>(31) 99740-2190</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-body-md text-light-on-surface-variant/70 shrink-0" aria-hidden="true">call</span>
+                  <span>(31) 98412-6671</span>
+                </span>
+              </div>
+            <div class="flex items-center justify-between gap-2 px-2.5 py-1 rounded-md bg-light-surface-variant text-light-primary border border-light-primary/25 tabular-nums">
+                <span class="inline-flex items-center gap-1.5 font-body text-label-sm">
+                  <span class="material-symbols-outlined text-body-md text-light-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">payments</span>
+                  <span>Renda</span>
+                </span>
+                <span class="font-mono text-body-sm font-bold">R$ 9.000 a 12.000</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-body text-label-sm">Origem: Site Forja</span>
+                <span class="px-2 py-0.5 rounded-full bg-accent/15 text-light-secondary font-body text-label-sm">Indicação: Júlia R.</span>
+                <span class="px-2 py-0.5 rounded-full bg-light-surface-variant text-light-primary font-body text-label-sm">Corretor: Júlia R.</span>
+                <span class="px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-mono text-mono-sm tabular-nums">03/12/2026 16:12</span>
+              </div>
+            <div class="grid grid-cols-2 rounded-sm overflow-hidden border border-light-outline-variant/60 divide-x divide-light-outline-variant/50 bg-light-surface-container/60">
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 text-light-on-surface font-body text-label-md hover:bg-light-surface-variant transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">person</span>
+                  <span class="truncate">Júlia R.</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 bg-light-surface-variant/80 text-light-primary font-body text-label-md hover:bg-light-primary hover:text-light-on-primary transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">send</span>
+                  <span>Encaminhar</span>
+                </button>
+              </div>
+            <div class="grid grid-cols-2 rounded-sm overflow-hidden border border-light-outline-variant/60 divide-x divide-light-outline-variant/50">
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 bg-success-container text-on-success-container font-body text-label-md hover:opacity-90 transition-opacity duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-success" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">chat</span>
+                  <span>WhatsApp</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 bg-warning-container text-on-warning-container font-body text-label-md hover:opacity-90 transition-opacity duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-warning" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">phone_callback</span>
+                  <span>Retornar</span>
+                </button>
+              </div>
+            <div class="grid grid-cols-3 rounded-sm overflow-hidden border border-light-outline-variant/60 divide-x divide-light-outline-variant/50 bg-light-surface-container-low/70">
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 py-2 px-2 text-light-on-surface hover:bg-light-surface-variant font-body text-label-sm transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">drive_file_move</span>
+                  <span>Mover</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 py-2 px-2 text-light-on-error-container hover:bg-light-error-container/70 font-body text-label-sm transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-error" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">delete_forever</span>
+                  <span>Excluir</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 py-2 px-2 text-light-on-surface hover:bg-light-surface-variant font-body text-label-sm transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">visibility</span>
+                  <span>Ver lead</span>
+                </button>
+              </div>
+          </article>
+        </div>
+
+        <!-- 4. Retorno -->
+        <div class="w-80 shrink-0 p-3.5 rounded-lg overflow-hidden bg-light-surface-container-low/70 backdrop-blur-xl border border-light-outline-variant/90 ring-1 ring-light-outline/30 flex flex-col gap-3 shadow-sm">
+          <header class="flex items-center justify-between gap-2 -mx-3.5 -mt-3.5 px-4 py-3 border-b border-light-outline-variant/40 bg-warning text-on-warning">
+            <h2 data-design-text-token="title-md" class="font-headline text-title-md">4. Retorno</h2>
+            <span class="px-2.5 py-0.5 rounded-full bg-on-warning/20 text-on-warning font-mono text-mono-sm tabular-nums shrink-0">54</span>
+          </header>
+          <article class="p-3.5 rounded-md bg-light-surface-container-lowest/90 border border-light-surface-container-lowest ring-1 ring-light-outline-variant/30 shadow-sm flex flex-col gap-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="font-body text-title-md text-light-on-surface">Carlos Eduardo</h3>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent text-light-on-primary font-body text-label-lg font-semibold shadow-sm shrink-0"><span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">wb_sunny</span><span>Morno</span></span>
+            </div>
+            <div class="flex flex-col gap-1 font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-body-md text-light-primary shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">call</span>
+                  <span>(31) 99654-1120</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-body-md text-light-on-surface-variant/70 shrink-0" aria-hidden="true">call</span>
+                  <span>(31) 98301-4490</span>
+                </span>
+              </div>
+            <div class="flex items-center justify-between gap-2 px-2.5 py-1 rounded-md bg-warning-container text-on-warning-container border border-accent/40 tabular-nums">
+                <span class="inline-flex items-center gap-1.5 font-body text-label-sm">
+                  <span class="material-symbols-outlined text-body-md text-warning" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">payments</span>
+                  <span>Renda</span>
+                </span>
+                <span class="font-mono text-body-sm font-bold">R$ 17.000 a 22.000</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-body text-label-sm">Origem: Bolsão</span>
+                <span class="px-2 py-0.5 rounded-full bg-light-surface-variant text-light-primary font-body text-label-sm">Corretor: Leonardo C.</span>
+                <span class="px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-mono text-mono-sm tabular-nums">02/12/2026 09:50</span>
+              </div>
+            <div class="grid grid-cols-2 rounded-sm overflow-hidden border border-light-outline-variant/60 divide-x divide-light-outline-variant/50 bg-light-surface-container/60">
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 text-light-on-surface font-body text-label-md hover:bg-light-surface-variant transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">person</span>
+                  <span class="truncate">Leonardo C.</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 bg-light-surface-variant/80 text-light-primary font-body text-label-md hover:bg-light-primary hover:text-light-on-primary transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">send</span>
+                  <span>Encaminhar</span>
+                </button>
+              </div>
+            <div class="grid grid-cols-2 rounded-sm overflow-hidden border border-light-outline-variant/60 divide-x divide-light-outline-variant/50">
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 bg-success-container text-on-success-container font-body text-label-md hover:opacity-90 transition-opacity duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-success" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">chat</span>
+                  <span>WhatsApp</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 bg-warning-container text-on-warning-container font-body text-label-md hover:opacity-90 transition-opacity duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-warning" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">phone_callback</span>
+                  <span>Retornar</span>
+                </button>
+              </div>
+            <div class="grid grid-cols-3 rounded-sm overflow-hidden border border-light-outline-variant/60 divide-x divide-light-outline-variant/50 bg-light-surface-container-low/70">
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 py-2 px-2 text-light-on-surface hover:bg-light-surface-variant font-body text-label-sm transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">drive_file_move</span>
+                  <span>Mover</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 py-2 px-2 text-light-on-error-container hover:bg-light-error-container/70 font-body text-label-sm transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-error" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">delete_forever</span>
+                  <span>Excluir</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 py-2 px-2 text-light-on-surface hover:bg-light-surface-variant font-body text-label-sm transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">visibility</span>
+                  <span>Ver lead</span>
+                </button>
+              </div>
+          </article>
+        </div>
+
+        <!-- 5. Follow-Up -->
+        <div class="w-80 shrink-0 p-3.5 rounded-lg overflow-hidden bg-light-surface-container-low/70 backdrop-blur-xl border border-light-outline-variant/90 ring-1 ring-light-outline/30 flex flex-col gap-3 shadow-sm">
+          <header class="flex items-center justify-between gap-2 -mx-3.5 -mt-3.5 px-4 py-3 border-b border-light-outline-variant/40 bg-light-primary-container text-light-on-primary">
+            <h2 data-design-text-token="title-md" class="font-headline text-title-md">5. Follow-Up</h2>
+            <span class="px-2.5 py-0.5 rounded-full bg-light-on-primary/20 text-light-on-primary font-mono text-mono-sm tabular-nums shrink-0">144</span>
+          </header>
+          <article class="p-3.5 rounded-md bg-light-surface-container-lowest/90 border border-light-surface-container-lowest ring-1 ring-light-outline-variant/30 shadow-sm flex flex-col gap-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="font-body text-title-md text-light-on-surface">Rafael Nogueira</h3>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-primary-container text-light-on-primary font-body text-label-lg font-semibold shadow-sm shrink-0"><span class="material-symbols-outlined text-title-md" aria-hidden="true">ac_unit</span><span>Frio</span></span>
+            </div>
+            <div class="flex flex-col gap-1 font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-body-md text-light-primary shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">call</span>
+                  <span>(31) 99511-3044</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-body-md text-light-on-surface-variant/70 shrink-0" aria-hidden="true">call</span>
+                  <span>(31) 98890-1211</span>
+                </span>
+              </div>
+            <div class="flex items-center justify-between gap-2 px-2.5 py-1 rounded-md bg-light-surface-variant text-light-primary border border-light-primary/25 tabular-nums">
+                <span class="inline-flex items-center gap-1.5 font-body text-label-sm">
+                  <span class="material-symbols-outlined text-body-md text-light-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">payments</span>
+                  <span>Renda</span>
+                </span>
+                <span class="font-mono text-body-sm font-bold">R$ 9.000 a 12.000</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-body text-label-sm">Origem: Lead MVP</span>
+                <span class="px-2 py-0.5 rounded-full bg-light-surface-variant text-light-primary font-body text-label-sm">Corretor: Laura M.</span>
+                <span class="px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-mono text-mono-sm tabular-nums">01/12/2026 15:30</span>
+              </div>
+            <div class="grid grid-cols-2 rounded-sm overflow-hidden border border-light-outline-variant/60 divide-x divide-light-outline-variant/50 bg-light-surface-container/60">
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 text-light-on-surface font-body text-label-md hover:bg-light-surface-variant transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">person</span>
+                  <span class="truncate">Laura M.</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 bg-light-surface-variant/80 text-light-primary font-body text-label-md hover:bg-light-primary hover:text-light-on-primary transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">send</span>
+                  <span>Encaminhar</span>
+                </button>
+              </div>
+            <div class="grid grid-cols-2 rounded-sm overflow-hidden border border-light-outline-variant/60 divide-x divide-light-outline-variant/50">
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 bg-success-container text-on-success-container font-body text-label-md hover:opacity-90 transition-opacity duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-success" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">chat</span>
+                  <span>WhatsApp</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 bg-warning-container text-on-warning-container font-body text-label-md hover:opacity-90 transition-opacity duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-warning" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">phone_callback</span>
+                  <span>Retornar</span>
+                </button>
+              </div>
+            <div class="grid grid-cols-3 rounded-sm overflow-hidden border border-light-outline-variant/60 divide-x divide-light-outline-variant/50 bg-light-surface-container-low/70">
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 py-2 px-2 text-light-on-surface hover:bg-light-surface-variant font-body text-label-sm transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">drive_file_move</span>
+                  <span>Mover</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 py-2 px-2 text-light-on-error-container hover:bg-light-error-container/70 font-body text-label-sm transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-error" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">delete_forever</span>
+                  <span>Excluir</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 py-2 px-2 text-light-on-surface hover:bg-light-surface-variant font-body text-label-sm transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">visibility</span>
+                  <span>Ver lead</span>
+                </button>
+              </div>
+          </article>
+        </div>
+
+        <!-- 6. Agendar -->
+        <div class="w-80 shrink-0 p-3.5 rounded-lg overflow-hidden bg-light-surface-container-low/70 backdrop-blur-xl border border-light-outline-variant/90 ring-1 ring-light-outline/30 flex flex-col gap-3 shadow-sm">
+          <header class="flex items-center justify-between gap-2 -mx-3.5 -mt-3.5 px-4 py-3 border-b border-light-outline-variant/40 bg-accent text-light-on-primary">
+            <h2 data-design-text-token="title-md" class="font-headline text-title-md">6. Agendar</h2>
+            <span class="px-2.5 py-0.5 rounded-full bg-light-on-primary/20 text-light-on-primary font-mono text-mono-sm tabular-nums shrink-0">61</span>
+          </header>
+          <article class="p-3.5 rounded-md bg-light-surface-container-lowest/90 border border-light-surface-container-lowest ring-1 ring-light-outline-variant/30 shadow-sm flex flex-col gap-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="font-body text-title-md text-light-on-surface">Aline Mendes</h3>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-error text-light-on-error font-body text-label-lg font-semibold shadow-sm shrink-0"><span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">local_fire_department</span><span>Quente</span></span>
+            </div>
+            <div class="flex flex-col gap-1 font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-body-md text-light-primary shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">call</span>
+                  <span>(31) 99300-8812</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-body-md text-light-on-surface-variant/70 shrink-0" aria-hidden="true">call</span>
+                  <span>(31) 98119-5502</span>
+                </span>
+              </div>
+            <div class="flex items-center justify-between gap-2 px-2.5 py-1 rounded-md bg-warning-container text-on-warning-container border border-accent/40 tabular-nums">
+                <span class="inline-flex items-center gap-1.5 font-body text-label-sm">
+                  <span class="material-symbols-outlined text-body-md text-warning" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">payments</span>
+                  <span>Renda</span>
+                </span>
+                <span class="font-mono text-body-sm font-bold">R$ 13.000 a 17.000</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-body text-label-sm">Origem: Indicação</span>
+                <span class="px-2 py-0.5 rounded-full bg-accent/15 text-light-secondary font-body text-label-sm">Indicação: Samuel H.</span>
+                <span class="px-2 py-0.5 rounded-full bg-light-surface-variant text-light-primary font-body text-label-sm">Corretor: Samuel H.</span>
+                <span class="px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-mono text-mono-sm tabular-nums">30/11/2026 10:15</span>
+              </div>
+            <div class="grid grid-cols-2 rounded-sm overflow-hidden border border-light-outline-variant/60 divide-x divide-light-outline-variant/50 bg-light-surface-container/60">
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 text-light-on-surface font-body text-label-md hover:bg-light-surface-variant transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">person</span>
+                  <span class="truncate">Samuel H.</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 bg-light-surface-variant/80 text-light-primary font-body text-label-md hover:bg-light-primary hover:text-light-on-primary transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">send</span>
+                  <span>Encaminhar</span>
+                </button>
+              </div>
+            <div class="grid grid-cols-2 rounded-sm overflow-hidden border border-light-outline-variant/60 divide-x divide-light-outline-variant/50">
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 bg-success-container text-on-success-container font-body text-label-md hover:opacity-90 transition-opacity duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-success" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">chat</span>
+                  <span>WhatsApp</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 bg-warning-container text-on-warning-container font-body text-label-md hover:opacity-90 transition-opacity duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-warning" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">phone_callback</span>
+                  <span>Retornar</span>
+                </button>
+              </div>
+            <div class="grid grid-cols-3 rounded-sm overflow-hidden border border-light-outline-variant/60 divide-x divide-light-outline-variant/50 bg-light-surface-container-low/70">
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 py-2 px-2 text-light-on-surface hover:bg-light-surface-variant font-body text-label-sm transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">drive_file_move</span>
+                  <span>Mover</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 py-2 px-2 text-light-on-error-container hover:bg-light-error-container/70 font-body text-label-sm transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-error" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">delete_forever</span>
+                  <span>Excluir</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 py-2 px-2 text-light-on-surface hover:bg-light-surface-variant font-body text-label-sm transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">visibility</span>
+                  <span>Ver lead</span>
+                </button>
+              </div>
+          </article>
+        </div>
+
+        <!-- 7. Visita Agendada -->
+        <div class="w-80 shrink-0 p-3.5 rounded-lg overflow-hidden bg-light-surface-container-low/70 backdrop-blur-xl border border-light-outline-variant/90 ring-1 ring-light-outline/30 flex flex-col gap-3 shadow-sm">
+          <header class="flex items-center justify-between gap-2 -mx-3.5 -mt-3.5 px-4 py-3 border-b border-light-outline-variant/40 bg-success-container text-on-success-container">
+            <h2 data-design-text-token="title-md" class="font-headline text-title-md">7. Visita Agendada</h2>
+            <span class="px-2.5 py-0.5 rounded-full bg-success/15 text-on-success-container font-mono text-mono-sm tabular-nums shrink-0">23</span>
+          </header>
+          <article class="p-3.5 rounded-md bg-light-surface-container-lowest/90 border border-light-surface-container-lowest ring-1 ring-light-outline-variant/30 shadow-sm flex flex-col gap-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="font-body text-title-md text-light-on-surface">Família Nogueira</h3>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-error text-light-on-error font-body text-label-lg font-semibold shadow-sm shrink-0"><span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">local_fire_department</span><span>Quente</span></span>
+            </div>
+            <div class="flex flex-col gap-1 font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-body-md text-light-primary shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">call</span>
+                  <span>(31) 99218-4090</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-body-md text-light-on-surface-variant/70 shrink-0" aria-hidden="true">call</span>
+                  <span>(31) 98765-2211</span>
+                </span>
+              </div>
+            <div class="flex items-center justify-between gap-2 px-2.5 py-1 rounded-md bg-accent text-light-on-primary shadow-sm tabular-nums">
+                <span class="inline-flex items-center gap-1.5 font-body text-label-sm">
+                  <span class="material-symbols-outlined text-body-md text-light-on-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">payments</span>
+                  <span>Renda</span>
+                </span>
+                <span class="font-mono text-body-sm font-bold">R$ 23.000 acima</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-body text-label-sm">Origem: Meta ADS</span>
+                <span class="px-2 py-0.5 rounded-full bg-light-surface-variant text-light-primary font-body text-label-sm">Corretor: Bernardo P.</span>
+                <span class="px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-mono text-mono-sm tabular-nums">29/11/2026 19:05</span>
+              </div>
+            <div class="grid grid-cols-2 rounded-sm overflow-hidden border border-light-outline-variant/60 divide-x divide-light-outline-variant/50 bg-light-surface-container/60">
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 text-light-on-surface font-body text-label-md hover:bg-light-surface-variant transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">person</span>
+                  <span class="truncate">Bernardo P.</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 bg-light-surface-variant/80 text-light-primary font-body text-label-md hover:bg-light-primary hover:text-light-on-primary transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">send</span>
+                  <span>Encaminhar</span>
+                </button>
+              </div>
+            <div class="grid grid-cols-2 rounded-sm overflow-hidden border border-light-outline-variant/60 divide-x divide-light-outline-variant/50">
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 bg-success-container text-on-success-container font-body text-label-md hover:opacity-90 transition-opacity duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-success" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">chat</span>
+                  <span>WhatsApp</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 bg-warning-container text-on-warning-container font-body text-label-md hover:opacity-90 transition-opacity duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-warning" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">phone_callback</span>
+                  <span>Retornar</span>
+                </button>
+              </div>
+            <div class="grid grid-cols-3 rounded-sm overflow-hidden border border-light-outline-variant/60 divide-x divide-light-outline-variant/50 bg-light-surface-container-low/70">
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 py-2 px-2 text-light-on-surface hover:bg-light-surface-variant font-body text-label-sm transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">drive_file_move</span>
+                  <span>Mover</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 py-2 px-2 text-light-on-error-container hover:bg-light-error-container/70 font-body text-label-sm transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-error" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">delete_forever</span>
+                  <span>Excluir</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 py-2 px-2 text-light-on-surface hover:bg-light-surface-variant font-body text-label-sm transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">visibility</span>
+                  <span>Ver lead</span>
+                </button>
+              </div>
+          </article>
+        </div>
+
+        <!-- 8. Não Compareceu -->
+        <div class="w-80 shrink-0 p-3.5 rounded-lg overflow-hidden bg-light-surface-container-low/70 backdrop-blur-xl border border-light-outline-variant/90 ring-1 ring-light-outline/30 flex flex-col gap-3 shadow-sm">
+          <header class="flex items-center justify-between gap-2 -mx-3.5 -mt-3.5 px-4 py-3 border-b border-light-outline-variant/40 bg-light-error-container text-light-on-error-container">
+            <h2 data-design-text-token="title-md" class="font-headline text-title-md">8. Não Compareceu</h2>
+            <span class="px-2.5 py-0.5 rounded-full bg-light-error/15 text-light-on-error-container font-mono text-mono-sm tabular-nums shrink-0">19</span>
+          </header>
+          <article class="p-3.5 rounded-md bg-light-surface-container-lowest/90 border border-light-surface-container-lowest ring-1 ring-light-outline-variant/30 shadow-sm flex flex-col gap-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="font-body text-title-md text-light-on-surface">Gustavo Prado</h3>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent text-light-on-primary font-body text-label-lg font-semibold shadow-sm shrink-0"><span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">wb_sunny</span><span>Morno</span></span>
+            </div>
+            <div class="flex flex-col gap-1 font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-body-md text-light-primary shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">call</span>
+                  <span>(31) 99104-7721</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-body-md text-light-on-surface-variant/70 shrink-0" aria-hidden="true">call</span>
+                  <span>(31) 3341-0098</span>
+                </span>
+              </div>
+            <div class="flex items-center justify-between gap-2 px-2.5 py-1 rounded-md bg-light-surface-variant text-light-primary border border-light-primary/25 tabular-nums">
+                <span class="inline-flex items-center gap-1.5 font-body text-label-sm">
+                  <span class="material-symbols-outlined text-body-md text-light-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">payments</span>
+                  <span>Renda</span>
+                </span>
+                <span class="font-mono text-body-sm font-bold">R$ 9.000 a 12.000</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-body text-label-sm">Origem: Blip</span>
+                <span class="px-2 py-0.5 rounded-full bg-light-surface-variant text-light-primary font-body text-label-sm">Corretor: Mikaelly C.</span>
+                <span class="px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-mono text-mono-sm tabular-nums">28/11/2026 13:45</span>
+              </div>
+            <div class="grid grid-cols-2 rounded-sm overflow-hidden border border-light-outline-variant/60 divide-x divide-light-outline-variant/50 bg-light-surface-container/60">
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 text-light-on-surface font-body text-label-md hover:bg-light-surface-variant transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">person</span>
+                  <span class="truncate">Mikaelly C.</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 bg-light-surface-variant/80 text-light-primary font-body text-label-md hover:bg-light-primary hover:text-light-on-primary transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">send</span>
+                  <span>Encaminhar</span>
+                </button>
+              </div>
+            <div class="grid grid-cols-2 rounded-sm overflow-hidden border border-light-outline-variant/60 divide-x divide-light-outline-variant/50">
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 bg-success-container text-on-success-container font-body text-label-md hover:opacity-90 transition-opacity duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-success" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">chat</span>
+                  <span>WhatsApp</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 bg-warning-container text-on-warning-container font-body text-label-md hover:opacity-90 transition-opacity duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-warning" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">phone_callback</span>
+                  <span>Retornar</span>
+                </button>
+              </div>
+            <div class="grid grid-cols-3 rounded-sm overflow-hidden border border-light-outline-variant/60 divide-x divide-light-outline-variant/50 bg-light-surface-container-low/70">
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 py-2 px-2 text-light-on-surface hover:bg-light-surface-variant font-body text-label-sm transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">drive_file_move</span>
+                  <span>Mover</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 py-2 px-2 text-light-on-error-container hover:bg-light-error-container/70 font-body text-label-sm transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-error" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">delete_forever</span>
+                  <span>Excluir</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 py-2 px-2 text-light-on-surface hover:bg-light-surface-variant font-body text-label-sm transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">visibility</span>
+                  <span>Ver lead</span>
+                </button>
+              </div>
+          </article>
+        </div>
+
+        <!-- 9. Visita Realizada -->
+        <div class="w-80 shrink-0 p-3.5 rounded-lg overflow-hidden bg-light-surface-container-low/70 backdrop-blur-xl border border-light-outline-variant/90 ring-1 ring-light-outline/30 flex flex-col gap-3 shadow-sm">
+          <header class="flex items-center justify-between gap-2 -mx-3.5 -mt-3.5 px-4 py-3 border-b border-light-outline-variant/40 bg-success text-on-success">
+            <h2 data-design-text-token="title-md" class="font-headline text-title-md">9. Visita Realizada</h2>
+            <span class="px-2.5 py-0.5 rounded-full bg-on-success/20 text-on-success font-mono text-mono-sm tabular-nums shrink-0">60</span>
+          </header>
+          <article class="p-3.5 rounded-md bg-light-surface-container-lowest/90 border border-light-surface-container-lowest ring-1 ring-light-outline-variant/30 shadow-sm flex flex-col gap-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="font-body text-title-md text-light-on-surface">Beatriz Alencar</h3>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-error text-light-on-error font-body text-label-lg font-semibold shadow-sm shrink-0"><span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">local_fire_department</span><span>Quente</span></span>
+            </div>
+            <div class="flex flex-col gap-1 font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-body-md text-light-primary shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">call</span>
+                  <span>(31) 99982-1450</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-body-md text-light-on-surface-variant/70 shrink-0" aria-hidden="true">call</span>
+                  <span>(31) 98440-9012</span>
+                </span>
+              </div>
+            <div class="flex items-center justify-between gap-2 px-2.5 py-1 rounded-md bg-warning-container text-on-warning-container border border-accent/40 tabular-nums">
+                <span class="inline-flex items-center gap-1.5 font-body text-label-sm">
+                  <span class="material-symbols-outlined text-body-md text-warning" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">payments</span>
+                  <span>Renda</span>
+                </span>
+                <span class="font-mono text-body-sm font-bold">R$ 13.000 a 17.000</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-body text-label-sm">Origem: Indicação</span>
+                <span class="px-2 py-0.5 rounded-full bg-accent/15 text-light-secondary font-body text-label-sm">Indicação: Laura M.</span>
+                <span class="px-2 py-0.5 rounded-full bg-light-surface-variant text-light-primary font-body text-label-sm">Corretor: Thalita C.</span>
+                <span class="px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-mono text-mono-sm tabular-nums">27/11/2026 17:22</span>
+              </div>
+            <div class="grid grid-cols-2 rounded-sm overflow-hidden border border-light-outline-variant/60 divide-x divide-light-outline-variant/50 bg-light-surface-container/60">
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 text-light-on-surface font-body text-label-md hover:bg-light-surface-variant transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">person</span>
+                  <span class="truncate">Thalita C.</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 bg-light-surface-variant/80 text-light-primary font-body text-label-md hover:bg-light-primary hover:text-light-on-primary transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">send</span>
+                  <span>Encaminhar</span>
+                </button>
+              </div>
+            <div class="grid grid-cols-2 rounded-sm overflow-hidden border border-light-outline-variant/60 divide-x divide-light-outline-variant/50">
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 bg-success-container text-on-success-container font-body text-label-md hover:opacity-90 transition-opacity duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-success" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">chat</span>
+                  <span>WhatsApp</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 bg-warning-container text-on-warning-container font-body text-label-md hover:opacity-90 transition-opacity duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-warning" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">phone_callback</span>
+                  <span>Retornar</span>
+                </button>
+              </div>
+            <div class="grid grid-cols-3 rounded-sm overflow-hidden border border-light-outline-variant/60 divide-x divide-light-outline-variant/50 bg-light-surface-container-low/70">
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 py-2 px-2 text-light-on-surface hover:bg-light-surface-variant font-body text-label-sm transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">drive_file_move</span>
+                  <span>Mover</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 py-2 px-2 text-light-on-error-container hover:bg-light-error-container/70 font-body text-label-sm transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-error" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">delete_forever</span>
+                  <span>Excluir</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 py-2 px-2 text-light-on-surface hover:bg-light-surface-variant font-body text-label-sm transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">visibility</span>
+                  <span>Ver lead</span>
+                </button>
+              </div>
+          </article>
+        </div>
+
+        <!-- 10. Proposta Apresentada -->
+        <div class="w-80 shrink-0 p-3.5 rounded-lg overflow-hidden bg-light-surface-container-low/70 backdrop-blur-xl border border-light-outline-variant/90 ring-1 ring-light-outline/30 flex flex-col gap-3 shadow-sm">
+          <header class="flex items-center justify-between gap-2 -mx-3.5 -mt-3.5 px-4 py-3 border-b border-light-outline-variant/40 bg-light-secondary text-light-on-secondary">
+            <h2 data-design-text-token="title-md" class="font-headline text-title-md">10. Proposta Apresentada</h2>
+            <span class="px-2.5 py-0.5 rounded-full bg-light-on-secondary/20 text-light-on-secondary font-mono text-mono-sm tabular-nums shrink-0">8</span>
+          </header>
+          <article class="p-3.5 rounded-md bg-light-surface-container-lowest/90 border border-light-surface-container-lowest ring-1 ring-light-outline-variant/30 shadow-sm flex flex-col gap-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="font-body text-title-md text-light-on-surface">Dr. Henrique Alencar</h3>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-error text-light-on-error font-body text-label-lg font-semibold shadow-sm shrink-0"><span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">local_fire_department</span><span>Quente</span></span>
+            </div>
+            <div class="flex flex-col gap-1 font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-body-md text-light-primary shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">call</span>
+                  <span>(31) 99801-0022</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-body-md text-light-on-surface-variant/70 shrink-0" aria-hidden="true">call</span>
+                  <span>(31) 98833-7190</span>
+                </span>
+              </div>
+            <div class="flex items-center justify-between gap-2 px-2.5 py-1 rounded-md bg-accent text-light-on-primary shadow-sm tabular-nums">
+                <span class="inline-flex items-center gap-1.5 font-body text-label-sm">
+                  <span class="material-symbols-outlined text-body-md text-light-on-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">payments</span>
+                  <span>Renda</span>
+                </span>
+                <span class="font-mono text-body-sm font-bold">R$ 23.000 acima</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-body text-label-sm">Origem: Meta ADS</span>
+                <span class="px-2 py-0.5 rounded-full bg-light-surface-variant text-light-primary font-body text-label-sm">Corretor: Kássia E.</span>
+                <span class="px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-mono text-mono-sm tabular-nums">26/11/2026 08:30</span>
+              </div>
+            <div class="grid grid-cols-2 rounded-sm overflow-hidden border border-light-outline-variant/60 divide-x divide-light-outline-variant/50 bg-light-surface-container/60">
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 text-light-on-surface font-body text-label-md hover:bg-light-surface-variant transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">person</span>
+                  <span class="truncate">Kássia E.</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 bg-light-surface-variant/80 text-light-primary font-body text-label-md hover:bg-light-primary hover:text-light-on-primary transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">send</span>
+                  <span>Encaminhar</span>
+                </button>
+              </div>
+            <div class="grid grid-cols-2 rounded-sm overflow-hidden border border-light-outline-variant/60 divide-x divide-light-outline-variant/50">
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 bg-success-container text-on-success-container font-body text-label-md hover:opacity-90 transition-opacity duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-success" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">chat</span>
+                  <span>WhatsApp</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 bg-warning-container text-on-warning-container font-body text-label-md hover:opacity-90 transition-opacity duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-warning" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">phone_callback</span>
+                  <span>Retornar</span>
+                </button>
+              </div>
+            <div class="grid grid-cols-3 rounded-sm overflow-hidden border border-light-outline-variant/60 divide-x divide-light-outline-variant/50 bg-light-surface-container-low/70">
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 py-2 px-2 text-light-on-surface hover:bg-light-surface-variant font-body text-label-sm transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">drive_file_move</span>
+                  <span>Mover</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 py-2 px-2 text-light-on-error-container hover:bg-light-error-container/70 font-body text-label-sm transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-error" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">delete_forever</span>
+                  <span>Excluir</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 py-2 px-2 text-light-on-surface hover:bg-light-surface-variant font-body text-label-sm transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">visibility</span>
+                  <span>Ver lead</span>
+                </button>
+              </div>
+          </article>
+        </div>
+
+        <!-- 11. Negociação/Pasta -->
+        <div class="w-80 shrink-0 p-3.5 rounded-lg overflow-hidden bg-light-surface-container-low/70 backdrop-blur-xl border border-light-outline-variant/90 ring-1 ring-light-outline/30 flex flex-col gap-3 shadow-sm">
+          <header class="flex items-center justify-between gap-2 -mx-3.5 -mt-3.5 px-4 py-3 border-b border-light-outline-variant/40 bg-light-secondary-container text-light-on-secondary-container">
+            <h2 data-design-text-token="title-md" class="font-headline text-title-md">11. Negociação/Pasta</h2>
+            <span class="px-2.5 py-0.5 rounded-full bg-light-on-secondary-container/15 text-light-on-secondary-container font-mono text-mono-sm tabular-nums shrink-0">14</span>
+          </header>
+          <article class="p-3.5 rounded-md bg-light-surface-container-lowest/90 border border-light-surface-container-lowest ring-1 ring-light-outline-variant/30 shadow-sm flex flex-col gap-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="font-body text-title-md text-light-on-surface">Patrícia Vasconcelos</h3>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-error text-light-on-error font-body text-label-lg font-semibold shadow-sm shrink-0"><span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">local_fire_department</span><span>Quente</span></span>
+            </div>
+            <div class="flex flex-col gap-1 font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-body-md text-light-primary shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">call</span>
+                  <span>(31) 99444-5018</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-body-md text-light-on-surface-variant/70 shrink-0" aria-hidden="true">call</span>
+                  <span>(31) 98501-3349</span>
+                </span>
+              </div>
+            <div class="flex items-center justify-between gap-2 px-2.5 py-1 rounded-md bg-light-surface-variant text-light-primary border border-light-primary/25 tabular-nums">
+                <span class="inline-flex items-center gap-1.5 font-body text-label-sm">
+                  <span class="material-symbols-outlined text-body-md text-light-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">payments</span>
+                  <span>Renda</span>
+                </span>
+                <span class="font-mono text-body-sm font-bold">R$ 9.000 a 12.000</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-body text-label-sm">Origem: Site Forja</span>
+                <span class="px-2 py-0.5 rounded-full bg-accent/15 text-light-secondary font-body text-label-sm">Indicação: Camila S.</span>
+                <span class="px-2 py-0.5 rounded-full bg-light-surface-variant text-light-primary font-body text-label-sm">Corretor: Otávio L.</span>
+                <span class="px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-mono text-mono-sm tabular-nums">25/11/2026 14:10</span>
+              </div>
+            <div class="grid grid-cols-2 rounded-sm overflow-hidden border border-light-outline-variant/60 divide-x divide-light-outline-variant/50 bg-light-surface-container/60">
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 text-light-on-surface font-body text-label-md hover:bg-light-surface-variant transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">person</span>
+                  <span class="truncate">Otávio L.</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 bg-light-surface-variant/80 text-light-primary font-body text-label-md hover:bg-light-primary hover:text-light-on-primary transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">send</span>
+                  <span>Encaminhar</span>
+                </button>
+              </div>
+            <div class="grid grid-cols-2 rounded-sm overflow-hidden border border-light-outline-variant/60 divide-x divide-light-outline-variant/50">
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 bg-success-container text-on-success-container font-body text-label-md hover:opacity-90 transition-opacity duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-success" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">chat</span>
+                  <span>WhatsApp</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 bg-warning-container text-on-warning-container font-body text-label-md hover:opacity-90 transition-opacity duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-warning" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">phone_callback</span>
+                  <span>Retornar</span>
+                </button>
+              </div>
+            <div class="grid grid-cols-3 rounded-sm overflow-hidden border border-light-outline-variant/60 divide-x divide-light-outline-variant/50 bg-light-surface-container-low/70">
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 py-2 px-2 text-light-on-surface hover:bg-light-surface-variant font-body text-label-sm transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">drive_file_move</span>
+                  <span>Mover</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 py-2 px-2 text-light-on-error-container hover:bg-light-error-container/70 font-body text-label-sm transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-error" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">delete_forever</span>
+                  <span>Excluir</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 py-2 px-2 text-light-on-surface hover:bg-light-surface-variant font-body text-label-sm transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">visibility</span>
+                  <span>Ver lead</span>
+                </button>
+              </div>
+          </article>
+        </div>
+
+        <!-- 12. Reserva (Empty State) -->
+        <div class="w-80 shrink-0 p-3.5 rounded-lg overflow-hidden bg-light-surface-container-low/70 backdrop-blur-xl border border-light-outline-variant/90 ring-1 ring-light-outline/30 flex flex-col gap-3 shadow-sm">
+          <header class="flex items-center justify-between gap-2 -mx-3.5 -mt-3.5 px-4 py-3 border-b border-light-outline-variant/40 bg-light-tertiary text-light-on-tertiary">
+            <h2 data-design-text-token="title-md" class="font-headline text-title-md">12. Reserva</h2>
+            <span class="px-2.5 py-0.5 rounded-full bg-light-on-tertiary/20 text-light-on-tertiary font-mono text-mono-sm tabular-nums shrink-0">0</span>
+          </header>
+          <div class="py-8 px-4 rounded-md border border-dashed border-light-outline-variant/60 flex flex-col items-center justify-center text-center gap-1.5">
+            <span class="material-symbols-outlined text-title-lg text-light-on-surface-variant" aria-hidden="true">inbox</span>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Nenhum lead nesta fase</p>
+          </div>
+        </div>
+
+        <!-- 13. Venda Concluída -->
+        <div class="w-80 shrink-0 p-3.5 rounded-lg overflow-hidden bg-light-surface-container-low/70 backdrop-blur-xl border border-light-outline-variant/90 ring-1 ring-light-outline/30 flex flex-col gap-3 shadow-sm">
+          <header class="flex items-center justify-between gap-2 -mx-3.5 -mt-3.5 px-4 py-3 border-b border-light-outline-variant/40 bg-light-primary text-light-on-primary">
+            <h2 data-design-text-token="title-md" class="font-headline text-title-md">13. Venda Concluída</h2>
+            <span class="px-2.5 py-0.5 rounded-full bg-light-on-primary/20 text-light-on-primary font-mono text-mono-sm tabular-nums shrink-0">9</span>
+          </header>
+          <article class="p-3.5 rounded-md bg-light-surface-container-lowest/90 border border-light-surface-container-lowest ring-1 ring-light-outline-variant/30 shadow-sm flex flex-col gap-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="font-body text-title-md text-light-on-surface">Marcelo &amp; Ana</h3>
+              <span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-body text-label-md shrink-0">Quente</span>
+            </div>
+            <div class="flex flex-col gap-1 font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-body-md text-light-primary shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">call</span>
+                  <span>(31) 99771-9088</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-body-md text-light-on-surface-variant/70 shrink-0" aria-hidden="true">call</span>
+                  <span>(31) 98109-4422</span>
+                </span>
+              </div>
+            <div class="flex items-center justify-between gap-2 px-2.5 py-1 rounded-md bg-warning-container text-on-warning-container border border-accent/40 tabular-nums">
+                <span class="inline-flex items-center gap-1.5 font-body text-label-sm">
+                  <span class="material-symbols-outlined text-body-md text-warning" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">payments</span>
+                  <span>Renda</span>
+                </span>
+                <span class="font-mono text-body-sm font-bold">R$ 17.000 a 22.000</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-body text-label-sm">Origem: Meta ADS</span>
+                <span class="px-2 py-0.5 rounded-full bg-light-surface-variant text-light-primary font-body text-label-sm">Corretor: Ludmilla S.</span>
+                <span class="px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-mono text-mono-sm tabular-nums">04/12/2026 12:00</span>
+              </div>
+            <div class="grid grid-cols-2 rounded-sm overflow-hidden border border-light-outline-variant/60 divide-x divide-light-outline-variant/50 bg-light-surface-container/60">
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 text-light-on-surface font-body text-label-md hover:bg-light-surface-variant transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">person</span>
+                  <span class="truncate">Ludmilla S.</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 bg-light-surface-variant/80 text-light-primary font-body text-label-md hover:bg-light-primary hover:text-light-on-primary transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">send</span>
+                  <span>Encaminhar</span>
+                </button>
+              </div>
+            <div class="grid grid-cols-2 rounded-sm overflow-hidden border border-light-outline-variant/60 divide-x divide-light-outline-variant/50">
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 bg-success-container text-on-success-container font-body text-label-md hover:opacity-90 transition-opacity duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-success" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">chat</span>
+                  <span>WhatsApp</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 bg-warning-container text-on-warning-container font-body text-label-md hover:opacity-90 transition-opacity duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-warning" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">phone_callback</span>
+                  <span>Retornar</span>
+                </button>
+              </div>
+            <div class="grid grid-cols-3 rounded-sm overflow-hidden border border-light-outline-variant/60 divide-x divide-light-outline-variant/50 bg-light-surface-container-low/70">
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 py-2 px-2 text-light-on-surface hover:bg-light-surface-variant font-body text-label-sm transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">drive_file_move</span>
+                  <span>Mover</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 py-2 px-2 text-light-on-error-container hover:bg-light-error-container/70 font-body text-label-sm transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-error" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">delete_forever</span>
+                  <span>Excluir</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 py-2 px-2 text-light-on-surface hover:bg-light-surface-variant font-body text-label-sm transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">visibility</span>
+                  <span>Ver lead</span>
+                </button>
+              </div>
+          </article>
+        </div>
+
+        <!-- 14. Ativações -->
+        <div class="w-80 shrink-0 p-3.5 rounded-lg overflow-hidden bg-light-surface-container-low/70 backdrop-blur-xl border border-light-outline-variant/90 ring-1 ring-light-outline/30 flex flex-col gap-3 shadow-sm">
+          <header class="flex items-center justify-between gap-2 -mx-3.5 -mt-3.5 px-4 py-3 border-b border-light-outline-variant/40 bg-success text-on-success">
+            <h2 data-design-text-token="title-md" class="font-headline text-title-md">14. Ativações</h2>
+            <span class="px-2.5 py-0.5 rounded-full bg-on-success/20 text-on-success font-mono text-mono-sm tabular-nums shrink-0">9</span>
+          </header>
+          <article class="p-3.5 rounded-md bg-light-surface-container-lowest/90 border border-light-surface-container-lowest ring-1 ring-light-outline-variant/30 shadow-sm flex flex-col gap-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="font-body text-title-md text-light-on-surface">Vértice Participações</h3>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-error text-light-on-error font-body text-label-lg font-semibold shadow-sm shrink-0"><span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">local_fire_department</span><span>Quente</span></span>
+            </div>
+            <div class="flex flex-col gap-1 font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-body-md text-light-primary shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">call</span>
+                  <span>(31) 99600-8181</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-body-md text-light-on-surface-variant/70 shrink-0" aria-hidden="true">call</span>
+                  <span>(31) 3291-4000</span>
+                </span>
+              </div>
+            <div class="flex items-center justify-between gap-2 px-2.5 py-1 rounded-md bg-accent text-light-on-primary shadow-sm tabular-nums">
+                <span class="inline-flex items-center gap-1.5 font-body text-label-sm">
+                  <span class="material-symbols-outlined text-body-md text-light-on-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">payments</span>
+                  <span>Renda</span>
+                </span>
+                <span class="font-mono text-body-sm font-bold">R$ 23.000 acima</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-body text-label-sm">Origem: Ação externa</span>
+                <span class="px-2 py-0.5 rounded-full bg-light-surface-variant text-light-primary font-body text-label-sm">Corretor: Wendel R.</span>
+                <span class="px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-mono text-mono-sm tabular-nums">20/11/2026 16:00</span>
+              </div>
+            <div class="grid grid-cols-2 rounded-sm overflow-hidden border border-light-outline-variant/60 divide-x divide-light-outline-variant/50 bg-light-surface-container/60">
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 text-light-on-surface font-body text-label-md hover:bg-light-surface-variant transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">person</span>
+                  <span class="truncate">Wendel R.</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 bg-light-surface-variant/80 text-light-primary font-body text-label-md hover:bg-light-primary hover:text-light-on-primary transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">send</span>
+                  <span>Encaminhar</span>
+                </button>
+              </div>
+            <div class="grid grid-cols-2 rounded-sm overflow-hidden border border-light-outline-variant/60 divide-x divide-light-outline-variant/50">
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 bg-success-container text-on-success-container font-body text-label-md hover:opacity-90 transition-opacity duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-success" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">chat</span>
+                  <span>WhatsApp</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 bg-warning-container text-on-warning-container font-body text-label-md hover:opacity-90 transition-opacity duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-warning" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">phone_callback</span>
+                  <span>Retornar</span>
+                </button>
+              </div>
+            <div class="grid grid-cols-3 rounded-sm overflow-hidden border border-light-outline-variant/60 divide-x divide-light-outline-variant/50 bg-light-surface-container-low/70">
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 py-2 px-2 text-light-on-surface hover:bg-light-surface-variant font-body text-label-sm transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">drive_file_move</span>
+                  <span>Mover</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 py-2 px-2 text-light-on-error-container hover:bg-light-error-container/70 font-body text-label-sm transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-error" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">delete_forever</span>
+                  <span>Excluir</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 py-2 px-2 text-light-on-surface hover:bg-light-surface-variant font-body text-label-sm transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">visibility</span>
+                  <span>Ver lead</span>
+                </button>
+              </div>
+          </article>
+        </div>
+
+        <!-- 15. Lead Perdido -->
+        <div class="w-80 shrink-0 p-3.5 rounded-lg overflow-hidden bg-light-surface-container-low/70 backdrop-blur-xl border border-light-outline-variant/90 ring-1 ring-light-outline/30 flex flex-col gap-3 shadow-sm">
+          <header class="flex items-center justify-between gap-2 -mx-3.5 -mt-3.5 px-4 py-3 border-b border-light-outline-variant/40 bg-light-error text-light-on-error">
+            <h2 data-design-text-token="title-md" class="font-headline text-title-md">15. Lead Perdido</h2>
+            <span class="px-2.5 py-0.5 rounded-full bg-light-on-error/20 text-light-on-error font-mono text-mono-sm tabular-nums shrink-0">527</span>
+          </header>
+          <article class="p-3.5 rounded-md bg-light-surface-container-lowest/90 border border-light-surface-container-lowest ring-1 ring-light-outline-variant/30 shadow-sm flex flex-col gap-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="font-body text-title-md text-light-on-surface">Marcos Vinícius</h3>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-primary-container text-light-on-primary font-body text-label-lg font-semibold shadow-sm shrink-0"><span class="material-symbols-outlined text-title-md" aria-hidden="true">ac_unit</span><span>Frio</span></span>
+            </div>
+            <div class="flex flex-col gap-1 font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-body-md text-light-primary shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">call</span>
+                  <span>(31) 99188-6540</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-body-md text-light-on-surface-variant/70 shrink-0" aria-hidden="true">call</span>
+                  <span>(31) 98212-0900</span>
+                </span>
+              </div>
+            <div class="flex items-center justify-between gap-2 px-2.5 py-1 rounded-md bg-light-surface-container-high text-light-on-surface border border-light-outline-variant/60 tabular-nums">
+                <span class="inline-flex items-center gap-1.5 font-body text-label-sm">
+                  <span class="material-symbols-outlined text-body-md text-light-on-surface-variant" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">payments</span>
+                  <span>Renda</span>
+                </span>
+                <span class="font-mono text-body-sm font-bold">R$ 1.000 a 8.000</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-body text-label-sm">Origem: Base discador</span>
+                <span class="px-2 py-0.5 rounded-full bg-light-surface-variant text-light-primary font-body text-label-sm">Corretor: Vitor J.</span>
+                <span class="px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-mono text-mono-sm tabular-nums">18/11/2026 10:40</span>
+              </div>
+            <div class="grid grid-cols-2 rounded-sm overflow-hidden border border-light-outline-variant/60 divide-x divide-light-outline-variant/50 bg-light-surface-container/60">
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 text-light-on-surface font-body text-label-md hover:bg-light-surface-variant transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">person</span>
+                  <span class="truncate">Vitor J.</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 bg-light-surface-variant/80 text-light-primary font-body text-label-md hover:bg-light-primary hover:text-light-on-primary transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">send</span>
+                  <span>Encaminhar</span>
+                </button>
+              </div>
+            <div class="grid grid-cols-2 rounded-sm overflow-hidden border border-light-outline-variant/60 divide-x divide-light-outline-variant/50">
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 bg-success-container text-on-success-container font-body text-label-md hover:opacity-90 transition-opacity duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-success" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">chat</span>
+                  <span>WhatsApp</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-2 py-1.5 bg-warning-container text-on-warning-container font-body text-label-md hover:opacity-90 transition-opacity duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-warning" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">phone_callback</span>
+                  <span>Retornar</span>
+                </button>
+              </div>
+            <div class="grid grid-cols-3 rounded-sm overflow-hidden border border-light-outline-variant/60 divide-x divide-light-outline-variant/50 bg-light-surface-container-low/70">
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 py-2 px-2 text-light-on-surface hover:bg-light-surface-variant font-body text-label-sm transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">drive_file_move</span>
+                  <span>Mover</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 py-2 px-2 text-light-on-error-container hover:bg-light-error-container/70 font-body text-label-sm transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-error" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">delete_forever</span>
+                  <span>Excluir</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 py-2 px-2 text-light-on-surface hover:bg-light-surface-variant font-body text-label-sm transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">visibility</span>
+                  <span>Ver lead</span>
+                </button>
+              </div>
+          </article>
+        </div>
+
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('mobile-menu-btn');
+      var sidebar = document.getElementById('sidebar');
+      if (btn && sidebar) {
+        btn.addEventListener('click', function () {
+          sidebar.classList.toggle('hidden');
+          sidebar.classList.toggle('flex');
+        });
+      }
+
+      var board = document.getElementById('kanban-board');
+      var scrollbar = document.getElementById('pipeline-scrollbar');
+      if (board && scrollbar) {
+        scrollbar.addEventListener('input', function () {
+          var maxScroll = board.scrollWidth - board.clientWidth;
+          if (maxScroll > 0) {
+            board.scrollLeft = (Number(scrollbar.value) / 1000) * maxScroll;
+          }
+        });
+        board.addEventListener('scroll', function () {
+          var maxScroll = board.scrollWidth - board.clientWidth;
+          if (maxScroll > 0) {
+            scrollbar.value = Math.round((board.scrollLeft / maxScroll) * 1000);
+          }
+        });
+      }
+
+      var selectAll = document.getElementById('select-all-encaminhar');
+      var bulkCount = document.getElementById('bulk-count');
+      if (selectAll && bulkCount) {
+        selectAll.addEventListener('change', function () {
+          bulkCount.textContent = selectAll.checked ? '28' : '0';
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

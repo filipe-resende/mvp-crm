@@ -1,4 +1,4 @@
-import type { AccountRole } from '../../types/settings'
+import type { AccountRole } from '@/types/settings'
 
 export const surfaceCardClass =
   'rounded-lg bg-light-surface-container-lowest/75 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-sm'

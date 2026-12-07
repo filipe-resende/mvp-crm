@@ -1,4 +1,4 @@
-import type { Interaction, QueueItem, Sale } from '../../types/performance'
+import type { Interaction, QueueItem, Sale } from '@/types/performance'
 
 const SAO_PAULO_TIME_ZONE = 'America/Sao_Paulo'
 const isoDateFormatter = new Intl.DateTimeFormat('en-CA', { timeZone: SAO_PAULO_TIME_ZONE })

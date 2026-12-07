@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import BrokerRankingTable from '../../../components/dashboard/broker-ranking-table'
-import { useDashboardContext } from '../../../components/dashboard/dashboard-context'
+import BrokerRankingTable from '@/components/dashboard/broker-ranking-table'
+import { useDashboardContext } from '@/components/dashboard/dashboard-context'
 import {
   formatCompactCurrency,
   formatCurrency,
@@ -8,12 +8,12 @@ import {
   formatInteger,
   formatRate,
   formatSigned,
-} from '../../../components/dashboard/dashboard-format'
-import ExportButton from '../../../components/dashboard/export-button'
-import FunnelComparison from '../../../components/dashboard/funnel-comparison'
-import FunnelVelocityPanel from '../../../components/dashboard/funnel-velocity-panel'
-import HealthAlertsPanel from '../../../components/dashboard/health-alerts-panel'
-import LeadQualityPanel from '../../../components/dashboard/lead-quality-panel'
+} from '@/components/dashboard/dashboard-format'
+import ExportButton from '@/components/dashboard/export-button'
+import FunnelComparison from '@/components/dashboard/funnel-comparison'
+import FunnelVelocityPanel from '@/components/dashboard/funnel-velocity-panel'
+import HealthAlertsPanel from '@/components/dashboard/health-alerts-panel'
+import LeadQualityPanel from '@/components/dashboard/lead-quality-panel'
 import {
   buildBrokerRanking,
   buildFunnelComparison,
@@ -24,13 +24,13 @@ import {
   summarizeBusiness,
   summarizeLeadQuality,
   summarizeVelocity,
-} from '../../../components/dashboard/manager-metrics'
-import ManagerSection from '../../../components/dashboard/manager-section'
-import PeriodFilter from '../../../components/dashboard/period-filter'
-import { fetchLeadHistory } from '../../../services/manager.service'
-import type { LeadHistoryEntry } from '../../../types/manager'
-import { downloadCsv } from '../../../utils/download'
-import { formatPeriodLabel, formatShortDate } from '../../../utils/format'
+} from '@/components/dashboard/manager-metrics'
+import ManagerSection from '@/components/dashboard/manager-section'
+import PeriodFilter from '@/components/dashboard/period-filter'
+import { fetchLeadHistory } from '@/services/manager.service'
+import type { LeadHistoryEntry } from '@/types/manager'
+import { downloadCsv } from '@/utils/download'
+import { formatPeriodLabel, formatShortDate } from '@/utils/format'
 
 interface OverviewCard {
   title: string

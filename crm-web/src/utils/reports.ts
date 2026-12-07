@@ -1,7 +1,7 @@
-import type { DateRange } from '../types/date-range'
-import type { LeadHistoryEntry } from '../types/manager'
-import type { QueueItem } from '../types/performance'
-import type { Broker, Origin, Stage } from '../types/pipeline'
+import type { DateRange } from '@/types/date-range'
+import type { LeadHistoryEntry } from '@/types/manager'
+import type { QueueItem } from '@/types/performance'
+import type { Broker, Origin, Stage } from '@/types/pipeline'
 import type {
   BrokerReportRow,
   DailyVolumePoint,
@@ -12,7 +12,7 @@ import type {
   ReportPeriod,
   StageReportRow,
   StalledByBroker,
-} from '../types/reports'
+} from '@/types/reports'
 import { toCsv } from './download'
 
 const HOUR_MS = 3_600_000

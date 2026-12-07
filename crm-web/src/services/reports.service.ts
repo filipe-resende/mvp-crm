@@ -1,7 +1,7 @@
-import type { LeadHistoryEntry } from '../types/manager'
-import type { QueueItem } from '../types/performance'
-import type { Broker, Origin, Stage } from '../types/pipeline'
-import type { ReportsData } from '../types/reports'
+import type { LeadHistoryEntry } from '@/types/manager'
+import type { QueueItem } from '@/types/performance'
+import type { Broker, Origin, Stage } from '@/types/pipeline'
+import type { ReportsData } from '@/types/reports'
 import { apiGet } from './api'
 
 export async function fetchReportsData(): Promise<ReportsData> {

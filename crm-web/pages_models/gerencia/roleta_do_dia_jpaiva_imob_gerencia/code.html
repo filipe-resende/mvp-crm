@@ -1,0 +1,523 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Roleta do Dia — JPAIVA IMOB - Gerencia</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#D97706',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#004335',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0D5C4B',
+        'light-on-primary-container': '#8DD2BC',
+        'light-secondary': '#904D00',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FE932C',
+        'light-on-secondary-container': '#663500',
+        'light-tertiary': '#602A1F',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#7C4034',
+        'light-on-tertiary-container': '#FFB1A1',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F4F7F6',
+        'light-on-background': '#181C1C',
+        'light-surface': '#F7FAF9',
+        'light-surface-dim': '#D7DBDA',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F4F3',
+        'light-surface-container': '#EBEEED',
+        'light-surface-container-high': '#E6E9E8',
+        'light-surface-container-highest': '#E0E3E2',
+        'light-on-surface': '#181C1C',
+        'light-surface-variant': '#DBE5DF',
+        'light-on-surface-variant': '#3F4945',
+        'light-outline': '#6F7975',
+        'light-outline-variant': '#BFC9C4',
+        'light-inverse-surface': '#2D3131',
+        'light-inverse-on-surface': '#EEF1F0',
+        'light-inverse-primary': '#8FD4BE',
+        'dark-primary': '#8FD4BE',
+        'dark-on-primary': '#00382C',
+        'dark-primary-container': '#0D5C4B',
+        'dark-on-primary-container': '#8DD2BC',
+        'dark-secondary': '#FFB77D',
+        'dark-on-secondary': '#4D2600',
+        'dark-secondary-container': '#D97707',
+        'dark-on-secondary-container': '#3C1C00',
+        'dark-tertiary': '#FFB4A5',
+        'dark-on-tertiary': '#542117',
+        'dark-tertiary-container': '#7C4034',
+        'dark-on-tertiary-container': '#FFB1A1',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101414',
+        'dark-on-background': '#E0E3E2',
+        'dark-surface': '#101414',
+        'dark-surface-dim': '#101414',
+        'dark-surface-bright': '#363A3A',
+        'dark-surface-container-lowest': '#0B0F0F',
+        'dark-surface-container-low': '#181C1C',
+        'dark-surface-container': '#1C2020',
+        'dark-surface-container-high': '#272B2A',
+        'dark-surface-container-highest': '#313635',
+        'dark-on-surface': '#E0E3E2',
+        'dark-surface-variant': '#3F4945',
+        'dark-on-surface-variant': '#BFC9C4',
+        'dark-outline': '#89938E',
+        'dark-outline-variant': '#3F4945',
+        'dark-inverse-surface': '#E0E3E2',
+        'dark-inverse-on-surface': '#2D3131',
+        'dark-inverse-primary': '#216A58',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '20px',
+        'gutter-xl': '28px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;family=Space+Mono&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased min-h-[1024px] flex items-center justify-center p-4 sm:p-6 relative overflow-x-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Blurred Gerência Pipeline Backdrop (Skeleton) -->
+  <div aria-hidden="true" class="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+    <div class="absolute inset-0 bg-light-surface-container-low"></div>
+    <div class="max-w-7xl mx-auto p-6 opacity-50 blur-[2px] flex flex-col gap-5">
+      <div class="flex items-center justify-between">
+        <div class="h-10 w-64 rounded-lg bg-light-surface-variant"></div>
+        <div class="flex gap-2">
+          <div class="h-9 w-32 rounded-md bg-light-surface-container border border-light-outline-variant/40"></div>
+          <div class="h-9 w-36 rounded-md bg-light-primary/25 border border-light-primary/30"></div>
+        </div>
+      </div>
+      <div class="grid grid-cols-4 gap-4">
+        <div class="h-[540px] rounded-xl bg-light-surface-container-lowest border border-light-outline-variant/40"></div>
+        <div class="h-[540px] rounded-xl bg-light-surface-container-lowest border border-light-outline-variant/40"></div>
+        <div class="h-[540px] rounded-xl bg-light-surface-container-lowest border border-light-outline-variant/40"></div>
+        <div class="h-[540px] rounded-xl bg-light-surface-container-lowest border border-light-outline-variant/40"></div>
+      </div>
+    </div>
+    <div class="absolute inset-0 bg-dark-surface/40 backdrop-blur-sm"></div>
+  </div>
+
+  <!-- Modal Dialog: Roleta do Dia -->
+  <section role="dialog" aria-modal="true" aria-labelledby="roleta-title" class="relative z-10 w-full max-w-5xl rounded-2xl bg-light-surface-container-lowest border border-light-outline-variant/70 shadow-2xl p-5 sm:p-6 flex flex-col gap-4">
+
+    <!-- Close Button (Top Right Corner) -->
+    <button type="button" aria-label="Fechar janela" class="absolute top-3 right-3 w-8 h-8 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface inline-flex items-center justify-center transition-colors">
+      <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+    </button>
+
+    <!-- Warning Banner: Paused State -->
+    <div id="roleta-paused-banner" role="alert" class="mt-2 rounded-xl bg-warning-container/60 border border-warning/50 p-3.5 flex items-start gap-3 text-on-warning-container">
+      <span class="material-symbols-outlined text-title-lg shrink-0 mt-0.5" aria-hidden="true">error</span>
+      <div class="min-w-0 flex flex-col gap-1">
+        <p data-design-text-token="label-lg" class="font-body text-label-lg font-semibold">
+          Nenhuma roleta ativa para hoje — distribuição automática pausada. Cadastre a roleta de hoje.
+        </p>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm leading-snug text-pretty">
+          Enquanto a roleta de hoje não for cadastrada e salva com corretores, os novos leads de Meta ADS, Lead MVP e Site não serão distribuídos automaticamente e ficarão aguardando no pool (coluna Encaminhar) para distribuição manual pelo gerente.
+        </p>
+      </div>
+    </div>
+
+    <!-- Modal Header -->
+    <header class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-3 border-b border-light-outline-variant/40">
+      <div class="flex flex-col gap-2 min-w-0">
+        <span class="w-9 h-9 rounded-lg bg-light-primary text-light-on-primary inline-flex items-center justify-center shrink-0 shadow-sm">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">autorenew</span>
+        </span>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <h1 id="roleta-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface text-balance">
+            Roleta do Dia — Distribuição Automática Meta ADS
+          </h1>
+          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-body text-label-sm font-semibold">
+            <span class="material-symbols-outlined text-body-sm" aria-hidden="true">auto_awesome</span>
+            <span>Round-Robin</span>
+          </span>
+        </div>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant max-w-2xl text-pretty">
+          Defina diariamente quais corretores receberão os leads novos importados da campanha da Meta ADS (Google Sheets / Webhook). Cada lead importado é atribuído ao próximo corretor da fila em rodízio contínuo.
+        </p>
+      </div>
+
+      <!-- Date Picker + Active Toggle -->
+      <div class="flex flex-wrap items-center gap-2.5 shrink-0 self-start lg:self-center">
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-light-surface-container-low border border-light-outline-variant/70">
+          <span class="material-symbols-outlined text-body-md text-light-on-surface-variant" aria-hidden="true">calendar_today</span>
+          <input type="date" value="2026-12-06" aria-label="Data da roleta" class="border-0 bg-transparent p-0 font-mono text-body-sm font-medium text-light-on-surface focus:ring-0 tabular-nums">
+          <span class="px-2 py-0.5 rounded-md bg-light-primary text-light-on-primary font-body text-label-sm font-semibold">Hoje</span>
+        </div>
+
+        <label class="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-lg bg-light-surface-container-low border border-light-outline-variant/70 cursor-pointer">
+          <span class="font-body text-label-md font-semibold text-light-on-surface">Roleta Ativa</span>
+          <input type="checkbox" id="toggle-roleta-ativa" checked class="sr-only peer">
+          <span class="relative w-10 h-5 rounded-full bg-light-surface-variant peer-checked:bg-light-primary transition-colors after:content-[&#39;&#39;] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:rounded-full after:bg-light-surface-container-lowest after:transition-transform peer-checked:after:translate-x-5"></span>
+        </label>
+      </div>
+    </header>
+
+    <!-- 4 Status / KPI Cards -->
+    <section aria-label="Resumo da roleta de hoje" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-stretch">
+      <article class="h-full rounded-xl bg-success-container/25 border border-success/45 p-3.5 flex flex-col justify-between gap-1.5">
+        <div class="flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+          <span data-design-text-token="label-sm" class="font-body text-label-sm font-semibold text-on-success-container uppercase tracking-wide">Próximo da Fila</span>
+        </div>
+        <p id="kpi-proximo" data-design-text-token="body-sm" class="font-body text-body-sm font-medium text-light-on-surface leading-snug">
+          Nenhum corretor selecionado (leads irão para o pool)
+        </p>
+      </article>
+
+      <article class="h-full rounded-xl bg-light-surface-container-low/70 border border-light-outline-variant/50 p-3.5 flex flex-col justify-between gap-1.5">
+        <div class="flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">groups</span>
+          <span data-design-text-token="label-sm" class="font-body text-label-sm font-semibold text-light-on-surface-variant uppercase tracking-wide">Corretores no Rodízio</span>
+        </div>
+        <p id="kpi-corretores" data-design-text-token="title-md" class="font-headline text-title-md font-bold text-light-on-surface tabular-nums">
+          0 <span class="font-body text-body-sm font-normal text-light-on-surface-variant">de 11 ativos</span>
+        </p>
+      </article>
+
+      <article class="h-full rounded-xl bg-light-surface-container-low/70 border border-light-outline-variant/50 p-3.5 flex flex-col justify-between gap-1.5">
+        <div class="flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">auto_awesome</span>
+          <span data-design-text-token="label-sm" class="font-body text-label-sm font-semibold text-light-on-surface-variant uppercase tracking-wide">Distribuídos na Roleta (Dia)</span>
+        </div>
+        <p id="kpi-distribuidos" data-design-text-token="title-md" class="font-headline text-title-md font-bold text-light-on-surface tabular-nums">
+          0 <span class="font-body text-body-sm font-normal text-light-on-surface-variant">lead(s) no total</span>
+        </p>
+      </article>
+
+      <article class="h-full rounded-xl bg-warning-container/35 border border-warning/45 p-3.5 flex flex-col justify-between gap-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="material-symbols-outlined text-title-md text-on-warning-container shrink-0" aria-hidden="true">schedule</span>
+            <span data-design-text-token="label-sm" class="font-body text-label-sm font-semibold text-on-warning-container uppercase tracking-wide leading-tight">Pool Pendente (Meta ADS / Lead MVP / Site)</span>
+          </div>
+          <button type="button" aria-label="Atualizar pool pendente" class="w-6 h-6 rounded text-on-warning-container hover:bg-warning-container/60 inline-flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">refresh</span>
+          </button>
+        </div>
+        <p id="kpi-pool" data-design-text-token="title-md" class="font-headline text-title-md font-bold text-light-on-surface tabular-nums">
+          9 <span class="font-body text-body-sm font-normal text-on-warning-container">sem corretor</span>
+        </p>
+      </article>
+    </section>
+
+    <!-- Two-Column Selection & Ordering Builder -->
+    <section aria-label="Configuração dos corretores na roleta" class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
+
+      <!-- Column 1: Selecionar Corretores do Dia -->
+      <div class="h-full rounded-xl bg-light-surface-container-low/50 border border-light-outline-variant/60 p-4 flex flex-col gap-3">
+        <div class="flex flex-col gap-1.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 data-design-text-token="title-md" class="font-headline text-title-md font-bold text-light-on-surface">
+              1. Selecionar Corretores do Dia
+            </h2>
+            <span class="px-2 py-0.5 rounded-full bg-light-surface-variant text-light-on-surface-variant font-body text-label-sm font-medium tabular-nums">
+              11 disponíveis
+            </span>
+          </div>
+          <div class="flex items-center gap-2 font-body text-label-md">
+            <button type="button" id="btn-marcar-todos" class="text-light-primary hover:underline font-semibold">Marcar Todos</button>
+            <span class="text-light-outline-variant" aria-hidden="true">|</span>
+            <button type="button" id="btn-limpar-todos" class="text-light-on-surface-variant hover:text-light-on-surface font-medium">Limpar</button>
+          </div>
+        </div>
+
+        <!-- Search Input -->
+        <div class="relative">
+          <span class="material-symbols-outlined text-title-md text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+          <input type="search" id="search-broker" placeholder="Buscar corretor por nome, email ou CRECI..." class="w-full pl-9 pr-3 py-2 rounded-lg border-light-outline-variant/70 bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant/70 focus:border-light-primary focus:ring-light-primary">
+        </div>
+
+        <!-- Single-Column Broker List -->
+        <div id="corretores-disponiveis" class="rounded-xl border border-light-outline-variant/50 bg-light-surface-container-lowest p-2.5 flex flex-col gap-2">
+          <label class="broker-item flex items-center gap-3 p-2.5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/50 hover:border-light-primary/40 cursor-pointer transition-colors">
+            <input type="checkbox" data-broker="Bernardo Guimarães Pinheiro" data-creci="54844" class="broker-checkbox w-4 h-4 rounded-full border-light-outline-variant text-light-primary focus:ring-light-primary">
+            <div class="min-w-0 flex flex-col">
+              <span class="font-body text-body-sm font-semibold text-light-on-surface truncate">Bernardo Guimarães Pinheiro</span>
+              <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">• CRECI: 54844</span>
+            </div>
+          </label>
+
+          <label class="broker-item flex items-center gap-3 p-2.5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/50 hover:border-light-primary/40 cursor-pointer transition-colors">
+            <input type="checkbox" data-broker="JECIELI ELIAS DE ARAUJO OLIVEIRA" class="broker-checkbox w-4 h-4 rounded-full border-light-outline-variant text-light-primary focus:ring-light-primary">
+            <span class="font-body text-body-sm font-semibold text-light-on-surface truncate">JECIELI ELIAS DE ARAUJO OLIVEIRA</span>
+          </label>
+
+          <label class="broker-item flex items-center gap-3 p-2.5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/50 hover:border-light-primary/40 cursor-pointer transition-colors">
+            <input type="checkbox" data-broker="Júlia Raizama" class="broker-checkbox w-4 h-4 rounded-full border-light-outline-variant text-light-primary focus:ring-light-primary">
+            <span class="font-body text-body-sm font-semibold text-light-on-surface truncate">Júlia Raizama</span>
+          </label>
+
+          <label class="broker-item flex items-center gap-3 p-2.5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/50 hover:border-light-primary/40 cursor-pointer transition-colors">
+            <input type="checkbox" data-broker="Kássia Evelyn Veloso Barroso Fernandes" class="broker-checkbox w-4 h-4 rounded-full border-light-outline-variant text-light-primary focus:ring-light-primary">
+            <span class="font-body text-body-sm font-semibold text-light-on-surface truncate">Kássia Evelyn Veloso Barroso Fernandes</span>
+          </label>
+
+          <label class="broker-item flex items-center gap-3 p-2.5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/50 hover:border-light-primary/40 cursor-pointer transition-colors">
+            <input type="checkbox" data-broker="Ludmilla Simmer Costa" class="broker-checkbox w-4 h-4 rounded-full border-light-outline-variant text-light-primary focus:ring-light-primary">
+            <span class="font-body text-body-sm font-semibold text-light-on-surface truncate">Ludmilla Simmer Costa</span>
+          </label>
+
+          <label class="broker-item flex items-center gap-3 p-2.5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/50 hover:border-light-primary/40 cursor-pointer transition-colors">
+            <input type="checkbox" data-broker="Otávio Luis Ferreira Gonçalves" class="broker-checkbox w-4 h-4 rounded-full border-light-outline-variant text-light-primary focus:ring-light-primary">
+            <span class="font-body text-body-sm font-semibold text-light-on-surface truncate">Otávio Luis Ferreira Gonçalves</span>
+          </label>
+
+          <label class="broker-item flex items-center gap-3 p-2.5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/50 hover:border-light-primary/40 cursor-pointer transition-colors">
+            <input type="checkbox" data-broker="RODNEY CÉSAR DA COSTA LISBOA" class="broker-checkbox w-4 h-4 rounded-full border-light-outline-variant text-light-primary focus:ring-light-primary">
+            <span class="font-body text-body-sm font-semibold text-light-on-surface truncate">RODNEY CÉSAR DA COSTA LISBOA</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Column 2: Ordem do Rodízio -->
+      <div class="h-full rounded-xl bg-light-surface-container-low/50 border border-light-outline-variant/60 p-4 flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-light-outline-variant/40">
+          <h2 id="rodizio-heading" data-design-text-token="title-md" class="font-headline text-title-md font-bold text-light-on-surface tabular-nums">
+            2. Ordem do Rodízio (0)
+          </h2>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+            (Use as setas para definir a ordem da roleta)
+          </span>
+        </div>
+
+        <!-- Empty State -->
+        <div id="rodizio-empty" class="flex-1 rounded-xl border border-light-outline-variant/60 bg-light-surface-container-lowest p-6 flex flex-col items-center justify-center text-center gap-2.5">
+          <span class="w-11 h-11 rounded-full bg-light-surface-variant/70 text-light-on-surface-variant inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">group</span>
+          </span>
+          <p data-design-text-token="title-md" class="font-headline text-title-md font-semibold text-light-on-surface">
+            Nenhum corretor na roleta de hoje
+          </p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant max-w-md text-pretty leading-relaxed">
+            Marque corretores na coluna da esquerda para compor a ordem do rodízio. Sem corretores selecionados, os novos leads do Meta ADS ficarão sem atribuição (pool/encaminhar), mantendo o comportamento padrão.
+          </p>
+        </div>
+
+        <!-- Dynamic Ordered List (hidden when empty) -->
+        <ol id="rodizio-list" class="hidden flex-col gap-2"></ol>
+      </div>
+
+    </section>
+
+    <!-- Modal Footer: Rule + Actions -->
+    <footer class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pt-3 border-t border-light-outline-variant/40">
+      <div class="flex items-start gap-2 max-w-xl text-light-on-surface">
+        <span class="material-symbols-outlined text-title-md text-light-on-surface-variant shrink-0 mt-0.5" aria-hidden="true">info</span>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant leading-snug text-pretty">
+          <strong class="font-semibold text-light-on-surface">Regra de entrega:</strong> Apenas leads NOVOS recebem corretor pela roleta. Leads já importados anteriormente ou duplicados nunca são alterados. Ao receber o lead, o corretor ganha a notificação pop-up persistente e som de novo lead em seu painel automaticamente.
+        </p>
+      </div>
+
+      <div class="flex flex-col items-stretch sm:items-end gap-2 shrink-0">
+        <button type="button" id="btn-distribuir-agora" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-warning-container/40 border border-warning/50 text-on-warning-container hover:bg-warning-container/70 font-body text-label-md font-semibold transition-colors">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">send</span>
+          <span>Distribuir leads pendentes agora</span>
+          <span id="btn-pool-badge" class="inline-flex items-center justify-center min-w-6 h-5 px-1.5 rounded-full bg-warning-container text-on-warning-container font-mono text-label-sm font-bold tabular-nums">9</span>
+        </button>
+
+        <button type="button" id="btn-salvar-roleta" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-light-primary text-light-on-primary font-body text-label-lg font-semibold shadow-sm hover:opacity-95 transition-opacity">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">save</span>
+          <span>Salvar Roleta do Dia</span>
+        </button>
+      </div>
+    </footer>
+
+  </section>
+
+  <script>
+    (function () {
+      const checkboxes = Array.from(document.querySelectorAll('.broker-checkbox'));
+      const searchInput = document.getElementById('search-broker');
+      const rodizioEmpty = document.getElementById('rodizio-empty');
+      const rodizioList = document.getElementById('rodizio-list');
+      const rodizioHeading = document.getElementById('rodizio-heading');
+      const kpiProximo = document.getElementById('kpi-proximo');
+      const kpiCorretores = document.getElementById('kpi-corretores');
+      const btnMarcarTodos = document.getElementById('btn-marcar-todos');
+      const btnLimparTodos = document.getElementById('btn-limpar-todos');
+
+      let order = [];
+
+      function render() {
+        const count = order.length;
+        rodizioHeading.textContent = `2. Ordem do Rodízio (${count})`;
+        kpiCorretores.innerHTML = `${count} <span class="font-body text-body-sm font-normal text-light-on-surface-variant">de 11 ativos</span>`;
+        kpiProximo.textContent = count > 0
+          ? `${order[0]} (1º da fila)`
+          : 'Nenhum corretor selecionado (leads irão para o pool)';
+
+        if (count === 0) {
+          rodizioEmpty.classList.remove('hidden');
+          rodizioList.classList.add('hidden');
+          rodizioList.innerHTML = '';
+          return;
+        }
+
+        rodizioEmpty.classList.add('hidden');
+        rodizioList.classList.remove('hidden');
+        rodizioList.classList.add('flex');
+
+        rodizioList.innerHTML = order.map((name, idx) => `
+          <li class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/60">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-6 h-6 rounded-full bg-light-primary text-light-on-primary font-mono text-label-sm font-bold inline-flex items-center justify-center shrink-0 tabular-nums">${idx + 1}</span>
+              <span class="font-body text-body-sm font-semibold text-light-on-surface truncate">${name}</span>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" data-move="up" data-idx="${idx}" aria-label="Mover ${name} para cima" ${idx === 0 ? 'disabled' : ''} class="w-7 h-7 rounded border border-light-outline-variant/60 text-light-on-surface-variant hover:bg-light-surface-container-low disabled:opacity-35 inline-flex items-center justify-center">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_upward</span>
+              </button>
+              <button type="button" data-move="down" data-idx="${idx}" aria-label="Mover ${name} para baixo" ${idx === order.length - 1 ? 'disabled' : ''} class="w-7 h-7 rounded border border-light-outline-variant/60 text-light-on-surface-variant hover:bg-light-surface-container-low disabled:opacity-35 inline-flex items-center justify-center">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_downward</span>
+              </button>
+            </div>
+          </li>
+        `).join('');
+
+        rodizioList.querySelectorAll('button[data-move]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.idx);
+            const dir = btn.dataset.move;
+            const target = dir === 'up' ? idx - 1 : idx + 1;
+            if (target < 0 || target >= order.length) return;
+            const tmp = order[idx];
+            order[idx] = order[target];
+            order[target] = tmp;
+            render();
+          });
+        });
+      }
+
+      checkboxes.forEach((cb) => {
+        cb.addEventListener('change', () => {
+          const name = cb.dataset.broker;
+          if (cb.checked) {
+            if (!order.includes(name)) order.push(name);
+          } else {
+            order = order.filter((n) => n !== name);
+          }
+          render();
+        });
+      });
+
+      if (searchInput) {
+        searchInput.addEventListener('input', () => {
+          const q = searchInput.value.trim().toLowerCase();
+          document.querySelectorAll('.broker-item').forEach((item) => {
+            const text = item.textContent.toLowerCase();
+            item.classList.toggle('hidden', q !== '' && !text.includes(q));
+          });
+        });
+      }
+
+      btnMarcarTodos.addEventListener('click', () => {
+        order = checkboxes.map((cb) => {
+          cb.checked = true;
+          return cb.dataset.broker;
+        });
+        render();
+      });
+
+      btnLimparTodos.addEventListener('click', () => {
+        checkboxes.forEach((cb) => { cb.checked = false; });
+        order = [];
+        render();
+      });
+
+      render();
+    })();
+  </script>
+
+
+</body></html>

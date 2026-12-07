@@ -1,4 +1,4 @@
-import type { DutyShift, Interaction, QueueItem, Sale } from '../types/performance'
+import type { DutyShift, Interaction, QueueItem, Sale } from '@/types/performance'
 import { apiGet, apiPatch, apiPost } from './api'
 
 export interface PerformanceData {

@@ -1,5 +1,5 @@
-import type { FunnelStageRow } from '../../types/reports'
-import { formatPercentage, SALE_STAGE_ID } from '../../utils/reports'
+import type { FunnelStageRow } from '@/types/reports'
+import { formatPercentage, SALE_STAGE_ID } from '@/utils/reports'
 import { reportCardClass } from './report-styles'
 import { CsvButton, PdfButton, ReportSectionHeader } from './report-section-header'
 

@@ -1,4 +1,4 @@
-import type { IncomeTone, StageTone, Temperature } from '../../types/pipeline'
+import type { IncomeTone, StageTone, Temperature } from '@/types/pipeline'
 
 interface StageToneClasses {
   header: string

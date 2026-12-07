@@ -47,6 +47,18 @@
   --color-light-inverse-on-surface: #eef1f0;
   --color-light-inverse-primary: #8fd4be;
 
+  /* Superfícies escuras (blocos de destaque, ex.: "Meta da Equipe" em Geração de Demanda;
+     sobreposição da capa dos cartões de Lançamentos). */
+  --color-dark-primary: #8fd4be;
+  --color-dark-surface: #101414;
+  --color-dark-secondary: #ffb77d;
+  --color-dark-surface-container-low: #181c1c;
+  --color-dark-surface-container: #1c2020;
+  --color-dark-surface-container-high: #272b2a;
+  --color-dark-on-surface: #e0e3e2;
+  --color-dark-on-surface-variant: #bfc9c4;
+  --color-dark-outline-variant: #3f4945;
+
   --radius-sm: 6px;
   --radius-md: 12px;
   --radius-lg: 16px;

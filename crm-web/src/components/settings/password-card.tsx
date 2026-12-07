@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { changePassword, InvalidCurrentPasswordError } from '../../services/settings.service'
+import { changePassword, InvalidCurrentPasswordError } from '@/services/settings.service'
 import { cardClass, inputClass, inputErrorClass } from './settings-styles'
 import StatusMessage, { type StatusFeedback } from './status-message'
 

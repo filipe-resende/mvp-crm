@@ -64,6 +64,15 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi().AllowAnonymous();
     app.MapScalarApiReference(o => o.WithTitle("CRM App API")).AllowAnonymous();
+
+    // Swagger UI em /swagger, lendo o mesmo documento do MapOpenApi. Fica antes de UseAuthentication/
+    // UseAuthorization: o middleware serve a página direto, sem passar pela política que exige token.
+    app.UseSwaggerUI(o =>
+    {
+        o.SwaggerEndpoint("/openapi/v1.json", "CRM App API v1");
+        o.DocumentTitle = "CRM App API — Swagger";
+        o.EnablePersistAuthorization(); // mantém o Bearer do "Authorize" ao recarregar a página
+    });
 }
 
 app.UseCors(WebCorsPolicy);

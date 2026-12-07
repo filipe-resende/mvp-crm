@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router'
-import { clearSession, getSession } from '../../services/session.service'
-import { getInitials } from '../../utils/format'
+import PendingReturnsPopover, { PENDING_RETURNS_ID } from '@/components/agenda/pending-returns-popover'
+import { clearSession, getSession } from '@/services/session.service'
+import { getInitials } from '@/utils/format'
 
 interface NavItem {
   label: string
@@ -14,13 +15,19 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'Pipeline', icon: 'view_kanban', to: '/pipeline', badge: 42 },
   { label: 'Dashboard', icon: 'dashboard', to: '/dashboard' },
   { label: 'Relatórios', icon: 'assessment', to: '/relatorios' },
-  { label: 'Importar', icon: 'upload_file', to: '/importar' },
+  // Itens sem `to` ainda não têm tela: aparecem no menu como "Em breve".
+  { label: 'Geração de Demanda', icon: 'calculate', to: '/geracao-demanda' },
+  { label: 'Armazenamento', icon: 'folder_open' },
+  { label: 'Agenda', icon: 'event_available', to: '/agenda' },
+  { label: 'Propostas Comerciais', icon: 'description', to: '/propostas-comerciais' },
+  { label: 'Lançamentos', icon: 'apartment', to: '/lancamentos' },
   { label: 'Equipe de Corretores', icon: 'groups', to: '/equipe' },
-  { label: 'Configuração', icon: 'settings', to: '/configuracoes' },
+  { label: 'Importar Leads (CSV)', icon: 'upload_file', to: '/importar' },
+  { label: 'Configurações', icon: 'settings', to: '/configuracoes' },
 ]
 
 const navItemBase =
-  'w-full flex items-center justify-between gap-2.5 px-5 py-2.5 rounded-none transition-colors duration-150 ease-out'
+  'w-full flex items-center justify-between gap-2.5 px-5 py-1.5 rounded-none transition-colors duration-150 ease-out'
 const navItemIdle =
   'text-light-on-surface-variant hover:bg-light-surface-container-lowest/80 hover:text-light-on-surface'
 const navItemActive = 'bg-light-primary text-light-on-primary shadow-sm'
@@ -78,6 +85,8 @@ function NavItemContent({ item, isActive }: { item: NavItem; isActive: boolean }
 function AppLayout() {
   const navigate = useNavigate()
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
+  const [isReturnsOpen, setIsReturnsOpen] = useState(false)
+  const closeReturns = useCallback(() => setIsReturnsOpen(false), [])
   const user = getSession()
   const userName = user?.name ?? 'Usuário'
   const userRole = user?.role ?? ''
@@ -150,10 +159,20 @@ function AppLayout() {
               <div className="flex items-center gap-1 shrink-0">
                 <button
                   type="button"
-                  aria-label="Agenda e calendário"
-                  className="w-8 h-8 rounded-full bg-light-surface-container-lowest/80 border border-light-outline-variant/50 text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-variant/60 inline-flex items-center justify-center transition-colors"
+                  aria-label="Retornos Pendentes"
+                  aria-expanded={isReturnsOpen}
+                  aria-controls={PENDING_RETURNS_ID}
+                  onClick={() => setIsReturnsOpen((open) => !open)}
+                  className={`relative w-8 h-8 rounded-full inline-flex items-center justify-center transition-colors ${
+                    isReturnsOpen
+                      ? 'bg-light-primary text-light-on-primary shadow-md ring-2 ring-light-primary/25'
+                      : 'bg-light-surface-container-lowest/80 border border-light-outline-variant/50 text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-variant/60'
+                  }`}
                 >
-                  <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                  <span
+                    className={`material-symbols-outlined text-title-md${isReturnsOpen ? ' icon-filled' : ''}`}
+                    aria-hidden="true"
+                  >
                     calendar_today
                   </span>
                 </button>
@@ -202,7 +221,7 @@ function AppLayout() {
               <span>Criar Lead</span>
             </NavLink>
 
-            <nav aria-label="Menu principal" className="flex flex-col gap-1">
+            <nav aria-label="Menu principal" className="flex flex-col gap-0.5">
               {NAV_ITEMS.map((item) =>
                 item.to ? (
                   <NavLink
@@ -258,6 +277,8 @@ function AppLayout() {
       </aside>
 
       <Outlet />
+
+      {isReturnsOpen && <PendingReturnsPopover onClose={closeReturns} />}
     </div>
   )
 }

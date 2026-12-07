@@ -1,5 +1,5 @@
 import { useState, type ChangeEvent, type DragEvent } from 'react'
-import { SPREADSHEET_EXTENSIONS } from '../../services/lead-import.service'
+import { SPREADSHEET_EXTENSIONS } from '@/services/lead-import.service'
 
 interface SpreadsheetDropzoneProps {
   file: File | null

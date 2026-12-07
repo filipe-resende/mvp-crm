@@ -1,5 +1,5 @@
-import type { UserAccount } from '../types/settings'
-import type { BrokerStats, NewMemberInput, TeamTab } from '../types/team'
+import type { UserAccount } from '@/types/settings'
+import type { BrokerStats, NewMemberInput, TeamTab } from '@/types/team'
 import { isValidPhone } from './phone'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/

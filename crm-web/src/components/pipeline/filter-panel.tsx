@@ -5,7 +5,7 @@ import type {
   Origin,
   SourcePage,
   Typology,
-} from '../../types/pipeline'
+} from '@/types/pipeline'
 import {
   ALL,
   AWARENESS_LEVELS,
@@ -16,7 +16,7 @@ import {
   toggleItem,
   type PipelineFilters,
 } from './pipeline-filters'
-import type { DateRange } from '../../types/date-range'
+import type { DateRange } from '@/types/date-range'
 import { temperatureConfig } from './pipeline-styles'
 
 interface FilterPanelProps {

@@ -1,5 +1,10 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import AppLayout from './components/layout/app-layout'
+import AgendaPage from './pages/agenda'
+import GeracaoDemandaPage from './pages/geracao-demanda'
+import LancamentosPage from './pages/lancamentos'
+import PropostasComerciaisPage from './pages/propostas-comerciais'
+import MontadorPropostaPage from './pages/propostas-comerciais/montador'
 import RequireAuth from './components/require-auth'
 import SettingsLayout from './pages/configuracoes'
 import GeneralSettingsPage from './pages/configuracoes/geral'
@@ -42,6 +47,12 @@ function App() {
           <Route path="/relatorios/gerenciais" element={<ManagerReportsPage />} />
           <Route path="/relatorios/classicos" element={<ClassicReportsPage />} />
           <Route path="/leads/novo" element={<CreateLeadPage />} />
+          <Route path="/agenda" element={<AgendaPage />} />
+          <Route path="/geracao-demanda" element={<GeracaoDemandaPage />} />
+          <Route path="/lancamentos" element={<LancamentosPage />} />
+          <Route path="/propostas-comerciais" element={<PropostasComerciaisPage />} />
+          <Route path="/propostas-comerciais/nova" element={<MontadorPropostaPage />} />
+          <Route path="/propostas-comerciais/:id/editar" element={<MontadorPropostaPage />} />
           <Route path="/equipe" element={<TeamPage />} />
           <Route path="/configuracoes" element={<SettingsLayout />}>
             <Route index element={<Navigate to="geral" replace />} />

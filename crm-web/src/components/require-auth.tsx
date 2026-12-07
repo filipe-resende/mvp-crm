@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router'
-import { getSession } from '../services/session.service'
+import { getSession } from '@/services/session.service'
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const location = useLocation()

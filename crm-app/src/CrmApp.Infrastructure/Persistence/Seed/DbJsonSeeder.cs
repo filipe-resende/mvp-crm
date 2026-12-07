@@ -8,7 +8,9 @@ using Microsoft.Extensions.Logging;
 namespace CrmApp.Infrastructure.Persistence.Seed;
 
 /// <summary>
-/// Popula o banco a partir do db.json do crm-web (mesmos ids e valores), apenas quando o banco está vazio.
+/// Popula o banco a partir do db.json do crm-web (mesmos ids e valores). A carga principal só roda com o banco
+/// vazio; módulos adicionados depois (como a agenda) são carregados à parte quando as suas tabelas estão vazias,
+/// para que um banco já existente também receba os exemplos.
 /// </summary>
 public sealed class DbJsonSeeder(CrmDbContext db, IPasswordHasher hasher, ILogger<DbJsonSeeder> logger)
 {
@@ -16,7 +18,12 @@ public sealed class DbJsonSeeder(CrmDbContext db, IPasswordHasher hasher, ILogge
 
     public async Task SeedAsync(string dbJsonPath, CancellationToken cancellationToken = default)
     {
-        if (await db.Stages.AnyAsync(cancellationToken))
+        var seedCore = !await db.Stages.AnyAsync(cancellationToken);
+        var seedAgenda = !await db.Stands.AnyAsync(cancellationToken);
+        var seedGoals = !await db.Goals.AnyAsync(cancellationToken);
+        var seedLaunches = !await db.Launches.AnyAsync(cancellationToken);
+        var seedProposals = !await db.Proposals.AnyAsync(cancellationToken);
+        if (!seedCore && !seedAgenda && !seedGoals && !seedLaunches && !seedProposals)
         {
             logger.LogInformation("Seed ignorado: o banco já possui dados.");
             return;
@@ -32,6 +39,52 @@ public sealed class DbJsonSeeder(CrmDbContext db, IPasswordHasher hasher, ILogge
         var data = await JsonSerializer.DeserializeAsync<SeedData>(stream, JsonOptions, cancellationToken)
                    ?? throw new InvalidOperationException("db.json vazio ou inválido.");
 
+        if (seedCore) SeedCore(data);
+        if (seedAgenda) SeedAgenda(data);
+        if (seedGoals) SeedGoals(data);
+        if (seedLaunches) SeedLaunches(data);
+        if (seedProposals) SeedProposals(data);
+
+        var rows = await db.SaveChangesAsync(cancellationToken);
+        logger.LogInformation(
+            "Seed concluído a partir de {Path}: {Rows} linhas gravadas (principal: {Core}, agenda: {Agenda}, metas: {Goals}, lançamentos: {Launches}, propostas: {Proposals}).",
+            dbJsonPath, rows, seedCore, seedAgenda, seedGoals, seedLaunches, seedProposals);
+    }
+
+    /// <summary>Propostas comerciais. Dependem dos corretores, leads e lançamentos já existentes no banco.</summary>
+    private void SeedProposals(SeedData data) =>
+        db.Proposals.AddRange((data.Proposals ?? []).Select(p => new Proposal(p.Id,
+            new ProposalData(p.Table, p.LaunchId, p.DevelopmentName, p.Unit, p.Typology, p.ParkingSpaces, p.LeadId,
+                p.ClientName, p.ClientPhone, p.BrokerId, p.ListPrice, p.SalePrice, p.ItbiBonus, p.Notes), p.Status,
+            p.CreatedAt)));
+
+    /// <summary>Lançamentos e as unidades do espelho de vendas (módulo Lançamentos). Não depende de outros módulos.</summary>
+    private void SeedLaunches(SeedData data)
+    {
+        db.Launches.AddRange((data.Launches ?? []).Select(l => new Launch(l.Id,
+            new LaunchData(l.Name, l.Status, l.Neighborhood, l.City, l.State, l.Address, l.DeliveryForecast, l.PriceFrom,
+                l.ConstructionProgress, l.AreaMin, l.AreaMax, l.BedroomsMin, l.BedroomsMax, l.ParkingMin, l.ParkingMax,
+                l.Description, l.CoverImageUrl, l.Amenities ?? [], l.Differentials ?? [], l.IsFeatured), l.CreatedAt)));
+        db.LaunchUnits.AddRange((data.LaunchUnits ?? []).Select(u =>
+            new LaunchUnit(u.Id, u.LaunchId, u.Code, u.Area, u.Price, u.Status)));
+    }
+
+    /// <summary>Metas mensais (módulo Geração de Demanda). As individuais dependem dos usuários já existentes.</summary>
+    private void SeedGoals(SeedData data) =>
+        db.Goals.AddRange((data.Goals ?? []).Select(g => new Goal(g.Id, g.Month, g.Scope, g.UserId, g.VgvTarget,
+            g.VisitsTarget, g.FoldersTarget, g.UpdatedAt)));
+
+    /// <summary>Stands e agendamentos (módulo Agenda). Depende dos leads e corretores já existentes no banco.</summary>
+    private void SeedAgenda(SeedData data)
+    {
+        db.Stands.AddRange((data.Stands ?? []).Select(s => new Stand(s.Id, s.Name)));
+        db.Appointments.AddRange((data.Appointments ?? []).Select(a => new Appointment(a.Id,
+            new AppointmentData(a.Title, a.Kind, a.StandId, a.LeadId, a.BrokerId, a.ScheduledAt, a.DurationMinutes,
+                a.Notes, a.AlertMinutes), a.Status, a.CreatedAt)));
+    }
+
+    private void SeedCore(SeedData data)
+    {
         db.Users.AddRange(data.Users.Select(u => new User(u.Id, u.Name, u.Email, hasher.Hash(u.Password), u.Role,
             u.Phone, u.Creci, u.WhatsappConnected)));
         db.Stages.AddRange(data.Stages.Select(s => new Stage(s.Id, s.Order, s.Name, s.Total, s.Tone, s.AllowsBulkForward)));
@@ -83,9 +136,6 @@ public sealed class DbJsonSeeder(CrmDbContext db, IPasswordHasher hasher, ILogge
                 m.CampaignRegions.Select(r => new CampaignRegion(r.Code, r.Region)), m.FacebookPageConnected,
                 m.WebhookCallbackUrl, m.OauthRedirectPath, m.VerifyTokenName, m.AppSecretConfigured));
         }
-
-        var rows = await db.SaveChangesAsync(cancellationToken);
-        logger.LogInformation("Seed concluído a partir de {Path}: {Rows} linhas gravadas.", dbJsonPath, rows);
     }
 
     // Formato do db.json (somente para leitura do seed).
@@ -96,7 +146,28 @@ public sealed class DbJsonSeeder(CrmDbContext db, IPasswordHasher hasher, ILogge
         List<QueueItemSeed> DailyQueue, List<InteractionSeed> Interactions, List<SaleSeed> Sales,
         List<DutyShiftSeed> DutySchedule, List<LeadHistorySeed> LeadHistory, List<LeadImportSeed> LeadImports,
         List<AccountSeed> Accounts, List<InviteCodeSeed> InviteCodes, List<RouletteDaySeed> RouletteDays,
-        MetaAdsSeed? MetaAdsSettings, List<OriginVariantSeed> OriginVariants, List<BrokerStatsSeed> BrokerStats);
+        MetaAdsSeed? MetaAdsSettings, List<OriginVariantSeed> OriginVariants, List<BrokerStatsSeed> BrokerStats,
+        List<NamedSeed>? Stands, List<AppointmentSeed>? Appointments, List<GoalSeed>? Goals,
+        List<LaunchSeed>? Launches, List<LaunchUnitSeed>? LaunchUnits, List<ProposalSeed>? Proposals);
+
+    private sealed record ProposalSeed(string Id, string Table, string Status, string? LaunchId, string? DevelopmentName,
+        string Unit, string? Typology, string? ParkingSpaces, string? LeadId, string? ClientName, string? ClientPhone,
+        string BrokerId, decimal? ListPrice, decimal SalePrice, bool ItbiBonus, string? Notes, DateTimeOffset CreatedAt);
+
+    private sealed record LaunchSeed(string Id, string Name, string Status, string Neighborhood, string City, string State,
+        string? Address, string? DeliveryForecast, decimal? PriceFrom, int ConstructionProgress, decimal? AreaMin,
+        decimal? AreaMax, int? BedroomsMin, int? BedroomsMax, int? ParkingMin, int? ParkingMax, string? Description,
+        string? CoverImageUrl, List<string>? Amenities, List<string>? Differentials, bool IsFeatured,
+        DateTimeOffset CreatedAt);
+
+    private sealed record LaunchUnitSeed(string Id, string LaunchId, string Code, decimal? Area, decimal? Price, string Status);
+
+    private sealed record GoalSeed(string Id, string Month, string Scope, string? UserId, decimal VgvTarget,
+        int VisitsTarget, int FoldersTarget, DateTimeOffset UpdatedAt);
+
+    private sealed record AppointmentSeed(string Id, string Title, string Kind, string Status, string StandId, string LeadId,
+        string? BrokerId, DateTimeOffset ScheduledAt, int DurationMinutes, string? Notes, List<int> AlertMinutes,
+        DateTimeOffset CreatedAt);
 
     private sealed record UserSeed(string Id, string Name, string Email, string Password, string Role, string? Phone, string? Creci, bool WhatsappConnected);
     private sealed record StageSeed(string Id, int Order, string Name, int Total, string Tone, bool AllowsBulkForward);

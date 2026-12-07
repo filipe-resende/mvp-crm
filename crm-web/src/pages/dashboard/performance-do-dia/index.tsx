@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useDashboardContext } from '../../../components/dashboard/dashboard-context'
-import { formatCurrency, formatInteger } from '../../../components/dashboard/dashboard-format'
+import { useDashboardContext } from '@/components/dashboard/dashboard-context'
+import { formatCurrency, formatInteger } from '@/components/dashboard/dashboard-format'
 import {
   buildQueue,
   formatFullDate,
@@ -10,15 +10,15 @@ import {
   type PerformanceScope,
   type QueueCategory,
   type QueueEntry,
-} from '../../../components/dashboard/performance-metrics'
-import QueueItemCard from '../../../components/dashboard/queue-item-card'
+} from '@/components/dashboard/performance-metrics'
+import QueueItemCard from '@/components/dashboard/queue-item-card'
 import {
   fetchPerformanceData,
   registerContact,
   setQueueItemCompletion,
   type PerformanceData,
-} from '../../../services/performance.service'
-import { getSession } from '../../../services/session.service'
+} from '@/services/performance.service'
+import { getSession } from '@/services/session.service'
 
 const QUEUE_FILTERS: { id: QueueCategory | 'all'; label: string }[] = [
   { id: 'all', label: 'Todas' },

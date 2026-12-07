@@ -5,7 +5,7 @@ import type {
   Lead,
   Origin,
   Stage,
-} from '../../types/pipeline'
+} from '@/types/pipeline'
 import LeadCard, { LEAD_DRAG_TYPE } from './lead-card'
 import { stageToneClasses } from './pipeline-styles'
 

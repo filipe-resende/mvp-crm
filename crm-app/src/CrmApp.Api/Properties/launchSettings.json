@@ -10,16 +10,6 @@
         "ASPNETCORE_ENVIRONMENT": "Development"
       }
     },
-    "docker": {
-      "commandName": "Project",
-      "dotnetRunMessages": true,
-      "launchBrowser": false,
-      "applicationUrl": "http://localhost:5217",
-      "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development",
-        "ConnectionStrings__CrmDatabase": "Server=localhost,1433;Database=CrmApp;User Id=sa;Password=CrmApp@Dev2026;TrustServerCertificate=True;Encrypt=True"
-      }
-    },
     "https": {
       "commandName": "Project",
       "dotnetRunMessages": true,

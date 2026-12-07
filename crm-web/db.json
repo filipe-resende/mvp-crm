@@ -50152,5 +50152,868 @@
       "closings": 0
     }
   ],
+  "stands": [
+    {
+      "id": "stand-castelo",
+      "name": "Stand Castelo"
+    },
+    {
+      "id": "stand-silva-lobo",
+      "name": "Stand Silva Lobo"
+    },
+    {
+      "id": "stand-cristiano-machado",
+      "name": "Stand Cristiano Machado"
+    },
+    {
+      "id": "stand-conecta",
+      "name": "Stand Conecta"
+    }
+  ],
+  "appointments": [
+    {
+      "id": "ag01",
+      "title": "Visita ao decorado — Beatriz Alencar",
+      "kind": "visita",
+      "status": "realizada",
+      "standId": "stand-castelo",
+      "leadId": "10",
+      "brokerId": "thalita-cunha",
+      "scheduledAt": "2026-12-01T10:00:00-03:00",
+      "durationMinutes": 60,
+      "notes": "Cliente gostou do 2 quartos com varanda.",
+      "alertMinutes": [
+        60,
+        30,
+        5,
+        0
+      ],
+      "createdAt": "2026-11-27T09:12:00-03:00"
+    },
+    {
+      "id": "ag02",
+      "title": "Visita ao decorado — Gustavo Prado",
+      "kind": "visita",
+      "status": "nao-compareceu",
+      "standId": "stand-silva-lobo",
+      "leadId": "9",
+      "brokerId": "mikaelly-castro",
+      "scheduledAt": "2026-12-02T15:00:00-03:00",
+      "durationMinutes": 60,
+      "notes": null,
+      "alertMinutes": [
+        60,
+        30,
+        5,
+        0
+      ],
+      "createdAt": "2026-11-28T14:40:00-03:00"
+    },
+    {
+      "id": "ag03",
+      "title": "Reunião de proposta — Dr. Henrique Alencar",
+      "kind": "proposta",
+      "status": "realizada",
+      "standId": "stand-conecta",
+      "leadId": "11",
+      "brokerId": "kassia-fernandes",
+      "scheduledAt": "2026-12-03T11:00:00-03:00",
+      "durationMinutes": 60,
+      "notes": "Levar simulação com entrada de 20%.",
+      "alertMinutes": [
+        60,
+        30
+      ],
+      "createdAt": "2026-11-30T10:05:00-03:00"
+    },
+    {
+      "id": "ag04",
+      "title": "Retorno presencial — Patrícia Vasconcelos",
+      "kind": "retorno",
+      "status": "realizada",
+      "standId": "stand-cristiano-machado",
+      "leadId": "12",
+      "brokerId": "otavio-goncalves",
+      "scheduledAt": "2026-12-04T18:00:00-03:00",
+      "durationMinutes": 60,
+      "notes": null,
+      "alertMinutes": [
+        30,
+        0
+      ],
+      "createdAt": "2026-12-01T16:20:00-03:00"
+    },
+    {
+      "id": "ag05",
+      "title": "Atendimento no stand — Marcelo & Ana",
+      "kind": "stand",
+      "status": "realizada",
+      "standId": "stand-castelo",
+      "leadId": "13",
+      "brokerId": "ludmilla-costa",
+      "scheduledAt": "2026-12-05T09:00:00-03:00",
+      "durationMinutes": 60,
+      "notes": "Assinatura do contrato.",
+      "alertMinutes": [
+        60,
+        30,
+        5,
+        0
+      ],
+      "createdAt": "2026-12-02T11:00:00-03:00"
+    },
+    {
+      "id": "ag06",
+      "title": "Visita ao decorado — Família Nogueira",
+      "kind": "visita",
+      "status": "confirmada",
+      "standId": "stand-castelo",
+      "leadId": "8",
+      "brokerId": "bernardo-pinheiro",
+      "scheduledAt": "2026-12-06T10:00:00-03:00",
+      "durationMinutes": 60,
+      "notes": "Família vem com os dois filhos; separar planta de 3 quartos.",
+      "alertMinutes": [
+        60,
+        30,
+        5,
+        0
+      ],
+      "createdAt": "2026-12-03T09:30:00-03:00"
+    },
+    {
+      "id": "ag07",
+      "title": "Visita ao decorado — Aline Mendes",
+      "kind": "visita",
+      "status": "agendada",
+      "standId": "stand-silva-lobo",
+      "leadId": "7",
+      "brokerId": "samuel-moreira",
+      "scheduledAt": "2026-12-06T14:00:00-03:00",
+      "durationMinutes": 60,
+      "notes": null,
+      "alertMinutes": [
+        60,
+        30,
+        5,
+        0
+      ],
+      "createdAt": "2026-12-04T15:10:00-03:00"
+    },
+    {
+      "id": "ag08",
+      "title": "Atendimento no stand — Fernanda Oliveira",
+      "kind": "stand",
+      "status": "agendada",
+      "standId": "stand-cristiano-machado",
+      "leadId": "4",
+      "brokerId": "julia-raizama",
+      "scheduledAt": "2026-12-07T11:00:00-03:00",
+      "durationMinutes": 60,
+      "notes": "Primeiro atendimento presencial.",
+      "alertMinutes": [
+        30,
+        5
+      ],
+      "createdAt": "2026-12-04T17:45:00-03:00"
+    },
+    {
+      "id": "ag09",
+      "title": "Reunião de proposta — Patrícia Vasconcelos",
+      "kind": "proposta",
+      "status": "confirmada",
+      "standId": "stand-conecta",
+      "leadId": "12",
+      "brokerId": "otavio-goncalves",
+      "scheduledAt": "2026-12-07T16:00:00-03:00",
+      "durationMinutes": 60,
+      "notes": "Levar pasta de apresentação e tabela atualizada.",
+      "alertMinutes": [
+        60,
+        30,
+        5,
+        0
+      ],
+      "createdAt": "2026-12-05T08:50:00-03:00"
+    },
+    {
+      "id": "ag10",
+      "title": "Visita ao decorado — Rafael Nogueira",
+      "kind": "visita",
+      "status": "agendada",
+      "standId": "stand-castelo",
+      "leadId": "6",
+      "brokerId": "laura-muniz",
+      "scheduledAt": "2026-12-08T09:00:00-03:00",
+      "durationMinutes": 60,
+      "notes": null,
+      "alertMinutes": [
+        60,
+        30,
+        5,
+        0
+      ],
+      "createdAt": "2026-12-05T10:15:00-03:00"
+    },
+    {
+      "id": "ag11",
+      "title": "Retorno presencial — Carlos Eduardo",
+      "kind": "retorno",
+      "status": "agendada",
+      "standId": "stand-silva-lobo",
+      "leadId": "5",
+      "brokerId": "leonardo-cesar",
+      "scheduledAt": "2026-12-09T15:00:00-03:00",
+      "durationMinutes": 60,
+      "notes": "Retomar conversa sobre financiamento.",
+      "alertMinutes": [
+        30,
+        0
+      ],
+      "createdAt": "2026-12-05T13:00:00-03:00"
+    },
+    {
+      "id": "ag12",
+      "title": "Visita ao decorado — Eduardo Salles",
+      "kind": "visita",
+      "status": "agendada",
+      "standId": "stand-conecta",
+      "leadId": "3",
+      "brokerId": "breno-campos",
+      "scheduledAt": "2026-12-10T10:00:00-03:00",
+      "durationMinutes": 60,
+      "notes": null,
+      "alertMinutes": [
+        60,
+        30,
+        5,
+        0
+      ],
+      "createdAt": "2026-12-05T16:30:00-03:00"
+    },
+    {
+      "id": "ag13",
+      "title": "Visita ao decorado — Gustavo Prado",
+      "kind": "visita",
+      "status": "agendada",
+      "standId": "stand-castelo",
+      "leadId": "9",
+      "brokerId": "mikaelly-castro",
+      "scheduledAt": "2026-12-11T14:00:00-03:00",
+      "durationMinutes": 60,
+      "notes": "Reagendamento da visita de 02/12.",
+      "alertMinutes": [
+        60,
+        30,
+        5,
+        0
+      ],
+      "createdAt": "2026-12-05T18:05:00-03:00"
+    },
+    {
+      "id": "ag14",
+      "title": "Atendimento no stand — Lucas Ferreira",
+      "kind": "stand",
+      "status": "agendada",
+      "standId": "stand-cristiano-machado",
+      "leadId": "1",
+      "brokerId": "kassia-fernandes",
+      "scheduledAt": "2026-12-12T10:00:00-03:00",
+      "durationMinutes": 60,
+      "notes": null,
+      "alertMinutes": [
+        60,
+        30,
+        5,
+        0
+      ],
+      "createdAt": "2026-12-06T08:20:00-03:00"
+    },
+    {
+      "id": "ag15",
+      "title": "Reunião de proposta — Dr. Henrique Alencar",
+      "kind": "proposta",
+      "status": "cancelada",
+      "standId": "stand-silva-lobo",
+      "leadId": "11",
+      "brokerId": "kassia-fernandes",
+      "scheduledAt": "2026-12-12T19:30:00-03:00",
+      "durationMinutes": 60,
+      "notes": "Cliente pediu para remarcar.",
+      "alertMinutes": [
+        60,
+        30
+      ],
+      "createdAt": "2026-12-04T12:00:00-03:00"
+    },
+    {
+      "id": "ag16",
+      "title": "Visita ao decorado — Mariana Tavares",
+      "kind": "visita",
+      "status": "agendada",
+      "standId": "stand-conecta",
+      "leadId": "2",
+      "brokerId": "rodney-lisboa",
+      "scheduledAt": "2026-12-15T11:00:00-03:00",
+      "durationMinutes": 60,
+      "notes": null,
+      "alertMinutes": [
+        60,
+        30,
+        5,
+        0
+      ],
+      "createdAt": "2026-12-06T09:00:00-03:00"
+    },
+    {
+      "id": "ag17",
+      "title": "Retorno presencial — Vértice Participações",
+      "kind": "retorno",
+      "status": "agendada",
+      "standId": "stand-castelo",
+      "leadId": "14",
+      "brokerId": "wendel-rodrigues",
+      "scheduledAt": "2026-12-17T20:00:00-03:00",
+      "durationMinutes": 60,
+      "notes": null,
+      "alertMinutes": [
+        30,
+        5,
+        0
+      ],
+      "createdAt": "2026-12-06T09:40:00-03:00"
+    },
+    {
+      "id": "ag18",
+      "title": "Retorno presencial — Marcos Vinícius",
+      "kind": "retorno",
+      "status": "agendada",
+      "standId": "stand-castelo",
+      "leadId": "15",
+      "brokerId": "vitor-oliveira",
+      "scheduledAt": "2026-11-21T10:00:00-03:00",
+      "durationMinutes": 60,
+      "notes": "Retomar após a perda; cliente pediu nova simulação.",
+      "alertMinutes": [
+        30,
+        5,
+        0
+      ],
+      "createdAt": "2026-11-18T09:00:00-03:00"
+    },
+    {
+      "id": "ag19",
+      "title": "Retorno presencial — Beatriz Alencar",
+      "kind": "retorno",
+      "status": "agendada",
+      "standId": "stand-conecta",
+      "leadId": "10",
+      "brokerId": "thalita-cunha",
+      "scheduledAt": "2026-11-23T10:00:00-03:00",
+      "durationMinutes": 60,
+      "notes": null,
+      "alertMinutes": [
+        30,
+        5,
+        0
+      ],
+      "createdAt": "2026-11-19T10:30:00-03:00"
+    },
+    {
+      "id": "ag20",
+      "title": "Retorno presencial — Rafael Nogueira",
+      "kind": "retorno",
+      "status": "agendada",
+      "standId": "stand-silva-lobo",
+      "leadId": "6",
+      "brokerId": "laura-muniz",
+      "scheduledAt": "2026-11-23T11:00:00-03:00",
+      "durationMinutes": 60,
+      "notes": "Levar comparativo de plantas.",
+      "alertMinutes": [
+        30,
+        5,
+        0
+      ],
+      "createdAt": "2026-11-19T11:15:00-03:00"
+    },
+    {
+      "id": "ag21",
+      "title": "Retorno presencial — Marcelo & Ana",
+      "kind": "retorno",
+      "status": "agendada",
+      "standId": "stand-cristiano-machado",
+      "leadId": "13",
+      "brokerId": "ludmilla-costa",
+      "scheduledAt": "2026-11-23T18:00:00-03:00",
+      "durationMinutes": 60,
+      "notes": null,
+      "alertMinutes": [
+        30,
+        5,
+        0
+      ],
+      "createdAt": "2026-11-20T08:40:00-03:00"
+    },
+    {
+      "id": "ag22",
+      "title": "Retorno presencial — Fernanda Oliveira",
+      "kind": "retorno",
+      "status": "confirmada",
+      "standId": "stand-castelo",
+      "leadId": "4",
+      "brokerId": "julia-raizama",
+      "scheduledAt": "2026-12-04T10:00:00-03:00",
+      "durationMinutes": 60,
+      "notes": "Cliente confirmou por WhatsApp.",
+      "alertMinutes": [
+        30,
+        5,
+        0
+      ],
+      "createdAt": "2026-12-01T14:00:00-03:00"
+    },
+    {
+      "id": "ag23",
+      "title": "Retorno presencial — Lucas Ferreira",
+      "kind": "retorno",
+      "status": "agendada",
+      "standId": "stand-conecta",
+      "leadId": "1",
+      "brokerId": "lucas-matos",
+      "scheduledAt": "2026-12-08T18:00:00-03:00",
+      "durationMinutes": 60,
+      "notes": null,
+      "alertMinutes": [
+        30,
+        5,
+        0
+      ],
+      "createdAt": "2026-12-05T17:20:00-03:00"
+    },
+    {
+      "id": "ag24",
+      "title": "Retorno presencial — Aline Mendes",
+      "kind": "retorno",
+      "status": "agendada",
+      "standId": "stand-silva-lobo",
+      "leadId": "7",
+      "brokerId": "samuel-moreira",
+      "scheduledAt": "2026-12-10T16:00:00-03:00",
+      "durationMinutes": 60,
+      "notes": "Retorno sobre documentação do financiamento.",
+      "alertMinutes": [
+        30,
+        5,
+        0
+      ],
+      "createdAt": "2026-12-06T10:10:00-03:00"
+    }
+  ],
+  "goals": [
+    {
+      "id": "meta-equipe-2026-11",
+      "month": "2026-11",
+      "scope": "equipe",
+      "userId": null,
+      "vgvTarget": 5400000,
+      "visitsTarget": 110,
+      "foldersTarget": 25,
+      "updatedAt": "2026-11-01T09:00:00-03:00"
+    },
+    {
+      "id": "meta-1-2026-11",
+      "month": "2026-11",
+      "scope": "individual",
+      "userId": "1",
+      "vgvTarget": 1000000,
+      "visitsTarget": 20,
+      "foldersTarget": 5,
+      "updatedAt": "2026-11-01T09:10:00-03:00"
+    },
+    {
+      "id": "meta-equipe-2026-12",
+      "month": "2026-12",
+      "scope": "equipe",
+      "userId": null,
+      "vgvTarget": 6000000,
+      "visitsTarget": 120,
+      "foldersTarget": 30,
+      "updatedAt": "2026-12-01T08:30:00-03:00"
+    },
+    {
+      "id": "meta-1-2026-12",
+      "month": "2026-12",
+      "scope": "individual",
+      "userId": "1",
+      "vgvTarget": 1200000,
+      "visitsTarget": 25,
+      "foldersTarget": 6,
+      "updatedAt": "2026-12-01T08:45:00-03:00"
+    }
+  ],
+  "launches": [
+    {
+      "id": "vista-jardins",
+      "name": "Residencial Vista Jardins",
+      "status": "em-construcao",
+      "neighborhood": "Jardins",
+      "city": "São Paulo",
+      "state": "SP",
+      "address": "Alameda Lorena, 1450",
+      "deliveryForecast": "Dezembro de 2027",
+      "priceFrom": 890000,
+      "constructionProgress": 35,
+      "areaMin": 78,
+      "areaMax": 145,
+      "bedroomsMin": 2,
+      "bedroomsMax": 4,
+      "parkingMin": 1,
+      "parkingMax": 3,
+      "description": "Torre única com fachada em vidro e pele de concreto aparente, a duas quadras da Avenida Paulista. Plantas flexíveis e acabamento de alto padrão.",
+      "coverImageUrl": "https://lh3.googleusercontent.com/aida/ALJJyrDrqTIOxT2oSBLdHca5ToQ4FLS5UpGKrVDP9XC0mBkXhrqQdqXDIH-A7fXMyCBoifIVTmBKe3wrOBc7ZEj4eYCEGFlyyDr9IyjW2VGJh2ib-1pPaEkVaj33frfcDGXU3AbbNztQxNm58dvQOUgMOY9b3aj3JVP6dbQlSwbqEab-E7YCCWbBfp3ynn1L1gme40KizAShnQnGtuhSLeIPJfXB0VIdBPbZk5oYjFZW6tasL1SvFZEQinpIMPUt-ru_44Krjcg",
+      "amenities": [
+        "Piscina",
+        "Academia",
+        "Rooftop Lounge",
+        "Salão de Festas"
+      ],
+      "differentials": [
+        "Vaga demarcada",
+        "Varanda com churrasqueira",
+        "Fechadura digital"
+      ],
+      "isFeatured": true,
+      "createdAt": "2026-09-02T10:00:00-03:00"
+    },
+    {
+      "id": "horizonte-vila-mariana",
+      "name": "Horizonte Vila Mariana",
+      "status": "breve-lancamento",
+      "neighborhood": "Vila Mariana",
+      "city": "São Paulo",
+      "state": "SP",
+      "address": "Rua Domingos de Morais, 2200",
+      "deliveryForecast": "Junho de 2029",
+      "priceFrom": 420000,
+      "constructionProgress": 0,
+      "areaMin": 36,
+      "areaMax": 68,
+      "bedroomsMin": 1,
+      "bedroomsMax": 2,
+      "parkingMin": 0,
+      "parkingMax": 1,
+      "description": "Studios e apartamentos compactos a 300 m do metrô, pensados para quem busca o primeiro imóvel ou renda com locação.",
+      "coverImageUrl": "https://lh3.googleusercontent.com/aida/ALJJyrAXVqH_GqwnGunOLqUUlvObFyg2paBkVjgtLdOzVRV_1wDH1d8YWaX3lflcz-ujDuQK8UGtb8mulV9HQnrMKLC8WwKhd4xrgZLP8R69p9n3XSBqKGcubdEbATd3RBVkw-pCDHQOE-usjT3mzri-PqsYlwRVLmLfxxeQvanzz8W-eSFGZlz5nnB_LhBbiXmYj3QmzvYFUAY2yUXwk41hE0FU0WUh-uvWlnlNcgLYggOxS0ZiPEQqK_xLe-eCwQbmD1eLOydbn8kM",
+      "amenities": [
+        "Coworking",
+        "Lavanderia",
+        "Bicicletário",
+        "Academia"
+      ],
+      "differentials": [
+        "Perto do metrô",
+        "Tomada para carro elétrico"
+      ],
+      "isFeatured": true,
+      "createdAt": "2026-11-18T09:30:00-03:00"
+    },
+    {
+      "id": "icon-pinheiros",
+      "name": "Icon Pinheiros Signature",
+      "status": "fase-final",
+      "neighborhood": "Pinheiros",
+      "city": "São Paulo",
+      "state": "SP",
+      "address": "Rua dos Pinheiros, 870",
+      "deliveryForecast": "Março de 2027",
+      "priceFrom": 1450000,
+      "constructionProgress": 90,
+      "areaMin": 110,
+      "areaMax": 230,
+      "bedroomsMin": 3,
+      "bedroomsMax": 4,
+      "parkingMin": 2,
+      "parkingMax": 4,
+      "description": "Residencial de alto padrão com apenas dois apartamentos por andar, terraços amplos e assinatura de paisagismo.",
+      "coverImageUrl": "https://lh3.googleusercontent.com/aida/ALJJyrCRI_DxXnEk78A_IOMC9scOvq-hpY0lUIPL-xM7gicOxUhmCDNWvYANl62eMjx4Y_stmhRWaqp_V-hR4KP5_mA8ZGODpAjyaI0cAiVd4JSiKlX0HQETo4LOj5Pmw6USdCAOzrxSOFSjTjoHMoucnHQgtnOQ9t5NrMYE8ofVTbRWeVlMS3zu9avcfSahLDH_9DcnzESifefO2ED8h-icpMvPdtSOz_K1-LUQQEYcQD68tPhmsYP1ApBmRTIw0ZHeUQQRjNUj",
+      "amenities": [
+        "Piscina aquecida",
+        "Spa",
+        "Quadra de tênis",
+        "Brinquedoteca"
+      ],
+      "differentials": [
+        "Dois por andar",
+        "Terraço gourmet",
+        "Depósito privativo"
+      ],
+      "isFeatured": false,
+      "createdAt": "2026-03-10T14:00:00-03:00"
+    }
+  ],
+  "launchUnits": [
+    {
+      "id": "vj-101",
+      "launchId": "vista-jardins",
+      "code": "Apto 101",
+      "area": 78,
+      "price": 890000,
+      "status": "vendida"
+    },
+    {
+      "id": "vj-102",
+      "launchId": "vista-jardins",
+      "code": "Apto 102",
+      "area": 95,
+      "price": 1020000,
+      "status": "disponivel"
+    },
+    {
+      "id": "vj-201",
+      "launchId": "vista-jardins",
+      "code": "Apto 201",
+      "area": 78,
+      "price": 905000,
+      "status": "reservada"
+    },
+    {
+      "id": "vj-202",
+      "launchId": "vista-jardins",
+      "code": "Apto 202",
+      "area": 112,
+      "price": 1180000,
+      "status": "disponivel"
+    },
+    {
+      "id": "vj-301",
+      "launchId": "vista-jardins",
+      "code": "Apto 301",
+      "area": 145,
+      "price": 1490000,
+      "status": "vendida"
+    },
+    {
+      "id": "vj-302",
+      "launchId": "vista-jardins",
+      "code": "Apto 302",
+      "area": 95,
+      "price": 1040000,
+      "status": "disponivel"
+    },
+    {
+      "id": "hvm-31",
+      "launchId": "horizonte-vila-mariana",
+      "code": "Apto 31",
+      "area": 36,
+      "price": 420000,
+      "status": "disponivel"
+    },
+    {
+      "id": "hvm-52",
+      "launchId": "horizonte-vila-mariana",
+      "code": "Apto 52",
+      "area": 52,
+      "price": 535000,
+      "status": "reservada"
+    },
+    {
+      "id": "hvm-74",
+      "launchId": "horizonte-vila-mariana",
+      "code": "Apto 74",
+      "area": 68,
+      "price": 660000,
+      "status": "disponivel"
+    },
+    {
+      "id": "ip-51",
+      "launchId": "icon-pinheiros",
+      "code": "Apto 51",
+      "area": 110,
+      "price": 1450000,
+      "status": "vendida"
+    },
+    {
+      "id": "ip-102",
+      "launchId": "icon-pinheiros",
+      "code": "Apto 102",
+      "area": 230,
+      "price": 2890000,
+      "status": "disponivel"
+    }
+  ],
+  "proposals": [
+    {
+      "id": "prop-01",
+      "table": "caixa",
+      "status": "enviada",
+      "launchId": "vista-jardins",
+      "developmentName": null,
+      "unit": "BL 7 - 206",
+      "typology": "3 QUARTOS",
+      "parkingSpaces": null,
+      "leadId": "6",
+      "clientName": null,
+      "clientPhone": null,
+      "brokerId": "laura-muniz",
+      "listPrice": null,
+      "salePrice": 700000,
+      "itbiBonus": true,
+      "notes": null,
+      "createdAt": "2026-12-03T10:15:00-03:00"
+    },
+    {
+      "id": "prop-02",
+      "table": "direta",
+      "status": "enviada",
+      "launchId": null,
+      "developmentName": "BENE - PAMPULHA",
+      "unit": "BL 7 - 206",
+      "typology": "3 QUARTOS",
+      "parkingSpaces": null,
+      "leadId": null,
+      "clientName": "João Augusto",
+      "clientPhone": "(31) 9 8783-9843",
+      "brokerId": "thalita-cunha",
+      "listPrice": 704300,
+      "salePrice": 632300,
+      "itbiBonus": false,
+      "notes": null,
+      "createdAt": "2026-11-30T16:40:00-03:00"
+    },
+    {
+      "id": "prop-03",
+      "table": "caixa",
+      "status": "aceita",
+      "launchId": null,
+      "developmentName": "Califórnia Residence",
+      "unit": "Bloco 2 - 203",
+      "typology": "3 quartos com suíte e varanda",
+      "parkingSpaces": null,
+      "leadId": null,
+      "clientName": "Paulo Couto",
+      "clientPhone": "(31) 9 8455-2354",
+      "brokerId": "thalita-cunha",
+      "listPrice": 522555,
+      "salePrice": 481900,
+      "itbiBonus": true,
+      "notes": null,
+      "createdAt": "2026-11-19T11:05:00-03:00"
+    },
+    {
+      "id": "prop-04",
+      "table": "direta",
+      "status": "rascunho",
+      "launchId": null,
+      "developmentName": "ELEVA",
+      "unit": "Cobertura Duplex",
+      "typology": null,
+      "parkingSpaces": null,
+      "leadId": null,
+      "clientName": "Alessandra Lima",
+      "clientPhone": null,
+      "brokerId": "wendel-rodrigues",
+      "listPrice": null,
+      "salePrice": 1686000,
+      "itbiBonus": false,
+      "notes": null,
+      "createdAt": "2026-11-17T15:20:00-03:00"
+    },
+    {
+      "id": "prop-05",
+      "table": "caixa",
+      "status": "enviada",
+      "launchId": null,
+      "developmentName": "Città Fiore - Ouro Preto",
+      "unit": "A definir",
+      "typology": "2 quartos com suíte e varanda",
+      "parkingSpaces": null,
+      "leadId": "2",
+      "clientName": null,
+      "clientPhone": null,
+      "brokerId": "laura-muniz",
+      "listPrice": 602000,
+      "salePrice": 552000,
+      "itbiBonus": true,
+      "notes": null,
+      "createdAt": "2026-11-12T14:30:00-03:00"
+    },
+    {
+      "id": "prop-06",
+      "table": "caixa",
+      "status": "enviada",
+      "launchId": null,
+      "developmentName": "Città Fiore - Ouro Preto",
+      "unit": "A definir",
+      "typology": "2 quartos",
+      "parkingSpaces": null,
+      "leadId": "2",
+      "clientName": null,
+      "clientPhone": null,
+      "brokerId": "laura-muniz",
+      "listPrice": 510000,
+      "salePrice": 470000,
+      "itbiBonus": true,
+      "notes": null,
+      "createdAt": "2026-11-12T14:10:00-03:00"
+    },
+    {
+      "id": "prop-07",
+      "table": "caixa",
+      "status": "recusada",
+      "launchId": null,
+      "developmentName": "Castelo de Sintra",
+      "unit": "203",
+      "typology": "3 quartos tipo - 83m²",
+      "parkingSpaces": null,
+      "leadId": "1",
+      "clientName": null,
+      "clientPhone": null,
+      "brokerId": "laura-muniz",
+      "listPrice": 1055000,
+      "salePrice": 965000,
+      "itbiBonus": true,
+      "notes": "Cliente optou por unidade em andar mais alto; retomar quando houver disponibilidade.",
+      "createdAt": "2026-11-11T09:45:00-03:00"
+    },
+    {
+      "id": "prop-08",
+      "table": "direta",
+      "status": "enviada",
+      "launchId": null,
+      "developmentName": "BENE - OURO PRETO",
+      "unit": "BLOCO 1 102 (1 ANDAR)",
+      "typology": "3 QUARTOS COM SUÍTE E VARANDA",
+      "parkingSpaces": null,
+      "leadId": "10",
+      "clientName": null,
+      "clientPhone": null,
+      "brokerId": "thalita-cunha",
+      "listPrice": null,
+      "salePrice": 660000,
+      "itbiBonus": false,
+      "notes": null,
+      "createdAt": "2026-11-10T17:00:00-03:00"
+    },
+    {
+      "id": "prop-09",
+      "table": "caixa",
+      "status": "enviada",
+      "launchId": null,
+      "developmentName": "ESSENZA - PALMARES",
+      "unit": "BLOCO 1 - 705 (7 ANDAR)",
+      "typology": "2 QUARTOS - SUÍTE VARANDA E ESCRITÓRIO",
+      "parkingSpaces": null,
+      "leadId": "10",
+      "clientName": null,
+      "clientPhone": null,
+      "brokerId": "thalita-cunha",
+      "listPrice": null,
+      "salePrice": 760500,
+      "itbiBonus": true,
+      "notes": null,
+      "createdAt": "2026-11-08T10:30:00-03:00"
+    }
+  ],
   "$schema": "./node_modules/json-server/schema.json"
 }

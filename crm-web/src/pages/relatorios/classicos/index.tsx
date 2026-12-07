@@ -1,21 +1,21 @@
 import { useCallback, useMemo, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { toSaoPauloDate } from '../../../components/dashboard/performance-metrics'
-import BrokerRankingTable from '../../../components/reports/broker-ranking-table'
-import DailyVolumeChart from '../../../components/reports/daily-volume-chart'
-import DistributionList from '../../../components/reports/distribution-list'
-import FunnelSection from '../../../components/reports/funnel-section'
-import ManagementSection from '../../../components/reports/management-section'
-import ReportKpiCard from '../../../components/reports/report-kpi-card'
-import ReportListDialog, { type ReportListContent } from '../../../components/reports/report-list-dialog'
-import { CsvButton, PdfButton } from '../../../components/reports/report-section-header'
-import { filterCardClass, periodPillClass, selectClass } from '../../../components/reports/report-styles'
-import ReportsHeader from '../../../components/reports/reports-header'
-import { useReportsData } from '../../../components/reports/use-reports-data'
-import { LoadErrorBanner, LoadingState } from '../../../components/settings/load-state'
-import type { DateRange } from '../../../types/date-range'
-import type { ReportPeriod } from '../../../types/reports'
-import { downloadCsv, toCsv } from '../../../utils/download'
+import { toSaoPauloDate } from '@/components/dashboard/performance-metrics'
+import BrokerRankingTable from '@/components/reports/broker-ranking-table'
+import DailyVolumeChart from '@/components/reports/daily-volume-chart'
+import DistributionList from '@/components/reports/distribution-list'
+import FunnelSection from '@/components/reports/funnel-section'
+import ManagementSection from '@/components/reports/management-section'
+import ReportKpiCard from '@/components/reports/report-kpi-card'
+import ReportListDialog, { type ReportListContent } from '@/components/reports/report-list-dialog'
+import { CsvButton, PdfButton } from '@/components/reports/report-section-header'
+import { filterCardClass, periodPillClass, selectClass } from '@/components/reports/report-styles'
+import ReportsHeader from '@/components/reports/reports-header'
+import { useReportsData } from '@/components/reports/use-reports-data'
+import { LoadErrorBanner, LoadingState } from '@/components/settings/load-state'
+import type { DateRange } from '@/types/date-range'
+import type { ReportPeriod } from '@/types/reports'
+import { downloadCsv, toCsv } from '@/utils/download'
 import {
   ALL_BROKERS,
   ALL_ORIGINS,
@@ -48,7 +48,7 @@ import {
   summarizeKpis,
   toLeadRows,
   toQueueRows,
-} from '../../../utils/reports'
+} from '@/utils/reports'
 
 function ClassicReportsPage() {
   const { data, hasError, now, reload } = useReportsData()

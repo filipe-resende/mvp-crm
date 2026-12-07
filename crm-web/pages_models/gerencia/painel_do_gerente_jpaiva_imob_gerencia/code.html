@@ -1,0 +1,1109 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel do Gerente — JPAIVA IMOB</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#D97706',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#004335',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0D5C4B',
+        'light-on-primary-container': '#8DD2BC',
+        'light-secondary': '#904D00',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FE932C',
+        'light-on-secondary-container': '#663500',
+        'light-tertiary': '#602A1F',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#7C4034',
+        'light-on-tertiary-container': '#FFB1A1',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F4F7F6',
+        'light-on-background': '#181C1C',
+        'light-surface': '#F7FAF9',
+        'light-surface-dim': '#D7DBDA',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F4F3',
+        'light-surface-container': '#EBEEED',
+        'light-surface-container-high': '#E6E9E8',
+        'light-surface-container-highest': '#E0E3E2',
+        'light-on-surface': '#181C1C',
+        'light-surface-variant': '#DBE5DF',
+        'light-on-surface-variant': '#3F4945',
+        'light-outline': '#6F7975',
+        'light-outline-variant': '#BFC9C4',
+        'light-inverse-surface': '#2D3131',
+        'light-inverse-on-surface': '#EEF1F0',
+        'light-inverse-primary': '#8FD4BE',
+        'dark-primary': '#8FD4BE',
+        'dark-on-primary': '#00382C',
+        'dark-primary-container': '#0D5C4B',
+        'dark-on-primary-container': '#8DD2BC',
+        'dark-secondary': '#FFB77D',
+        'dark-on-secondary': '#4D2600',
+        'dark-secondary-container': '#D97707',
+        'dark-on-secondary-container': '#3C1C00',
+        'dark-tertiary': '#FFB4A5',
+        'dark-on-tertiary': '#542117',
+        'dark-tertiary-container': '#7C4034',
+        'dark-on-tertiary-container': '#FFB1A1',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101414',
+        'dark-on-background': '#E0E3E2',
+        'dark-surface': '#101414',
+        'dark-surface-dim': '#101414',
+        'dark-surface-bright': '#363A3A',
+        'dark-surface-container-lowest': '#0B0F0F',
+        'dark-surface-container-low': '#181C1C',
+        'dark-surface-container': '#1C2020',
+        'dark-surface-container-high': '#272B2A',
+        'dark-surface-container-highest': '#313635',
+        'dark-on-surface': '#E0E3E2',
+        'dark-surface-variant': '#3F4945',
+        'dark-on-surface-variant': '#BFC9C4',
+        'dark-outline': '#89938E',
+        'dark-outline-variant': '#3F4945',
+        'dark-inverse-surface': '#E0E3E2',
+        'dark-inverse-on-surface': '#2D3131',
+        'dark-inverse-primary': '#216A58',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '20px',
+        'gutter-xl': '28px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;family=Space+Mono&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased selection:bg-light-primary/15 selection:text-light-primary">
+
+  <!-- Root Layout Container -->
+  <div class="relative min-h-[1024px] flex flex-col lg:flex-row overflow-x-hidden bg-light-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Ambient Glassmorphism Backdrop Layers -->
+    <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden z-0">
+      <div class="absolute -top-32 -left-24 w-[520px] h-[520px] rounded-full bg-light-primary-container/15 blur-3xl"></div>
+      <div class="absolute top-1/4 right-0 w-[460px] h-[460px] rounded-full bg-accent/10 blur-3xl"></div>
+      <div class="absolute -bottom-32 left-1/3 w-[540px] h-[540px] rounded-full bg-light-surface-variant/60 blur-3xl"></div>
+    </div>
+
+    <!-- Mobile Top Bar -->
+    <div class="lg:hidden relative z-20 flex items-center justify-between px-4 py-3 bg-light-surface-container-lowest/80 backdrop-blur-xl border-b border-light-outline-variant/40">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center shadow-sm">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-headline text-title-md text-light-on-surface leading-none">JPAIVA IMOB</span>
+          <span class="font-body text-body-sm text-light-on-surface-variant">CRM Imobiliário</span>
+        </div>
+      </div>
+      <button type="button" id="mobile-menu-btn" aria-label="Abrir menu lateral" class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-light-surface-container-lowest/80 border border-light-outline-variant/50 text-light-on-surface">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+      </button>
+    </div>
+
+    <!-- Left Glass Sidebar Navigation -->
+    <aside id="sidebar" class="hidden lg:flex lg:flex-col lg:justify-between w-full lg:w-64 shrink-0 min-h-[1024px] relative z-20 p-5 bg-light-surface-container-lowest/70 backdrop-blur-xl border-r border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/30" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-6">
+        <!-- Manager Profile Header + Quick Icons -->
+        <div class="flex flex-col gap-3 pb-4 border-b border-light-outline-variant/40">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrB0DVGU9h8j2JcVEmiSq0V2N89yr715FOD69CJeOAvGVtzwGRLjZKsk0ftDhWiFLz7VVDaTl5JlZjj4bYpOAjMML08vMEDYSK4QoDnjiO8vbLscBnNDa90YQlxqgDLg9ynbmXSgIiZX4ifjNF0KNe16NiBI8xHXtGhJjGoPwtWjoMAIgQ2jyZG8p9yWiH3Y8gGcA1g4bsX0SbEE6OFox5sadw8QZWWn2jsdvDSuN45p-4PVtRR5_pDk" alt="João Paiva, Diretor Comercial" class="w-9 h-9 rounded-full object-cover shrink-0 border border-light-outline-variant/50">
+              <div class="min-w-0 flex flex-col">
+                <span data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface truncate">João Paiva</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant truncate">Diretor Comercial</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" aria-label="Agenda e calendário" class="w-8 h-8 rounded-full bg-light-surface-container-lowest/80 border border-light-outline-variant/50 text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-variant/60 inline-flex items-center justify-center transition-colors">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">calendar_today</span>
+              </button>
+              <button type="button" aria-label="Notificações" class="relative w-8 h-8 rounded-full bg-light-surface-container-lowest/80 border border-light-outline-variant/50 text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-variant/60 inline-flex items-center justify-center transition-colors">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">notifications</span>
+                <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-accent"></span>
+              </button>
+            </div>
+          </div>
+          <div role="status" class="flex items-start gap-2.5 px-3 py-2.5 rounded-md bg-warning-container/50 border border-warning/40 text-on-warning-container">
+            <span class="material-symbols-outlined text-title-md text-on-warning-container shrink-0 mt-0.5" aria-hidden="true">notifications_active</span>
+            <div class="min-w-0 flex flex-col gap-0.5">
+              <span class="font-body text-label-sm font-semibold uppercase tracking-wide">Aviso Urgente</span>
+              <p class="font-body text-body-sm leading-snug">3 leads quentes aguardam retorno há mais de 2h.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary Navigation -->
+        <div class="flex flex-col gap-3 -mx-5">
+          <button type="button" class="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-none bg-accent text-light-on-surface font-body text-label-lg font-semibold shadow-sm hover:opacity-90 transition-opacity">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">person_add</span>
+            <span>Criar Lead</span>
+          </button>
+
+          <nav aria-label="Menu principal" class="flex flex-col gap-1">
+          <a href="#pipeline" class="w-full flex items-center justify-between px-5 py-1.5 rounded-none text-light-on-surface-variant hover:bg-light-surface-container-lowest/80 hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">view_kanban</span>
+              <span data-design-text-token="label-lg" class="font-body text-label-lg">Pipeline</span>
+            </span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="inline-flex items-center justify-center min-w-[24px] h-5 px-1.5 rounded-full bg-light-surface-variant text-light-on-surface-variant tabular-nums">
+              <span data-design-text-token="label-md" class="font-body text-label-md">42</span>
+            </span>
+          </a>
+
+
+          <a href="#dashboard" aria-current="page" class="w-full flex items-center gap-2.5 px-5 py-1.5 rounded-none bg-light-primary text-light-on-primary shadow-sm transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Dashboard</span>
+          </a>
+
+          <a href="#relatorios" class="w-full flex items-center gap-2.5 px-5 py-1.5 rounded-none text-light-on-surface-variant hover:bg-light-surface-container-lowest/80 hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">assessment</span>
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Relatórios</span>
+          </a>
+
+          <a href="#geracao-demanda" class="w-full flex items-center gap-2.5 px-5 py-1.5 rounded-none text-light-on-surface-variant hover:bg-light-surface-container-lowest/80 hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">calculate</span>
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Geração de Demanda</span>
+          </a>
+
+          <a href="#armazenamento" class="w-full flex items-center gap-2.5 px-5 py-1.5 rounded-none text-light-on-surface-variant hover:bg-light-surface-container-lowest/80 hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">folder_open</span>
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Armazenamento</span>
+          </a>
+
+
+          <a href="#agenda" class="w-full flex items-center gap-2.5 px-5 py-1.5 rounded-none text-light-on-surface-variant hover:bg-light-surface-container-lowest/80 hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">event_available</span>
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Agenda</span>
+          </a>
+
+
+          <a href="#propostas-comerciais" class="w-full flex items-center gap-2.5 px-5 py-1.5 rounded-none text-light-on-surface-variant hover:bg-light-surface-container-lowest/80 hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">description</span>
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Propostas Comerciais</span>
+          </a>
+
+
+
+          <a href="#lancamentos" class="w-full flex items-center gap-2.5 px-5 py-1.5 rounded-none text-light-on-surface-variant hover:bg-light-surface-container-lowest/80 hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">apartment</span>
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Lançamentos</span>
+          </a>
+
+          <a href="#equipe" class="w-full flex items-center gap-2.5 px-5 py-1.5 rounded-none text-light-on-surface-variant hover:bg-light-surface-container-lowest/80 hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">groups</span>
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Equipe de Corretores</span>
+          </a>
+
+          <a href="#importar" class="w-full flex items-center gap-2.5 px-5 py-1.5 rounded-none text-light-on-surface-variant hover:bg-light-surface-container-lowest/80 hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">upload_file</span>
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Importar Leads (CSV)</span>
+          </a>
+
+          <a href="#configuracao" class="w-full flex items-center gap-2.5 px-5 py-1.5 rounded-none text-light-on-surface-variant hover:bg-light-surface-container-lowest/80 hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Configurações</span>
+          </a>
+        </nav>
+        </div>
+      </div>
+
+      <!-- Brand Footer -->
+      <div class="pt-4 border-t border-light-outline-variant/40 flex flex-col gap-3">
+        <button type="button" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-light-surface-container-low/80 border border-light-outline-variant/50 text-light-on-surface-variant hover:bg-light-error-container hover:text-light-on-error-container hover:border-light-error/30 font-body text-label-md transition-colors">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">logout</span>
+          <span>Sair da conta</span>
+        </button>
+        <div class="flex items-center gap-3 px-2">
+          <div class="w-10 h-10 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center shadow-sm shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface tracking-tight">JPAIVA IMOB</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">CRM Imobiliário</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="relative z-10 flex-1 min-w-0 p-5 lg:p-6 flex flex-col gap-5">
+
+      <!-- Top View Tabs -->
+      <header class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+        <nav aria-label="Visões do Dashboard" class="inline-flex flex-wrap items-center gap-1 p-1 rounded-md bg-light-surface-container-lowest/80 backdrop-blur-xl border border-light-outline-variant/50 shadow-sm">
+          <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-body text-label-md transition-colors duration-state-change">
+            <span>Visão Geral</span>
+          </button>
+          <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-body text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">change_history</span>
+            <span>Meu Funil</span>
+          </button>
+          <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-body text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-body-md text-accent" aria-hidden="true">bolt</span>
+            <span>Performance do Dia</span>
+          </button>
+          <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-sm bg-light-primary text-light-on-primary font-body text-label-md shadow-sm">
+            <span>Painel do Gerente</span>
+          </button>
+        </nav>
+      </header>
+
+      <!-- Date Range Filter Bar + Exportar Mês -->
+      <section aria-label="Filtro de período" class="p-3.5 rounded-lg bg-light-surface-container-lowest/75 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <label for="filtro-data-de" data-design-text-token="label-sm" class="font-body text-label-sm uppercase tracking-wider text-light-on-surface-variant">De</label>
+          <input id="filtro-data-de" type="date" value="2026-12-01" class="px-2.5 py-1 rounded-md bg-light-surface-container-lowest/90 border border-light-outline-variant/60 font-mono text-mono-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+          <label for="filtro-data-para" data-design-text-token="label-sm" class="font-body text-label-sm uppercase tracking-wider text-light-on-surface-variant ml-1">Até</label>
+          <input id="filtro-data-para" type="date" value="2026-12-31" class="px-2.5 py-1 rounded-md bg-light-surface-container-lowest/90 border border-light-outline-variant/60 font-mono text-mono-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+          <button id="btn-aplicar-periodo" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-light-primary text-light-on-primary font-body text-label-md shadow-sm hover:opacity-90 transition-opacity">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">filter_alt</span>
+            <span>Aplicar</span>
+          </button>
+        </div>
+
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-accent text-light-on-surface font-body text-label-md shadow-sm hover:opacity-90 transition-opacity shrink-0">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">download</span>
+          <span>Exportar Mês</span>
+        </button>
+      </section>
+
+      <!-- Executive Title -->
+      <div class="flex flex-wrap items-center justify-between gap-2 px-0.5">
+        <div class="flex flex-col gap-0.5">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">Visão Executiva &amp; Controle de Time</h1>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Dezembro/2026 • 1891 leads totais no banco</p>
+        </div>
+        <span class="px-3 py-1 rounded-full bg-light-surface-variant text-light-primary font-mono text-mono-sm font-semibold">Período: de 01/12/2026 até 31/12/2026</span>
+      </div>
+
+      <!-- 1. Visão Geral do Negócio -->
+      <section aria-label="1. Visão Geral do Negócio" class="p-5 rounded-lg bg-light-surface-container-lowest/75 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-sm flex flex-col gap-4">
+        <header class="flex flex-wrap items-start justify-between gap-2 pb-3 border-b border-light-outline-variant/30">
+          <div class="flex flex-col gap-0.5">
+            <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">1. Visão Geral do Negócio</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">VGV e volumetria acumulados do mês selecionado com comparativo sobre o mês anterior</p>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-warning-container text-on-warning-container font-mono text-mono-sm font-semibold tabular-nums">Ticket Médio Fixo: R$ 600.000</span>
+        </header>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch">
+          <article class="h-full p-4 rounded-md bg-light-surface-container-low/70 border border-light-outline-variant/35 flex flex-col justify-between gap-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span data-design-text-token="label-sm" class="font-body text-label-sm uppercase tracking-wider text-light-on-surface-variant">VGV Vendido (Mês)</span>
+              <span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-mono text-mono-sm tabular-nums">9 un.</span>
+            </div>
+            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-success tabular-nums">R$ 5,9 mi</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">vs. mês anterior: R$ 5,9 mi</p>
+          </article>
+
+          <article class="h-full p-4 rounded-md bg-light-surface-container-low/70 border border-light-outline-variant/35 flex flex-col justify-between gap-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span data-design-text-token="label-sm" class="font-body text-label-sm uppercase tracking-wider text-light-on-surface-variant">VGV Reservado / Negociação</span>
+              <span class="px-2 py-0.5 rounded-full bg-warning-container text-on-warning-container font-mono text-mono-sm tabular-nums">24 un.</span>
+            </div>
+            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface tabular-nums">R$ 14,4 mi</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">Reserva: R$ 600k (1) • Negoc: R$ 13,8 mi (23)</p>
+          </article>
+
+          <article class="h-full p-4 rounded-md bg-light-surface-container-low/70 border border-light-outline-variant/35 flex flex-col justify-between gap-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span data-design-text-token="label-sm" class="font-body text-label-sm uppercase tracking-wider text-light-on-surface-variant">Leads Recebidos vs Vendas</span>
+              <span class="px-2 py-0.5 rounded-full bg-light-surface-variant text-light-primary font-mono text-mono-sm">Entrada</span>
+            </div>
+            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface tabular-nums">39 → 9 vendas</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-error tabular-nums">Delta de leads: -247 leads</p>
+          </article>
+
+          <article class="h-full p-4 rounded-md bg-light-surface-container-low/70 border border-light-outline-variant/35 flex flex-col justify-between gap-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span data-design-text-token="label-sm" class="font-body text-label-sm uppercase tracking-wider text-light-on-surface-variant">Taxa Geral de Conversão</span>
+              <span class="px-2 py-0.5 rounded-full bg-light-surface-variant text-light-primary font-mono text-mono-sm">Funil</span>
+            </div>
+            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-primary tabular-nums">23.1%</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-success tabular-nums">vs. mês anterior: +23.1 p.p.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 2. Comparativo por Corretor (Ranking Operacional) -->
+      <section aria-label="2. Comparativo por Corretor" class="p-5 rounded-lg bg-light-surface-container-lowest/75 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-sm flex flex-col gap-4">
+        <header class="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-light-outline-variant/30">
+          <div class="flex flex-col gap-0.5">
+            <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">2. Comparativo por Corretor (Ranking Operacional)</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Desempenho individual, taxa de conversão (visita → venda), ticket médio e tempo médio</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-body text-label-sm">Destaque de Performance</span>
+            <span class="px-2.5 py-1 rounded-full bg-light-error-container text-light-on-error-container font-body text-label-sm">Atenção / Ajuda</span>
+          </div>
+        </header>
+
+        <div class="w-full overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-light-outline-variant/40 text-light-on-surface-variant">
+                <th class="py-2.5 px-2 font-body text-label-sm uppercase tracking-wider">#</th>
+                <th class="py-2.5 px-2 font-body text-label-sm uppercase tracking-wider">Corretor</th>
+                <th class="py-2.5 px-2 font-body text-label-sm uppercase tracking-wider text-right">Leads</th>
+                <th class="py-2.5 px-2 font-body text-label-sm uppercase tracking-wider text-right">Agend.</th>
+                <th class="py-2.5 px-2 font-body text-label-sm uppercase tracking-wider text-right">Visitas</th>
+                <th class="py-2.5 px-2 font-body text-label-sm uppercase tracking-wider text-right">Negoc.</th>
+                <th class="py-2.5 px-2 font-body text-label-sm uppercase tracking-wider text-right">Vendas</th>
+                <th class="py-2.5 px-2 font-body text-label-sm uppercase tracking-wider text-right">Conv. Visita → Venda</th>
+                <th class="py-2.5 px-2 font-body text-label-sm uppercase tracking-wider text-right">Ticket Médio</th>
+                <th class="py-2.5 px-2 font-body text-label-sm uppercase tracking-wider text-right">Tempo Médio</th>
+                <th class="py-2.5 px-2 font-body text-label-sm uppercase tracking-wider text-right">Diagnóstico</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-light-outline-variant/25 font-body text-body-sm">
+              <tr class="bg-success-container/20">
+                <td class="py-2.5 px-2 font-mono text-mono-sm font-semibold text-light-primary">#1</td>
+                <td class="py-2.5 px-2 font-medium text-light-on-surface">Júlia Raizama</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">0</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">1</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">3</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">0</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right font-semibold text-success tabular-nums">2</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right font-semibold text-success tabular-nums">66.7%</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">R$ 584k</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">2.5 dias</td>
+                <td class="py-2.5 px-2 text-right"><span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-body text-label-sm whitespace-nowrap">Alta Performance</span></td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-light-on-surface-variant">#2</td>
+                <td class="py-2.5 px-2 font-medium text-light-on-surface">Vitor de Jesus gomes oliveira</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">10</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">0</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">6</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">1</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">1</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right text-light-error tabular-nums">16.7%</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">R$ 550k</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">3.2 dias</td>
+                <td class="py-2.5 px-2 text-right"><span class="px-2.5 py-0.5 rounded-full bg-light-error-container text-light-on-error-container font-body text-label-sm whitespace-nowrap">Precisa de Ajuda</span></td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-light-on-surface-variant">#3</td>
+                <td class="py-2.5 px-2 font-medium text-light-on-surface">JECIELI ELIAS DE ARAUJO OLIVEIRA</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">15</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">1</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">2</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">5</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">1</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">50.0%</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">R$ 670k</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">1.3 dias</td>
+                <td class="py-2.5 px-2 text-right"><span class="px-2.5 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-body text-label-sm">Estável</span></td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-light-on-surface-variant">#4</td>
+                <td class="py-2.5 px-2 font-medium text-light-on-surface">Bernardo Guimarães Pinheiro (54044)</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">0</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">0</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">1</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">0</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">1</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right font-semibold text-success tabular-nums">100.0%</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">R$ 568k</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">1.3 dias</td>
+                <td class="py-2.5 px-2 text-right"><span class="px-2.5 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-body text-label-sm">Estável</span></td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-light-on-surface-variant">#5</td>
+                <td class="py-2.5 px-2 font-medium text-light-on-surface">Samuel Henrique Moreira</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">0</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">0</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">8</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">0</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">0</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right text-light-error tabular-nums">0.0%</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">R$ 600k</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">2.9 dias</td>
+                <td class="py-2.5 px-2 text-right"><span class="px-2.5 py-0.5 rounded-full bg-light-error-container text-light-on-error-container font-body text-label-sm whitespace-nowrap">Precisa de Ajuda</span></td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-light-on-surface-variant">#6</td>
+                <td class="py-2.5 px-2 font-medium text-light-on-surface">Wendel rodrigues</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">1</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">2</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">6</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">4</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">0</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right text-light-error tabular-nums">0.0%</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">R$ 600k</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">10.8 dias</td>
+                <td class="py-2.5 px-2 text-right"><span class="px-2.5 py-0.5 rounded-full bg-light-error-container text-light-on-error-container font-body text-label-sm whitespace-nowrap">Precisa de Ajuda</span></td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-light-on-surface-variant">#7</td>
+                <td class="py-2.5 px-2 font-medium text-light-on-surface">Kássia Evelyn Veloso Barroso Fernandes</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">1</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">2</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">3</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">0</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">0</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right text-light-error tabular-nums">0.0%</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">R$ 600k</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">0.8 dias</td>
+                <td class="py-2.5 px-2 text-right"><span class="px-2.5 py-0.5 rounded-full bg-light-error-container text-light-on-error-container font-body text-label-sm whitespace-nowrap">Precisa de Ajuda</span></td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-light-on-surface-variant">#8</td>
+                <td class="py-2.5 px-2 font-medium text-light-on-surface">Thalita Stephanie Januario da Cunha</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">1</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">0</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">2</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">3</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">0</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right text-light-error tabular-nums">0.0%</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">R$ 600k</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">1.4 dias</td>
+                <td class="py-2.5 px-2 text-right"><span class="px-2.5 py-0.5 rounded-full bg-light-error-container text-light-on-error-container font-body text-label-sm whitespace-nowrap">Precisa de Ajuda</span></td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-light-on-surface-variant">#9</td>
+                <td class="py-2.5 px-2 font-medium text-light-on-surface">Otávio Luis Ferreira Gonçalves</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">4</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">2</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">1</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">0</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">0</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">0.0%</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">R$ 600k</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">0.6 dias</td>
+                <td class="py-2.5 px-2 text-right"><span class="px-2.5 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-body text-label-sm">Estável</span></td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-light-on-surface-variant">#10</td>
+                <td class="py-2.5 px-2 font-medium text-light-on-surface">RODNEY CÉSAR DA COSTA LISBOA</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">2</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">0</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">0</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">0</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">0</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right text-light-on-surface-variant">—</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">R$ 600k</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">0.0 dias</td>
+                <td class="py-2.5 px-2 text-right"><span class="px-2.5 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-body text-label-sm">Estável</span></td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-light-on-surface-variant">#11</td>
+                <td class="py-2.5 px-2 font-medium text-light-on-surface">Ludmilla Simmer Costa</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">1</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">2</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">0</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">1</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">0</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right text-light-on-surface-variant">—</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">R$ 600k</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">2.2 dias</td>
+                <td class="py-2.5 px-2 text-right"><span class="px-2.5 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-body text-label-sm">Estável</span></td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-light-on-surface-variant">#12</td>
+                <td class="py-2.5 px-2 font-medium text-light-on-surface">ARTHUR VINICIUS SANTOS AMARAL</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">0</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">0</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">0</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">0</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">0</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right text-light-on-surface-variant">—</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">R$ 600k</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">3.9 dias</td>
+                <td class="py-2.5 px-2 text-right"><span class="px-2.5 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-body text-label-sm">Estável</span></td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-light-on-surface-variant">#13</td>
+                <td class="py-2.5 px-2 font-medium text-light-on-surface">Lucas Aurelino de Miranda</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">0</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">0</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">0</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">0</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">0</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right text-light-on-surface-variant">—</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">R$ 600k</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">1.3 dias</td>
+                <td class="py-2.5 px-2 text-right"><span class="px-2.5 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-body text-label-sm">Estável</span></td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-light-on-surface-variant">#14</td>
+                <td class="py-2.5 px-2 font-medium text-light-on-surface">Lucas Junior Alves Matos</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">0</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">0</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">0</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">0</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">0</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right text-light-on-surface-variant">—</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">R$ 600k</td>
+                <td class="py-2.5 px-2 font-mono text-mono-sm text-right tabular-nums">2.1 dias</td>
+                <td class="py-2.5 px-2 text-right"><span class="px-2.5 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-body text-label-sm">Estável</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 3. Funil Comparativo (Gargalos & Queda de Etapa) -->
+      <section aria-label="3. Funil Comparativo" class="p-5 rounded-lg bg-light-surface-container-lowest/75 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-sm flex flex-col gap-4">
+        <header class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-3 border-b border-light-outline-variant/30">
+          <div class="flex items-start gap-3">
+            <span class="w-9 h-9 rounded-md bg-light-primary/10 text-light-primary inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">bar_chart</span>
+            </span>
+            <div class="flex flex-col gap-0.5">
+              <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">3. Funil Comparativo (Gargalos &amp; Queda de Etapa)</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Compare o funil geral da equipe e sobreponha 2 corretores para identificar onde cada um perde leads</p>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-2 shrink-0">
+            <div class="flex items-center gap-2 px-3 py-1 rounded-full bg-light-surface-container-lowest border border-light-outline-variant/50">
+              <label for="corretor-a" class="font-body text-label-sm font-semibold text-light-secondary shrink-0">Corretor A:</label>
+              <select id="corretor-a" class="w-60 py-0.5 pl-1 pr-7 bg-transparent border-0 font-body text-label-md text-light-on-surface focus:ring-0">
+                <option selected>ARTHUR VINICIUS SANTOS AMARAL</option>
+                <option>Bernardo Guimarães Pinheiro</option>
+                <option>JECIELI ELIAS DE ARAUJO OLIVEIRA</option>
+                <option>Júlia Raizama</option>
+                <option>Vitor de Jesus gomes oliveira</option>
+                <option>Wendel rodrigues</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-2 px-3 py-1 rounded-full bg-light-surface-container-lowest border border-light-outline-variant/50">
+              <label for="corretor-b" class="font-body text-label-sm font-semibold text-light-primary-container shrink-0">Corretor B:</label>
+              <select id="corretor-b" class="w-60 py-0.5 pl-1 pr-7 bg-transparent border-0 font-body text-label-md text-light-on-surface focus:ring-0">
+                <option>ARTHUR VINICIUS SANTOS AMARAL</option>
+                <option selected>Bernardo Guimarães Pinheiro</option>
+                <option>JECIELI ELIAS DE ARAUJO OLIVEIRA</option>
+                <option>Júlia Raizama</option>
+                <option>Vitor de Jesus gomes oliveira</option>
+                <option>Wendel rodrigues</option>
+              </select>
+            </div>
+          </div>
+        </header>
+
+        <!-- Legend & CRM Subtitle -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-light-outline-variant/25">
+          <div class="flex flex-wrap items-center gap-4 font-body text-label-md">
+            <span class="inline-flex items-center gap-1.5 font-semibold text-light-on-surface"><span class="w-3 h-3 rounded-xs bg-light-primary shrink-0"></span>Equipe Inteira (Total)</span>
+            <span class="inline-flex items-center gap-1.5 font-semibold text-light-secondary"><span class="w-3 h-3 rounded-xs bg-light-secondary shrink-0"></span>ARTHUR VINICIUS SANTOS AMARAL</span>
+            <span class="inline-flex items-center gap-1.5 font-semibold text-light-primary-container"><span class="w-3 h-3 rounded-xs bg-light-primary-container shrink-0"></span>Bernardo Guimarães Pinheiro</span>
+          </div>
+          <span class="font-body text-body-sm text-light-on-surface-variant">As 6 etapas válidas oficiais do CRM Forja Sales</span>
+        </div>
+
+        <!-- 6 Stacked Horizontal Bar Comparison Stages -->
+        <div class="flex flex-col gap-4">
+
+          <!-- Etapa 1: Lead Recebido -->
+          <div class="flex flex-col gap-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="font-body text-title-md text-light-on-surface">Lead Recebido</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-light-error-container text-light-on-error-container font-body text-label-sm">Etapa 1</span>
+              </div>
+              <div class="flex items-center gap-3 font-mono text-mono-sm tabular-nums">
+                <span class="text-light-on-surface">Total: <strong>39</strong></span>
+                <span class="text-light-secondary">ARTHUR: 0</span>
+                <span class="text-light-primary-container">Bernardo: 0</span>
+              </div>
+            </div>
+            <div class="p-3 rounded-md bg-light-surface-container-low/75 border border-light-outline-variant/30 flex flex-col gap-2">
+              <div class="grid grid-cols-12 items-center gap-3">
+                <span class="col-span-2 font-body text-body-sm text-light-on-surface-variant">Equipe</span>
+                <div class="col-span-9 h-2.5 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full rounded-full bg-light-primary" style="width: 100%;"></div></div>
+                <span class="col-span-1 text-right font-mono text-mono-sm text-light-on-surface tabular-nums">39</span>
+              </div>
+              <div class="grid grid-cols-12 items-center gap-3">
+                <span class="col-span-2 font-body text-body-sm text-light-secondary">ARTHUR</span>
+                <div class="col-span-9 h-2.5 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full rounded-full bg-light-secondary" style="width: 0%;"></div></div>
+                <span class="col-span-1 text-right font-mono text-mono-sm text-light-secondary tabular-nums">0</span>
+              </div>
+              <div class="grid grid-cols-12 items-center gap-3">
+                <span class="col-span-2 font-body text-body-sm text-light-primary-container">Bernardo</span>
+                <div class="col-span-9 h-2.5 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full rounded-full bg-light-primary-container" style="width: 0%;"></div></div>
+                <span class="col-span-1 text-right font-mono text-mono-sm text-light-primary-container tabular-nums">0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Etapa 2: Conversa Iniciada -->
+          <div class="flex flex-col gap-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="font-body text-title-md text-light-on-surface">Conversa Iniciada</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-body text-label-sm">Etapa 2</span>
+              </div>
+              <div class="flex items-center gap-3 font-mono text-mono-sm tabular-nums">
+                <span class="text-light-on-surface">Total: <strong>289</strong></span>
+                <span class="text-light-secondary">ARTHUR: 0</span>
+                <span class="text-light-primary-container font-semibold">Bernardo: 5</span>
+              </div>
+            </div>
+            <div class="p-3 rounded-md bg-light-surface-container-low/75 border border-light-outline-variant/30 flex flex-col gap-2">
+              <div class="grid grid-cols-12 items-center gap-3">
+                <span class="col-span-2 font-body text-body-sm text-light-on-surface-variant">Equipe</span>
+                <div class="col-span-9 h-2.5 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full rounded-full bg-light-primary" style="width: 100%;"></div></div>
+                <span class="col-span-1 text-right font-mono text-mono-sm text-light-on-surface tabular-nums">289</span>
+              </div>
+              <div class="grid grid-cols-12 items-center gap-3">
+                <span class="col-span-2 font-body text-body-sm text-light-secondary">ARTHUR</span>
+                <div class="col-span-9 h-2.5 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full rounded-full bg-light-secondary" style="width: 0%;"></div></div>
+                <span class="col-span-1 text-right font-mono text-mono-sm text-light-secondary tabular-nums">0</span>
+              </div>
+              <div class="grid grid-cols-12 items-center gap-3">
+                <span class="col-span-2 font-body text-body-sm text-light-primary-container">Bernardo</span>
+                <div class="col-span-9 h-2.5 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full rounded-full bg-light-primary-container" style="width: 3%;"></div></div>
+                <span class="col-span-1 text-right font-mono text-mono-sm text-light-primary-container font-semibold tabular-nums">5</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Etapa 3: Visita Agendada -->
+          <div class="flex flex-col gap-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="font-body text-title-md text-light-on-surface">Visita Agendada</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-body text-label-sm">Etapa 3</span>
+              </div>
+              <div class="flex items-center gap-3 font-mono text-mono-sm tabular-nums">
+                <span class="text-light-on-surface">Total: <strong>10</strong></span>
+                <span class="text-light-secondary">ARTHUR: 0</span>
+                <span class="text-light-primary-container">Bernardo: 0</span>
+              </div>
+            </div>
+            <div class="p-3 rounded-md bg-light-surface-container-low/75 border border-light-outline-variant/30 flex flex-col gap-2">
+              <div class="grid grid-cols-12 items-center gap-3">
+                <span class="col-span-2 font-body text-body-sm text-light-on-surface-variant">Equipe</span>
+                <div class="col-span-9 h-2.5 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full rounded-full bg-light-primary" style="width: 100%;"></div></div>
+                <span class="col-span-1 text-right font-mono text-mono-sm text-light-on-surface tabular-nums">10</span>
+              </div>
+              <div class="grid grid-cols-12 items-center gap-3">
+                <span class="col-span-2 font-body text-body-sm text-light-secondary">ARTHUR</span>
+                <div class="col-span-9 h-2.5 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full rounded-full bg-light-secondary" style="width: 0%;"></div></div>
+                <span class="col-span-1 text-right font-mono text-mono-sm text-light-secondary tabular-nums">0</span>
+              </div>
+              <div class="grid grid-cols-12 items-center gap-3">
+                <span class="col-span-2 font-body text-body-sm text-light-primary-container">Bernardo</span>
+                <div class="col-span-9 h-2.5 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full rounded-full bg-light-primary-container" style="width: 0%;"></div></div>
+                <span class="col-span-1 text-right font-mono text-mono-sm text-light-primary-container tabular-nums">0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Etapa 4: Visita Realizada -->
+          <div class="flex flex-col gap-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="font-body text-title-md text-light-on-surface">Visita Realizada</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-light-surface-variant text-light-primary font-body text-label-sm">Etapa 4</span>
+              </div>
+              <div class="flex items-center gap-3 font-mono text-mono-sm tabular-nums">
+                <span class="text-light-on-surface">Total: <strong>60</strong></span>
+                <span class="text-light-secondary">ARTHUR: 0</span>
+                <span class="text-light-primary-container font-semibold">Bernardo: 1</span>
+              </div>
+            </div>
+            <div class="p-3 rounded-md bg-light-surface-container-low/75 border border-light-outline-variant/30 flex flex-col gap-2">
+              <div class="grid grid-cols-12 items-center gap-3">
+                <span class="col-span-2 font-body text-body-sm text-light-on-surface-variant">Equipe</span>
+                <div class="col-span-9 h-2.5 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full rounded-full bg-light-primary" style="width: 100%;"></div></div>
+                <span class="col-span-1 text-right font-mono text-mono-sm text-light-on-surface tabular-nums">60</span>
+              </div>
+              <div class="grid grid-cols-12 items-center gap-3">
+                <span class="col-span-2 font-body text-body-sm text-light-secondary">ARTHUR</span>
+                <div class="col-span-9 h-2.5 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full rounded-full bg-light-secondary" style="width: 0%;"></div></div>
+                <span class="col-span-1 text-right font-mono text-mono-sm text-light-secondary tabular-nums">0</span>
+              </div>
+              <div class="grid grid-cols-12 items-center gap-3">
+                <span class="col-span-2 font-body text-body-sm text-light-primary-container">Bernardo</span>
+                <div class="col-span-9 h-2.5 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full rounded-full bg-light-primary-container" style="width: 2%;"></div></div>
+                <span class="col-span-1 text-right font-mono text-mono-sm text-light-primary-container font-semibold tabular-nums">1</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Etapa 5: Negociação/Pasta -->
+          <div class="flex flex-col gap-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="font-body text-title-md text-light-on-surface">Negociação/Pasta</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-body text-label-sm">Etapa 5</span>
+              </div>
+              <div class="flex items-center gap-3 font-mono text-mono-sm tabular-nums">
+                <span class="text-light-on-surface">Total: <strong>15</strong></span>
+                <span class="text-light-secondary">ARTHUR: 0</span>
+                <span class="text-light-primary-container">Bernardo: 0</span>
+              </div>
+            </div>
+            <div class="p-3 rounded-md bg-light-surface-container-low/75 border border-light-outline-variant/30 flex flex-col gap-2">
+              <div class="grid grid-cols-12 items-center gap-3">
+                <span class="col-span-2 font-body text-body-sm text-light-on-surface-variant">Equipe</span>
+                <div class="col-span-9 h-2.5 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full rounded-full bg-light-primary" style="width: 100%;"></div></div>
+                <span class="col-span-1 text-right font-mono text-mono-sm text-light-on-surface tabular-nums">15</span>
+              </div>
+              <div class="grid grid-cols-12 items-center gap-3">
+                <span class="col-span-2 font-body text-body-sm text-light-secondary">ARTHUR</span>
+                <div class="col-span-9 h-2.5 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full rounded-full bg-light-secondary" style="width: 0%;"></div></div>
+                <span class="col-span-1 text-right font-mono text-mono-sm text-light-secondary tabular-nums">0</span>
+              </div>
+              <div class="grid grid-cols-12 items-center gap-3">
+                <span class="col-span-2 font-body text-body-sm text-light-primary-container">Bernardo</span>
+                <div class="col-span-9 h-2.5 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full rounded-full bg-light-primary-container" style="width: 0%;"></div></div>
+                <span class="col-span-1 text-right font-mono text-mono-sm text-light-primary-container tabular-nums">0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Etapa 6: Reserva + Venda Concluída -->
+          <div class="flex flex-col gap-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="font-body text-title-md text-light-primary">Reserva + Venda Concluída</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-body text-label-sm">Etapa 6</span>
+              </div>
+              <div class="flex items-center gap-3 font-mono text-mono-sm tabular-nums">
+                <span class="text-light-on-surface">Total: <strong>10</strong></span>
+                <span class="text-light-secondary">ARTHUR: 0</span>
+                <span class="text-light-primary-container font-semibold">Bernardo: 1</span>
+              </div>
+            </div>
+            <div class="p-3 rounded-md bg-light-surface-container-low/75 border border-light-outline-variant/30 flex flex-col gap-2">
+              <div class="grid grid-cols-12 items-center gap-3">
+                <span class="col-span-2 font-body text-body-sm text-light-on-surface-variant">Equipe</span>
+                <div class="col-span-9 h-2.5 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full rounded-full bg-light-primary" style="width: 100%;"></div></div>
+                <span class="col-span-1 text-right font-mono text-mono-sm text-light-on-surface tabular-nums">10</span>
+              </div>
+              <div class="grid grid-cols-12 items-center gap-3">
+                <span class="col-span-2 font-body text-body-sm text-light-secondary">ARTHUR</span>
+                <div class="col-span-9 h-2.5 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full rounded-full bg-light-secondary" style="width: 0%;"></div></div>
+                <span class="col-span-1 text-right font-mono text-mono-sm text-light-secondary tabular-nums">0</span>
+              </div>
+              <div class="grid grid-cols-12 items-center gap-3">
+                <span class="col-span-2 font-body text-body-sm text-light-primary-container">Bernardo</span>
+                <div class="col-span-9 h-2.5 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full rounded-full bg-light-primary-container" style="width: 10%;"></div></div>
+                <span class="col-span-1 text-right font-mono text-mono-sm text-light-primary-container font-semibold tabular-nums">1</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- 4. Qualidade dos Leads & Canais de Aquisição -->
+      <section aria-label="4. Qualidade dos Leads e Canais" class="p-5 rounded-lg bg-light-surface-container-lowest/75 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-sm flex flex-col gap-4">
+        <header class="flex flex-col gap-0.5 pb-3 border-b border-light-outline-variant/30">
+          <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">4. Qualidade dos Leads &amp; Canais de Aquisição</h2>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Distribuição por temperatura (Quente/Morno/Frio), Nível de Consciência (NC 0–3) e taxa de conversão por origem</p>
+        </header>
+
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+          <!-- Left 5 Cols: Temperatura + Nível de Consciência -->
+          <div class="xl:col-span-5 flex flex-col gap-4">
+            <div class="p-4 rounded-md bg-light-surface-container-low/70 border border-light-outline-variant/35 flex flex-col gap-3">
+              <div class="flex items-center justify-between">
+                <h3 class="font-body text-title-md text-light-on-surface">Distribuição por Temperatura</h3>
+                <span class="font-mono text-mono-sm font-semibold text-light-on-surface-variant tabular-nums">Total: 435</span>
+              </div>
+              <div class="flex flex-col gap-2">
+                <div class="flex items-center justify-between text-body-sm"><span>Quente</span><span class="font-mono text-mono-sm font-semibold text-light-error tabular-nums">331 (76%)</span></div>
+                <div class="h-2 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full rounded-full bg-light-error" style="width: 76%;"></div></div>
+                <div class="flex items-center justify-between text-body-sm"><span>Morno</span><span class="font-mono text-mono-sm font-semibold text-on-warning-container tabular-nums">97 (22%)</span></div>
+                <div class="h-2 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full rounded-full bg-accent" style="width: 22%;"></div></div>
+                <div class="flex items-center justify-between text-body-sm"><span>Frio</span><span class="font-mono text-mono-sm font-semibold text-light-primary tabular-nums">7 (2%)</span></div>
+                <div class="h-2 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full rounded-full bg-light-primary" style="width: 2%;"></div></div>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-md bg-light-surface-container-low/70 border border-light-outline-variant/35 flex flex-col gap-3">
+              <div class="flex items-center justify-between">
+                <h3 class="font-body text-title-md text-light-on-surface">Nível de Consciência (NC)</h3>
+                <span class="font-body text-body-sm text-light-on-surface-variant">Maturidade de Compra</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div class="p-2.5 rounded-sm bg-light-surface-container-lowest border border-light-outline-variant/30 flex items-center justify-between">
+                  <div><p class="font-mono text-mono-sm font-semibold text-light-on-surface">NC0</p><p class="font-body text-body-sm text-light-on-surface-variant">Inconsciente</p></div>
+                  <span class="font-headline text-title-lg text-light-on-surface tabular-nums">2</span>
+                </div>
+                <div class="p-2.5 rounded-sm bg-light-surface-container-lowest border border-light-outline-variant/30 flex items-center justify-between">
+                  <div><p class="font-mono text-mono-sm font-semibold text-light-on-surface">NC1</p><p class="font-body text-body-sm text-light-on-surface-variant">Problema</p></div>
+                  <span class="font-headline text-title-lg text-light-primary tabular-nums">55</span>
+                </div>
+                <div class="p-2.5 rounded-sm bg-light-surface-container-lowest border border-light-outline-variant/30 flex items-center justify-between">
+                  <div><p class="font-mono text-mono-sm font-semibold text-light-on-surface">NC2</p><p class="font-body text-body-sm text-light-on-surface-variant">Solução</p></div>
+                  <span class="font-headline text-title-lg text-light-on-surface tabular-nums">6</span>
+                </div>
+                <div class="p-2.5 rounded-sm bg-light-surface-container-lowest border border-light-outline-variant/30 flex items-center justify-between">
+                  <div><p class="font-mono text-mono-sm font-semibold text-light-on-surface">NC3</p><p class="font-body text-body-sm text-light-on-surface-variant">Decidido</p></div>
+                  <span class="font-headline text-title-lg text-success tabular-nums">2</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right 7 Cols: Leads por Origem & Taxa de Conversão -->
+          <div class="xl:col-span-7 p-4 rounded-md bg-light-surface-container-low/70 border border-light-outline-variant/35 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-body text-title-md text-light-on-surface">Leads por Origem &amp; Taxa de Conversão</h3>
+              <span class="font-body text-body-sm text-light-on-surface-variant">Qual canal mais converte</span>
+            </div>
+            <div class="flex flex-col divide-y divide-light-outline-variant/25 font-body text-body-sm">
+              <div class="py-2 flex items-center justify-between gap-2"><span class="font-medium">Indicação <span class="text-light-on-surface-variant font-normal">• 4 leads</span></span><span class="font-mono text-mono-sm tabular-nums">2 visitas • 1 vendas • <strong class="text-success">25.0% conv.</strong></span></div>
+              <div class="py-2 flex items-center justify-between gap-2"><span class="font-medium">Lead outro corretor <span class="text-light-on-surface-variant font-normal">• 142 leads</span></span><span class="font-mono text-mono-sm tabular-nums">2 visitas • 1 vendas • <strong>0.7% conv.</strong></span></div>
+              <div class="py-2 flex items-center justify-between gap-2"><span class="font-medium">Meta ADS <span class="text-light-on-surface-variant font-normal">• 220 leads</span></span><span class="font-mono text-mono-sm tabular-nums">4 visitas • 0 vendas • 0.0% conv.</span></div>
+              <div class="py-2 flex items-center justify-between gap-2"><span class="font-medium">Outro Corretor <span class="text-light-on-surface-variant font-normal">• 35 leads</span></span><span class="font-mono text-mono-sm tabular-nums">0 visitas • 0 vendas • 0.0% conv.</span></div>
+              <div class="py-2 flex items-center justify-between gap-2"><span class="font-medium">Lead Gerente <span class="text-light-on-surface-variant font-normal">• 11 leads</span></span><span class="font-mono text-mono-sm tabular-nums">2 visitas • 0 vendas • 0.0% conv.</span></div>
+              <div class="py-2 flex items-center justify-between gap-2"><span class="font-medium">Base discador/Bases gerais <span class="text-light-on-surface-variant font-normal">• 6 leads</span></span><span class="font-mono text-mono-sm tabular-nums">0 visitas • 0 vendas • 0.0% conv.</span></div>
+              <div class="py-2 flex items-center justify-between gap-2"><span class="font-medium">Lead MVP <span class="text-light-on-surface-variant font-normal">• 6 leads</span></span><span class="font-mono text-mono-sm tabular-nums">1 visitas • 0 vendas • 0.0% conv.</span></div>
+              <div class="py-2 flex items-center justify-between gap-2"><span class="font-medium">Bolsão <span class="text-light-on-surface-variant font-normal">• 4 leads</span></span><span class="font-mono text-mono-sm tabular-nums">0 visitas • 0 vendas • 0.0% conv.</span></div>
+              <div class="py-2 flex items-center justify-between gap-2"><span class="font-medium">G.A <span class="text-light-on-surface-variant font-normal">• 2 leads</span></span><span class="font-mono text-mono-sm tabular-nums">0 visitas • 0 vendas • 0.0% conv.</span></div>
+              <div class="py-2 flex items-center justify-between gap-2"><span class="font-medium">Contato Gerente <span class="text-light-on-surface-variant font-normal">• 2 leads</span></span><span class="font-mono text-mono-sm tabular-nums">0 visitas • 0 vendas • 0.0% conv.</span></div>
+              <div class="py-2 flex items-center justify-between gap-2"><span class="font-medium">site <span class="text-light-on-surface-variant font-normal">• 1 leads</span></span><span class="font-mono text-mono-sm tabular-nums">0 visitas • 0 vendas • 0.0% conv.</span></div>
+              <div class="py-2 flex items-center justify-between gap-2"><span class="font-medium">Site Forja <span class="text-light-on-surface-variant font-normal">• 1 leads</span></span><span class="font-mono text-mono-sm tabular-nums">0 visitas • 0 vendas • 0.0% conv.</span></div>
+              <div class="py-2 flex items-center justify-between gap-2"><span class="font-medium">Instagram orgânico <span class="text-light-on-surface-variant font-normal">• 1 leads</span></span><span class="font-mono text-mono-sm tabular-nums">0 visitas • 0 vendas • 0.0% conv.</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Velocidade do Funil (Lead Time & Gargalos) -->
+      <section aria-label="5. Velocidade do Funil" class="p-5 rounded-lg bg-light-surface-container-lowest/75 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-sm flex flex-col gap-4">
+        <header class="flex flex-col gap-0.5 pb-3 border-b border-light-outline-variant/30">
+          <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">5. Velocidade do Funil (Lead Time &amp; Gargalos)</h2>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Tempo médio de passagem entre etapas e lista de leads estagnados há mais de 5 dias</p>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
+          <div class="p-4 rounded-md bg-light-surface-container-low/70 border border-light-outline-variant/35 flex flex-col gap-1">
+            <span class="font-body text-label-sm uppercase tracking-wider text-light-on-surface-variant">Agendamento ➔ Visita Realizada</span>
+            <span class="font-headline text-headline-lg text-light-on-surface tabular-nums">10.9 dias</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant">Média de tempo até o cliente pisar no stand</span>
+          </div>
+          <div class="p-4 rounded-md bg-light-surface-container-low/70 border border-light-outline-variant/35 flex flex-col gap-1">
+            <span class="font-body text-label-sm uppercase tracking-wider text-light-on-surface-variant">Visita Realizada ➔ Proposta/Negociação</span>
+            <span class="font-headline text-headline-lg text-light-on-surface tabular-nums">5.3 dias</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant">Tempo para montagem de pasta e fluxo de pagamento</span>
+          </div>
+          <div class="p-4 rounded-md bg-light-surface-container-low/70 border border-light-outline-variant/35 flex flex-col gap-1">
+            <span class="font-body text-label-sm uppercase tracking-wider text-light-on-surface-variant">Negociação ➔ Fechamento/Venda</span>
+            <span class="font-headline text-headline-lg text-light-primary tabular-nums">6.5 dias</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant">Aprovação de crédito, contrato e assinatura</span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+          <h3 class="font-body text-title-md text-light-on-surface">Leads Estagnados no Funil (Gargalo &gt; 5 dias)</h3>
+          <span class="px-2.5 py-0.5 rounded-full bg-light-error-container text-light-on-error-container font-mono text-mono-sm font-semibold tabular-nums">10 leads identificados</span>
+        </div>
+
+        <div class="w-full overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-light-outline-variant/40 text-light-on-surface-variant">
+                <th class="py-2 px-2 font-body text-label-sm uppercase tracking-wider">Lead</th>
+                <th class="py-2 px-2 font-body text-label-sm uppercase tracking-wider">Etapa Atual</th>
+                <th class="py-2 px-2 font-body text-label-sm uppercase tracking-wider">Temperatura</th>
+                <th class="py-2 px-2 font-body text-label-sm uppercase tracking-wider text-right">Dias Sem Contato</th>
+                <th class="py-2 px-2 font-body text-label-sm uppercase tracking-wider">Corretor Responsável</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-light-outline-variant/25 font-body text-body-sm">
+              <tr><td class="py-2 px-2 font-medium">Maxuel Caldeira Domingues <span class="text-light-on-surface-variant font-mono text-mono-sm">(31) 9 9625-2989</span></td><td class="py-2 px-2 font-mono text-mono-sm">tentativa_contato</td><td class="py-2 px-2"><span class="px-2 py-0.5 rounded-full bg-light-error-container text-light-on-error-container text-label-sm">Quente</span></td><td class="py-2 px-2 text-right font-mono text-mono-sm font-semibold text-light-error tabular-nums">85 dias</td><td class="py-2 px-2">Laura muniz de Sousa</td></tr>
+              <tr><td class="py-2 px-2 font-medium">Isabella Carvalho <span class="text-light-on-surface-variant font-mono text-mono-sm">(33) 9 8866-0137</span></td><td class="py-2 px-2 font-mono text-mono-sm">tentativa_contato</td><td class="py-2 px-2"><span class="px-2 py-0.5 rounded-full bg-light-error-container text-light-on-error-container text-label-sm">Quente</span></td><td class="py-2 px-2 text-right font-mono text-mono-sm font-semibold text-light-error tabular-nums">83 dias</td><td class="py-2 px-2">Vitor de Jesus gomes oliveira</td></tr>
+              <tr><td class="py-2 px-2 font-medium">Nádia vidigal <span class="text-light-on-surface-variant font-mono text-mono-sm">(31) 9 8412-4229</span></td><td class="py-2 px-2 font-mono text-mono-sm">tentativa_contato</td><td class="py-2 px-2"><span class="px-2 py-0.5 rounded-full bg-light-error-container text-light-on-error-container text-label-sm">Quente</span></td><td class="py-2 px-2 text-right font-mono text-mono-sm font-semibold text-light-error tabular-nums">83 dias</td><td class="py-2 px-2">Vitor de Jesus gomes oliveira</td></tr>
+              <tr><td class="py-2 px-2 font-medium">Sabrina Guimaraes <span class="text-light-on-surface-variant font-mono text-mono-sm">(31) 9 9616-4049</span></td><td class="py-2 px-2 font-mono text-mono-sm">tentativa_contato</td><td class="py-2 px-2"><span class="px-2 py-0.5 rounded-full bg-light-error-container text-light-on-error-container text-label-sm">Quente</span></td><td class="py-2 px-2 text-right font-mono text-mono-sm font-semibold text-light-error tabular-nums">83 dias</td><td class="py-2 px-2">Vitor de Jesus gomes oliveira</td></tr>
+              <tr><td class="py-2 px-2 font-medium">Richard Oliveira <span class="text-light-on-surface-variant font-mono text-mono-sm">(31) 9 9388-7587</span></td><td class="py-2 px-2 font-mono text-mono-sm">tentativa_contato</td><td class="py-2 px-2"><span class="px-2 py-0.5 rounded-full bg-light-error-container text-light-on-error-container text-label-sm">Quente</span></td><td class="py-2 px-2 text-right font-mono text-mono-sm font-semibold text-light-error tabular-nums">83 dias</td><td class="py-2 px-2">Vitor de Jesus gomes oliveira</td></tr>
+              <tr><td class="py-2 px-2 font-medium">Ana luiza fonseca <span class="text-light-on-surface-variant font-mono text-mono-sm">(37) 9 8851-8572</span></td><td class="py-2 px-2 font-mono text-mono-sm">tentativa_contato</td><td class="py-2 px-2"><span class="px-2 py-0.5 rounded-full bg-light-error-container text-light-on-error-container text-label-sm">Quente</span></td><td class="py-2 px-2 text-right font-mono text-mono-sm font-semibold text-light-error tabular-nums">83 dias</td><td class="py-2 px-2">Vitor de Jesus gomes oliveira</td></tr>
+              <tr><td class="py-2 px-2 font-medium">Hiago Hermano <span class="text-light-on-surface-variant font-mono text-mono-sm">(31) 9 9110-2537</span></td><td class="py-2 px-2 font-mono text-mono-sm">tentativa_contato</td><td class="py-2 px-2"><span class="px-2 py-0.5 rounded-full bg-light-error-container text-light-on-error-container text-label-sm">Quente</span></td><td class="py-2 px-2 text-right font-mono text-mono-sm font-semibold text-light-error tabular-nums">83 dias</td><td class="py-2 px-2">Vitor de Jesus gomes oliveira</td></tr>
+              <tr><td class="py-2 px-2 font-medium">Priscila Brandão <span class="text-light-on-surface-variant font-mono text-mono-sm">(31) 9 8769-0601</span></td><td class="py-2 px-2 font-mono text-mono-sm">tentativa_contato</td><td class="py-2 px-2"><span class="px-2 py-0.5 rounded-full bg-light-error-container text-light-on-error-container text-label-sm">Quente</span></td><td class="py-2 px-2 text-right font-mono text-mono-sm font-semibold text-light-error tabular-nums">83 dias</td><td class="py-2 px-2">Vitor de Jesus gomes oliveira</td></tr>
+              <tr><td class="py-2 px-2 font-medium">Arminda Maria <span class="text-light-on-surface-variant font-mono text-mono-sm">(31) 9 7237-3485</span></td><td class="py-2 px-2 font-mono text-mono-sm">tentativa_contato</td><td class="py-2 px-2"><span class="px-2 py-0.5 rounded-full bg-light-error-container text-light-on-error-container text-label-sm">Quente</span></td><td class="py-2 px-2 text-right font-mono text-mono-sm font-semibold text-light-error tabular-nums">83 dias</td><td class="py-2 px-2">Vitor de Jesus gomes oliveira</td></tr>
+              <tr><td class="py-2 px-2 font-medium">Caique Ferreira <span class="text-light-on-surface-variant font-mono text-mono-sm">(31) 9 9897-3215</span></td><td class="py-2 px-2 font-mono text-mono-sm">tentativa_contato</td><td class="py-2 px-2"><span class="px-2 py-0.5 rounded-full bg-light-error-container text-light-on-error-container text-label-sm">Quente</span></td><td class="py-2 px-2 text-right font-mono text-mono-sm font-semibold text-light-error tabular-nums">83 dias</td><td class="py-2 px-2">Vitor de Jesus gomes oliveira</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 6. Alertas de Saúde da Operação -->
+      <section aria-label="6. Alertas de Saúde da Operação" class="p-5 rounded-lg bg-light-surface-container-lowest/75 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-sm flex flex-col gap-4">
+        <header class="flex flex-col gap-0.5 pb-3 border-b border-light-outline-variant/30">
+          <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">6. Alertas de Saúde da Operação</h2>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Monitoramento preventivo para ação imediata da gerência sobre gargalos operacionais</p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-stretch">
+          <!-- Alert 1: Conversão em Risco -->
+          <article class="h-full p-4 rounded-md bg-light-error-container/20 border border-light-error/30 flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-body text-title-md text-light-error">Conversão em Risco</h3>
+              <span class="material-symbols-outlined text-title-md text-light-error" aria-hidden="true">trending_down</span>
+            </div>
+            <p class="font-body text-body-sm font-semibold text-light-on-surface">5 corretor(es) com conversão abaixo do patamar saudável (&lt; 20%)</p>
+            <p class="font-body text-body-sm text-light-on-surface-variant">Corretores que estão realizando visitas no mês mas convertem menos de 20% em fechamento. Recomendado acompanhamento de postura e alinhamento de tabela.</p>
+            <div class="pt-2 border-t border-light-error/20 flex flex-col gap-1.5 font-body text-body-sm">
+              <span class="font-semibold text-light-on-surface">Casos em Destaque:</span>
+              <ul class="flex flex-col gap-1 text-light-on-surface-variant">
+                <li>• Vitor de Jesus gomes oliveira: 6 visitas, 1 vendas (16.7%)</li>
+                <li>• Samuel Henrique Moreira: 8 visitas, 0 vendas (0.0%)</li>
+                <li>• Wendel rodrigues: 6 visitas, 0 vendas (0.0%)</li>
+                <li>• Kássia Evelyn Veloso Barroso Fernandes: 3 visitas, 0 vendas (0.0%)</li>
+                <li>• Thalita Stephanie Januario da Cunha: 2 visitas, 0 vendas (0.0%)</li>
+              </ul>
+            </div>
+          </article>
+
+          <!-- Alert 2: Risco de Esfriamento -->
+          <article class="h-full p-4 rounded-md bg-warning-container/35 border border-warning/30 flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-body text-title-md text-on-warning-container">Risco de Esfriamento</h3>
+              <span class="material-symbols-outlined text-title-md text-on-warning-container" aria-hidden="true">ac_unit</span>
+            </div>
+            <p class="font-body text-body-sm font-semibold text-light-on-surface text-balance">39 lead(s) QUENTES sem contato há mais de 24h</p>
+            <p class="font-body text-body-sm text-light-on-surface-variant">Leads com temperatura Quente que não recebem follow-up há 24 horas ou mais. Alto risco de esfriamento do cliente.</p>
+            <div class="pt-2 border-t border-warning/20 flex flex-col gap-1.5 font-body text-body-sm">
+              <span class="font-semibold text-light-on-surface">Casos em Destaque:</span>
+              <ul class="flex flex-col gap-1 text-light-on-surface-variant">
+                <li>• Andreone Amorim Dutra ((31) 9 9733-8332) — 38d 3h [Wendel rodrigues]</li>
+                <li>• Ronaldo Antonio Tavares ((31) 9 9596-1025) — 38d 3h [Wendel rodrigues]</li>
+                <li>• Richard Perdigao ((31) 9 9506-3886) — 38d 3h [Wendel rodrigues]</li>
+                <li>• Raphael Duarte ((31) 8615-6460) — 44d 13h [Laura muniz de Sousa]</li>
+                <li>• Nilciléa Borja ((31) 9999-5968) — 9d 6h [Júlia Raizama]</li>
+              </ul>
+            </div>
+          </article>
+
+          <!-- Alert 3: No-Show / Reagendar -->
+          <article class="h-full p-4 rounded-md bg-light-surface-container-low/80 border border-light-outline-variant/40 flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-body text-title-md text-light-on-surface">No-Show / Reagendar</h3>
+              <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">event_repeat</span>
+            </div>
+            <p class="font-body text-body-sm font-semibold text-light-on-surface">45 agendamento(s) que não viraram visita realizada</p>
+            <p class="font-body text-body-sm text-light-on-surface-variant">Leads com visitas agendadas no período que não registraram visita concluída ou marcaram Não Compareceu. Oportunidade de reagendamento.</p>
+            <div class="pt-2 border-t border-light-outline-variant/30 flex flex-col gap-1.5 font-body text-body-sm">
+              <span class="font-semibold text-light-on-surface">Casos em Destaque:</span>
+              <ul class="flex flex-col gap-1 text-light-on-surface-variant">
+                <li>• Carlos Macedo (Agendamento vencido) — JECIELI ELIAS DE ARAUJO OLIVEIRA</li>
+                <li>• Vinícius Silva (Agendamento vencido) — Ludmilla Simmer Costa</li>
+                <li>• Fernando Ventura Dos Santos (Agendamento vencido) — Ludmilla Simmer Costa</li>
+                <li>• Neuza Alves de Oliveira (Agendamento vencido) — Kássia Evelyn Veloso Barroso Fernandes</li>
+                <li>• Larissa Valadares (Agendamento vencido) — Wendel rodrigues</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('mobile-menu-btn');
+      var sidebar = document.getElementById('sidebar');
+      if (btn && sidebar) {
+        btn.addEventListener('click', function () {
+          sidebar.classList.toggle('hidden');
+          sidebar.classList.toggle('flex');
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

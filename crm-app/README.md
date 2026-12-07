@@ -15,7 +15,7 @@ crm-app/
    │  ├─ Abstractions/        ISender, ICommand/IQuery, IUnitOfWork, IRepository, IReadDbContext
    │  └─ Features/<Recurso>/  Um módulo por recurso (Leads, Stages, Accounts...)
    ├─ CrmApp.Infrastructure/  EF Core (DbContext, mapeamentos, migrations), UoW, repositórios, seed, hash de senha
-   └─ CrmApp.Api/             Controllers, tratamento de erros (ProblemDetails), OpenAPI/Scalar
+   └─ CrmApp.Api/             Controllers, tratamento de erros (ProblemDetails), OpenAPI/Scalar/Swagger UI
 ```
 
 Dependências: `Api → Application + Infrastructure`, `Infrastructure → Application`, `Application → Domain`.
@@ -41,16 +41,7 @@ Dependências: `Api → Application + Infrastructure`, `Infrastructure → Appli
 
 ## Executar
 
-Requisitos: .NET SDK 10 e SQL Server (por padrão o LocalDB `(localdb)\MSSQLLocalDB`; troque
-`ConnectionStrings:CrmDatabase` em `appsettings.json` para outro servidor).
-
-```powershell
-cd crm-app
-dotnet tool restore
-dotnet run --project src/CrmApp.Api --launch-profile http
-```
-
-### SQL Server no Docker (alternativa ao LocalDB)
+Requisitos: .NET SDK 10 e Docker (SQL Server do `docker-compose.yml`).
 
 O `docker-compose.yml` sobe o SQL Server 2022 (edição Developer) na porta `1433`, com os dados persistidos
 no volume `sqlserver-data`.
@@ -59,18 +50,21 @@ no volume `sqlserver-data`.
 cd crm-app
 Copy-Item .env.example .env        # senha do "sa" e porta; o .env não é versionado
 docker compose up -d               # aguarde o status "healthy": docker compose ps
-dotnet run --project src/CrmApp.Api --launch-profile docker
+dotnet tool restore
+dotnet run --project src/CrmApp.Api --launch-profile http
 ```
 
-O perfil `docker` aponta a connection string para `localhost,1433` com o usuário `sa`. Se mudar a senha
-ou a porta no `.env`, ajuste também esse perfil em `src/CrmApp.Api/Properties/launchSettings.json`.
-A senha padrão serve só para desenvolvimento local.
+`ConnectionStrings:CrmDatabase` (em `appsettings.json` e `appsettings.Development.json`) aponta para
+`localhost,1433` com o usuário `sa`. Se mudar a senha ou a porta no `.env`, ajuste também essas
+connection strings. A senha padrão serve só para desenvolvimento local.
 
 - Parar: `docker compose down`
 - Apagar também os dados: `docker compose down -v` (na próxima execução a API recria o banco e refaz o seed)
 
 Em `Development`, ao iniciar, a API aplica as migrations e, **se o banco estiver vazio**, importa o
-`../crm-web/db.json` (`Seed:DbJsonPath` em `appsettings.Development.json`). Para recomeçar do zero:
+`../crm-web/db.json` (`Seed:DbJsonPath` em `appsettings.Development.json`). Módulos adicionados depois têm
+seed próprio: os exemplos da agenda (`stands` e `appointments`) entram quando a tabela `Stands` está vazia, as metas (`goals`) quando `Goals` está vazia e os lançamentos (`launches` e `launchUnits`) quando `Launches` está vazia e as propostas (`proposals`) quando `Proposals` está vazia,
+mesmo num banco que já tinha dados. Para recomeçar do zero:
 
 ```powershell
 dotnet ef database drop -f -p src/CrmApp.Infrastructure -s src/CrmApp.Api
@@ -78,6 +72,7 @@ dotnet ef database drop -f -p src/CrmApp.Infrastructure -s src/CrmApp.Api
 
 - API: `http://localhost:5217/api`
 - Documentação interativa (Scalar): `http://localhost:5217/scalar/v1`
+- Swagger UI: `http://localhost:5217/swagger` (mesmo documento OpenAPI)
 - OpenAPI: `http://localhost:5217/openapi/v1.json`
 
 Nova migration:
@@ -94,7 +89,7 @@ credenciais erradas no login, `403` sem permissão, `404` não encontrado, `409`
 ### Autenticação (JWT)
 
 - **Todas as rotas exigem** `Authorization: Bearer <token>`, exceto `POST /api/auth/login` (e, em Development,
-  `/openapi` e `/scalar`).
+  `/openapi`, `/scalar` e `/swagger`). Fora de Development essas três rotas não existem.
 - O login devolve `{ accessToken, tokenType: "Bearer", expiresAt, user }`. Token HS256 com as claims `sub` (id),
   `email`, `name`, `role` e `jti`; validade de `Jwt:ExpirationMinutes` (padrão 480 min).
 - **A senha não é armazenada.** A tabela `Users` guarda apenas `PasswordHash`: PBKDF2-HMAC-SHA256 com salt
@@ -103,7 +98,7 @@ credenciais erradas no login, `403` sem permissão, `404` não encontrado, `409`
 - Perfil e senha (`/users/{id}`) só podem ser alterados pelo próprio usuário do token (senão `403`).
 - Chave de assinatura: `Jwt:SigningKey` (mínimo 32 bytes; a API não sobe sem ela). Em Development há uma chave
   de desenvolvimento em `appsettings.Development.json`; em produção use a variável de ambiente `Jwt__SigningKey`.
-- No Scalar, use "Authorize" com o `accessToken` do login.
+- No Scalar ou no Swagger, use "Authorize" com o `accessToken` do login (no Swagger ele fica salvo ao recarregar a página).
 
 ### Autenticação e usuários
 | Método | Rota | Descrição |
@@ -155,6 +150,73 @@ credenciais erradas no login, `403` sem permissão, `404` não encontrado, `409`
 | GET | `/interactions?queueItemId=&brokerId=` | Contatos registrados |
 | POST | `/interactions` | Registra contato e atualiza `lastContactAt` do item na mesma transação → 201 |
 
+### Agenda (stands e visitas)
+| Método | Rota | Descrição |
+|---|---|---|
+| GET | `/stands` | Stands de vendas |
+| GET | `/appointments?from=&to=&brokerId=&standId=&leadId=&status=&kind=&pending=` | Agendamentos em ordem cronológica (`from`/`to`: dias inclusivos, horário de Brasília; `pending=true`: só `agendada`/`confirmada`). Retornos pendentes: `?kind=retorno&pending=true` |
+| GET | `/appointments/{id}` | Detalhe (inclui `leadName` e `leadPhone`) |
+| POST | `/appointments` | `{ title, kind, standId, leadId, brokerId?, scheduledAt, durationMinutes?, notes?, alertMinutes?, status? }` → 201 |
+| PATCH | `/appointments/{id}` | Parcial: reagendar, trocar stand/corretor/lead, editar dados ou mudar `status` |
+| DELETE | `/appointments/{id}` | Exclui → 204 |
+
+- `kind`: `visita`, `proposta`, `stand`, `retorno`. `status`: `agendada` (padrão), `confirmada`, `realizada`,
+  `nao-compareceu`, `cancelada`. `alertMinutes`: subconjunto de `[60, 30, 5, 0]` (padrão: todos).
+- O lead é obrigatório; sem `brokerId`, o agendamento fica com o corretor do lead.
+- O início deve ficar entre 07:00 e 22:00 (horário de Brasília) e a duração entre 15 e 240 min (padrão 60) → 400.
+- Um corretor não pode ter dois compromissos não cancelados com horários sobrepostos → 409.
+
+### Geração de demanda (metas)
+| Método | Rota | Descrição |
+|---|---|---|
+| GET | `/goals?month=&scope=&userId=` | Metas (`month` = aaaa-mm; `scope` = `equipe` ou `individual`) |
+| PUT | `/goals/team/{month}` | Cria ou substitui a meta da equipe no mês: `{ vgvTarget, visitsTarget, foldersTarget }` |
+| PUT | `/goals/me/{month}` | Cria ou substitui a meta individual do usuário do token |
+| GET | `/demandMetrics?month=&brokerId=` | Realizado do mês (leads, visitas agendadas/realizadas, pastas, vendas, VGV) e taxas de conversão, a partir do `leadHistory` |
+
+- Uma meta de equipe por mês e uma individual por usuário/mês (índice único). Valores negativos ou mês inválido → 400.
+- Taxas (0 a 1, `null` sem base): agendamentos ÷ leads, visitas ÷ agendamentos, vendas ÷ visitas, contando eventos
+  dentro do mês. Se o mês não tem base para alguma delas, usa os últimos 3 meses (`ratesBasis = ultimos-3-meses`).
+
+### Lançamentos (empreendimentos e espelho de vendas)
+| Método | Rota | Descrição |
+|---|---|---|
+| GET | `/launches?status=` | Lançamentos (destaques primeiro, depois por nome), cada um com `units` = `{ total, available, reserved, sold }` |
+| GET | `/launches/{id}` | Detalhe |
+| POST | `/launches` | `{ name, status?, neighborhood, city, state?, address?, deliveryForecast?, priceFrom?, constructionProgress?, areaMin?, areaMax?, bedroomsMin?, bedroomsMax?, parkingMin?, parkingMax?, description?, coverImageUrl?, amenities?, differentials?, isFeatured? }` → 201 |
+| PATCH | `/launches/{id}` | Parcial: qualquer campo acima |
+| DELETE | `/launches/{id}` | Exclui o lançamento e as suas unidades → 204 |
+| GET | `/launchUnits?launchId=&status=` | Unidades do espelho de vendas |
+| GET | `/launchUnits/{id}` | Detalhe |
+| POST | `/launchUnits` | `{ launchId, code, area?, price?, status? }` → 201 |
+| PATCH | `/launchUnits/{id}` | Reservar/vender/liberar (`status`) ou corrigir `code`, `area`, `price` |
+| DELETE | `/launchUnits/{id}` | Exclui a unidade → 204 |
+
+- `status` do lançamento: `breve-lancamento`, `em-construcao` (padrão), `fase-final`, `pronto-morar`. Status da unidade:
+  `disponivel` (padrão), `reservada`, `vendida`.
+- Nome do lançamento único (409); código da unidade único dentro do lançamento (409).
+- Lançamento com propostas comerciais não pode ser excluído (409).
+- `state` = UF com 2 letras (padrão `SP`); `constructionProgress` de 0 a 100; faixas com mínimo ≤ máximo e sem
+  negativos; `coverImageUrl` precisa ser http(s) → 400. `amenities`/`differentials` são listas de textos.
+
+### Propostas comerciais
+| Método | Rota | Descrição |
+|---|---|---|
+| GET | `/proposals?brokerId=&table=&status=&leadId=&launchId=` | Propostas da mais recente para a mais antiga, com `developmentName`, `clientName` e `clientPhone` resolvidos |
+| GET | `/proposals/{id}` | Detalhe |
+| POST | `/proposals` | `{ table, launchId? \| developmentName, unit, typology?, parkingSpaces?, leadId? \| clientName, clientPhone?, brokerId?, listPrice?, salePrice, itbiBonus?, notes?, status? }` → 201 |
+| PATCH | `/proposals/{id}` | Parcial: `status` ou qualquer dado da proposta |
+| DELETE | `/proposals/{id}` | Exclui → 204 |
+
+- `table`: `caixa` (Banco Caixa), `direta` (Direta Construtora), `especial` (Especial sem correção). `status`:
+  `rascunho`, `enviada` (padrão), `aceita`, `recusada`.
+- Empreendimento: `launchId` (nome vem do lançamento) **ou** `developmentName` livre. Cliente: `leadId` (nome e
+  telefone vêm do lead) **ou** `clientName`/`clientPhone` livres. Sem `brokerId`, usa o corretor do lead.
+- `salePrice` > 0; `listPrice` (valor de tabela, "De R$ ...") não pode ser menor que `salePrice` → 400. A diferença é o
+  desconto concedido.
+- `itbiBonus` (ITBI + registro bonificados) só é aceito com `table = caixa` → 400.
+- Excluir o lead exclui as suas propostas (cascata); o corretor não pode ser excluído com propostas.
+
 ### Importação
 | Método | Rota | Descrição |
 |---|---|---|
@@ -182,4 +244,4 @@ credenciais erradas no login, `403` sem permissão, `404` não encontrado, `409`
 
 O `crm-web` já consome esta API: o proxy do Vite encaminha `/api` para `http://localhost:5217`, o login usa
 `POST /api/auth/login` e o token vai como Bearer em todas as chamadas (`crm-web/src/services/api.ts`).
-No `crm-web`, `pnpm start` sobe a API e o Vite juntos.
+No `crm-web`, `pnpm start` sobe só o Vite; a API sobe à parte com `pnpm api` (ou `dotnet run`).

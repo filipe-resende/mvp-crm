@@ -1,8 +1,8 @@
-import type { Broker, Origin, Stage, Temperature, Awareness } from '../../types/pipeline'
-import type { DateRange } from '../../types/date-range'
-import type { LeadHistoryEntry } from '../../types/manager'
-import type { BrokerDailyMetric, DashboardDailyMetric } from '../../types/dashboard'
-import { toCsv } from '../../utils/download'
+import type { Broker, Origin, Stage, Temperature, Awareness } from '@/types/pipeline'
+import type { DateRange } from '@/types/date-range'
+import type { LeadHistoryEntry } from '@/types/manager'
+import type { BrokerDailyMetric, DashboardDailyMetric } from '@/types/dashboard'
+import { toCsv } from '@/utils/download'
 
 /** Ticket médio fixo usado para estimar o VGV (valor geral de vendas). */
 export const FIXED_TICKET = 600_000

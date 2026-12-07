@@ -1,0 +1,582 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cadastro Completo de Lead — JPAIVA IMOB</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#D97706',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#004335',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0D5C4B',
+        'light-on-primary-container': '#8DD2BC',
+        'light-secondary': '#904D00',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FE932C',
+        'light-on-secondary-container': '#663500',
+        'light-tertiary': '#602A1F',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#7C4034',
+        'light-on-tertiary-container': '#FFB1A1',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F4F7F6',
+        'light-on-background': '#181C1C',
+        'light-surface': '#F7FAF9',
+        'light-surface-dim': '#D7DBDA',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F4F3',
+        'light-surface-container': '#EBEEED',
+        'light-surface-container-high': '#E6E9E8',
+        'light-surface-container-highest': '#E0E3E2',
+        'light-on-surface': '#181C1C',
+        'light-surface-variant': '#DBE5DF',
+        'light-on-surface-variant': '#3F4945',
+        'light-outline': '#6F7975',
+        'light-outline-variant': '#BFC9C4',
+        'light-inverse-surface': '#2D3131',
+        'light-inverse-on-surface': '#EEF1F0',
+        'light-inverse-primary': '#8FD4BE',
+        'dark-primary': '#8FD4BE',
+        'dark-on-primary': '#00382C',
+        'dark-primary-container': '#0D5C4B',
+        'dark-on-primary-container': '#8DD2BC',
+        'dark-secondary': '#FFB77D',
+        'dark-on-secondary': '#4D2600',
+        'dark-secondary-container': '#D97707',
+        'dark-on-secondary-container': '#3C1C00',
+        'dark-tertiary': '#FFB4A5',
+        'dark-on-tertiary': '#542117',
+        'dark-tertiary-container': '#7C4034',
+        'dark-on-tertiary-container': '#FFB1A1',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101414',
+        'dark-on-background': '#E0E3E2',
+        'dark-surface': '#101414',
+        'dark-surface-dim': '#101414',
+        'dark-surface-bright': '#363A3A',
+        'dark-surface-container-lowest': '#0B0F0F',
+        'dark-surface-container-low': '#181C1C',
+        'dark-surface-container': '#1C2020',
+        'dark-surface-container-high': '#272B2A',
+        'dark-surface-container-highest': '#313635',
+        'dark-on-surface': '#E0E3E2',
+        'dark-surface-variant': '#3F4945',
+        'dark-on-surface-variant': '#BFC9C4',
+        'dark-outline': '#89938E',
+        'dark-outline-variant': '#3F4945',
+        'dark-inverse-surface': '#E0E3E2',
+        'dark-inverse-on-surface': '#2D3131',
+        'dark-inverse-primary': '#216A58',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '20px',
+        'gutter-xl': '28px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;family=Space+Mono&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased selection:bg-light-primary/15 selection:text-light-primary">
+
+  <!-- Root Layout Container -->
+  <div class="relative min-h-[1024px] flex flex-col lg:flex-row overflow-x-hidden bg-light-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Ambient Glassmorphism Backdrop Layers -->
+    <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden z-0">
+      <div class="absolute -top-32 -left-24 w-[520px] h-[520px] rounded-full bg-light-primary-container/15 blur-3xl"></div>
+      <div class="absolute top-1/4 right-0 w-[460px] h-[460px] rounded-full bg-accent/10 blur-3xl"></div>
+      <div class="absolute -bottom-32 left-1/3 w-[540px] h-[540px] rounded-full bg-light-surface-variant/60 blur-3xl"></div>
+    </div>
+
+    <!-- Mobile Top Bar -->
+    <div class="lg:hidden relative z-20 flex items-center justify-between px-4 py-3 bg-light-surface-container-lowest/80 backdrop-blur-xl border-b border-light-outline-variant/40">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center shadow-sm">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-headline text-title-md text-light-on-surface leading-none">JPAIVA IMOB</span>
+          <span class="font-body text-body-sm text-light-on-surface-variant">CRM Imobiliário</span>
+        </div>
+      </div>
+      <button type="button" id="mobile-menu-btn" aria-label="Abrir menu lateral" class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-light-surface-container-lowest/80 border border-light-outline-variant/50 text-light-on-surface">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+      </button>
+    </div>
+
+    <!-- Left Glass Sidebar Navigation -->
+    <aside id="sidebar" class="hidden lg:flex lg:flex-col lg:justify-between w-full lg:w-64 shrink-0 min-h-[1024px] relative z-20 p-5 bg-light-surface-container-lowest/70 backdrop-blur-xl border-r border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/30" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-6">
+        <!-- Manager Profile Header + Quick Icons -->
+        <div class="flex flex-col gap-3 pb-4 border-b border-light-outline-variant/40">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrB0DVGU9h8j2JcVEmiSq0V2N89yr715FOD69CJeOAvGVtzwGRLjZKsk0ftDhWiFLz7VVDaTl5JlZjj4bYpOAjMML08vMEDYSK4QoDnjiO8vbLscBnNDa90YQlxqgDLg9ynbmXSgIiZX4ifjNF0KNe16NiBI8xHXtGhJjGoPwtWjoMAIgQ2jyZG8p9yWiH3Y8gGcA1g4bsX0SbEE6OFox5sadw8QZWWn2jsdvDSuN45p-4PVtRR5_pDk" alt="João Paiva, Diretor Comercial" class="w-9 h-9 rounded-full object-cover shrink-0 border border-light-outline-variant/50">
+              <div class="min-w-0 flex flex-col">
+                <span data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface truncate">João Paiva</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant truncate">Diretor Comercial</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" aria-label="Agenda e calendário" class="w-8 h-8 rounded-full bg-light-surface-container-lowest/80 border border-light-outline-variant/50 text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-variant/60 inline-flex items-center justify-center transition-colors">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">calendar_today</span>
+              </button>
+              <button type="button" aria-label="Notificações" class="relative w-8 h-8 rounded-full bg-light-surface-container-lowest/80 border border-light-outline-variant/50 text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-variant/60 inline-flex items-center justify-center transition-colors">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">notifications</span>
+                <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-accent"></span>
+              </button>
+            </div>
+          </div>
+          <div role="status" class="flex items-start gap-2.5 px-3 py-2.5 rounded-md bg-warning-container/50 border border-warning/40 text-on-warning-container">
+            <span class="material-symbols-outlined text-title-md text-on-warning-container shrink-0 mt-0.5" aria-hidden="true">notifications_active</span>
+            <div class="min-w-0 flex flex-col gap-0.5">
+              <span class="font-body text-label-sm font-semibold uppercase tracking-wide">Aviso Urgente</span>
+              <p class="font-body text-body-sm leading-snug">3 leads quentes aguardam retorno há mais de 2h.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary Navigation -->
+        <div class="flex flex-col gap-3 -mx-5">
+          <button type="button" aria-current="page" class="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-none bg-accent text-light-on-surface font-body text-label-lg font-semibold shadow-sm ring-2 ring-accent/40">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">person_add</span>
+            <span>Criar Lead</span>
+          </button>
+
+          <nav aria-label="Menu principal" class="flex flex-col gap-0.5">
+            <a href="#pipeline" class="w-full flex items-center justify-between px-5 py-1.5 rounded-none text-light-on-surface-variant hover:bg-light-surface-container-lowest/80 hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+              <span class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">view_kanban</span>
+                <span data-design-text-token="label-lg" class="font-body text-label-lg">Pipeline</span>
+              </span>
+              <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="inline-flex items-center justify-center min-w-[24px] h-5 px-1.5 rounded-full bg-light-surface-variant text-light-on-surface-variant tabular-nums">
+                <span data-design-text-token="label-md" class="font-body text-label-md">42</span>
+              </span>
+            </a>
+
+
+            <a href="#dashboard" class="w-full flex items-center gap-2.5 px-5 py-1.5 rounded-none text-light-on-surface-variant hover:bg-light-surface-container-lowest/80 hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">dashboard</span>
+              <span data-design-text-token="label-lg" class="font-body text-label-lg">Dashboard</span>
+            </a>
+
+            <a href="#relatorios" class="w-full flex items-center gap-2.5 px-5 py-1.5 rounded-none text-light-on-surface-variant hover:bg-light-surface-container-lowest/80 hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">assessment</span>
+              <span data-design-text-token="label-lg" class="font-body text-label-lg">Relatórios</span>
+            </a>
+
+            <a href="#geracao-demanda" class="w-full flex items-center gap-2.5 px-5 py-1.5 rounded-none text-light-on-surface-variant hover:bg-light-surface-container-lowest/80 hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">calculate</span>
+              <span data-design-text-token="label-lg" class="font-body text-label-lg">Geração de Demanda</span>
+            </a>
+
+            <a href="#armazenamento" class="w-full flex items-center gap-2.5 px-5 py-1.5 rounded-none text-light-on-surface-variant hover:bg-light-surface-container-lowest/80 hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">folder_open</span>
+              <span data-design-text-token="label-lg" class="font-body text-label-lg">Armazenamento</span>
+            </a>
+
+
+            <a href="#agenda" class="w-full flex items-center gap-2.5 px-5 py-1.5 rounded-none text-light-on-surface-variant hover:bg-light-surface-container-lowest/80 hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">event_available</span>
+              <span data-design-text-token="label-lg" class="font-body text-label-lg">Agenda</span>
+            </a>
+
+
+            <a href="#propostas-comerciais" class="w-full flex items-center gap-2.5 px-5 py-1.5 rounded-none text-light-on-surface-variant hover:bg-light-surface-container-lowest/80 hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">description</span>
+              <span data-design-text-token="label-lg" class="font-body text-label-lg">Propostas Comerciais</span>
+            </a>
+
+
+
+            <a href="#lancamentos" class="w-full flex items-center gap-2.5 px-5 py-1.5 rounded-none text-light-on-surface-variant hover:bg-light-surface-container-lowest/80 hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">apartment</span>
+              <span data-design-text-token="label-lg" class="font-body text-label-lg">Lançamentos</span>
+            </a>
+
+            <a href="#equipe" class="w-full flex items-center gap-2.5 px-5 py-1.5 rounded-none text-light-on-surface-variant hover:bg-light-surface-container-lowest/80 hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">groups</span>
+              <span data-design-text-token="label-lg" class="font-body text-label-lg">Equipe de Corretores</span>
+            </a>
+
+            <a href="#importar" class="w-full flex items-center gap-2.5 px-5 py-1.5 rounded-none text-light-on-surface-variant hover:bg-light-surface-container-lowest/80 hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">upload_file</span>
+              <span data-design-text-token="label-lg" class="font-body text-label-lg">Importar Leads (CSV)</span>
+            </a>
+
+            <a href="#configuracao" class="w-full flex items-center gap-2.5 px-5 py-1.5 rounded-none text-light-on-surface-variant hover:bg-light-surface-container-lowest/80 hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">settings</span>
+              <span data-design-text-token="label-lg" class="font-body text-label-lg">Configurações</span>
+            </a>
+          </nav>
+        </div>
+      </div>
+
+      <!-- Brand Footer -->
+      <div class="pt-4 border-t border-light-outline-variant/40 flex flex-col gap-3">
+        <button type="button" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-light-surface-container-low/80 border border-light-outline-variant/50 text-light-on-surface-variant hover:bg-light-error-container hover:text-light-on-error-container hover:border-light-error/30 font-body text-label-md transition-colors">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">logout</span>
+          <span>Sair da conta</span>
+        </button>
+        <div class="flex items-center gap-3 px-2">
+          <div class="w-10 h-10 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center shadow-sm shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface tracking-tight">JPAIVA IMOB</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">CRM Imobiliário</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="relative z-10 flex-1 min-w-0 p-5 lg:p-6 flex flex-col gap-5">
+
+      <!-- Page Header -->
+      <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-col gap-1">
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-md bg-light-primary text-light-on-primary inline-flex items-center justify-center shrink-0 shadow-sm">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">person_add</span>
+            </span>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface text-balance">Cadastro Completo de Lead — JPAIVA CRM</h1>
+          </div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">Preencha todos os dados cadastrais obrigatórios. O sistema valida duplicação de telefone em tempo real.</p>
+        </div>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-success-container text-on-success-container font-body text-label-md shrink-0 self-start sm:self-auto">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">verified_user</span>
+          <span>Anti-duplicidade em tempo real</span>
+        </span>
+      </header>
+
+      <!-- Lead Registration Form -->
+      <form class="flex flex-col gap-5 max-w-5xl w-full">
+
+        <!-- 1. Informações de Identificação e Contato -->
+        <section aria-labelledby="sec-identificacao" class="p-5 rounded-lg bg-light-surface-container-lowest/80 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-sm flex flex-col gap-4">
+          <header class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-light-outline-variant/30">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-title-lg text-light-primary" aria-hidden="true">badge</span>
+              <h2 id="sec-identificacao" data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">1. Informações de Identificação e Contato</h2>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-body text-label-sm">* Campos Obrigatórios</span>
+          </header>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="flex flex-col gap-1.5 md:col-span-2">
+              <label for="lead-nome" class="font-body text-label-md font-semibold text-light-on-surface">Nome Completo *</label>
+              <input id="lead-nome" type="text" required placeholder="Ex: Mariana Oliveira Santos" class="w-full px-3.5 py-2.5 rounded-md bg-light-surface-container-low border border-light-outline-variant/60 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label for="lead-tel1" class="font-body text-label-md font-semibold text-light-on-surface">Telefone principal * <span class="text-light-primary font-normal">(Anti-duplicidade)</span></label>
+              <input id="lead-tel1" type="tel" required placeholder="(31) 99999-0000" class="w-full px-3.5 py-2.5 rounded-md bg-light-surface-container-low border border-light-outline-variant/60 font-mono text-mono-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label for="lead-tel2" class="font-body text-label-md font-semibold text-light-on-surface">Telefone 2 <span class="text-light-on-surface-variant font-normal">(Opcional)</span></label>
+              <input id="lead-tel2" type="tel" placeholder="(31) 3224-0000" class="w-full px-3.5 py-2.5 rounded-md bg-light-surface-container-low border border-light-outline-variant/60 font-mono text-mono-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            </div>
+
+            <div class="flex flex-col gap-1.5 md:col-span-2">
+              <label for="lead-email" class="font-body text-label-md font-semibold text-light-on-surface">E-mail</label>
+              <input id="lead-email" type="email" placeholder="cliente@email.com.br" class="w-full px-3.5 py-2.5 rounded-md bg-light-surface-container-low border border-light-outline-variant/60 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Perfil Comercial e Qualificação -->
+        <section aria-labelledby="sec-perfil" class="p-5 rounded-lg bg-light-surface-container-lowest/80 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-sm flex flex-col gap-4">
+          <header class="flex items-center gap-2 pb-3 border-b border-light-outline-variant/30">
+            <span class="material-symbols-outlined text-title-lg text-light-primary" aria-hidden="true">analytics</span>
+            <h2 id="sec-perfil" data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">2. Perfil Comercial e Qualificação</h2>
+          </header>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div class="flex flex-col gap-1.5">
+              <label for="lead-temp" class="font-body text-label-md font-semibold text-light-on-surface">Temperatura</label>
+              <select id="lead-temp" class="w-full px-3 py-2.5 rounded-md bg-light-surface-container-low border border-light-outline-variant/60 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                <option value>Selecione a temperatura</option>
+                <option>Quente</option>
+                <option>Morno</option>
+                <option>Frio</option>
+              </select>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label for="lead-nc" class="font-body text-label-md font-semibold text-light-on-surface">Nível de Consciência (NC)</label>
+              <select id="lead-nc" class="w-full px-3 py-2.5 rounded-md bg-light-surface-container-low border border-light-outline-variant/60 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                <option value>Selecione o nível de consciência</option>
+                <option>NC0</option>
+                <option>NC1</option>
+                <option>NC2</option>
+                <option>NC3</option>
+              </select>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label for="lead-orcamento" class="font-body text-label-md font-semibold text-light-on-surface">Orçamento Faixa</label>
+              <select id="lead-orcamento" class="w-full px-3 py-2.5 rounded-md bg-light-surface-container-low border border-light-outline-variant/60 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                <option value>Selecione a faixa de orçamento</option>
+                <option>Até R$ 300 mil</option>
+                <option>R$ 300 a 500 mil</option>
+                <option>R$ 500 a 700 mil</option>
+                <option>R$ 700 a 900 mil</option>
+                <option>R$ 900 mil a 1,2 mi</option>
+                <option>Acima de R$ 1,2 mi</option>
+              </select>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label for="lead-entrada" class="font-body text-label-md font-semibold text-light-on-surface">Valor de Entrada</label>
+              <input id="lead-entrada" type="text" placeholder="Ex: R$ 120.000,00" class="w-full px-3.5 py-2.5 rounded-md bg-light-surface-container-low border border-light-outline-variant/60 font-mono text-mono-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label for="lead-renda" class="font-body text-label-md font-semibold text-light-on-surface">Renda Mensal</label>
+              <select id="lead-renda" class="w-full px-3 py-2.5 rounded-md bg-light-surface-container-low border border-light-outline-variant/60 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                <option value>Selecione a faixa de renda</option>
+                <option>R$1.000,00 a 8.000,00</option>
+                <option>R$9.000,00 a 12.000,00</option>
+                <option>R$13.000,00 a 17.000,00</option>
+                <option>R$17.000,00 a 22.000,00</option>
+                <option>R$23.000,00 acima</option>
+              </select>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label for="lead-prazo" class="font-body text-label-md font-semibold text-light-on-surface">Prazo</label>
+              <select id="lead-prazo" class="w-full px-3 py-2.5 rounded-md bg-light-surface-container-low border border-light-outline-variant/60 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                <option value>Selecione o prazo</option>
+                <option>Imediato</option>
+                <option>Curto</option>
+                <option>Médio</option>
+                <option>Longo</option>
+              </select>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label for="lead-pagamento" class="font-body text-label-md font-semibold text-light-on-surface">Forma de Pagamento</label>
+              <select id="lead-pagamento" class="w-full px-3 py-2.5 rounded-md bg-light-surface-container-low border border-light-outline-variant/60 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                <option value>Selecione a forma de pagamento</option>
+                <option>Tabela Direta</option>
+                <option>Financiamento</option>
+                <option>Investidor</option>
+                <option>À Vista</option>
+              </select>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label for="lead-finalidade" class="font-body text-label-md font-semibold text-light-on-surface">Finalidade</label>
+              <select id="lead-finalidade" class="w-full px-3 py-2.5 rounded-md bg-light-surface-container-low border border-light-outline-variant/60 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                <option value>Selecione a finalidade</option>
+                <option>Moradia</option>
+                <option>Investimento</option>
+              </select>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <label for="lead-origem" class="font-body text-label-md font-semibold text-light-on-surface">Origem do Lead *</label>
+                <span class="px-2 py-0.5 rounded-full bg-light-surface-variant text-light-primary font-body text-label-sm">Gerente (Livre Escolha)</span>
+              </div>
+              <select id="lead-origem" required class="w-full px-3 py-2.5 rounded-md bg-light-surface-container-low border border-light-outline-variant/60 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                <option value>Selecione a Origem (Obrigatório) *</option>
+                <option>Meta ADS</option>
+                <option>Site Forja</option>
+                <option>Lead gerente</option>
+                <option>Instagram orgânico</option>
+                <option>Indicação</option>
+                <option>Blip</option>
+                <option>G.A</option>
+                <option>Ação externa</option>
+                <option>Lead MVP</option>
+                <option>Bolsão</option>
+                <option>Base discador/Bases gerais</option>
+                <option>Lead outro corretor</option>
+                <option>Outros</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Tipologia, Região e Etapa Inicial -->
+        <section aria-labelledby="sec-tipologia" class="p-5 rounded-lg bg-light-surface-container-lowest/80 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-sm flex flex-col gap-4">
+          <header class="flex items-center gap-2 pb-3 border-b border-light-outline-variant/30">
+            <span class="material-symbols-outlined text-title-lg text-light-primary" aria-hidden="true">apartment</span>
+            <h2 id="sec-tipologia" data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">3. Tipologia, Região e Etapa Inicial</h2>
+          </header>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="flex flex-col gap-1.5">
+              <label for="lead-tipologia" class="font-body text-label-md font-semibold text-light-on-surface">Tipologia</label>
+              <select id="lead-tipologia" class="w-full px-3 py-2.5 rounded-md bg-light-surface-container-low border border-light-outline-variant/60 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                <option value>Selecione a tipologia</option>
+                <option>Studio</option>
+                <option>1 Quarto</option>
+                <option>2 Quartos</option>
+                <option>3 Quartos</option>
+                <option>Cobertura</option>
+                <option>Área Privativa</option>
+              </select>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label for="lead-regiao" class="font-body text-label-md font-semibold text-light-on-surface">Região</label>
+              <input id="lead-regiao" type="text" placeholder="Ex: Savassi, Lourdes, Buritis" class="w-full px-3.5 py-2.5 rounded-md bg-light-surface-container-low border border-light-outline-variant/60 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            </div>
+
+            <div class="flex flex-col gap-2 md:col-span-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="font-body text-label-md font-semibold text-light-on-surface">Etapa Inicial no Funil de Vendas</label>
+                <span class="font-body text-body-sm text-light-on-surface-variant">Opções: Encaminhar ou Visita Agendada</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label class="flex items-start gap-3 p-3.5 rounded-md bg-light-surface-variant/50 border-2 border-light-primary cursor-pointer">
+                  <input type="radio" name="etapa-inicial" value="encaminhar" checked class="mt-0.5 text-light-primary focus:ring-light-primary">
+                  <div class="flex flex-col gap-0.5">
+                    <span class="font-body text-title-md text-light-on-surface">1. Encaminhar</span>
+                    <span class="font-body text-body-sm text-light-on-surface-variant">Padrão para distribuição à equipe</span>
+                  </div>
+                </label>
+
+                <label class="flex items-start gap-3 p-3.5 rounded-md bg-light-surface-container-low border border-light-outline-variant/60 hover:border-light-primary/60 cursor-pointer">
+                  <input type="radio" name="etapa-inicial" value="visita" class="mt-0.5 text-light-primary focus:ring-light-primary">
+                  <div class="flex flex-col gap-0.5">
+                    <span class="font-body text-title-md text-light-on-surface">6. Visita Agendada</span>
+                    <span class="font-body text-body-sm text-light-on-surface-variant">Abre agendamento no Stand</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1.5 md:col-span-2">
+              <label for="lead-obs" class="font-body text-label-md font-semibold text-light-on-surface">Observações / Preferências</label>
+              <textarea id="lead-obs" rows="3" placeholder="Detalhes adicionais do atendimento, restrições ou preferências de contato..." class="w-full px-3.5 py-2.5 rounded-md bg-light-surface-container-low border border-light-outline-variant/60 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary"></textarea>
+            </div>
+          </div>
+        </section>
+
+        <!-- Full-Width Action Buttons -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
+          <button type="button" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-md bg-light-surface-container-lowest/85 border border-light-outline-variant/60 text-light-on-surface font-body text-label-lg hover:bg-light-surface-container-low transition-colors">
+            <span>Cancelar</span>
+          </button>
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-md bg-light-primary text-light-on-primary font-body text-label-lg shadow-sm hover:bg-light-primary-container transition-colors">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">person_add</span>
+            <span>Cadastrar Lead</span>
+          </button>
+        </div>
+
+      </form>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('mobile-menu-btn');
+      var sidebar = document.getElementById('sidebar');
+      if (btn && sidebar) {
+        btn.addEventListener('click', function () {
+          sidebar.classList.toggle('hidden');
+          sidebar.classList.toggle('flex');
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

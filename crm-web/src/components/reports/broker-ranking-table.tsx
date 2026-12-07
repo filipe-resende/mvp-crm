@@ -1,5 +1,5 @@
-import type { BrokerReportRow } from '../../types/reports'
-import { formatElapsed, formatPercentage } from '../../utils/reports'
+import type { BrokerReportRow } from '@/types/reports'
+import { formatElapsed, formatPercentage } from '@/utils/reports'
 import { reportCardClass, tableBodyClass, tableHeadRowClass, tableWrapperClass } from './report-styles'
 import { CsvButton, PdfButton, ReportSectionHeader } from './report-section-header'
 

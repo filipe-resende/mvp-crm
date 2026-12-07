@@ -1,6 +1,6 @@
-import type { Lead, Origin } from '../types/pipeline'
-import type { OriginVariant } from '../types/settings'
-import { appendPreviousOrigin, planOriginCounts, type OriginMappingRow } from '../utils/origin-merge'
+import type { Lead, Origin } from '@/types/pipeline'
+import type { OriginVariant } from '@/types/settings'
+import { appendPreviousOrigin, planOriginCounts, type OriginMappingRow } from '@/utils/origin-merge'
 import { apiDelete, apiGet, apiPatch } from './api'
 
 export interface OriginMappingData {
@@ -34,7 +34,7 @@ export async function mergeOrigins(
     if (row.kind === 'variant') {
       await apiDelete<OriginVariant>(`/originVariants/${row.sourceId}`)
     } else {
-      const leads = await apiGet<Lead[]>(`/leads?originId=${encodeURIComponent(row.sourceId)}`)
+      const leads = await apiGet<Lead[]>('/leads', { originId: row.sourceId })
       for (const lead of leads) {
         await apiPatch<Lead>(`/leads/${lead.id}`, {
           originId: row.targetOriginId,

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router'
-import type { SettingsContextValue } from '../../components/settings/settings-context'
+import type { SettingsContextValue } from '@/components/settings/settings-context'
 
 const SETTINGS_TABS = [
   { label: 'Geral & Integrações', to: 'geral', icon: 'tune' },

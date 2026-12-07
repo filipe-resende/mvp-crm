@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
-import { fetchReportsData } from '../../services/reports.service'
-import type { ReportsData } from '../../types/reports'
+import { fetchReportsData } from '@/services/reports.service'
+import type { ReportsData } from '@/types/reports'
 
 export interface ReportsDataState {
   data: ReportsData | null

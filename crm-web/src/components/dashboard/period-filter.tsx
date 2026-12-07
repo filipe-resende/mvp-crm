@@ -1,5 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
-import type { DateRange } from '../../types/date-range'
+import type { DateRange } from '@/types/date-range'
 
 interface PeriodFilterProps {
   idPrefix: string

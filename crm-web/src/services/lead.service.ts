@@ -1,4 +1,4 @@
-import type { Lead, NewLead, Origin, Stage } from '../types/pipeline'
+import type { Lead, NewLead, Origin, Stage } from '@/types/pipeline'
 import { apiPatch, apiPost } from './api'
 
 /** Cria o lead e atualiza os contadores mantidos pelo front (total da etapa e leads por origem). */

@@ -1,7 +1,7 @@
-import type { UserAccount } from '../../types/settings'
-import type { BrokerStats } from '../../types/team'
-import { getInitials } from '../../utils/format'
-import { formatMemberContact } from '../../utils/team'
+import type { UserAccount } from '@/types/settings'
+import type { BrokerStats } from '@/types/team'
+import { getInitials } from '@/utils/format'
+import { formatMemberContact } from '@/utils/team'
 import {
   avatarBaseClass,
   badgeClass,

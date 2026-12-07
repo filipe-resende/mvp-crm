@@ -1,14 +1,14 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import ImportHistory from '../../components/import/import-history'
-import SpreadsheetDropzone from '../../components/import/spreadsheet-dropzone'
+import ImportHistory from '@/components/import/import-history'
+import SpreadsheetDropzone from '@/components/import/spreadsheet-dropzone'
 import {
   fetchLeadImports,
   requestMetaAdsSync,
   submitLeadText,
   uploadLeadSpreadsheet,
   validateSpreadsheet,
-} from '../../services/lead-import.service'
-import type { LeadImport } from '../../types/lead-import'
+} from '@/services/lead-import.service'
+import type { LeadImport } from '@/types/lead-import'
 
 type ImportTab = 'planilha' | 'texto'
 

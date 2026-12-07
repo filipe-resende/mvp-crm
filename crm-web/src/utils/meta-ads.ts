@@ -1,4 +1,4 @@
-import type { CampaignRegion } from '../types/settings'
+import type { CampaignRegion } from '@/types/settings'
 
 const REGION_SEPARATOR = /\s*(?:→|->|=>|=|;|\t)\s*/
 

@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
-import { distributePoolLeads, saveRouletteDay } from '../../services/roulette.service'
-import type { Lead } from '../../types/pipeline'
-import type { RouletteDay, UserAccount } from '../../types/settings'
-import { getRouletteLabel, getTodayDate, moveItem } from '../../utils/roulette'
+import { distributePoolLeads, saveRouletteDay } from '@/services/roulette.service'
+import type { Lead } from '@/types/pipeline'
+import type { RouletteDay, UserAccount } from '@/types/settings'
+import { getRouletteLabel, getTodayDate, moveItem } from '@/utils/roulette'
 import { cardClass } from './settings-styles'
 import StatusMessage, { type StatusFeedback } from './status-message'
 

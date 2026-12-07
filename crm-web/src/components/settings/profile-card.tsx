@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
-import { updateManagerProfile } from '../../services/settings.service'
-import type { ManagerProfile, ManagerProfileInput } from '../../types/settings'
-import { formatPhoneInput, isValidPhone } from '../../utils/phone'
+import { updateManagerProfile } from '@/services/settings.service'
+import type { ManagerProfile, ManagerProfileInput } from '@/types/settings'
+import { formatPhoneInput, isValidPhone } from '@/utils/phone'
 import { cardClass, inputClass, inputErrorClass, primaryButtonClass } from './settings-styles'
 import StatusMessage, { type StatusFeedback } from './status-message'
 

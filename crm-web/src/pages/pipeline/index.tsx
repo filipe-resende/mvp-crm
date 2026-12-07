@@ -1,18 +1,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import FilterPanel from '../../components/pipeline/filter-panel'
+import FilterPanel from '@/components/pipeline/filter-panel'
 import {
   INITIAL_FILTERS,
   filterLeads,
   hasActiveFilters,
   type PipelineFilters,
-} from '../../components/pipeline/pipeline-filters'
-import StageColumn from '../../components/pipeline/stage-column'
+} from '@/components/pipeline/pipeline-filters'
+import StageColumn from '@/components/pipeline/stage-column'
 import {
   deleteLead,
   fetchPipelineData,
   moveLead,
-} from '../../services/pipeline.service'
-import type { Lead, PipelineData } from '../../types/pipeline'
+} from '@/services/pipeline.service'
+import type { Lead, PipelineData } from '@/types/pipeline'
 
 type PipelineTab = 'geral' | 'follow-up'
 

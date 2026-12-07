@@ -1,5 +1,5 @@
-import type { LeadImport, LeadImportSource, LeadImportStatus } from '../../types/lead-import'
-import { formatDateTime } from '../../utils/format'
+import type { LeadImport, LeadImportSource, LeadImportStatus } from '@/types/lead-import'
+import { formatDateTime } from '@/utils/format'
 
 const SOURCE_LABELS: Record<LeadImportSource, { label: string; icon: string }> = {
   planilha: { label: 'Planilha', icon: 'table_view' },

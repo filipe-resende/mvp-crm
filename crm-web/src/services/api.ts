@@ -1,6 +1,7 @@
+import axios, { AxiosHeaders, isAxiosError } from 'axios'
 import { clearSession, getAccessToken } from './session.service'
 
-const API_BASE_URL = '/api'
+const LOGIN_PATH = '/auth/login'
 
 export class ApiError extends Error {
   readonly status: number
@@ -12,54 +13,73 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+/** Parâmetros de query string; valores undefined/null são omitidos. */
+export type QueryParams = Record<string, string | number | boolean | null | undefined>
+
+/** Cliente HTTP da aplicação: base /api (proxy do Vite para a API .NET), JSON e token Bearer da sessão. */
+export const http = axios.create({
+  baseURL: '/api',
+  headers: { 'Content-Type': 'application/json' },
+})
+
+http.interceptors.request.use((config) => {
   const token = getAccessToken()
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    ...init,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...init?.headers,
-    },
-  })
+  if (token) {
+    config.headers = AxiosHeaders.from(config.headers)
+    config.headers.set('Authorization', `Bearer ${token}`)
+  }
+  return config
+})
 
-  if (response.status === 401) {
-    // Token ausente, inválido ou expirado: encerra a sessão e volta para o login.
-    clearSession()
-    if (window.location.pathname !== '/login') {
-      window.location.assign('/login')
+http.interceptors.response.use(
+  (response) => response,
+  (error: unknown) => {
+    if (!isAxiosError(error) || !error.response) {
+      // Falha de rede, timeout ou cancelamento: sem status HTTP.
+      return Promise.reject(error instanceof Error ? error : new Error('Falha na requisição'))
     }
-    throw new ApiError(response.status, path)
-  }
 
-  if (!response.ok) {
-    throw new ApiError(response.status, path)
-  }
+    const { status } = error.response
+    const path = error.config?.url ?? ''
 
-  // DELETE e PUT de senha respondem 204 (sem corpo).
-  if (response.status === 204 || response.headers.get('Content-Length') === '0') {
-    return undefined as T
-  }
+    if (status === 401 && path !== LOGIN_PATH) {
+      // Token ausente, inválido ou expirado: encerra a sessão e volta para o login.
+      clearSession()
+      if (window.location.pathname !== '/login') {
+        window.location.assign('/login')
+      }
+    }
 
-  return (await response.json()) as T
+    return Promise.reject(new ApiError(status, path))
+  },
+)
+
+// DELETE e PUT de senha respondem 204: o axios entrega data = '' e os helpers devolvem undefined.
+function unwrap<T>(data: T | ''): T {
+  return (data === '' ? undefined : data) as T
 }
 
-export function apiGet<T>(path: string): Promise<T> {
-  return request<T>(path)
+export async function apiGet<T>(path: string, params?: QueryParams): Promise<T> {
+  const { data } = await http.get<T | ''>(path, { params })
+  return unwrap(data)
 }
 
-export function apiPatch<T>(path: string, body: unknown): Promise<T> {
-  return request<T>(path, { method: 'PATCH', body: JSON.stringify(body) })
+export async function apiPatch<T>(path: string, body: unknown): Promise<T> {
+  const { data } = await http.patch<T | ''>(path, body)
+  return unwrap(data)
 }
 
-export function apiPost<T>(path: string, body: unknown): Promise<T> {
-  return request<T>(path, { method: 'POST', body: JSON.stringify(body) })
+export async function apiPost<T>(path: string, body: unknown): Promise<T> {
+  const { data } = await http.post<T | ''>(path, body)
+  return unwrap(data)
 }
 
-export function apiPut<T>(path: string, body: unknown): Promise<T> {
-  return request<T>(path, { method: 'PUT', body: JSON.stringify(body) })
+export async function apiPut<T>(path: string, body: unknown): Promise<T> {
+  const { data } = await http.put<T | ''>(path, body)
+  return unwrap(data)
 }
 
-export function apiDelete<T>(path: string): Promise<T> {
-  return request<T>(path, { method: 'DELETE' })
+export async function apiDelete<T>(path: string): Promise<T> {
+  const { data } = await http.delete<T | ''>(path)
+  return unwrap(data)
 }

@@ -1,4 +1,4 @@
-import type { Lead } from '../types/pipeline'
+import type { Lead } from '@/types/pipeline'
 import { toSaoPauloIsoString } from './format'
 
 /** Origens cujos leads novos entram na roleta automática; sem roleta ativa ficam no pool (Encaminhar). */

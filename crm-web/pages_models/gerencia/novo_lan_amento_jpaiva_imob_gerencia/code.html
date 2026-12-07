@@ -1,0 +1,322 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Novo Lançamento — JPAIVA IMOB - Gerencia</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#D97706',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#004335',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0D5C4B',
+        'light-on-primary-container': '#8DD2BC',
+        'light-secondary': '#904D00',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FE932C',
+        'light-on-secondary-container': '#663500',
+        'light-tertiary': '#602A1F',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#7C4034',
+        'light-on-tertiary-container': '#FFB1A1',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F4F7F6',
+        'light-on-background': '#181C1C',
+        'light-surface': '#F7FAF9',
+        'light-surface-dim': '#D7DBDA',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F4F3',
+        'light-surface-container': '#EBEEED',
+        'light-surface-container-high': '#E6E9E8',
+        'light-surface-container-highest': '#E0E3E2',
+        'light-on-surface': '#181C1C',
+        'light-surface-variant': '#DBE5DF',
+        'light-on-surface-variant': '#3F4945',
+        'light-outline': '#6F7975',
+        'light-outline-variant': '#BFC9C4',
+        'light-inverse-surface': '#2D3131',
+        'light-inverse-on-surface': '#EEF1F0',
+        'light-inverse-primary': '#8FD4BE',
+        'dark-primary': '#8FD4BE',
+        'dark-on-primary': '#00382C',
+        'dark-primary-container': '#0D5C4B',
+        'dark-on-primary-container': '#8DD2BC',
+        'dark-secondary': '#FFB77D',
+        'dark-on-secondary': '#4D2600',
+        'dark-secondary-container': '#D97707',
+        'dark-on-secondary-container': '#3C1C00',
+        'dark-tertiary': '#FFB4A5',
+        'dark-on-tertiary': '#542117',
+        'dark-tertiary-container': '#7C4034',
+        'dark-on-tertiary-container': '#FFB1A1',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101414',
+        'dark-on-background': '#E0E3E2',
+        'dark-surface': '#101414',
+        'dark-surface-dim': '#101414',
+        'dark-surface-bright': '#363A3A',
+        'dark-surface-container-lowest': '#0B0F0F',
+        'dark-surface-container-low': '#181C1C',
+        'dark-surface-container': '#1C2020',
+        'dark-surface-container-high': '#272B2A',
+        'dark-surface-container-highest': '#313635',
+        'dark-on-surface': '#E0E3E2',
+        'dark-surface-variant': '#3F4945',
+        'dark-on-surface-variant': '#BFC9C4',
+        'dark-outline': '#89938E',
+        'dark-outline-variant': '#3F4945',
+        'dark-inverse-surface': '#E0E3E2',
+        'dark-inverse-on-surface': '#2D3131',
+        'dark-inverse-primary': '#216A58',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '20px',
+        'gutter-xl': '28px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;family=Space+Mono&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased min-h-[1024px] flex items-center justify-center p-4 sm:p-6 relative overflow-x-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Blurred Lançamentos Backdrop (Skeleton) -->
+  <div aria-hidden="true" class="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+    <div class="absolute inset-0 bg-light-surface-container-low"></div>
+    <div class="max-w-7xl mx-auto p-8 opacity-50 blur-[2px] flex flex-col gap-5">
+      <div class="flex items-center justify-between">
+        <div class="h-9 w-64 rounded-lg bg-light-surface-variant"></div>
+        <div class="h-10 w-52 rounded-lg bg-accent/40"></div>
+      </div>
+      <div class="h-11 w-full rounded-lg bg-light-surface-container border border-light-outline-variant/40"></div>
+      <div class="grid grid-cols-3 gap-5">
+        <div class="h-96 rounded-2xl bg-light-surface-container-lowest border border-light-outline-variant/40"></div>
+        <div class="h-96 rounded-2xl bg-light-surface-container-lowest border border-light-outline-variant/40"></div>
+        <div class="h-96 rounded-2xl bg-light-surface-container-lowest border border-light-outline-variant/40"></div>
+      </div>
+    </div>
+    <div class="absolute inset-0 bg-dark-surface/40 backdrop-blur-sm"></div>
+  </div>
+
+  <!-- Modal Dialog: Cadastrar Novo Lançamento -->
+  <section role="dialog" aria-modal="true" aria-labelledby="modal-lancamento-title" class="relative z-10 w-full max-w-2xl rounded-2xl bg-light-surface-container-lowest border border-light-outline-variant/70 shadow-2xl p-6 flex flex-col gap-4">
+
+    <!-- Modal Header -->
+    <header class="flex items-start justify-between gap-3">
+      <div class="flex flex-col gap-1">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-title-lg text-light-primary" aria-hidden="true">apartment</span>
+          <h1 id="modal-lancamento-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">
+            Cadastrar Novo Lançamento
+          </h1>
+        </div>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant leading-snug">
+          Preencha os dados técnicos e comerciais do empreendimento para disponibilizá-lo no CRM e no portal do site.
+        </p>
+      </div>
+      <button type="button" aria-label="Fechar janela" class="w-8 h-8 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface inline-flex items-center justify-center transition-colors shrink-0">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+      </button>
+    </header>
+
+    <!-- Form Body -->
+    <form class="flex flex-col gap-3.5">
+
+      <!-- Row 1: Nome do Empreendimento & Status da Obra -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <label class="flex flex-col gap-1">
+          <span data-design-text-token="label-md" class="font-body text-label-md font-semibold text-light-on-surface">Nome do Empreendimento *</span>
+          <input type="text" placeholder="Ex: Residencial Vista Jardins" class="w-full px-3 py-2 rounded-lg border-light-outline-variant/60 bg-light-surface-container-low font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant/70 focus:border-light-primary focus:ring-light-primary">
+        </label>
+
+        <label class="flex flex-col gap-1">
+          <span data-design-text-token="label-md" class="font-body text-label-md font-semibold text-light-on-surface">Status da Obra *</span>
+          <select class="w-full px-3 py-2 rounded-lg border-light-outline-variant/60 bg-light-surface-container-low font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-light-primary">
+            <option value="em-construcao" selected>Em Construção</option>
+            <option value="breve-lancamento">Breve Lançamento</option>
+            <option value="fase-final">Fase Final</option>
+            <option value="pronto-morar">Pronto para Morar</option>
+          </select>
+        </label>
+      </div>
+
+      <!-- Row 2: Bairro, Cidade, Previsão de Entrega -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <label class="flex flex-col gap-1">
+          <span data-design-text-token="label-md" class="font-body text-label-md font-semibold text-light-on-surface">Bairro *</span>
+          <input type="text" placeholder="Ex: Jardins" class="w-full px-3 py-2 rounded-lg border-light-outline-variant/60 bg-light-surface-container-low font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant/70 focus:border-light-primary focus:ring-light-primary">
+        </label>
+
+        <label class="flex flex-col gap-1">
+          <span data-design-text-token="label-md" class="font-body text-label-md font-semibold text-light-on-surface">Cidade *</span>
+          <input type="text" value="São Paulo" class="w-full px-3 py-2 rounded-lg border-light-outline-variant/60 bg-light-surface-container-low font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-light-primary">
+        </label>
+
+        <label class="flex flex-col gap-1">
+          <span data-design-text-token="label-md" class="font-body text-label-md font-semibold text-light-on-surface">Previsão de Entrega</span>
+          <input type="text" value="Dezembro de 2026" class="w-full px-3 py-2 rounded-lg border-light-outline-variant/60 bg-light-surface-container-low font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-light-primary">
+        </label>
+      </div>
+
+      <!-- Row 3: Endereço Completo -->
+      <label class="flex flex-col gap-1">
+        <span data-design-text-token="label-md" class="font-body text-label-md font-semibold text-light-on-surface">Endereço Completo</span>
+        <input type="text" placeholder="Ex: Alameda dos Bosques, 450" class="w-full px-3 py-2 rounded-lg border-light-outline-variant/60 bg-light-surface-container-low font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant/70 focus:border-light-primary focus:ring-light-primary">
+      </label>
+
+      <!-- Row 4: Preço, Progresso Obra, Metragem, Dormitórios -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <label class="flex flex-col gap-1">
+          <span data-design-text-token="label-md" class="font-body text-label-md font-semibold text-light-on-surface">Preço a partir de (R$)</span>
+          <input type="number" value="550000" class="w-full px-3 py-2 rounded-lg border-light-outline-variant/60 bg-light-surface-container-low font-mono text-body-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-light-primary">
+        </label>
+
+        <label class="flex flex-col gap-1">
+          <span data-design-text-token="label-md" class="font-body text-label-md font-semibold text-light-on-surface">% Progresso Obra</span>
+          <input type="number" value="20" min="0" max="100" class="w-full px-3 py-2 rounded-lg border-light-outline-variant/60 bg-light-surface-container-low font-mono text-body-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-light-primary">
+        </label>
+
+        <div class="flex flex-col gap-1">
+          <span data-design-text-token="label-md" class="font-body text-label-md font-semibold text-light-on-surface">Metragem (m²)</span>
+          <div class="flex items-center gap-1.5">
+            <input type="number" value="45" aria-label="Metragem mínima" class="w-full px-2.5 py-2 rounded-lg border-light-outline-variant/60 bg-light-surface-container-low font-mono text-body-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-light-primary">
+            <span class="font-body text-body-sm text-light-on-surface-variant">-</span>
+            <input type="number" value="110" aria-label="Metragem máxima" class="w-full px-2.5 py-2 rounded-lg border-light-outline-variant/60 bg-light-surface-container-low font-mono text-body-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-light-primary">
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <span data-design-text-token="label-md" class="font-body text-label-md font-semibold text-light-on-surface">Dormitórios</span>
+          <div class="flex items-center gap-1.5">
+            <input type="number" value="1" aria-label="Dormitórios mínimo" class="w-full px-2.5 py-2 rounded-lg border-light-outline-variant/60 bg-light-surface-container-low font-mono text-body-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-light-primary">
+            <span class="font-body text-body-sm text-light-on-surface-variant">-</span>
+            <input type="number" value="3" aria-label="Dormitórios máximo" class="w-full px-2.5 py-2 rounded-lg border-light-outline-variant/60 bg-light-surface-container-low font-mono text-body-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-light-primary">
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 5: Descrição do Empreendimento -->
+      <label class="flex flex-col gap-1">
+        <span data-design-text-token="label-md" class="font-body text-label-md font-semibold text-light-on-surface">Descrição do Empreendimento</span>
+        <textarea rows="3" placeholder="Detalhes sobre a arquitetura, conceito, localização e acabamentos..." class="w-full px-3 py-2 rounded-lg border-light-outline-variant/60 bg-light-surface-container-low font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant/70 focus:border-light-primary focus:ring-light-primary"></textarea>
+      </label>
+
+      <!-- Row 6: URL da Imagem de Capa (CDN) -->
+      <label class="flex flex-col gap-1">
+        <span data-design-text-token="label-md" class="font-body text-label-md font-semibold text-light-on-surface">URL da Imagem de Capa (CDN)</span>
+        <input type="url" value="https://img.usecurling.com/p/1200/800?q=modern%20building%20facade" class="w-full px-3 py-2 rounded-lg border-light-outline-variant/60 bg-light-surface-container-low font-mono text-body-sm text-light-on-surface focus:border-light-primary focus:ring-light-primary">
+      </label>
+
+      <!-- Row 7: Itens de Lazer & Diferenciais -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <label class="flex flex-col gap-1">
+          <span data-design-text-token="label-md" class="font-body text-label-md font-semibold text-light-on-surface">Itens de Lazer (separados por vírgula)</span>
+          <input type="text" value="Piscina, Academia, Rooftop Lounge, Salão de Festas" class="w-full px-3 py-2 rounded-lg border-light-outline-variant/60 bg-light-surface-container-low font-body text-body-sm text-light-on-surface focus:border-light-primary focus:ring-light-primary">
+        </label>
+
+        <label class="flex flex-col gap-1">
+          <span data-design-text-token="label-md" class="font-body text-label-md font-semibold text-light-on-surface">Diferenciais (separados por vírgula)</span>
+          <input type="text" value="Vaga demarcada, Varanda com churrasqueira" class="w-full px-3 py-2 rounded-lg border-light-outline-variant/60 bg-light-surface-container-low font-body text-body-sm text-light-on-surface focus:border-light-primary focus:ring-light-primary">
+        </label>
+      </div>
+
+      <!-- Modal Footer Actions -->
+      <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-light-outline-variant/40">
+        <button type="button" class="px-4 py-2 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/70 font-body text-label-lg font-medium text-light-on-surface hover:bg-light-surface-container-low transition-colors">
+          Cancelar
+        </button>
+        <button type="submit" class="px-5 py-2 rounded-lg bg-accent text-light-on-surface font-body text-label-lg font-semibold shadow-sm hover:opacity-90 transition-opacity">
+          Cadastrar Lançamento
+        </button>
+      </div>
+    </form>
+
+  </section>
+
+
+</body></html>

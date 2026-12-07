@@ -13,13 +13,13 @@ todo o código da aplicação.
 
 ## API e login
 
-Os dados vêm da API .NET em [`crm-app`](../crm-app/README.md). Execute `pnpm start` para subir
-a API e o Vite juntos (ou `pnpm api` e `pnpm dev` em terminais separados); requer o .NET SDK 10
-e o SQL Server (LocalDB ou o container do `crm-app/docker-compose.yml`). O Vite encaminha as
+Os dados vêm da API .NET em [`crm-app`](../crm-app/README.md). `pnpm start` sobe só o Vite;
+suba a API à parte com `pnpm api` (ou `dotnet run` no `crm-app`), em outro terminal. A API requer o .NET SDK 10
+e o SQL Server do `crm-app/docker-compose.yml`. O Vite encaminha as
 chamadas `/api` para a API em `http://localhost:5217`.
 
 - O login (`POST /api/auth/login`) devolve um token JWT, guardado na sessão (`sessionStorage`)
-  e enviado como `Authorization: Bearer` em todas as chamadas (`src/services/api.ts`).
+  e enviado como `Authorization: Bearer` em todas as chamadas. As requests usam **axios** (instância `http` com interceptors em `src/services/api.ts`).
 - Token expirado ou inválido (HTTP 401) encerra a sessão e volta para `/login`.
 - A senha nunca é armazenada: a API guarda só o hash (PBKDF2) e compara o hash no login.
 
@@ -76,6 +76,43 @@ O `db.json` deixou de ser servido pelo json-server: agora ele é a carga inicial
   - `/relatorios/classicos`: filtros de período/corretor/origem, funil de 14 etapas,
     ranking por corretor (com "PDF do Corretor"), volume diário, distribuição por
     origem/região e gestão de parados, follow-ups vencidos e redistribuídos.
+- `/agenda`: agenda comercial de stands e visitas (`appointments`, `stands`, `leads`, `brokers`).
+  Grade semanal 07h–22h (domingo a sábado) e lista mensal, com filtro por corretor e stand.
+  A cor do cartão indica o tipo (visita, proposta, atendimento no stand, retorno); cancelados
+  saem da grade e aparecem riscados na lista. "Novo Agendamento" exige lead vinculado e grava
+  os alertas escolhidos (1h, 30min, 5min, na hora); clicar num compromisso abre os detalhes,
+  com troca de status e exclusão. A API recusa horário fora de 07h–22h (400) e corretor com
+  dois compromissos sobrepostos (409).
+- Ícone de calendário no topo do menu (perfil): abre o painel "Retornos Pendentes", com os
+  agendamentos do tipo `retorno` ainda em aberto (`/appointments?kind=retorno&pending=true`),
+  do mais atrasado ao mais recente. Cada cartão tem ligar, WhatsApp e "Concluir" (status
+  `realizada`). Fecha pelo próprio ícone, pelo X, por Esc ou clicando fora.
+- `/geracao-demanda`: calculadora de metas por engenharia reversa (`goals`, `demandMetrics`).
+  Por mês de referência: meta da equipe e meta individual (VGV, visitas, pastas; salvas via PUT),
+  realizado da equipe no mês contra a meta, taxas reais do funil e o volume necessário de leads,
+  visitas agendadas, visitas realizadas e vendas. O alvo é a meta da equipe (ou a individual, se a
+  da equipe for zero); o ticket médio (padrão R$ 600.000) é só um parâmetro local da calculadora.
+
+- `/lancamentos`: lançamentos imobiliários (`launches`, `launchUnits`). Cartões com capa, status da obra (com o
+  % concluído), selo de destaque, preço "a partir de", metragem/dormitórios/vagas e o resumo do espelho de vendas
+  (vendidas, disponíveis, reservadas). Busca por nome, bairro ou cidade e filtro por status, no cliente.
+  "Cadastrar Novo Lançamento" abre o modal (o mesmo usado no lápis para editar); a lixeira exclui o lançamento
+  com as suas unidades. "Ver unidades & espelho" abre o espelho: muda o status de cada unidade, inclui e exclui
+  unidades, e o resumo do cartão acompanha.
+
+- `/propostas-comerciais`: propostas comerciais (`proposals`, `brokers`, `stages`). Cartões com tabela de pagamento,
+  empreendimento, unidade, status, cliente (com "Ver Ficha do Lead" quando há lead vinculado), corretor, valor de
+  venda (e o "De R$ ..." riscado quando há desconto), bonificação e data. Busca por cliente, empreendimento ou
+  unidade e filtros por corretor e tabela, no cliente. O olho abre os detalhes, com troca de status e a ficha do
+  lead; a lixeira exclui. Sem propostas (ou sem resultado nos filtros), aparece o estado vazio do modelo
+  `corretores/propostas_comerciais_...` com "Gerar Proposta Agora". "Parâmetros Caixa (Gerente)" fica "Em breve".
+- `/propostas-comerciais/nova` e `/propostas-comerciais/:id/editar`: montador de propostas (modelo
+  `corretores/montador_de_propostas_...`), aberto por "Gerar Nova Proposta" e pelo lápis do cartão. Etapa 1:
+  lead vinculado (opcional) e corretor responsável (extras da gerência), cliente, empreendimento (sugere os
+  lançamentos cadastrados; nome igual a um lançamento grava o vínculo), unidade, tipologia, vagas, valor de tabela,
+  desconto e valor final, bônus de ITBI (só na tabela Caixa), seleção da tabela e observações. "Salvar Proposta"
+  grava como rascunho (ou mantém o status, ao editar); "Salvar e Gerar Proposta" grava como enviada. Simulação de
+  pagamento (sinais, 84x, enquadramento Caixa, cenários), imagens e prévia em PDF ficam para a próxima etapa.
 
 ## Estrutura e estilos
 

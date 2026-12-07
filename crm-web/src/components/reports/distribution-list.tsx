@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
-import type { DistributionRow } from '../../types/reports'
-import { formatPercentage } from '../../utils/reports'
+import type { DistributionRow } from '@/types/reports'
+import { formatPercentage } from '@/utils/reports'
 import { reportCardClass } from './report-styles'
 
 interface DistributionListProps {

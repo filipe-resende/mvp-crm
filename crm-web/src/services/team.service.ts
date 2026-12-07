@@ -1,7 +1,7 @@
-import type { InviteCode, UserAccount } from '../types/settings'
-import type { BrokerStats, NewMemberInput } from '../types/team'
-import { toSaoPauloIsoString } from '../utils/format'
-import { generateInviteCode, INVITE_CODE_MAX_USES } from '../utils/invite-codes'
+import type { InviteCode, UserAccount } from '@/types/settings'
+import type { BrokerStats, NewMemberInput } from '@/types/team'
+import { toSaoPauloIsoString } from '@/utils/format'
+import { generateInviteCode, INVITE_CODE_MAX_USES } from '@/utils/invite-codes'
 import { apiDelete, apiGet, apiPatch, apiPost } from './api'
 import { fetchAccounts, fetchInviteCodes } from './settings.service'
 

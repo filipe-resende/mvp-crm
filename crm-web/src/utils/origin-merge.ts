@@ -1,5 +1,5 @@
-import type { Origin } from '../types/pipeline'
-import type { OriginVariant } from '../types/settings'
+import type { Origin } from '@/types/pipeline'
+import type { OriginVariant } from '@/types/settings'
 
 export type OriginRowKind = 'variant' | 'official'
 

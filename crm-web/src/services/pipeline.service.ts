@@ -7,7 +7,7 @@ import type {
   SourcePage,
   Stage,
   Typology,
-} from '../types/pipeline'
+} from '@/types/pipeline'
 import { apiDelete, apiGet, apiPatch } from './api'
 
 export async function fetchPipelineData(): Promise<PipelineData> {

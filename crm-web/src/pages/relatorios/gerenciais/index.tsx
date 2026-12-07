@@ -1,18 +1,18 @@
 import { useCallback, useMemo, useState } from 'react'
-import BottleneckCard from '../../../components/reports/bottleneck-card'
-import InsightsPanel from '../../../components/reports/insights-panel'
-import OldestLeadsTable from '../../../components/reports/oldest-leads-table'
-import ReportKpiCard from '../../../components/reports/report-kpi-card'
-import ReportListDialog, { type ReportListContent } from '../../../components/reports/report-list-dialog'
-import { filterCardClass, periodPillClass, sectionPillClass } from '../../../components/reports/report-styles'
-import ReportsHeader from '../../../components/reports/reports-header'
-import StageReportList from '../../../components/reports/stage-report-list'
-import TeamPerformanceTable from '../../../components/reports/team-performance-table'
-import { useReportsData } from '../../../components/reports/use-reports-data'
-import { toSaoPauloDate } from '../../../components/dashboard/performance-metrics'
-import { LoadErrorBanner, LoadingState } from '../../../components/settings/load-state'
-import type { ManagerReportSection, ReportPeriod } from '../../../types/reports'
-import { downloadCsv } from '../../../utils/download'
+import BottleneckCard from '@/components/reports/bottleneck-card'
+import InsightsPanel from '@/components/reports/insights-panel'
+import OldestLeadsTable from '@/components/reports/oldest-leads-table'
+import ReportKpiCard from '@/components/reports/report-kpi-card'
+import ReportListDialog, { type ReportListContent } from '@/components/reports/report-list-dialog'
+import { filterCardClass, periodPillClass, sectionPillClass } from '@/components/reports/report-styles'
+import ReportsHeader from '@/components/reports/reports-header'
+import StageReportList from '@/components/reports/stage-report-list'
+import TeamPerformanceTable from '@/components/reports/team-performance-table'
+import { useReportsData } from '@/components/reports/use-reports-data'
+import { toSaoPauloDate } from '@/components/dashboard/performance-metrics'
+import { LoadErrorBanner, LoadingState } from '@/components/settings/load-state'
+import type { ManagerReportSection, ReportPeriod } from '@/types/reports'
+import { downloadCsv } from '@/utils/download'
 import {
   ALL_BROKERS,
   ALL_ORIGINS,
@@ -36,7 +36,7 @@ import {
   summarizeKpis,
   toLeadDetailRows,
   toLeadRows,
-} from '../../../utils/reports'
+} from '@/utils/reports'
 
 const SECTIONS_WITH_STAGES: ManagerReportSection[] = ['completa', 'etapas']
 const SECTIONS_WITH_BOTTLENECK: ManagerReportSection[] = ['completa', 'etapas', 'gargalos']

@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet } from 'react-router'
-import type { DashboardContextValue } from '../../components/dashboard/dashboard-context'
-import { fetchDashboardData, type DashboardData } from '../../services/dashboard.service'
-import type { DateRange } from '../../types/date-range'
+import type { DashboardContextValue } from '@/components/dashboard/dashboard-context'
+import { fetchDashboardData, type DashboardData } from '@/services/dashboard.service'
+import type { DateRange } from '@/types/date-range'
 
 const DEFAULT_PERIOD: DateRange = { from: '2026-12-01', to: '2026-12-31' }
 

@@ -27,6 +27,12 @@ public sealed class CrmDbContext(DbContextOptions<CrmDbContext> options) : DbCon
     public DbSet<MetaAdsSettings> MetaAdsSettings => Set<MetaAdsSettings>();
     public DbSet<OriginVariant> OriginVariants => Set<OriginVariant>();
     public DbSet<BrokerStats> BrokerStats => Set<BrokerStats>();
+    public DbSet<Stand> Stands => Set<Stand>();
+    public DbSet<Appointment> Appointments => Set<Appointment>();
+    public DbSet<Goal> Goals => Set<Goal>();
+    public DbSet<Launch> Launches => Set<Launch>();
+    public DbSet<LaunchUnit> LaunchUnits => Set<LaunchUnit>();
+    public DbSet<Proposal> Proposals => Set<Proposal>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder) =>
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(CrmDbContext).Assembly);

@@ -1,4 +1,4 @@
-import type { InviteCode } from '../types/settings'
+import type { InviteCode } from '@/types/settings'
 
 export const INVITE_CODE_PREFIX = 'FORJA-'
 export const INVITE_CODE_MAX_USES = 10

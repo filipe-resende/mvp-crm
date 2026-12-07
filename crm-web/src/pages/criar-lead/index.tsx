@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
-import { FormField, FormSection } from '../../components/lead/form-field'
+import { FormField, FormSection } from '@/components/lead/form-field'
 import {
   AWARENESS_OPTIONS,
   BUDGET_OPTIONS,
@@ -17,12 +17,12 @@ import {
   validateLeadForm,
   type LeadFormValues,
   type SelectOption,
-} from '../../components/lead/lead-form'
-import { borderClass, inputClass, selectClass } from '../../components/lead/form-styles'
-import { createLead } from '../../services/lead.service'
-import { fetchPipelineData } from '../../services/pipeline.service'
-import type { PipelineData } from '../../types/pipeline'
-import { formatPhoneInput } from '../../utils/phone'
+} from '@/components/lead/lead-form'
+import { borderClass, inputClass, selectClass } from '@/components/lead/form-styles'
+import { createLead } from '@/services/lead.service'
+import { fetchPipelineData } from '@/services/pipeline.service'
+import type { PipelineData } from '@/types/pipeline'
+import { formatPhoneInput } from '@/utils/phone'
 
 type SelectKey = {
   [K in keyof LeadFormValues]: LeadFormValues[K] extends string ? K : never

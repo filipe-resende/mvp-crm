@@ -1,4 +1,4 @@
-import type { Lead } from '../types/pipeline'
+import type { Lead } from '@/types/pipeline'
 import type {
   AccountStatus,
   InviteCode,
@@ -7,9 +7,9 @@ import type {
   MetaAdsSettings,
   RouletteDay,
   UserAccount,
-} from '../types/settings'
-import { toSaoPauloIsoString } from '../utils/format'
-import { getTodayDate, isPoolLead, POOL_STAGE_ID } from '../utils/roulette'
+} from '@/types/settings'
+import { toSaoPauloIsoString } from '@/utils/format'
+import { getTodayDate, isPoolLead, POOL_STAGE_ID } from '@/utils/roulette'
 import { ApiError, apiGet, apiPatch, apiPut } from './api'
 import { fetchRouletteDay } from './roulette.service'
 import { updateSession } from './session.service'
@@ -109,7 +109,7 @@ export function updateMetaAdsSettings(
 }
 
 export async function fetchPoolLeads(): Promise<Lead[]> {
-  const leads = await apiGet<Lead[]>(`/leads?stageId=${POOL_STAGE_ID}`)
+  const leads = await apiGet<Lead[]>('/leads', { stageId: POOL_STAGE_ID })
   return leads.filter(isPoolLead)
 }
 

@@ -1,3 +1,4 @@
+import { ApiError, apiPost } from './api'
 import { saveSession, type SessionUser } from './session.service'
 
 interface LoginResponse {
@@ -27,21 +28,13 @@ function isLoginResponse(value: unknown): value is LoginResponse {
  * Retorna null quando e-mail ou senha são inválidos (HTTP 401).
  */
 export async function login(email: string, password: string): Promise<SessionUser | null> {
-  const response = await fetch('/api/auth/login', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email: email.trim().toLowerCase(), password }),
-  })
-
-  if (response.status === 401) {
-    return null
+  let body: unknown
+  try {
+    body = await apiPost<unknown>('/auth/login', { email: email.trim().toLowerCase(), password })
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) return null
+    throw error
   }
-
-  if (!response.ok) {
-    throw new Error(`A requisição de login falhou com status ${response.status}`)
-  }
-
-  const body: unknown = await response.json()
 
   if (!isLoginResponse(body)) {
     throw new Error('A API devolveu uma resposta de login inválida')

@@ -1,5 +1,5 @@
-import type { DateRange } from '../../types/date-range'
-import { toCsv } from '../../utils/download'
+import type { DateRange } from '@/types/date-range'
+import { toCsv } from '@/utils/download'
 
 export interface FunnelSourceMetric {
   date: string

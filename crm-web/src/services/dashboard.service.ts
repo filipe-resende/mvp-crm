@@ -1,5 +1,5 @@
-import type { BrokerDailyMetric, DashboardDailyMetric } from '../types/dashboard'
-import type { Broker, Origin, Stage } from '../types/pipeline'
+import type { BrokerDailyMetric, DashboardDailyMetric } from '@/types/dashboard'
+import type { Broker, Origin, Stage } from '@/types/pipeline'
 import { apiGet } from './api'
 
 export interface DashboardData {

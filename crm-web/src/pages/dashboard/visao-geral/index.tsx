@@ -1,24 +1,24 @@
 import { useMemo } from 'react'
-import BarChartCard from '../../../components/dashboard/bar-chart-card'
-import { useDashboardContext } from '../../../components/dashboard/dashboard-context'
+import BarChartCard from '@/components/dashboard/bar-chart-card'
+import { useDashboardContext } from '@/components/dashboard/dashboard-context'
 import {
   formatInteger,
   formatPercent,
   formatRate,
-} from '../../../components/dashboard/dashboard-format'
+} from '@/components/dashboard/dashboard-format'
 import {
   buildDashboardCsv,
   summarizeDashboard,
-} from '../../../components/dashboard/dashboard-metrics'
+} from '@/components/dashboard/dashboard-metrics'
 import {
   funnelRowStyles,
   originRowStyles,
-} from '../../../components/dashboard/dashboard-styles'
-import ExportButton from '../../../components/dashboard/export-button'
-import KpiCard from '../../../components/dashboard/kpi-card'
-import PeriodFilter from '../../../components/dashboard/period-filter'
-import { downloadCsv } from '../../../utils/download'
-import { formatLongDateRange, formatShortDate } from '../../../utils/format'
+} from '@/components/dashboard/dashboard-styles'
+import ExportButton from '@/components/dashboard/export-button'
+import KpiCard from '@/components/dashboard/kpi-card'
+import PeriodFilter from '@/components/dashboard/period-filter'
+import { downloadCsv } from '@/utils/download'
+import { formatLongDateRange, formatShortDate } from '@/utils/format'
 
 function DashboardOverviewPage() {
   const { data, period, setPeriod } = useDashboardContext()

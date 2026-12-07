@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import type { InviteCode } from '../../types/settings'
-import { formatShortDate } from '../../utils/format'
-import { getInviteCodeState, type InviteCodeState } from '../../utils/invite-codes'
+import type { InviteCode } from '@/types/settings'
+import { formatShortDate } from '@/utils/format'
+import { getInviteCodeState, type InviteCodeState } from '@/utils/invite-codes'
 import { badgeClass, memberActionClass, surfaceCardClass } from './team-styles'
 
 const STATE_LABEL: Record<InviteCodeState, string> = {

@@ -1,5 +1,5 @@
-import type { StageReportRow } from '../../types/reports'
-import { formatStageAverage, getStageActionTip } from '../../utils/reports'
+import type { StageReportRow } from '@/types/reports'
+import { formatStageAverage, getStageActionTip } from '@/utils/reports'
 
 interface BottleneckCardProps {
   row: StageReportRow

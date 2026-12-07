@@ -1,4 +1,4 @@
-import type { Broker } from '../../types/pipeline'
+import type { Broker } from '@/types/pipeline'
 import { formatInteger } from './dashboard-format'
 import type { ComparisonStage, ComparisonStageId } from './manager-metrics'
 import ManagerSection from './manager-section'

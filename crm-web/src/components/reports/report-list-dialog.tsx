@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import type { ReportTableRow } from '../../utils/reports'
+import type { ReportTableRow } from '@/utils/reports'
 import { tableBodyClass, tableHeadRowClass, tableWrapperClass } from './report-styles'
 
 export interface ReportListContent {

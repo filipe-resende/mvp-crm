@@ -1,5 +1,5 @@
-import type { DateRange } from '../../types/date-range'
-import type { Awareness, Lead, Temperature } from '../../types/pipeline'
+import type { DateRange } from '@/types/date-range'
+import type { Awareness, Lead, Temperature } from '@/types/pipeline'
 
 export const ALL = 'all'
 export const UNASSIGNED = 'unassigned'

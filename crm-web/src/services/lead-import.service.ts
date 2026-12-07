@@ -1,5 +1,5 @@
-import type { LeadImport, LeadImportSource } from '../types/lead-import'
-import { toSaoPauloIsoString } from '../utils/format'
+import type { LeadImport, LeadImportSource } from '@/types/lead-import'
+import { toSaoPauloIsoString } from '@/utils/format'
 import { apiGet, apiPost } from './api'
 import { getSession } from './session.service'
 

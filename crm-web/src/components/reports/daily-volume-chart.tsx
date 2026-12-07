@@ -1,5 +1,5 @@
-import type { DailyVolumePoint } from '../../types/reports'
-import { buildAxisTicks, formatDayMonth, pickAxisLabels } from '../../utils/reports'
+import type { DailyVolumePoint } from '@/types/reports'
+import { buildAxisTicks, formatDayMonth, pickAxisLabels } from '@/utils/reports'
 import { reportCardClass } from './report-styles'
 
 interface DailyVolumeChartProps {

@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
-import type { InviteCode } from '../../types/settings'
-import { isInviteAvailable as isAvailable } from '../../utils/invite-codes'
+import type { InviteCode } from '@/types/settings'
+import { isInviteAvailable as isAvailable } from '@/utils/invite-codes'
 import { cardClass } from './settings-styles'
 
 const RECENT_CODES_LIMIT = 3

@@ -1,4 +1,4 @@
-import type { StalledByBroker } from '../../types/reports'
+import type { StalledByBroker } from '@/types/reports'
 import { listButtonPrimaryClass, listButtonSecondaryClass, reportCardClass } from './report-styles'
 import { CsvButton, PdfButton, ReportSectionHeader } from './report-section-header'
 

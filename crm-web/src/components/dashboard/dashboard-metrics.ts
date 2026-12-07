@@ -1,7 +1,7 @@
-import type { DashboardDailyMetric } from '../../types/dashboard'
-import type { DateRange } from '../../types/date-range'
-import type { Origin, Stage } from '../../types/pipeline'
-import { toCsv } from '../../utils/download'
+import type { DashboardDailyMetric } from '@/types/dashboard'
+import type { DateRange } from '@/types/date-range'
+import type { Origin, Stage } from '@/types/pipeline'
+import { toCsv } from '@/utils/download'
 
 export const FORWARD_STAGE_ID = 'encaminhar'
 export const SALE_STAGE_ID = 'venda-concluida'

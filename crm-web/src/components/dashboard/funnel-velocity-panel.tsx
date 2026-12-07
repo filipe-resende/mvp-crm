@@ -1,4 +1,4 @@
-import type { Broker, Stage, Temperature } from '../../types/pipeline'
+import type { Broker, Stage, Temperature } from '@/types/pipeline'
 import { formatDecimal, formatInteger } from './dashboard-format'
 import { idleDays, stageLabel, STALLED_DAYS, type FunnelVelocity, type IdleLead } from './manager-metrics'
 import ManagerSection from './manager-section'

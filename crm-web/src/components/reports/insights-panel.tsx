@@ -1,4 +1,4 @@
-import type { ReportInsight } from '../../types/reports'
+import type { ReportInsight } from '@/types/reports'
 import { listButtonPrimaryClass, listButtonSecondaryClass, reportCardClass } from './report-styles'
 
 interface InsightsPanelProps {

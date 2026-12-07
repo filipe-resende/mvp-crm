@@ -1,25 +1,25 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { LoadErrorBanner, LoadingState } from '../../components/settings/load-state'
-import StatusMessage, { type StatusFeedback } from '../../components/settings/status-message'
-import AddMemberDialog from '../../components/team/add-member-dialog'
-import InviteCodesPanel from '../../components/team/invite-codes-panel'
-import MemberCard from '../../components/team/member-card'
-import PendingMemberCard from '../../components/team/pending-member-card'
-import { headerButtonClass, surfaceCardClass } from '../../components/team/team-styles'
-import { getSession } from '../../services/session.service'
-import { updateAccountStatus } from '../../services/settings.service'
+import { LoadErrorBanner, LoadingState } from '@/components/settings/load-state'
+import StatusMessage, { type StatusFeedback } from '@/components/settings/status-message'
+import AddMemberDialog from '@/components/team/add-member-dialog'
+import InviteCodesPanel from '@/components/team/invite-codes-panel'
+import MemberCard from '@/components/team/member-card'
+import PendingMemberCard from '@/components/team/pending-member-card'
+import { headerButtonClass, surfaceCardClass } from '@/components/team/team-styles'
+import { getSession } from '@/services/session.service'
+import { updateAccountStatus } from '@/services/settings.service'
 import {
   createInviteCode,
   deleteAccount,
   fetchTeamData,
   revokeInviteCode,
   type TeamData,
-} from '../../services/team.service'
-import type { InviteCode, UserAccount } from '../../types/settings'
-import type { TeamTab } from '../../types/team'
-import { isInviteAvailable } from '../../utils/invite-codes'
-import { getMemberStats, isTeamMember, matchesMemberSearch, parseTeamTab } from '../../utils/team'
+} from '@/services/team.service'
+import type { InviteCode, UserAccount } from '@/types/settings'
+import type { TeamTab } from '@/types/team'
+import { isInviteAvailable } from '@/utils/invite-codes'
+import { getMemberStats, isTeamMember, matchesMemberSearch, parseTeamTab } from '@/utils/team'
 
 const tabBase =
   'inline-flex items-center gap-2 px-3.5 py-2 rounded-sm font-body text-label-md transition-colors'

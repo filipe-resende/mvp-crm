@@ -1,0 +1,51 @@
+# Progress
+
+Atualizado em 2026-12-07.
+
+## Telas da gerência
+
+| Tela | Rota | Modelo (`pages_models/gerencia/...`) | Situação |
+|---|---|---|---|
+| Login | `/login` | `login_jpaiva_imob` | Pronta |
+| Pipeline (kanban) | `/pipeline` | `pipeline_...` | Pronta |
+| Dashboard — Visão geral | `/dashboard/visao-geral` | `dashboard_...` | Pronta |
+| Dashboard — Meu funil | `/dashboard/meu-funil` | `meu_funil_...` | Pronta |
+| Dashboard — Performance do dia | `/dashboard/performance-do-dia` | `performance_do_dia_...` | Pronta |
+| Dashboard — Painel do gerente | `/dashboard/painel-do-gerente` | `painel_do_gerente_...` | Pronta |
+| Cadastro de lead | `/leads/novo` | `cadastro_completo_de_lead_...` | Pronta |
+| Importar leads | `/importar` | `importar_...` | Pronta (backend só registra a solicitação) |
+| Relatórios gerenciais | `/relatorios/gerenciais` | `relat_rios_intelig_ncia_comercial_...` | Pronta |
+| Relatórios clássicos | `/relatorios/classicos` | `relat_rios_comerciais_cl_ssicos_...` | Pronta |
+| Equipe + modal Adicionar membro | `/equipe` | `equipe_de_corretores_...`, `adicionar_membro_manual_...` | Pronta |
+| Configurações — Geral | `/configuracoes/geral` | `configura_es_do_sistema_...` | Pronta |
+| Configurações — Origens | `/configuracoes/origens` | `configura_es_origens_de_leads_...` | Pronta |
+| **Agenda (stands e visitas)** | `/agenda` | `agenda_comercial_stands_visitas_...` | **Pronta (2026-12-06)**, com API, migration `AddAgenda` e seed |
+| Retornos Pendentes (popover do ícone de calendário) | — | `corretores/retornos_pendentes_agenda_r_pida_...` | **Pronto (2026-12-07)** |
+| Roleta do Dia (modal) | — | `roleta_do_dia_...` | Parcial: a lógica existe como seção em Configurações › Geral |
+| **Geração de Demanda** | `/geracao-demanda` | `gera_o_de_demanda_calculadora_de_metas_...` | **Pronta (2026-12-07)**, com API, migration `AddGoals` e seed |
+| **Lançamentos** + espelho de vendas | `/lancamentos` | `lan_amentos_...` | **Pronta (2026-12-07)**, com API, migration `AddLaunches` e seed |
+| Novo/Editar Lançamento (modal) | — | `novo_lan_amento_...` | **Pronto (2026-12-07)** |
+| **Propostas Comerciais** (listagem + estado vazio) | `/propostas-comerciais` | `proposta_comercial`, `corretores/propostas_comerciais_...` | **Pronta (2026-12-07)**, com API, migrations `AddProposals`/`ProposalMontadorFields` e seed. Parâmetros Caixa: "Em breve" |
+| **Montador de propostas — etapa 1** | `/propostas-comerciais/nova`, `/:id/editar` | `corretores/montador_de_propostas_...` | **Pronta (2026-12-07)**: dados, valores, ITBI, tabela, observações. Falta etapa 2: simulação (sinais, 84x, Caixa/MCMV, cenários), imagens, PDF |
+
+Itens do menu ainda sem tela: Armazenamento.
+
+## Telas do corretor (`pages_models/corretores`)
+
+Nenhuma implementada: dashboard, meu pipeline, armazenamento de leads (planilha), propostas comerciais,
+montador de propostas, agenda, novo agendamento, retornos pendentes, alerta de retorno, geração de demanda,
+relatórios, configurações, criar lead. Antes disso é preciso **separar menu e rotas por perfil** (`role`).
+
+## API
+
+Pronta para todas as telas acima. Falta backend para: montador de propostas (cálculos Caixa/Direta/Especial, parâmetros Caixa),
+processamento real de importação, integrações WhatsApp/Facebook, disparo dos alertas da agenda.
+
+## Pendências conhecidas
+
+- `README.md` da raiz ainda descreve o json-server como API e o `crm-app` como "aplicação complementar".
+- `crm-web/README.md` ainda cita o json-server nas rotas `/pipeline` e `/importar`.
+- Pacote `concurrently` ficou sem uso no `crm-web/package.json`.
+- Só existe um usuário de login no seed; não há cadastro de `users` pela API.
+- Erros da API chegam ao front só com o status (sem a mensagem do ProblemDetails).
+- Não há testes automatizados (nem na API nem no front).

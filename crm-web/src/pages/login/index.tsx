@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
-import { login } from '../../services/auth.service'
-import { getSession } from '../../services/session.service'
+import { login } from '@/services/auth.service'
+import { getSession } from '@/services/session.service'
 
 type AccessMode = 'login' | 'register'
 type Feedback = { kind: 'error' | 'info'; message: string }

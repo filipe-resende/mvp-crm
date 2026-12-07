@@ -6,9 +6,9 @@ import type {
   NewLead,
   PaymentMethod,
   Temperature,
-} from '../../types/pipeline'
-import { toSaoPauloIsoString } from '../../utils/format'
-import { isValidPhone, toPhoneDigits } from '../../utils/phone'
+} from '@/types/pipeline'
+import { toSaoPauloIsoString } from '@/utils/format'
+import { isValidPhone, toPhoneDigits } from '@/utils/phone'
 
 export type InitialStageId = 'encaminhar' | 'visita-agendada'
 

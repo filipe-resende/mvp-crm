@@ -2,9 +2,9 @@ import { useState } from 'react'
 import {
   requestPasswordReset,
   updateAccountStatus,
-} from '../../services/settings.service'
-import type { AccountStatus, UserAccount } from '../../types/settings'
-import { formatShortDate, getInitials } from '../../utils/format'
+} from '@/services/settings.service'
+import type { AccountStatus, UserAccount } from '@/types/settings'
+import { formatShortDate, getInitials } from '@/utils/format'
 import { cardClass } from './settings-styles'
 import StatusMessage, { type StatusFeedback } from './status-message'
 

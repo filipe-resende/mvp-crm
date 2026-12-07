@@ -1,5 +1,5 @@
-import type { LeadHistoryEntry } from '../../types/manager'
-import { idleDays, NO_BROKER_LABEL, type ReportLookups } from '../../utils/reports'
+import type { LeadHistoryEntry } from '@/types/manager'
+import { idleDays, NO_BROKER_LABEL, type ReportLookups } from '@/utils/reports'
 import { reportCardClass, tableBodyClass, tableHeadRowClass, tableWrapperClass } from './report-styles'
 
 interface OldestLeadsTableProps {

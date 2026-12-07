@@ -9,6 +9,7 @@ local usando `json-server`.
 - [`crm-web`](crm-web/README.md): aplicação React com Vite, telas do CRM e API mock.
 - [`crm-api`](crm-api/README.md): diretório reservado para a API do produto.
 - [`crm-app`](crm-app/README.md): diretório reservado para uma aplicação complementar.
+- [`memory-bank`](memory-bank/README.md): base de conhecimento do projeto (produto, padrões, progresso).
 
 ## Executar a aplicação web
 

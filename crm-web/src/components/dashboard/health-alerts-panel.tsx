@@ -1,4 +1,4 @@
-import type { Broker } from '../../types/pipeline'
+import type { Broker } from '@/types/pipeline'
 import { formatInteger, formatRate } from './dashboard-format'
 import { COOLING_HOURS, formatIdleDuration, HEALTHY_CONVERSION, type HealthAlerts } from './manager-metrics'
 import ManagerSection from './manager-section'

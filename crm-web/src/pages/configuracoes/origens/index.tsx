@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { LoadErrorBanner, LoadingState } from '../../../components/settings/load-state'
-import OriginConsolidation from '../../../components/settings/origin-consolidation'
-import StatusMessage, { type StatusFeedback } from '../../../components/settings/status-message'
-import { useSettingsData } from '../../../components/settings/use-settings-data'
-import { fetchOriginMappingData } from '../../../services/origin.service'
+import { LoadErrorBanner, LoadingState } from '@/components/settings/load-state'
+import OriginConsolidation from '@/components/settings/origin-consolidation'
+import StatusMessage, { type StatusFeedback } from '@/components/settings/status-message'
+import { useSettingsData } from '@/components/settings/use-settings-data'
+import { fetchOriginMappingData } from '@/services/origin.service'
 
 function OriginSettingsPage() {
   const { data, version, error, retry } = useSettingsData(fetchOriginMappingData)

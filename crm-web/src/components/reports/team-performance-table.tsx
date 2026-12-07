@@ -1,5 +1,5 @@
-import type { BrokerReportRow } from '../../types/reports'
-import { formatElapsed, formatPercentage, getRiskBadge, type RiskBadge } from '../../utils/reports'
+import type { BrokerReportRow } from '@/types/reports'
+import { formatElapsed, formatPercentage, getRiskBadge, type RiskBadge } from '@/utils/reports'
 import { reportCardClass, tableBodyClass, tableHeadRowClass, tableWrapperClass } from './report-styles'
 
 const COLUMNS = ['Leads Atribuídos', 'Ativos', 'Vendas Fechadas', '% Conversão', 'Tempo 1º Contato', 'Parados (>5d)', 'Ação']

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
-import { mergeOrigins, type OriginMappingData } from '../../services/origin.service'
-import { buildOriginRows, isPendingRow, summarizeRows } from '../../utils/origin-merge'
+import { mergeOrigins, type OriginMappingData } from '@/services/origin.service'
+import { buildOriginRows, isPendingRow, summarizeRows } from '@/utils/origin-merge'
 import { cardClass } from './settings-styles'
 import StatusMessage, { type StatusFeedback } from './status-message'
 

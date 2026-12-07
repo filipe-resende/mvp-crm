@@ -1,6 +1,6 @@
-import type { UserAccount } from '../../types/settings'
-import { getInitials } from '../../utils/format'
-import { formatMemberContact } from '../../utils/team'
+import type { UserAccount } from '@/types/settings'
+import { getInitials } from '@/utils/format'
+import { formatMemberContact } from '@/utils/team'
 import { avatarBaseClass, badgeClass, pendingCardClass } from './team-styles'
 
 interface PendingMemberCardProps {

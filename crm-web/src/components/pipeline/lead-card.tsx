@@ -5,8 +5,8 @@ import type {
   Lead,
   Origin,
   Stage,
-} from '../../types/pipeline'
-import { buildWhatsAppUrl, formatDateTime } from '../../utils/format'
+} from '@/types/pipeline'
+import { buildWhatsAppUrl, formatDateTime } from '@/utils/format'
 import { incomeToneClasses, temperatureConfig } from './pipeline-styles'
 
 export const LEAD_DRAG_TYPE = 'application/x-jpaiva-lead'

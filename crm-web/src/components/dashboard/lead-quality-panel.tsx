@@ -1,4 +1,4 @@
-import type { Awareness, Temperature } from '../../types/pipeline'
+import type { Awareness, Temperature } from '@/types/pipeline'
 import { formatInteger, formatPercent, formatRate } from './dashboard-format'
 import type { LeadQuality } from './manager-metrics'
 import ManagerSection from './manager-section'

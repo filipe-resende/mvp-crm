@@ -1,5 +1,5 @@
-import type { StageReportRow } from '../../types/reports'
-import { formatPercentage, formatStageAverage, LOST_STAGE_ID, SALE_STAGE_ID } from '../../utils/reports'
+import type { StageReportRow } from '@/types/reports'
+import { formatPercentage, formatStageAverage, LOST_STAGE_ID, SALE_STAGE_ID } from '@/utils/reports'
 import { reportCardClass } from './report-styles'
 
 const BAR_COLORS = [

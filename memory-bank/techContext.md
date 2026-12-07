@@ -1,0 +1,74 @@
+# Tech Context
+
+## Stack
+
+| Camada | Tecnologia |
+|---|---|
+| Front | React 19, React Router 8, Vite 8, TypeScript 6 (strict), Tailwind CSS v4 (`@tailwindcss/vite`, `@tailwindcss/forms`), ESLint 10, pnpm 10 |
+| API | .NET 10 (ASP.NET Core, controllers), EF Core 10 + SQL Server, FluentValidation 12, JWT Bearer, OpenAPI + Scalar + Swagger UI (Swashbuckle.AspNetCore.SwaggerUI) |
+| Banco | SQL Server 2022 Developer em Docker (`crm-app/docker-compose.yml`), banco `CrmApp` |
+| Ferramentas | `dotnet-ef` 10 (tool local em `crm-app/dotnet-tools.json`), Docker Desktop (Windows + WSL2) |
+
+Ambiente de desenvolvimento: Windows 10, PowerShell/Git Bash, Visual Studio e VS Code, DBeaver para o banco.
+
+## Como rodar
+
+```powershell
+# 1. Banco
+cd crm-app
+Copy-Item .env.example .env      # senha do sa e porta (o .env não é versionado)
+docker compose up -d             # aguarde "healthy"
+
+# 2. API (aplica migrations e seed sozinha em Development)
+dotnet tool restore
+dotnet run --project src/CrmApp.Api --launch-profile http   # ou, no crm-web: pnpm api
+
+# 3. Front (outro terminal)
+cd crm-web
+pnpm install
+pnpm start                       # só o Vite; não sobe a API
+```
+
+| Serviço | Endereço |
+|---|---|
+| Front (Vite) | http://localhost:5173 (proxy `/api` → 5217) |
+| API | http://localhost:5217/api |
+| Docs da API (Scalar) | http://localhost:5217/scalar/v1 |
+| Docs da API (Swagger UI) | http://localhost:5217/swagger |
+| SQL Server | `localhost,1433` |
+
+## Credenciais de desenvolvimento
+
+Não copie senhas para este documento; veja onde elas ficam:
+
+- **Login no app**: usuário de demonstração descrito em `crm-web/README.md` (seção "API e login"); é o único
+  usuário do seed (`users` no `db.json`).
+- **Banco**: usuário `sa`; a senha é a de `MSSQL_SA_PASSWORD` no `crm-app/.env` (modelo em `.env.example`).
+  A connection string fica em `appsettings.json` e `appsettings.Development.json`; mudou a senha ou a porta no
+  `.env`, mude lá também. Em produção, usar as variáveis de ambiente `ConnectionStrings__CrmDatabase` e
+  `Jwt__SigningKey`.
+- **DBeaver**: host `127.0.0.1`, porta `1433`, banco `CrmApp`, SQL Server Authentication com o `sa`, e nas
+  driver properties `encrypt=false` e `trustServerCertificate=true` (sem isso a conexão fica "conectando" para
+  sempre).
+
+## Comandos úteis
+
+```powershell
+# Front
+pnpm typecheck; pnpm lint; pnpm build
+
+# Nova migration (em crm-app)
+dotnet ef migrations add <Nome> -p src/CrmApp.Infrastructure -s src/CrmApp.Api -o Persistence/Migrations
+
+# Recomeçar o banco do zero (a API recria e refaz o seed ao subir)
+docker compose down -v
+```
+
+## Armadilhas conhecidas
+
+- Se a API estiver rodando (Visual Studio ou `dotnet run`), `dotnet build`/`ef migrations` falham ao copiar DLLs
+  (arquivo em uso). Pare a API antes.
+- Porta 5217 ocupada impede a API de subir ("address already in use"): já existe outra instância rodando.
+- A porta 1433 é exposta pelo Docker Desktop e também pelo `wslrelay` (WSL); ambos chegam ao mesmo container.
+- `launchSettings.json` tem só os perfis `http` e `https`; o antigo perfil `docker` foi removido (a connection
+  string do container agora vive nos appsettings).

@@ -1,11 +1,11 @@
-import { planDistribution } from '../utils/roulette'
-import type { Lead } from '../types/pipeline'
-import type { RouletteDay } from '../types/settings'
-import { toSaoPauloIsoString } from '../utils/format'
+import { planDistribution } from '@/utils/roulette'
+import type { Lead } from '@/types/pipeline'
+import type { RouletteDay } from '@/types/settings'
+import { toSaoPauloIsoString } from '@/utils/format'
 import { apiGet, apiPatch, apiPost } from './api'
 
 export async function fetchRouletteDay(date: string): Promise<RouletteDay | null> {
-  const days = await apiGet<RouletteDay[]>(`/rouletteDays?date=${encodeURIComponent(date)}`)
+  const days = await apiGet<RouletteDay[]>('/rouletteDays', { date })
   return days[0] ?? null
 }
 

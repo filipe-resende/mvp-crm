@@ -1,6 +1,6 @@
 import { useOutletContext } from 'react-router'
-import type { DashboardData } from '../../services/dashboard.service'
-import type { DateRange } from '../../types/date-range'
+import type { DashboardData } from '@/services/dashboard.service'
+import type { DateRange } from '@/types/date-range'
 
 export interface DashboardContextValue {
   data: DashboardData

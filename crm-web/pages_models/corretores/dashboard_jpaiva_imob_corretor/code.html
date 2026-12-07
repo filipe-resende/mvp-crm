@@ -1,0 +1,572 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — JPAIVA IMOB - Corretor</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#D97706',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#004335',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0D5C4B',
+        'light-on-primary-container': '#8DD2BC',
+        'light-secondary': '#904D00',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FE932C',
+        'light-on-secondary-container': '#663500',
+        'light-tertiary': '#602A1F',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#7C4034',
+        'light-on-tertiary-container': '#FFB1A1',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F4F7F6',
+        'light-on-background': '#181C1C',
+        'light-surface': '#F7FAF9',
+        'light-surface-dim': '#D7DBDA',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F4F3',
+        'light-surface-container': '#EBEEED',
+        'light-surface-container-high': '#E6E9E8',
+        'light-surface-container-highest': '#E0E3E2',
+        'light-on-surface': '#181C1C',
+        'light-surface-variant': '#DBE5DF',
+        'light-on-surface-variant': '#3F4945',
+        'light-outline': '#6F7975',
+        'light-outline-variant': '#BFC9C4',
+        'light-inverse-surface': '#2D3131',
+        'light-inverse-on-surface': '#EEF1F0',
+        'light-inverse-primary': '#8FD4BE',
+        'dark-primary': '#8FD4BE',
+        'dark-on-primary': '#00382C',
+        'dark-primary-container': '#0D5C4B',
+        'dark-on-primary-container': '#8DD2BC',
+        'dark-secondary': '#FFB77D',
+        'dark-on-secondary': '#4D2600',
+        'dark-secondary-container': '#D97707',
+        'dark-on-secondary-container': '#3C1C00',
+        'dark-tertiary': '#FFB4A5',
+        'dark-on-tertiary': '#542117',
+        'dark-tertiary-container': '#7C4034',
+        'dark-on-tertiary-container': '#FFB1A1',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101414',
+        'dark-on-background': '#E0E3E2',
+        'dark-surface': '#101414',
+        'dark-surface-dim': '#101414',
+        'dark-surface-bright': '#363A3A',
+        'dark-surface-container-lowest': '#0B0F0F',
+        'dark-surface-container-low': '#181C1C',
+        'dark-surface-container': '#1C2020',
+        'dark-surface-container-high': '#272B2A',
+        'dark-surface-container-highest': '#313635',
+        'dark-on-surface': '#E0E3E2',
+        'dark-surface-variant': '#3F4945',
+        'dark-on-surface-variant': '#BFC9C4',
+        'dark-outline': '#89938E',
+        'dark-outline-variant': '#3F4945',
+        'dark-inverse-surface': '#E0E3E2',
+        'dark-inverse-on-surface': '#2D3131',
+        'dark-inverse-primary': '#216A58',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '20px',
+        'gutter-xl': '28px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;family=Space+Mono&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased selection:bg-light-primary/15 selection:text-light-primary">
+
+  <!-- Root Layout Container -->
+  <div class="relative min-h-[1024px] flex flex-col lg:flex-row overflow-x-hidden bg-light-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Ambient Glassmorphism Backdrop Layers -->
+    <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden z-0">
+      <div class="absolute -top-32 -left-24 w-[520px] h-[520px] rounded-full bg-light-primary-container/15 blur-3xl"></div>
+      <div class="absolute top-1/4 right-0 w-[460px] h-[460px] rounded-full bg-accent/10 blur-3xl"></div>
+      <div class="absolute -bottom-32 left-1/3 w-[540px] h-[540px] rounded-full bg-light-surface-variant/60 blur-3xl"></div>
+    </div>
+
+    <!-- Mobile Top Bar -->
+    <div class="lg:hidden relative z-20 flex items-center justify-between px-4 py-3 bg-light-surface-container-lowest/80 backdrop-blur-xl border-b border-light-outline-variant/40">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center shadow-sm">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-headline text-title-md text-light-on-surface leading-none">JPAIVA IMOB</span>
+          <span class="font-body text-body-sm text-light-on-surface-variant">Visão do Corretor</span>
+        </div>
+      </div>
+      <button type="button" id="mobile-menu-btn" aria-label="Abrir menu lateral" class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-light-surface-container-lowest/80 border border-light-outline-variant/50 text-light-on-surface">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+      </button>
+    </div>
+
+    <!-- Left Glass Sidebar Navigation (Corretor) -->
+    <aside id="sidebar" class="hidden lg:flex lg:flex-col lg:justify-between w-full lg:w-64 shrink-0 min-h-[1024px] relative z-20 p-5 bg-light-surface-container-lowest/70 backdrop-blur-xl border-r border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/30" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-6">
+        <!-- Broker Profile Header + Quick Icons -->
+        <div class="flex flex-col gap-3 pb-4 border-b border-light-outline-variant/40">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCd8lrQpHXOQ5R5laDJuCh2foKwkunjgBXgIYn3y7b038CAX4hr_90ozfzb6SjWv2pANWb2kKocqQKIHi6h56KCGxI-bPpx2L-QW4Y68sAH12smmcLR3rf_7XQIxFKPzJ7_wBBbj84ibbbSuZQDXJOSrB7vdlL67A6NoDCaQmsf_bY0U0B9Ahft2vUBpJiX_6kgXJjsS2vviDoTbDfLjJMg-57pXxkmAQdQ0IJinm44TGJxFm1vsbN9" alt="Camila Ferreira, Corretora" class="w-9 h-9 rounded-full object-cover shrink-0 border border-light-outline-variant/50">
+              <div class="min-w-0 flex flex-col">
+                <span data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface truncate">Camila Ferreira</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant truncate">Corretora de Imóveis</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" aria-label="Agenda e visitas" class="w-8 h-8 rounded-full bg-light-surface-container-lowest/80 border border-light-outline-variant/50 text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-variant/60 inline-flex items-center justify-center transition-colors">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">calendar_today</span>
+              </button>
+              <button type="button" aria-label="Notificações" class="relative w-8 h-8 rounded-full bg-light-surface-container-lowest/80 border border-light-outline-variant/50 text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-variant/60 inline-flex items-center justify-center transition-colors">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">notifications</span>
+                <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-accent"></span>
+              </button>
+            </div>
+          </div>
+          <div role="status" class="flex items-start gap-2.5 px-3 py-2.5 rounded-md bg-warning-container/50 border border-warning/40 text-on-warning-container">
+            <span class="material-symbols-outlined text-title-md text-on-warning-container shrink-0 mt-0.5" aria-hidden="true">notifications_active</span>
+            <div class="min-w-0 flex flex-col gap-0.5">
+              <span class="font-body text-label-sm font-semibold uppercase tracking-wide">Aviso Urgente</span>
+              <p class="font-body text-body-sm leading-snug">2 leads da sua carteira aguardam retorno hoje.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary Navigation -->
+        <div class="flex flex-col gap-3 -mx-5">
+          <button type="button" class="w-full inline-flex items-center justify-center gap-2 px-5 py-4 rounded-none bg-accent text-light-on-surface font-body text-title-md font-semibold shadow-sm hover:opacity-90 transition-opacity">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">person_add</span>
+            <span>Criar Novo Lead</span>
+          </button>
+
+          <nav aria-label="Menu do corretor" class="flex flex-col gap-0.5">
+            <a href="#pipeline" class="w-full flex items-center justify-between px-5 py-2 rounded-none text-light-on-surface-variant hover:bg-light-surface-container-lowest/80 hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+              <span class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">view_kanban</span>
+                <span data-design-text-token="label-lg" class="font-body text-label-lg">Pipeline</span>
+              </span>
+              <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="inline-flex items-center justify-center min-w-[24px] h-5 px-1.5 rounded-full bg-light-surface-variant text-light-on-surface-variant tabular-nums">
+                <span data-design-text-token="label-md" class="font-body text-label-md">38</span>
+              </span>
+            </a>
+
+
+            <a href="#dashboard" aria-current="page" class="w-full flex items-center gap-2.5 px-5 py-2 rounded-none bg-light-primary text-light-on-primary shadow-sm transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">dashboard</span>
+              <span data-design-text-token="label-lg" class="font-body text-label-lg">Dashboard</span>
+            </a>
+
+            <a href="#relatorios" class="w-full flex items-center gap-2.5 px-5 py-2 rounded-none text-light-on-surface-variant hover:bg-light-surface-container-lowest/80 hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">assessment</span>
+              <span data-design-text-token="label-lg" class="font-body text-label-lg">Relatórios</span>
+            </a>
+
+            <a href="#geracao-demanda" class="w-full flex items-center gap-2.5 px-5 py-2 rounded-none text-light-on-surface-variant hover:bg-light-surface-container-lowest/80 hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">calculate</span>
+              <span data-design-text-token="label-lg" class="font-body text-label-lg">Geração de Demanda</span>
+            </a>
+
+            <a href="#armazenamento" class="w-full flex items-center gap-2.5 px-5 py-2 rounded-none text-light-on-surface-variant hover:bg-light-surface-container-lowest/80 hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">folder_open</span>
+              <span data-design-text-token="label-lg" class="font-body text-label-lg">Armazenamento</span>
+            </a>
+
+
+            <a href="#agenda" class="w-full flex items-center gap-2.5 px-5 py-2 rounded-none text-light-on-surface-variant hover:bg-light-surface-container-lowest/80 hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">event_available</span>
+              <span data-design-text-token="label-lg" class="font-body text-label-lg">Agenda</span>
+            </a>
+
+
+            <a href="#propostas-comerciais" class="w-full flex items-center gap-2.5 px-5 py-2 rounded-none text-light-on-surface-variant hover:bg-light-surface-container-lowest/80 hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">description</span>
+              <span data-design-text-token="label-lg" class="font-body text-label-lg">Propostas Comerciais</span>
+            </a>
+
+
+
+            <a href="#configuracoes" class="w-full flex items-center gap-2.5 px-5 py-2 rounded-none text-light-on-surface-variant hover:bg-light-surface-container-lowest/80 hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">settings</span>
+              <span data-design-text-token="label-lg" class="font-body text-label-lg">Configurações</span>
+            </a>
+          </nav>
+        </div>
+      </div>
+
+      <!-- Brand Footer -->
+      <div class="pt-4 border-t border-light-outline-variant/40 flex flex-col gap-3">
+        <button type="button" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-light-surface-container-low/80 border border-light-outline-variant/50 text-light-on-surface-variant hover:bg-light-error-container hover:text-light-on-error-container hover:border-light-error/30 font-body text-label-md transition-colors">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">logout</span>
+          <span>Sair da conta</span>
+        </button>
+        <div class="flex items-center gap-3 px-2">
+          <div class="w-10 h-10 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center shadow-sm shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface tracking-tight">JPAIVA IMOB</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">CRM Imobiliário</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="relative z-10 flex-1 min-w-0 p-5 lg:p-6 flex flex-col gap-5">
+
+      <!-- Top View Tabs & Previsão de Receita -->
+      <header class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+        <nav aria-label="Visões do Dashboard" class="inline-flex flex-wrap items-center gap-1 p-1 rounded-md bg-light-surface-container-lowest/80 backdrop-blur-xl border border-light-outline-variant/50 shadow-sm">
+          <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-sm bg-light-primary text-light-on-primary font-body text-label-md shadow-sm">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">change_history</span>
+            <span>Visão Geral</span>
+          </button>
+          <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-body text-label-md transition-colors duration-state-change">
+            <span>Meu Funil</span>
+          </button>
+          <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-body text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-body-md text-on-warning-container" aria-hidden="true">bolt</span>
+            <span>Performance do Dia</span>
+          </button>
+        </nav>
+
+        <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-md bg-light-surface-container-lowest/85 border border-light-outline-variant/50 shadow-sm self-start xl:self-auto">
+          <span class="material-symbols-outlined text-body-md text-light-primary" aria-hidden="true">payments</span>
+          <span class="font-body text-label-md font-semibold text-light-on-surface">Previsão de Receita</span>
+        </div>
+      </header>
+
+      <!-- Month & Year Filter Bar -->
+      <section aria-label="Filtro de mês e ano" class="p-3.5 rounded-lg bg-light-surface-container-lowest/75 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-4">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="font-body text-label-sm uppercase tracking-wider text-light-on-surface-variant mr-1">MÊS</span>
+            <button type="button" class="px-2.5 py-1 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-low font-body text-label-md">Setembro</button>
+            <button type="button" class="px-2.5 py-1 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-low font-body text-label-md">Outubro</button>
+            <button type="button" class="px-2.5 py-1 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-low font-body text-label-md">Novembro</button>
+            <button type="button" class="px-2.5 py-1 rounded-sm bg-light-primary text-light-on-primary font-body text-label-md shadow-sm">Dezembro</button>
+          </div>
+
+          <div class="h-5 w-px bg-light-outline-variant/50 hidden sm:block"></div>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="font-body text-label-sm uppercase tracking-wider text-light-on-surface-variant mr-1">ANO</span>
+            <button type="button" class="px-2.5 py-1 rounded-sm bg-light-primary text-light-on-primary font-mono text-label-md shadow-sm">2026</button>
+            <button type="button" class="px-2.5 py-1 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-low font-mono text-label-md">2027</button>
+            <button type="button" class="px-2.5 py-1 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-low font-mono text-label-md">2028</button>
+            <button type="button" class="px-2.5 py-1 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-low font-mono text-label-md">2029</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Period Title Above KPI Cards -->
+      <div class="flex flex-wrap items-end justify-between gap-2 px-0.5">
+        <div class="flex flex-col gap-0.5">
+          <h1 id="periodo-titulo" data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">1 leads no funil em Dezembro/2026</h1>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Métricas calculadas com base no histórico do mês selecionado</p>
+        </div>
+        <span class="font-body text-label-md font-semibold text-light-primary">Previsão de Receita</span>
+      </div>
+
+      <!-- 4 KPI Glass Cards -->
+      <section aria-label="Indicadores principais" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch">
+        <!-- KPI 1: LEADS TOTAIS -->
+        <article class="h-full p-4 rounded-lg bg-light-surface-container-lowest/75 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-sm flex flex-col justify-between gap-3">
+          <header class="flex items-center justify-between gap-1.5 min-w-0">
+            <h2 data-design-text-token="label-sm" class="font-body text-label-sm uppercase tracking-tight text-light-on-surface-variant min-w-0">LEADS TOTAIS</h2>
+            <span class="w-7 h-7 rounded-full bg-light-primary/10 text-light-primary inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-body-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">group</span>
+            </span>
+          </header>
+          <div class="flex flex-col gap-0.5">
+            <p data-design-text-token="display-lg" class="font-headline text-display-lg text-light-on-surface tabular-nums">1</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">0 em andamento</p>
+          </div>
+        </article>
+
+        <!-- KPI 2: VENDAS CONCLUÍDAS -->
+        <article class="h-full p-4 rounded-lg bg-light-surface-container-lowest/75 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-sm flex flex-col justify-between gap-3">
+          <header class="flex items-center justify-between gap-1.5 min-w-0">
+            <h2 data-design-text-token="label-sm" class="font-body text-label-sm uppercase tracking-tight text-light-on-surface-variant min-w-0">VENDAS CONCLUÍDAS</h2>
+            <span class="w-7 h-7 rounded-full bg-success-container text-success inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-body-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+            </span>
+          </header>
+          <div class="flex flex-col gap-0.5">
+            <p data-design-text-token="display-lg" class="font-headline text-display-lg text-success tabular-nums">0</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">conversões realizadas</p>
+          </div>
+        </article>
+
+        <!-- KPI 3: TAXA DE CONVERSÃO GERAL -->
+        <article class="h-full p-4 rounded-lg bg-light-surface-container-lowest/75 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-sm flex flex-col justify-between gap-3">
+          <header class="flex items-center justify-between gap-1.5 min-w-0">
+            <h2 data-design-text-token="label-sm" class="font-body text-label-sm uppercase tracking-tight text-light-on-surface-variant min-w-0">TAXA DE CONVERSÃO GERAL</h2>
+            <span class="w-7 h-7 rounded-full bg-light-primary/10 text-light-primary inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">percent</span>
+            </span>
+          </header>
+          <div class="flex flex-col gap-0.5">
+            <p data-design-text-token="display-lg" class="font-headline text-display-lg text-light-primary tabular-nums">0.0%</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">leads → vendas</p>
+          </div>
+        </article>
+
+        <!-- KPI 4: EM PROPOSTA/NEGOCIAÇÃO -->
+        <article class="h-full p-4 rounded-lg bg-light-surface-container-lowest/75 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-sm flex flex-col justify-between gap-3">
+          <header class="flex items-center justify-between gap-1.5 min-w-0">
+            <h2 data-design-text-token="label-sm" class="font-body text-label-sm uppercase tracking-tight text-light-on-surface-variant min-w-0">EM PROPOSTA/NEGOCIAÇÃO</h2>
+            <span class="w-7 h-7 rounded-full bg-light-error-container text-light-error inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-body-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">local_fire_department</span>
+            </span>
+          </header>
+          <div class="flex flex-col gap-0.5">
+            <p data-design-text-token="display-lg" class="font-headline text-display-lg text-light-on-surface tabular-nums">1</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">leads quentes no funil</p>
+          </div>
+        </article>
+      </section>
+
+      <!-- Stacked Data Sections -->
+      <div class="flex flex-col gap-5">
+
+        <!-- Funil de Conversão (13 Etapas) -->
+        <section class="w-full p-5 rounded-lg bg-light-surface-container-lowest/75 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-sm flex flex-col gap-4">
+          <header class="flex flex-wrap items-start justify-between gap-2 pb-3 border-b border-light-outline-variant/30">
+            <div class="flex flex-col gap-0.5">
+              <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Funil de Conversão (13 Etapas)</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Passagens no mês • % de conversão por etapa-base</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-light-surface-container text-light-on-surface-variant font-body text-label-md">Período: Dezembro/2026</span>
+          </header>
+
+          <div class="flex flex-col gap-2.5">
+            <div class="grid grid-cols-12 items-center gap-3">
+              <span class="col-span-4 font-body text-body-md text-light-on-surface">Lead Recebido</span>
+              <div class="col-span-7 h-2.5 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full rounded-full bg-light-primary" style="width: 100%;"></div></div>
+              <span class="col-span-1 text-right font-mono text-mono-sm text-light-on-surface tabular-nums">100%</span>
+            </div>
+            <div class="grid grid-cols-12 items-center gap-3">
+              <span class="col-span-4 font-body text-body-md text-light-on-surface">Tentativa de Contato</span>
+              <div class="col-span-7 h-2.5 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full rounded-full bg-warning" style="width: 0%;"></div></div>
+              <span class="col-span-1 text-right font-mono text-mono-sm text-light-on-surface-variant tabular-nums">0%</span>
+            </div>
+            <div class="grid grid-cols-12 items-center gap-3">
+              <span class="col-span-4 font-body text-body-md text-light-on-surface">Conversa Iniciada</span>
+              <div class="col-span-7 h-2.5 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full rounded-full bg-light-primary-container" style="width: 0%;"></div></div>
+              <span class="col-span-1 text-right font-mono text-mono-sm text-light-on-surface-variant tabular-nums">0%</span>
+            </div>
+            <div class="grid grid-cols-12 items-center gap-3">
+              <span class="col-span-4 font-body text-body-md text-light-on-surface">Retorno</span>
+              <div class="col-span-7 h-2.5 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full rounded-full bg-accent" style="width: 85%;"></div></div>
+              <span class="col-span-1 text-right font-mono text-mono-sm text-light-on-surface tabular-nums">1700%</span>
+            </div>
+            <div class="grid grid-cols-12 items-center gap-3">
+              <span class="col-span-4 font-body text-body-md text-light-on-surface">Follow-Up</span>
+              <div class="col-span-7 h-2.5 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full rounded-full bg-light-primary/70" style="width: 75%;"></div></div>
+              <span class="col-span-1 text-right font-mono text-mono-sm text-light-on-surface tabular-nums">1500%</span>
+            </div>
+            <div class="grid grid-cols-12 items-center gap-3">
+              <span class="col-span-4 font-body text-body-md text-light-on-surface">Agendar</span>
+              <div class="col-span-7 h-2.5 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full rounded-full bg-accent" style="width: 50%;"></div></div>
+              <span class="col-span-1 text-right font-mono text-mono-sm text-light-on-surface tabular-nums">1000%</span>
+            </div>
+            <div class="grid grid-cols-12 items-center gap-3">
+              <span class="col-span-4 font-body text-body-md text-light-on-surface">Visita Agendada</span>
+              <div class="col-span-7 h-2.5 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full rounded-full bg-success" style="width: 0%;"></div></div>
+              <span class="col-span-1 text-right font-mono text-mono-sm text-light-on-surface-variant tabular-nums">0%</span>
+            </div>
+            <div class="grid grid-cols-12 items-center gap-3">
+              <span class="col-span-4 font-body text-body-md text-light-on-surface">Não Compareceu</span>
+              <div class="col-span-7 h-2.5 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full rounded-full bg-light-error/70" style="width: 0%;"></div></div>
+              <span class="col-span-1 text-right font-mono text-mono-sm text-light-on-surface-variant tabular-nums">0%</span>
+            </div>
+            <div class="grid grid-cols-12 items-center gap-3">
+              <span class="col-span-4 font-body text-body-md text-light-on-surface">Visita Realizada</span>
+              <div class="col-span-7 h-2.5 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full rounded-full bg-success" style="width: 0%;"></div></div>
+              <span class="col-span-1 text-right font-mono text-mono-sm text-light-on-surface-variant tabular-nums">0%</span>
+            </div>
+            <div class="grid grid-cols-12 items-center gap-3">
+              <span class="col-span-4 font-body text-body-md text-light-on-surface">Proposta Apresentada</span>
+              <div class="col-span-7 h-2.5 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full rounded-full bg-light-secondary" style="width: 0%;"></div></div>
+              <span class="col-span-1 text-right font-mono text-mono-sm text-light-on-surface-variant tabular-nums">0%</span>
+            </div>
+            <div class="grid grid-cols-12 items-center gap-3">
+              <span class="col-span-4 font-body text-body-md text-light-on-surface">Negociação/Pasta</span>
+              <div class="col-span-7 h-2.5 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full rounded-full bg-light-secondary-container" style="width: 0%;"></div></div>
+              <span class="col-span-1 text-right font-mono text-mono-sm text-light-on-surface-variant tabular-nums">0%</span>
+            </div>
+            <div class="grid grid-cols-12 items-center gap-3">
+              <span class="col-span-4 font-body text-body-md text-light-on-surface">Reserva</span>
+              <div class="col-span-7 h-2.5 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full rounded-full bg-light-tertiary" style="width: 0%;"></div></div>
+              <span class="col-span-1 text-right font-mono text-mono-sm text-light-on-surface-variant tabular-nums">0%</span>
+            </div>
+            <div class="grid grid-cols-12 items-center gap-3">
+              <span class="col-span-4 font-body text-body-md font-semibold text-light-primary">Venda Concluída</span>
+              <div class="col-span-7 h-2.5 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full rounded-full bg-light-primary" style="width: 0%;"></div></div>
+              <span class="col-span-1 text-right font-mono text-mono-sm font-bold text-light-primary tabular-nums">0%</span>
+            </div>
+            <div class="grid grid-cols-12 items-center gap-3">
+              <span class="col-span-4 font-body text-body-md text-light-on-surface">Ativações</span>
+              <div class="col-span-7 h-2.5 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full rounded-full bg-success/50" style="width: 0%;"></div></div>
+              <span class="col-span-1 text-right font-mono text-mono-sm text-light-on-surface-variant tabular-nums">0%</span>
+            </div>
+            <div class="grid grid-cols-12 items-center gap-3">
+              <span class="col-span-4 font-body text-body-md text-light-error">Lead Perdido</span>
+              <div class="col-span-7 h-2.5 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full rounded-full bg-light-error" style="width: 100%;"></div></div>
+              <span class="col-span-1 text-right font-mono text-mono-sm text-light-error tabular-nums">5500%</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Origem dos Leads -->
+        <section class="w-full p-5 rounded-lg bg-light-surface-container-lowest/75 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-sm flex flex-col gap-4">
+          <header class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-light-outline-variant/30">
+            <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Origem dos Leads</h2>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-full bg-light-surface-container text-light-on-surface-variant font-body text-label-md">Período: Dezembro/2026</span>
+              <span class="material-symbols-outlined text-title-lg text-light-primary" aria-hidden="true">hub</span>
+            </div>
+          </header>
+
+          <div class="flex flex-col gap-2.5">
+            <div class="grid grid-cols-12 items-center gap-3">
+              <span class="col-span-4 font-body text-body-md text-light-on-surface">Meta ADS</span>
+              <div class="col-span-7 h-2.5 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full rounded-full bg-light-primary" style="width: 100%;"></div></div>
+              <span class="col-span-1 text-right font-mono text-mono-sm font-semibold text-light-primary tabular-nums">373700%</span>
+            </div>
+            <div class="grid grid-cols-12 items-center gap-3">
+              <span class="col-span-4 font-body text-body-md text-light-on-surface">Lead outro corretor</span>
+              <div class="col-span-7 h-2.5 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full rounded-full bg-light-primary-container" style="width: 24%;"></div></div>
+              <span class="col-span-1 text-right font-mono text-mono-sm font-semibold text-light-primary tabular-nums">8800%</span>
+            </div>
+            <div class="grid grid-cols-12 items-center gap-3">
+              <span class="col-span-4 font-body text-body-md text-light-on-surface">G.A</span>
+              <div class="col-span-7 h-2.5 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full rounded-full bg-accent" style="width: 10%;"></div></div>
+              <span class="col-span-1 text-right font-mono text-mono-sm text-light-on-surface tabular-nums">2200%</span>
+            </div>
+            <div class="grid grid-cols-12 items-center gap-3">
+              <span class="col-span-4 font-body text-body-md text-light-on-surface">Site Forja</span>
+              <div class="col-span-7 h-2.5 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full rounded-full bg-light-secondary" style="width: 6%;"></div></div>
+              <span class="col-span-1 text-right font-mono text-mono-sm text-light-on-surface tabular-nums">1100%</span>
+            </div>
+            <div class="grid grid-cols-12 items-center gap-3">
+              <span class="col-span-4 font-body text-body-md text-light-on-surface">Instagram orgânico</span>
+              <div class="col-span-7 h-2.5 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full rounded-full bg-light-secondary" style="width: 6%;"></div></div>
+              <span class="col-span-1 text-right font-mono text-mono-sm text-light-on-surface tabular-nums">1100%</span>
+            </div>
+            <div class="grid grid-cols-12 items-center gap-3">
+              <span class="col-span-4 font-body text-body-md text-light-on-surface">Base discador/Bases gerais</span>
+              <div class="col-span-7 h-2.5 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full rounded-full bg-light-primary/70" style="width: 6%;"></div></div>
+              <span class="col-span-1 text-right font-mono text-mono-sm text-light-on-surface tabular-nums">1100%</span>
+            </div>
+            <div class="grid grid-cols-12 items-center gap-3">
+              <span class="col-span-4 font-body text-body-md text-light-on-surface">Lead MVP</span>
+              <div class="col-span-7 h-2.5 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full rounded-full bg-light-primary/70" style="width: 6%;"></div></div>
+              <span class="col-span-1 text-right font-mono text-mono-sm text-light-on-surface tabular-nums">1100%</span>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+    </main>
+  </div>
+
+
+</body></html>

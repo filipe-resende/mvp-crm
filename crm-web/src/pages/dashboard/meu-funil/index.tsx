@@ -1,17 +1,17 @@
 import { useMemo, useState } from 'react'
-import { useDashboardContext } from '../../../components/dashboard/dashboard-context'
+import { useDashboardContext } from '@/components/dashboard/dashboard-context'
 import {
   formatInteger,
   formatPercent,
   formatRate,
-} from '../../../components/dashboard/dashboard-format'
-import ExportButton from '../../../components/dashboard/export-button'
-import FunnelChart from '../../../components/dashboard/funnel-chart'
-import { buildFunnelCsv, summarizeFunnel } from '../../../components/dashboard/funnel-metrics'
-import { DEFAULT_LAYER_STYLE, funnelLayerStyles } from '../../../components/dashboard/funnel-styles'
-import PeriodFilter from '../../../components/dashboard/period-filter'
-import { downloadCsv } from '../../../utils/download'
-import { formatLongDateRange, formatPeriodLabel, formatShortDate } from '../../../utils/format'
+} from '@/components/dashboard/dashboard-format'
+import ExportButton from '@/components/dashboard/export-button'
+import FunnelChart from '@/components/dashboard/funnel-chart'
+import { buildFunnelCsv, summarizeFunnel } from '@/components/dashboard/funnel-metrics'
+import { DEFAULT_LAYER_STYLE, funnelLayerStyles } from '@/components/dashboard/funnel-styles'
+import PeriodFilter from '@/components/dashboard/period-filter'
+import { downloadCsv } from '@/utils/download'
+import { formatLongDateRange, formatPeriodLabel, formatShortDate } from '@/utils/format'
 
 const ALL_TEAM = 'equipe'
 const ALL_TEAM_LABEL = 'Toda a equipe (Funil de Gestor)'
