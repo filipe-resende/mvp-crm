@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 
 interface DialogShellProps {
   titleId: string
@@ -8,16 +9,23 @@ interface DialogShellProps {
   isBusy: boolean
   onClose: () => void
   children: ReactNode
-  /** `lg` = modais com formulário largo (ex.: Novo Lançamento, max-w-2xl). Padrão `md` (max-w-lg). */
-  size?: 'md' | 'lg'
+  /**
+   * `lg` = modais com formulário largo (ex.: Novo Lançamento, max-w-2xl); `xl` = tabelas editáveis (ex.: Parâmetros
+   * Caixa, max-w-4xl). Padrão `md` (max-w-lg).
+   */
+  size?: 'md' | 'lg' | 'xl'
 }
 
 const SIZE_CLASS: Record<NonNullable<DialogShellProps['size']>, string> = {
   md: 'max-w-lg rounded-xl',
   lg: 'max-w-2xl rounded-2xl',
+  xl: 'max-w-4xl rounded-2xl',
 }
 
-/** Moldura de modal: fundo desfocado, cabeçalho com ícone e fechamento por Esc/clique fora. */
+/**
+ * Moldura de modal: fundo desfocado, cabeçalho com ícone e fechamento por Esc/clique fora. Renderizada no `body`
+ * (portal): o `<main>` das páginas tem `z-10` e o menu lateral `z-20`, que ficaria por cima do modal.
+ */
 function DialogShell({ titleId, icon, title, description, isBusy, onClose, children, size = 'md' }: DialogShellProps) {
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -27,7 +35,7 @@ function DialogShell({ titleId, icon, title, description, isBusy, onClose, child
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [isBusy, onClose])
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
@@ -64,7 +72,8 @@ function DialogShell({ titleId, icon, title, description, isBusy, onClose, child
         </header>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
 

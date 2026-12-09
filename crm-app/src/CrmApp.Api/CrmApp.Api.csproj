@@ -21,6 +21,7 @@
   <ItemGroup>
     <ProjectReference Include="..\CrmApp.Application\CrmApp.Application.csproj" />
     <ProjectReference Include="..\CrmApp.Infrastructure\CrmApp.Infrastructure.csproj" />
+    <ProjectReference Include="..\CrmApp.Workers\CrmApp.Workers.csproj" />
   </ItemGroup>
 
 </Project>

@@ -1,6 +1,7 @@
 using CrmApp.Application.Abstractions.Messaging;
 using CrmApp.Application.Features.Accounts;
 using CrmApp.Application.Features.InviteCodes;
+using CrmApp.Application.Features.CaixaSettings;
 using CrmApp.Application.Features.MetaAds;
 using CrmApp.Application.Features.RouletteDays;
 using Microsoft.AspNetCore.Mvc;
@@ -12,10 +13,13 @@ namespace CrmApp.Api.Controllers;
 [Tags("Equipe")]
 public sealed class AccountsController(ISender sender) : ControllerBase
 {
-    /// <summary>Contas da equipe. Filtros: status, role.</summary>
+    /// <summary>
+    /// Contas visíveis ao usuário (todas, a equipe do gerente ou a própria conta). Filtros: status, role, managerId.
+    /// </summary>
     [HttpGet]
-    public Task<IReadOnlyList<AccountDto>> List([FromQuery] string? status, [FromQuery] string? role, CancellationToken ct) =>
-        sender.Send(new GetAccountsQuery(status, role), ct);
+    public Task<IReadOnlyList<AccountDto>> List([FromQuery] string? status, [FromQuery] string? role,
+        [FromQuery] string? managerId, CancellationToken ct) =>
+        sender.Send(new GetAccountsQuery(status, role, managerId), ct);
 
     [HttpGet("{id}")]
     public Task<AccountDto> GetById(string id, CancellationToken ct) => sender.Send(new GetAccountByIdQuery(id), ct);
@@ -70,10 +74,11 @@ public sealed class InviteCodesController(ISender sender) : ControllerBase
 [Tags("Configurações")]
 public sealed class RouletteDaysController(ISender sender) : ControllerBase
 {
-    /// <summary>Roletas. Filtro: date (yyyy-MM-dd) — no máximo uma por data.</summary>
+    /// <summary>Roletas da equipe (uma por data). Filtros: date (yyyy-MM-dd), managerId (quem vê todas as equipes).</summary>
     [HttpGet]
-    public Task<IReadOnlyList<RouletteDayDto>> List([FromQuery] DateOnly? date, CancellationToken ct) =>
-        sender.Send(new GetRouletteDaysQuery(date), ct);
+    public Task<IReadOnlyList<RouletteDayDto>> List([FromQuery] DateOnly? date, [FromQuery] string? managerId,
+        CancellationToken ct) =>
+        sender.Send(new GetRouletteDaysQuery(date, managerId), ct);
 
     [HttpGet("{id}")]
     public Task<RouletteDayDto> GetById(string id, CancellationToken ct) => sender.Send(new GetRouletteDayByIdQuery(id), ct);
@@ -99,8 +104,31 @@ public sealed class RouletteDaysController(ISender sender) : ControllerBase
 public sealed class MetaAdsSettingsController(ISender sender) : ControllerBase
 {
     [HttpGet]
-    public Task<MetaAdsSettingsDto> Get(CancellationToken ct) => sender.Send(new GetMetaAdsSettingsQuery(), ct);
+    /// <summary>Configuração da equipe do usuário; gerente regional, diretor e superadmin escolhem com managerId.</summary>
+    public Task<MetaAdsSettingsDto> Get([FromQuery] string? managerId, CancellationToken ct) =>
+        sender.Send(new GetMetaAdsSettingsQuery(managerId), ct);
 
     [HttpPatch]
     public Task<MetaAdsSettingsDto> Update(UpdateMetaAdsSettingsCommand body, CancellationToken ct) => sender.Send(body, ct);
+
+    /// <summary>
+    /// Testar Conexão: abre a planilha (`sheetId`) com a chave da service account instalada no servidor e confere as
+    /// abas ativas e o cabeçalho. Sempre 200; o resultado vem em `success` e `message`.
+    /// </summary>
+    [HttpPost("test")]
+    public Task<MetaAdsConnectionTestDto> Test([FromQuery] string? managerId, CancellationToken ct) =>
+        sender.Send(new TestMetaAdsConnectionCommand(managerId), ct);
+}
+
+/// <summary>Parâmetros Caixa (Gerente): taxas, percentuais e faixas do MCMV usados pelo montador de propostas.</summary>
+[ApiController]
+[Route("api/caixaSettings")]
+[Tags("Propostas comerciais")]
+public sealed class CaixaSettingsController(ISender sender) : ControllerBase
+{
+    [HttpGet]
+    public Task<CaixaSettingsDto> Get(CancellationToken ct) => sender.Send(new GetCaixaSettingsQuery(), ct);
+
+    [HttpPut]
+    public Task<CaixaSettingsDto> Update(UpdateCaixaSettingsCommand body, CancellationToken ct) => sender.Send(body, ct);
 }

@@ -118,6 +118,11 @@ function ProposalDetailsDialog({ proposal, brokerName, stages, onClose, onUpdate
         <Item term="Tipologia">{proposal.typology ?? '—'}</Item>
         <Item term="Vagas de garagem">{proposal.parkingSpaces ?? '—'}</Item>
         <Item term="Bonificação">{proposal.itbiBonus ? ITBI_BONUS_LABEL : '—'}</Item>
+        <Item term="Simulação">
+          {proposal.simulation
+            ? `${proposal.scenarios.length} cenário(s) · ${proposal.imageCount} imagem(ns)`
+            : 'Sem simulação (abra no montador para simular)'}
+        </Item>
         <Item term="Criado por">{brokerName}</Item>
         <Item term="Criada em">{formatProposalDate(proposal.createdAt)}</Item>
         <Item term="Atualizada em">{formatProposalDate(proposal.updatedAt)}</Item>

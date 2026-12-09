@@ -1,4 +1,5 @@
 import type { Lead } from '@/types/pipeline'
+import type { RouletteDay } from '@/types/settings'
 import { toSaoPauloIsoString } from './format'
 
 /** Origens cujos leads novos entram na roleta automática; sem roleta ativa ficam no pool (Encaminhar). */
@@ -12,6 +13,11 @@ export function isPoolLead(lead: Lead): boolean {
     lead.brokerId === null &&
     ROULETTE_ORIGIN_IDS.includes(lead.originId)
   )
+}
+
+/** Roleta em funcionamento: ligada ("Roleta Ativa") e com ao menos um corretor. */
+export function isRouletteRunning(day: RouletteDay | null): boolean {
+  return day !== null && day.isActive && day.brokerIds.length > 0
 }
 
 export function getTodayDate(): string {

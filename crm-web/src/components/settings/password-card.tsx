@@ -29,6 +29,8 @@ function validatePassword(form: PasswordForm): PasswordErrors {
 
 interface PasswordCardProps {
   userId: string
+  /** Visão do corretor: textos do modelo `corretores/configuracoes`. */
+  isBrokerView?: boolean
 }
 
 const FIELDS: { key: keyof PasswordForm; label: string; placeholder: string; autoComplete: string }[] = [
@@ -37,7 +39,7 @@ const FIELDS: { key: keyof PasswordForm; label: string; placeholder: string; aut
   { key: 'confirmation', label: 'Confirmar Nova Senha', placeholder: 'Repita a nova senha', autoComplete: 'new-password' },
 ]
 
-function PasswordCard({ userId }: PasswordCardProps) {
+function PasswordCard({ userId, isBrokerView = false }: PasswordCardProps) {
   const [form, setForm] = useState<PasswordForm>(EMPTY_FORM)
   const [errors, setErrors] = useState<PasswordErrors>({})
   const [isSaving, setIsSaving] = useState(false)
@@ -81,7 +83,9 @@ function PasswordCard({ userId }: PasswordCardProps) {
         <div className="flex flex-col gap-0.5">
           <h3 className="font-headline text-title-lg text-light-on-surface">Alterar Minha Senha de Acesso</h3>
           <p className="font-body text-body-sm text-light-on-surface-variant">
-            Atualize sua senha de gerente diretamente no banco de dados. A alteração tem efeito imediato.
+            {isBrokerView
+              ? 'Atualize sua senha de acesso à plataforma MVP CRM (mínimo de 8 caracteres). A alteração tem efeito imediato.'
+              : 'Atualize sua senha de gerente diretamente no banco de dados. A alteração tem efeito imediato.'}
           </p>
         </div>
 
@@ -111,7 +115,7 @@ function PasswordCard({ userId }: PasswordCardProps) {
       <div className="pt-3 border-t border-light-outline-variant/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex flex-col gap-0.5">
           <span className="font-body text-body-sm text-light-on-surface-variant">
-            Mantenha sua nova senha em local seguro.
+            {isBrokerView ? 'Utilize ao menos 8 caracteres com letras e números.' : 'Mantenha sua nova senha em local seguro.'}
           </span>
           <StatusMessage feedback={feedback} />
         </div>

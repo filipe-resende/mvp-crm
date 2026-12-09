@@ -1,12 +1,21 @@
 import { useState, type FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
-import { login } from '@/services/auth.service'
+import { login, NoTeamAccountError } from '@/services/auth.service'
 import { getSession } from '@/services/session.service'
 
 type AccessMode = 'login' | 'register'
 type Feedback = { kind: 'error' | 'info'; message: string }
 
 const DEFAULT_REDIRECT = '/pipeline'
+
+/** Logins do seed de desenvolvimento (senha demo1234). Só aparecem com `pnpm dev`, nunca no build de produção. */
+const DEV_LOGINS = [
+  { email: 'regional@mvpcrm.dev', profile: 'Gerente Regional', sees: 'Todos os 60 leads e as 23 contas' },
+  { email: 'gerente@mvpcrm.dev', profile: 'Gerente (Laura)', sees: 'Os 29 leads da equipe dela' },
+  { email: 'gerente2@mvpcrm.dev', profile: 'Gerente (Mikaelly)', sees: 'Os 31 leads da equipe dela' },
+  { email: 'corretor@mvpcrm.dev', profile: 'Corretor (Arthur, equipe da Laura)', sees: 'Só os 4 leads dele' },
+]
+const DEV_PASSWORD = 'demo1234'
 
 const feedbackClasses: Record<Feedback['kind'], string> = {
   error: 'bg-[#fef2f2] text-[#991b1b]',
@@ -70,7 +79,14 @@ function LoginPage() {
       }
 
       navigate(redirectPath, { replace: true })
-    } catch {
+    } catch (error) {
+      if (error instanceof NoTeamAccountError) {
+        setFeedback({
+          kind: 'error',
+          message: 'Seu login não está ligado a uma conta da Equipe. Peça ao seu gerente para cadastrá-lo.',
+        })
+        return
+      }
       setFeedback({
         kind: 'error',
         message:
@@ -121,7 +137,7 @@ function LoginPage() {
           </div>
           <div className="flex flex-col gap-1">
             <span className="font-headline text-xl font-bold leading-none tracking-[0.08em] text-light-primary">
-              JPAIVA CRM
+              MVP CRM
             </span>
             <span className="text-[10px] font-semibold uppercase tracking-[0.11em] text-light-on-surface-variant">
               Inteligência Comercial Imobiliária
@@ -293,6 +309,38 @@ function LoginPage() {
               <span>Esqueci minha senha</span>
             </button>
           </div>
+
+          {import.meta.env.DEV && accessMode === 'login' && (
+            <aside
+              aria-label="Logins de teste"
+              className="flex flex-col gap-2 px-3 py-2.5 rounded-[9px] border border-dashed border-light-outline/40 bg-light-surface-container-low/60"
+            >
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-[#59645f]">
+                Logins de teste (desenvolvimento) · senha {DEV_PASSWORD}
+              </p>
+              <ul className="flex flex-col gap-1">
+                {DEV_LOGINS.map((item) => (
+                  <li key={item.email}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEmail(item.email)
+                        setPassword(DEV_PASSWORD)
+                        setFeedback(null)
+                      }}
+                      className="w-full text-left px-2 py-1 rounded-md hover:bg-white/70 transition-colors"
+                      title="Preencher o formulário com este login"
+                    >
+                      <span className="block font-mono text-[12px] text-light-on-surface">{item.email}</span>
+                      <span className="block text-[11px] text-[#59645f]">
+                        {item.profile} · {item.sees}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </aside>
+          )}
         </section>
 
         <a className={subtleLinkClass} href="#portal-publico">

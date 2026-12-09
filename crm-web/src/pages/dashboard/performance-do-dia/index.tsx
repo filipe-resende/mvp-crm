@@ -18,7 +18,7 @@ import {
   setQueueItemCompletion,
   type PerformanceData,
 } from '@/services/performance.service'
-import { getSession } from '@/services/session.service'
+import { getAccess, getSession, isBrokerUser } from '@/services/session.service'
 
 const QUEUE_FILTERS: { id: QueueCategory | 'all'; label: string }[] = [
   { id: 'all', label: 'Todas' },
@@ -48,7 +48,12 @@ function DashboardPerformancePage() {
   const [actionError, setActionError] = useState<string | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
   const [busyIds, setBusyIds] = useState<ReadonlySet<string>>(new Set())
-  const [scope, setScope] = useState<PerformanceScope>({ kind: 'me' })
+  // Corretor: sempre a própria fila e performance (sem trocar para a equipe ou outro corretor).
+  const isBrokerView = isBrokerUser()
+  const [scope, setScope] = useState<PerformanceScope>(() => {
+    const brokerId = getAccess()?.brokerId
+    return isBrokerView && brokerId ? { kind: 'broker', brokerId } : { kind: 'me' }
+  })
   const [queueFilter, setQueueFilter] = useState<QueueCategory | 'all'>('all')
   const [now] = useState(() => new Date())
 
@@ -115,7 +120,7 @@ function DashboardPerformancePage() {
     : 'Sem plantão hoje'
 
   const scopeLabel =
-    scope.kind === 'me'
+    isBrokerView || scope.kind === 'me'
       ? 'Minha Performance'
       : scope.kind === 'team'
         ? 'Toda a Equipe'
@@ -256,54 +261,57 @@ function DashboardPerformancePage() {
             </span>
           </div>
           <p className="font-body text-body-sm text-light-on-surface-variant">
-            Selecione se deseja ver a sua fila diária ou acompanhar a performance de um
-            corretor/toda a equipe.
+            {isBrokerView
+              ? 'Sua fila diária de retornos, visitas e novos leads, com a sua performance do dia.'
+              : 'Selecione se deseja ver a sua fila diária ou acompanhar a performance de um corretor/toda a equipe.'}
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 pt-1">
-          <span className="font-body text-label-sm uppercase tracking-wider text-light-on-surface-variant">
-            Visualizar:
-          </span>
-          <div className="inline-flex items-center gap-1 p-1 rounded-md bg-light-surface-container-low border border-light-outline-variant/40">
-            <button
-              type="button"
-              aria-pressed={scope.kind === 'me'}
-              onClick={() => setScope({ kind: 'me' })}
-              className={modeButton(scope.kind === 'me')}
-            >
-              Minha Performance
-            </button>
-            <button
-              type="button"
-              aria-pressed={scope.kind === 'team'}
-              onClick={() => setScope({ kind: 'team' })}
-              className={modeButton(scope.kind === 'team')}
-            >
-              Toda a Equipe
-            </button>
-          </div>
+        {!isBrokerView && (
+          <div className="flex flex-wrap items-center gap-2.5 pt-1">
+            <span className="font-body text-label-sm uppercase tracking-wider text-light-on-surface-variant">
+              Visualizar:
+            </span>
+            <div className="inline-flex items-center gap-1 p-1 rounded-md bg-light-surface-container-low border border-light-outline-variant/40">
+              <button
+                type="button"
+                aria-pressed={scope.kind === 'me'}
+                onClick={() => setScope({ kind: 'me' })}
+                className={modeButton(scope.kind === 'me')}
+              >
+                Minha Performance
+              </button>
+              <button
+                type="button"
+                aria-pressed={scope.kind === 'team'}
+                onClick={() => setScope({ kind: 'team' })}
+                className={modeButton(scope.kind === 'team')}
+              >
+                Toda a Equipe
+              </button>
+            </div>
 
-          <select
-            aria-label="Selecionar Corretor"
-            value={scope.kind === 'broker' ? scope.brokerId : ''}
-            onChange={(event) =>
-              setScope(
-                event.target.value
-                  ? { kind: 'broker', brokerId: event.target.value }
-                  : { kind: 'team' },
-              )
-            }
-            className="w-64 pl-3 pr-8 py-1.5 rounded-md bg-light-surface-container-lowest border border-light-outline-variant/60 font-body text-label-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"
-          >
-            <option value="">Selecione um Corretor...</option>
-            {dashboardData.brokers.map((broker) => (
-              <option key={broker.id} value={broker.id}>
-                {broker.name}
-              </option>
-            ))}
-          </select>
-        </div>
+            <select
+              aria-label="Selecionar Corretor"
+              value={scope.kind === 'broker' ? scope.brokerId : ''}
+              onChange={(event) =>
+                setScope(
+                  event.target.value
+                    ? { kind: 'broker', brokerId: event.target.value }
+                    : { kind: 'team' },
+                )
+              }
+              className="w-64 pl-3 pr-8 py-1.5 rounded-md bg-light-surface-container-lowest border border-light-outline-variant/60 font-body text-label-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+            >
+              <option value="">Selecione um Corretor...</option>
+              {dashboardData.brokers.map((broker) => (
+                <option key={broker.id} value={broker.id}>
+                  {broker.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
       </section>
 
       {loadError && (

@@ -23,7 +23,8 @@ public sealed class DbJsonSeeder(CrmDbContext db, IPasswordHasher hasher, ILogge
         var seedGoals = !await db.Goals.AnyAsync(cancellationToken);
         var seedLaunches = !await db.Launches.AnyAsync(cancellationToken);
         var seedProposals = !await db.Proposals.AnyAsync(cancellationToken);
-        if (!seedCore && !seedAgenda && !seedGoals && !seedLaunches && !seedProposals)
+        var seedCaixa = !await db.CaixaSettings.AnyAsync(cancellationToken);
+        if (!seedCore && !seedAgenda && !seedGoals && !seedLaunches && !seedProposals && !seedCaixa)
         {
             logger.LogInformation("Seed ignorado: o banco já possui dados.");
             return;
@@ -44,11 +45,21 @@ public sealed class DbJsonSeeder(CrmDbContext db, IPasswordHasher hasher, ILogge
         if (seedGoals) SeedGoals(data);
         if (seedLaunches) SeedLaunches(data);
         if (seedProposals) SeedProposals(data);
+        if (seedCaixa) SeedCaixaSettings(data);
 
         var rows = await db.SaveChangesAsync(cancellationToken);
         logger.LogInformation(
-            "Seed concluído a partir de {Path}: {Rows} linhas gravadas (principal: {Core}, agenda: {Agenda}, metas: {Goals}, lançamentos: {Launches}, propostas: {Proposals}).",
-            dbJsonPath, rows, seedCore, seedAgenda, seedGoals, seedLaunches, seedProposals);
+            "Seed concluído a partir de {Path}: {Rows} linhas gravadas (principal: {Core}, agenda: {Agenda}, metas: {Goals}, lançamentos: {Launches}, propostas: {Proposals}, parâmetros Caixa: {Caixa}).",
+            dbJsonPath, rows, seedCore, seedAgenda, seedGoals, seedLaunches, seedProposals, seedCaixa);
+    }
+
+    /// <summary>Parâmetros Caixa (configuração única do montador de propostas).</summary>
+    private void SeedCaixaSettings(SeedData data)
+    {
+        if (data.CaixaSettings is not { } c) return;
+        db.CaixaSettings.Add(new CaixaSettings(new CaixaSettingsData(c.PricePercent, c.SacPercent, c.SbpeAnnualRate,
+            c.SbpeMaxTermMonths, c.ConstructionMonthlyRate, c.PostConstructionMonthlyRate, c.DefaultFinancedPercent,
+            c.MaxIncomeCommitment, c.McmvBands), c.UpdatedAt));
     }
 
     /// <summary>Propostas comerciais. Dependem dos corretores, leads e lançamentos já existentes no banco.</summary>
@@ -95,10 +106,15 @@ public sealed class DbJsonSeeder(CrmDbContext db, IPasswordHasher hasher, ILogge
         db.Typologies.AddRange(data.Typologies.Select(t => new Typology(t.Id, t.Name)));
         db.OriginVariants.AddRange(data.OriginVariants.Select(v => new OriginVariant(v.Id, v.Name, v.LeadCount, v.SuggestedOriginId)));
 
-        db.Leads.AddRange(data.Leads.Select(l => new Lead(l.Id, new LeadData(l.StageId, l.Name, l.Temperature,
-            l.Awareness, l.TypologyId, l.PrimaryPhone, l.SecondaryPhone, l.IncomeRangeId, l.OriginId, l.SourcePageId,
-            l.ReferredBy, l.BrokerId, l.Email, l.Region, l.Purpose, l.BudgetRange, l.DownPayment, l.Timeframe,
-            l.PaymentMethod, l.Notes), l.CreatedAt)));
+        db.Leads.AddRange(data.Leads.Select(l =>
+        {
+            var lead = new Lead(l.Id, new LeadData(l.StageId, l.Name, l.Temperature, l.Awareness, l.TypologyId,
+                l.PrimaryPhone, l.SecondaryPhone, l.IncomeRangeId, l.OriginId, l.SourcePageId, l.ReferredBy, l.BrokerId,
+                l.Email, l.Region, l.Purpose, l.BudgetRange, l.DownPayment, l.Timeframe, l.PaymentMethod, l.Notes),
+                l.CreatedAt);
+            lead.AssignTeam(l.ManagerId);
+            return lead;
+        }));
 
         db.DashboardDaily.AddRange(data.DashboardDaily.Select(d => new DashboardDailyMetric(d.Id, d.Date, d.LeadsReceived,
             d.HotLeads, d.StagePassages.Select(p => new StagePassage(p.Key, p.Value)),
@@ -121,21 +137,29 @@ public sealed class DbJsonSeeder(CrmDbContext db, IPasswordHasher hasher, ILogge
         db.LeadImports.AddRange(data.LeadImports.Select(i => new LeadImport(i.Id, i.Source, i.Status, i.FileName,
             i.FileSize, i.Content, i.RequestedBy, i.RequestedAt,
             i.Summary is null ? null : new LeadImportSummary(i.Summary.Created, i.Summary.Duplicated, i.Summary.Invalid))));
-        db.Accounts.AddRange(data.Accounts.Select(a => new Account(a.Id, a.Name, a.Email, a.Role, a.Status, a.Phone,
-            a.Creci, a.CreatedAt, a.BrokerId, a.UserId, a.PasswordResetRequestedAt)));
+        db.Accounts.AddRange(data.Accounts.Select(a =>
+        {
+            var account = new Account(a.Id, a.Name, a.Email, a.Role, a.Status, a.Phone, a.Creci, a.CreatedAt,
+                a.BrokerId, a.UserId, a.PasswordResetRequestedAt);
+            account.AssignManager(a.ManagerId);
+            return account;
+        }));
         db.InviteCodes.AddRange(data.InviteCodes.Select(i => new InviteCode(i.Id, i.Code, i.Uses, i.MaxUses, i.IsDefault,
             i.CreatedAt, i.RevokedAt)));
         db.RouletteDays.AddRange(data.RouletteDays.Select(r => new RouletteDay(r.Id, r.Date, r.BrokerIds, r.NextIndex,
-            r.DistributedCount, r.UpdatedAt)));
+            r.DistributedCount, r.UpdatedAt, managerId: r.ManagerId)));
 
         if (data.MetaAdsSettings is { } m)
         {
             db.MetaAdsSettings.Add(new MetaAdsSettings(m.AppId, m.ApiVersion, m.SyncIntervalMinutes,
-                m.LastSync is { } l ? new MetaAdsSyncResult(l.At, l.Mode, l.Provider, l.Imported, l.Duplicated, l.Errors) : null,
-                m.MainTab, m.ExtraTabs.Select(t => new SheetTab(t.Name, t.Active)),
                 m.CampaignRegions.Select(r => new CampaignRegion(r.Code, r.Region)), m.FacebookPageConnected,
                 m.WebhookCallbackUrl, m.OauthRedirectPath, m.VerifyTokenName, m.AppSecretConfigured));
         }
+
+        // Planilha de cada equipe (Id = conta do gerente).
+        db.TeamSheets.AddRange((data.TeamSheets ?? []).Select(t => new TeamSheet(t.Id, t.SheetId, t.MainTab,
+            t.ExtraTabs.Select(x => new SheetTab(x.Name, x.Active)),
+            t.LastSync is { } l ? new MetaAdsSyncResult(l.At, l.Mode, l.Provider, l.Imported, l.Duplicated, l.Errors) : null)));
     }
 
     // Formato do db.json (somente para leitura do seed).
@@ -148,7 +172,12 @@ public sealed class DbJsonSeeder(CrmDbContext db, IPasswordHasher hasher, ILogge
         List<AccountSeed> Accounts, List<InviteCodeSeed> InviteCodes, List<RouletteDaySeed> RouletteDays,
         MetaAdsSeed? MetaAdsSettings, List<OriginVariantSeed> OriginVariants, List<BrokerStatsSeed> BrokerStats,
         List<NamedSeed>? Stands, List<AppointmentSeed>? Appointments, List<GoalSeed>? Goals,
-        List<LaunchSeed>? Launches, List<LaunchUnitSeed>? LaunchUnits, List<ProposalSeed>? Proposals);
+        List<LaunchSeed>? Launches, List<LaunchUnitSeed>? LaunchUnits, List<ProposalSeed>? Proposals,
+        CaixaSettingsSeed? CaixaSettings, List<TeamSheetSeed>? TeamSheets);
+
+    private sealed record CaixaSettingsSeed(decimal PricePercent, decimal SacPercent, decimal SbpeAnnualRate,
+        int SbpeMaxTermMonths, decimal ConstructionMonthlyRate, decimal PostConstructionMonthlyRate,
+        decimal DefaultFinancedPercent, decimal MaxIncomeCommitment, List<McmvBand> McmvBands, DateTimeOffset UpdatedAt);
 
     private sealed record ProposalSeed(string Id, string Table, string Status, string? LaunchId, string? DevelopmentName,
         string Unit, string? Typology, string? ParkingSpaces, string? LeadId, string? ClientName, string? ClientPhone,
@@ -177,7 +206,7 @@ public sealed class DbJsonSeeder(CrmDbContext db, IPasswordHasher hasher, ILogge
     private sealed record LeadSeed(string Id, string StageId, string Name, string Temperature, string Awareness, string? TypologyId,
         string PrimaryPhone, string? SecondaryPhone, string? IncomeRangeId, string OriginId, string? SourcePageId, string? ReferredBy,
         string? BrokerId, DateTimeOffset CreatedAt, string? Email, string? Region, string? Purpose, string? BudgetRange,
-        string? DownPayment, string? Timeframe, string? PaymentMethod, string? Notes);
+        string? DownPayment, string? Timeframe, string? PaymentMethod, string? Notes, string? ManagerId = null);
     private sealed record DashboardDailySeed(string Id, DateOnly Date, int LeadsReceived, int HotLeads,
         Dictionary<string, int> StagePassages, Dictionary<string, int> OriginLeads);
     private sealed record BrokerDailySeed(string Id, DateOnly Date, string BrokerId, int LeadsReceived, Dictionary<string, int> StagePassages);
@@ -194,15 +223,18 @@ public sealed class DbJsonSeeder(CrmDbContext db, IPasswordHasher hasher, ILogge
     private sealed record LeadImportSeed(string Id, string Source, string Status, string? FileName, long? FileSize, string? Content,
         string RequestedBy, DateTimeOffset RequestedAt, SummarySeed? Summary);
     private sealed record AccountSeed(string Id, string Name, string? Email, string Role, string Status, string? Phone, string? Creci,
-        DateTimeOffset CreatedAt, string? BrokerId, string? UserId, DateTimeOffset? PasswordResetRequestedAt);
+        DateTimeOffset CreatedAt, string? BrokerId, string? UserId, DateTimeOffset? PasswordResetRequestedAt,
+        string? ManagerId = null);
     private sealed record InviteCodeSeed(string Id, string Code, int Uses, int MaxUses, bool IsDefault, DateTimeOffset CreatedAt, DateTimeOffset? RevokedAt);
-    private sealed record RouletteDaySeed(string Id, DateOnly Date, List<string> BrokerIds, int NextIndex, int DistributedCount, DateTimeOffset UpdatedAt);
+    private sealed record RouletteDaySeed(string Id, DateOnly Date, List<string> BrokerIds, int NextIndex, int DistributedCount,
+        DateTimeOffset UpdatedAt, string? ManagerId = null);
     private sealed record SyncSeed(DateTimeOffset At, string Mode, string Provider, int Imported, int Duplicated, int Errors);
     private sealed record TabSeed(string Name, bool Active);
     private sealed record RegionSeed(string Code, string Region);
-    private sealed record MetaAdsSeed(string AppId, string ApiVersion, int SyncIntervalMinutes, SyncSeed? LastSync, string MainTab,
-        List<TabSeed> ExtraTabs, List<RegionSeed> CampaignRegions, bool FacebookPageConnected, string WebhookCallbackUrl,
-        string OauthRedirectPath, string VerifyTokenName, bool AppSecretConfigured);
+    private sealed record MetaAdsSeed(string AppId, string ApiVersion, int SyncIntervalMinutes, List<RegionSeed> CampaignRegions,
+        bool FacebookPageConnected, string WebhookCallbackUrl, string OauthRedirectPath, string VerifyTokenName,
+        bool AppSecretConfigured);
+    private sealed record TeamSheetSeed(string Id, string? SheetId, string MainTab, List<TabSeed> ExtraTabs, SyncSeed? LastSync);
     private sealed record OriginVariantSeed(string Id, string Name, int LeadCount, string SuggestedOriginId);
     private sealed record BrokerStatsSeed(string Id, int ActiveLeads, int HotLeads, int Closings);
 }

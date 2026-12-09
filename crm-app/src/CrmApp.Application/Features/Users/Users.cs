@@ -18,8 +18,15 @@ internal static class UserMapping
 
 // ---------- Login ----------
 
-/// <summary>Resposta do login: token JWT (Bearer) e dados do usuário.</summary>
-public sealed record LoginResponse(string AccessToken, string TokenType, DateTimeOffset ExpiresAt, UserDto User);
+/// <summary>
+/// O que o usuário enxerga: cargo da conta da Equipe, equipe (<c>TeamId</c> = id da conta do gerente) e cadastro de
+/// corretor. <c>SeesAllTeams</c> = gerente regional, diretor ou superadmin.
+/// </summary>
+public sealed record AccessDto(string AccountId, string Role, string? TeamId, string? BrokerId, bool SeesAllTeams);
+
+/// <summary>Resposta do login: token JWT (Bearer), dados do usuário e o acesso (null se o login não tem conta na Equipe).</summary>
+public sealed record LoginResponse(string AccessToken, string TokenType, DateTimeOffset ExpiresAt, UserDto User,
+    AccessDto? Access);
 
 /// <summary>Autentica por e-mail e senha comparando o hash; devolve um JWT.</summary>
 public sealed record LoginQuery(string Email, string Password) : IQuery<LoginResponse>;
@@ -45,8 +52,13 @@ internal sealed class LoginQueryHandler(IReadDbContext db, IPasswordHasher hashe
         var valid = hasher.Verify(query.Password, user?.PasswordHash ?? DummyHash);
         if (user is null || !valid) throw new UnauthorizedException("E-mail ou senha inválidos.");
 
+        var account = await db.Query<Account>().FirstOrDefaultAsync(a => a.UserId == user.Id, cancellationToken);
+        if (account is not null && account.Status != "ativo")
+            throw new UnauthorizedException("Sua conta não está ativa. Fale com o seu gerente.");
+
         var token = tokens.CreateAccessToken(user);
-        return new LoginResponse(token.Token, "Bearer", token.ExpiresAt, user.ToDto());
+        return new LoginResponse(token.Token, "Bearer", token.ExpiresAt, user.ToDto(),
+            account is null ? null : new AccessDto(account.Id, account.Role, account.TeamId, account.BrokerId, account.SeesAllTeams));
     }
 
     // Hash PBKDF2 válido no formato, que não corresponde a nenhuma senha real.
@@ -100,13 +112,17 @@ internal sealed class UpdateUserCommandValidator : AbstractValidator<UpdateUserC
     }
 }
 
-internal sealed class UpdateUserCommandHandler(IUnitOfWork unitOfWork, ICurrentUser currentUser) : ICommandHandler<UpdateUserCommand, UserDto>
+internal sealed class UpdateUserCommandHandler(IUnitOfWork unitOfWork, ICurrentUser currentUser, ICurrentAccess currentAccess)
+    : ICommandHandler<UpdateUserCommand, UserDto>
 {
     public async Task<UserDto> Handle(UpdateUserCommand c, CancellationToken cancellationToken)
     {
         UserAccess.EnsureSelf(currentUser, c.Id);
         var user = await unitOfWork.GetRequiredAsync<User>(c.Id, cancellationToken);
         var email = c.Email.Or(user.Email).Trim().ToLowerInvariant();
+        // O e-mail de acesso do corretor só muda pela gerência.
+        if (email != user.Email && (await currentAccess.GetAsync(cancellationToken)).IsBroker)
+            throw new ForbiddenException("Para alterar o e-mail de acesso, contate o seu gerente.");
         if (email != user.Email &&
             await unitOfWork.Repository<User>().AnyAsync(u => u.Email == email && u.Id != user.Id, cancellationToken))
             throw new ConflictException($"Já existe um usuário com o e-mail '{email}'.");

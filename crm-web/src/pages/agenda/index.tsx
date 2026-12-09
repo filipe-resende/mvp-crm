@@ -7,6 +7,7 @@ import WeeklyGrid from '@/components/agenda/weekly-grid'
 import { LoadErrorBanner, LoadingState } from '@/components/settings/load-state'
 import StatusMessage, { type StatusFeedback } from '@/components/settings/status-message'
 import { fetchAgendaLookups, fetchAppointments, type AgendaLookups } from '@/services/agenda.service'
+import { getAccess, isBrokerUser } from '@/services/session.service'
 import type { AgendaView, Appointment, AppointmentKind } from '@/types/agenda'
 import {
   addDays,
@@ -38,6 +39,9 @@ function AgendaPage() {
   const today = todayIsoDate()
   const [view, setView] = useState<AgendaView>('semanal')
   const [refDate, setRefDate] = useState(today)
+  // Corretor: a agenda é só dele (a API já filtra); sem o filtro e sem o nome do corretor nos compromissos.
+  const isBrokerView = isBrokerUser()
+  const myBrokerId = getAccess()?.brokerId ?? null
   const [brokerFilter, setBrokerFilter] = useState(ALL)
   const [standFilter, setStandFilter] = useState(ALL)
   const [lookups, setLookups] = useState<AgendaLookups | null>(null)
@@ -148,26 +152,33 @@ function AgendaPage() {
               Agenda Comercial — Stands &amp; Visitas
             </h1>
             <span className="inline-flex items-center px-3 py-1 rounded-full bg-light-surface-variant text-light-primary font-body text-label-md">
-              07h às 22h · Visão Consolidada da Equipe
+              07h às 22h ·{' '}
+              {isBrokerView
+                ? `Stands ${(lookups?.stands ?? []).map((stand) => stand.name.replace(/^Stand\s+/i, '')).join(', ')}`
+                : 'Visão Consolidada da Equipe'}
             </span>
           </div>
           <p className="font-body text-body-sm text-light-on-surface-variant">
-            Grade horária semanal de todos os corretores com filtro por stand, responsável e alertas de visita.
+            {isBrokerView
+              ? 'Grade horária semanal com seleção de stands, vinculação a leads e alertas com som.'
+              : 'Grade horária semanal de todos os corretores com filtro por stand, responsável e alertas de visita.'}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          <select
-            aria-label="Filtrar por Corretor"
-            value={brokerFilter}
-            onChange={(event) => setBrokerFilter(event.target.value)}
-            className={filterSelectClass}
-          >
-            <option value={ALL}>Todos os Corretores</option>
-            {lookups?.brokers.map((broker) => (
-              <option key={broker.id} value={broker.id}>{broker.name}</option>
-            ))}
-          </select>
+          {!isBrokerView && (
+            <select
+              aria-label="Filtrar por Corretor"
+              value={brokerFilter}
+              onChange={(event) => setBrokerFilter(event.target.value)}
+              className={filterSelectClass}
+            >
+              <option value={ALL}>Todos os Corretores</option>
+              {lookups?.brokers.map((broker) => (
+                <option key={broker.id} value={broker.id}>{broker.name}</option>
+              ))}
+            </select>
+          )}
           <select
             aria-label="Selecionar Stand"
             value={standFilter}
@@ -272,6 +283,7 @@ function AgendaPage() {
           standNames={standNames}
           brokerShortNames={brokerShortNames}
           onSelect={setSelected}
+          hideBroker={isBrokerView}
         />
       ) : (
         <MonthlyList
@@ -280,6 +292,7 @@ function AgendaPage() {
           standNames={standNames}
           brokerNames={brokerNames}
           onSelect={setSelected}
+          hideBroker={isBrokerView}
         />
       )}
 
@@ -287,7 +300,9 @@ function AgendaPage() {
         <AppointmentDialog
           stands={lookups.stands}
           brokers={lookups.brokers}
-          leads={lookups.leads}
+          // Corretor agenda só os leads dele (os encaminhados a outros ficam de fora).
+          leads={isBrokerView ? lookups.leads.filter((lead) => lead.brokerId === myBrokerId) : lookups.leads}
+          isBrokerView={isBrokerView}
           onClose={closeCreate}
           onCreated={handleCreated}
         />
@@ -297,7 +312,13 @@ function AgendaPage() {
         <AppointmentDetailsDialog
           appointment={selected}
           standName={standNames.get(selected.standId) ?? selected.standId}
-          brokerName={selected.brokerId ? (brokerNames.get(selected.brokerId) ?? selected.brokerId) : null}
+          brokerName={
+            isBrokerView
+              ? undefined
+              : selected.brokerId
+                ? (brokerNames.get(selected.brokerId) ?? selected.brokerId)
+                : null
+          }
           onClose={closeDetails}
           onUpdated={handleUpdated}
           onDeleted={handleDeleted}

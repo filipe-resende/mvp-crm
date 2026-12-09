@@ -15,6 +15,29 @@ internal static class Keys
     }
 }
 
+/// <summary>
+/// Grava um objeto de valor (record, lista de records) como JSON em uma coluna <c>nvarchar(max)</c>. O comparador
+/// usa o próprio JSON, então trocar o objeto (ou a lista) inteiro é detectado como alteração.
+/// </summary>
+internal static class JsonColumn
+{
+    private static readonly System.Text.Json.JsonSerializerOptions Options = new(System.Text.Json.JsonSerializerDefaults.Web);
+
+    public static PropertyBuilder<T> HasJsonConversion<T>(this PropertyBuilder<T> property)
+    {
+        var comparer = new Microsoft.EntityFrameworkCore.ChangeTracking.ValueComparer<T>(
+            (a, b) => Serialize(a) == Serialize(b),
+            v => Serialize(v).GetHashCode(),
+            v => Deserialize<T>(Serialize(v)));
+        property.HasConversion(v => Serialize(v), v => Deserialize<T>(v), comparer);
+        return property;
+    }
+
+    private static string Serialize<T>(T value) => System.Text.Json.JsonSerializer.Serialize(value, Options);
+
+    private static T Deserialize<T>(string json) => System.Text.Json.JsonSerializer.Deserialize<T>(json, Options)!;
+}
+
 internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
 {
     public void Configure(EntityTypeBuilder<User> b)
@@ -117,7 +140,10 @@ internal sealed class LeadConfiguration : IEntityTypeConfiguration<Lead>
         b.Property(l => l.Purpose).HasMaxLength(30);
         b.Property(l => l.Timeframe).HasMaxLength(30);
         b.Property(l => l.PaymentMethod).HasMaxLength(30);
-        b.Property(l => l.Notes).HasMaxLength(4000);
+        b.Property(l => l.Notes).HasMaxLength(Lead.MaxNotesLength);
+        b.Property(l => l.ExternalId).HasMaxLength(100);
+        b.Property(l => l.ReturnedFromBrokerId).HasMaxLength(Keys.IdLength);
+        b.Property(l => l.ForwardedByBrokerId).HasMaxLength(Keys.IdLength);
 
         b.HasOne<Stage>().WithMany().HasForeignKey(l => l.StageId).OnDelete(DeleteBehavior.Restrict);
         b.HasOne<Origin>().WithMany().HasForeignKey(l => l.OriginId).OnDelete(DeleteBehavior.Restrict);
@@ -128,5 +154,13 @@ internal sealed class LeadConfiguration : IEntityTypeConfiguration<Lead>
 
         b.HasIndex(l => l.PrimaryPhone);
         b.HasIndex(l => l.CreatedAt);
+        // Mesmo lead do Meta nunca importado duas vezes (também protege duas instâncias sincronizando ao mesmo tempo).
+        b.HasIndex(l => l.ExternalId).IsUnique().HasFilter("[ExternalId] IS NOT NULL");
+        // Equipe dona do lead (conta do gerente).
+        b.Property(l => l.ManagerId).HasMaxLength(Keys.IdLength);
+        b.HasOne<Account>().WithMany().HasForeignKey(l => l.ManagerId).OnDelete(DeleteBehavior.NoAction);
+        b.HasIndex(l => new { l.ManagerId, l.StageId });
+        // Fila do Encaminhar e regra das 12 horas.
+        b.HasIndex(l => new { l.StageId, l.BrokerId, l.AssignedAt });
     }
 }

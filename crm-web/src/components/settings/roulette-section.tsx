@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react'
+import { getTeamFocus, seesAllTeams } from '@/services/session.service'
 import { distributePoolLeads, saveRouletteDay } from '@/services/roulette.service'
 import type { Lead } from '@/types/pipeline'
 import type { RouletteDay, UserAccount } from '@/types/settings'
-import { getRouletteLabel, getTodayDate, moveItem } from '@/utils/roulette'
+import { getRouletteLabel, getTodayDate, isRouletteRunning, moveItem } from '@/utils/roulette'
 import { cardClass } from './settings-styles'
 import StatusMessage, { type StatusFeedback } from './status-message'
 
@@ -45,7 +46,7 @@ function RouletteSection({ accounts, day, poolLeads, onDayChange, onLeadsDistrib
   const [isDistributing, setIsDistributing] = useState(false)
   const [feedback, setFeedback] = useState<StatusFeedback | null>(null)
 
-  const isActive = savedIds.length > 0
+  const isActive = isRouletteRunning(day)
   const isDirty = !sameOrder(selected, savedIds)
   const nextBrokerId = isActive ? savedIds[(day?.nextIndex ?? 0) % savedIds.length] : undefined
   const nextLabel = nextBrokerId ? (labels.get(nextBrokerId) ?? 'Corretor indisponível') : null
@@ -99,7 +100,8 @@ function RouletteSection({ accounts, day, poolLeads, onDayChange, onLeadsDistrib
     setIsDistributing(true)
     setFeedback(null)
     try {
-      onDayChange(await distributePoolLeads(day, poolLeads))
+      const result = await distributePoolLeads(day, poolLeads)
+      onDayChange(result.day)
       onLeadsDistributed(poolLeads.map((lead) => lead.id))
       setFeedback({ tone: 'success', text: `${poolLeads.length} lead(s) distribuído(s) na roleta.` })
     } catch {
@@ -107,6 +109,14 @@ function RouletteSection({ accounts, day, poolLeads, onDayChange, onLeadsDistrib
     } finally {
       setIsDistributing(false)
     }
+  }
+
+  if (seesAllTeams() && !getTeamFocus()) {
+    return (
+      <p role="status" className="p-4 rounded-lg bg-light-surface-container-low font-body text-body-sm text-light-on-surface-variant">
+        Escolha uma equipe no menu lateral (Equipe): cada gerente tem a própria Roleta do Dia.
+      </p>
+    )
   }
 
   return (

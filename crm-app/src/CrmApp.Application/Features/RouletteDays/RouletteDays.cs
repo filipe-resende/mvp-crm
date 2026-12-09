@@ -9,20 +9,22 @@ using Microsoft.EntityFrameworkCore;
 namespace CrmApp.Application.Features.RouletteDays;
 
 public sealed record RouletteDayDto(string Id, DateOnly Date, IReadOnlyList<string> BrokerIds, int NextIndex,
-    int DistributedCount, DateTimeOffset UpdatedAt);
+    int DistributedCount, DateTimeOffset UpdatedAt, bool IsActive, string? ManagerId);
 
 internal static class RouletteMapping
 {
     public static RouletteDayDto ToDto(this RouletteDay r) =>
-        new(r.Id, r.Date, r.BrokerIds, r.NextIndex, r.DistributedCount, r.UpdatedAt);
+        new(r.Id, r.Date, r.BrokerIds, r.NextIndex, r.DistributedCount, r.UpdatedAt, r.IsActive, r.ManagerId);
 }
 
-public sealed record GetRouletteDaysQuery(DateOnly? Date) : IQuery<IReadOnlyList<RouletteDayDto>>;
+/// <summary>Roletas da equipe do usuário (quem vê todas filtra com <c>ManagerId</c>).</summary>
+public sealed record GetRouletteDaysQuery(DateOnly? Date, string? ManagerId = null) : IQuery<IReadOnlyList<RouletteDayDto>>;
 
 public sealed record GetRouletteDayByIdQuery(string Id) : IQuery<RouletteDayDto>;
 
 public sealed record CreateRouletteDayCommand(DateOnly Date, IReadOnlyList<string> BrokerIds, int? NextIndex,
-    int? DistributedCount, DateTimeOffset? UpdatedAt) : ICommand<RouletteDayDto>;
+    int? DistributedCount, DateTimeOffset? UpdatedAt, bool? IsActive = null, string? ManagerId = null)
+    : ICommand<RouletteDayDto>;
 
 public sealed record UpdateRouletteDayCommand : ICommand<RouletteDayDto>
 {
@@ -31,22 +33,29 @@ public sealed record UpdateRouletteDayCommand : ICommand<RouletteDayDto>
     public Optional<int> NextIndex { get; init; }
     public Optional<int> DistributedCount { get; init; }
     public Optional<DateTimeOffset> UpdatedAt { get; init; }
+    public Optional<bool> IsActive { get; init; }
 }
 
-internal sealed class RouletteQueryHandlers(IReadDbContext db) :
+internal sealed class RouletteQueryHandlers(IReadDbContext db, ICurrentAccess currentAccess) :
     IQueryHandler<GetRouletteDaysQuery, IReadOnlyList<RouletteDayDto>>,
     IQueryHandler<GetRouletteDayByIdQuery, RouletteDayDto>
 {
     public async Task<IReadOnlyList<RouletteDayDto>> Handle(GetRouletteDaysQuery q, CancellationToken cancellationToken)
     {
+        var access = await currentAccess.GetAsync(cancellationToken);
         var days = db.Query<RouletteDay>();
+        if (access.ResolveTeam(q.ManagerId) is { } team) days = days.Where(d => d.ManagerId == team);
         if (q.Date is { } date) days = days.Where(d => d.Date == date);
         return (await days.OrderByDescending(d => d.Date).ToListAsync(cancellationToken)).Select(d => d.ToDto()).ToList();
     }
 
-    public async Task<RouletteDayDto> Handle(GetRouletteDayByIdQuery q, CancellationToken cancellationToken) =>
-        (await db.Query<RouletteDay>().FirstOrDefaultAsync(d => d.Id == q.Id, cancellationToken)
-         ?? throw new NotFoundException(nameof(RouletteDay), q.Id)).ToDto();
+    public async Task<RouletteDayDto> Handle(GetRouletteDayByIdQuery q, CancellationToken cancellationToken)
+    {
+        var day = await db.Query<RouletteDay>().FirstOrDefaultAsync(d => d.Id == q.Id, cancellationToken)
+                  ?? throw new NotFoundException(nameof(RouletteDay), q.Id);
+        (await currentAccess.GetAsync(cancellationToken)).EnsureTeam(day.ManagerId);
+        return day.ToDto();
+    }
 }
 
 internal sealed class CreateRouletteDayCommandValidator : AbstractValidator<CreateRouletteDayCommand>
@@ -59,17 +68,20 @@ internal sealed class CreateRouletteDayCommandValidator : AbstractValidator<Crea
     }
 }
 
-internal sealed class CreateRouletteDayCommandHandler(IUnitOfWork unitOfWork, TimeProvider clock)
+internal sealed class CreateRouletteDayCommandHandler(IUnitOfWork unitOfWork, TimeProvider clock, ICurrentAccess currentAccess)
     : ICommandHandler<CreateRouletteDayCommand, RouletteDayDto>
 {
     public async Task<RouletteDayDto> Handle(CreateRouletteDayCommand c, CancellationToken cancellationToken)
     {
-        if (await unitOfWork.Repository<RouletteDay>().AnyAsync(d => d.Date == c.Date, cancellationToken))
-            throw new ConflictException($"Já existe uma roleta para {c.Date:yyyy-MM-dd}.");
-        await RouletteRules.EnsureBrokersAsync(unitOfWork, c.BrokerIds, cancellationToken);
+        var access = await currentAccess.GetAsync(cancellationToken);
+        access.EnsureManagement();
+        var team = access.RequireTeam(c.ManagerId);
+        if (await unitOfWork.Repository<RouletteDay>().AnyAsync(d => d.Date == c.Date && d.ManagerId == team, cancellationToken))
+            throw new ConflictException($"Já existe uma roleta desta equipe para {c.Date:yyyy-MM-dd}.");
+        await RouletteRules.EnsureBrokersAsync(unitOfWork, team, c.BrokerIds, cancellationToken);
 
         var day = new RouletteDay(Entity.NewId(), c.Date, c.BrokerIds, c.NextIndex ?? 0, c.DistributedCount ?? 0,
-            c.UpdatedAt ?? clock.GetLocalNow());
+            c.UpdatedAt ?? clock.GetLocalNow(), c.IsActive ?? true, team);
         unitOfWork.Repository<RouletteDay>().Add(day);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return day.ToDto();
@@ -86,16 +98,21 @@ internal sealed class UpdateRouletteDayCommandValidator : AbstractValidator<Upda
     }
 }
 
-internal sealed class UpdateRouletteDayCommandHandler(IUnitOfWork unitOfWork, TimeProvider clock)
+internal sealed class UpdateRouletteDayCommandHandler(IUnitOfWork unitOfWork, TimeProvider clock, ICurrentAccess currentAccess)
     : ICommandHandler<UpdateRouletteDayCommand, RouletteDayDto>
 {
     public async Task<RouletteDayDto> Handle(UpdateRouletteDayCommand c, CancellationToken cancellationToken)
     {
         var day = await unitOfWork.GetRequiredAsync<RouletteDay>(c.Id, cancellationToken);
-        if (c.BrokerIds.HasValue) await RouletteRules.EnsureBrokersAsync(unitOfWork, c.BrokerIds.Value, cancellationToken);
+        var access = await currentAccess.GetAsync(cancellationToken);
+        access.EnsureManagement();
+        access.EnsureTeam(day.ManagerId);
+        if (c.BrokerIds.HasValue)
+            await RouletteRules.EnsureBrokersAsync(unitOfWork, day.ManagerId, c.BrokerIds.Value, cancellationToken);
 
         day.Update(c.BrokerIds.Or(day.BrokerIds), c.NextIndex.Or(day.NextIndex),
             c.DistributedCount.Or(day.DistributedCount), c.UpdatedAt.Or(clock.GetLocalNow()));
+        if (c.IsActive.HasValue) day.SetActive(c.IsActive.Value);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return day.ToDto();
     }
@@ -103,9 +120,17 @@ internal sealed class UpdateRouletteDayCommandHandler(IUnitOfWork unitOfWork, Ti
 
 internal static class RouletteRules
 {
-    public static async Task EnsureBrokersAsync(IUnitOfWork uow, IEnumerable<string> brokerIds, CancellationToken ct)
+    /// <summary>Corretores da roleta: existentes e da equipe (corretores do gerente ou o próprio gerente).</summary>
+    public static async Task EnsureBrokersAsync(IUnitOfWork uow, string? managerId, IEnumerable<string> brokerIds,
+        CancellationToken ct)
     {
         foreach (var brokerId in brokerIds.Distinct())
+        {
             await uow.EnsureReferenceAsync<Broker>(brokerId, "brokerIds", ct);
+            if (managerId is null) continue;
+            var inTeam = await uow.Repository<Account>().AnyAsync(
+                a => a.BrokerId == brokerId && (a.ManagerId == managerId || a.Id == managerId), ct);
+            if (!inTeam) throw new DomainException($"O corretor '{brokerId}' não é da equipe desta roleta.");
+        }
     }
 }

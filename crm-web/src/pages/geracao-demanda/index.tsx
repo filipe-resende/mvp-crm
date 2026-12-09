@@ -9,7 +9,7 @@ import TeamGoalSection from '@/components/demand/team-goal-section'
 import { LoadErrorBanner, LoadingState } from '@/components/settings/load-state'
 import StatusMessage, { type StatusFeedback } from '@/components/settings/status-message'
 import { fetchDemandData, saveMyGoal, saveTeamGoal } from '@/services/demand.service'
-import { getSession } from '@/services/session.service'
+import { getSession, isBrokerUser } from '@/services/session.service'
 import type { DemandMetrics } from '@/types/demand'
 import {
   calculateDemand,
@@ -146,6 +146,7 @@ function GeracaoDemandaPage() {
             isSaving={saving === 'equipe'}
             onChange={(field, value) => setTeamDraft((current) => ({ ...current, [field]: value }))}
             onSave={() => void save('equipe')}
+            readOnly={isBrokerUser()}
           />
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">

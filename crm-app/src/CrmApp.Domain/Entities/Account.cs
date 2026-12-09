@@ -16,6 +16,9 @@ public sealed class Account : Entity
     public string? UserId { get; private set; }
     public DateTimeOffset? PasswordResetRequestedAt { get; private set; }
 
+    /// <summary>Gerente (conta) da equipe do corretor. Só corretores têm; a equipe de um gerente é ele mesmo.</summary>
+    public string? ManagerId { get; private set; }
+
     private Account() { }
 
     public Account(string id, string name, string? email, string role, string status, string? phone, string? creci,
@@ -37,5 +40,18 @@ public sealed class Account : Entity
         Creci = creci;
         BrokerId = brokerId;
         PasswordResetRequestedAt = passwordResetRequestedAt;
+        if (Role != Catalogs.BrokerRole) ManagerId = null;
     }
+
+    /// <summary>Equipe do corretor; ignorado (fica null) para os demais cargos.</summary>
+    public void AssignManager(string? managerId) =>
+        ManagerId = Role == Catalogs.BrokerRole && !string.IsNullOrWhiteSpace(managerId) ? managerId : null;
+
+    /// <summary>Liga a conta da Equipe ao usuário de login.</summary>
+    public void LinkUser(string userId) => UserId = Guard.Required(userId, nameof(UserId));
+
+    /// <summary>Equipe (id do gerente) a que a conta pertence: o próprio gerente ou o gerente do corretor.</summary>
+    public string? TeamId => Role == Catalogs.ManagerRole ? Id : Role == Catalogs.BrokerRole ? ManagerId : null;
+
+    public bool SeesAllTeams => Catalogs.AllTeamsRoles.Contains(Role);
 }

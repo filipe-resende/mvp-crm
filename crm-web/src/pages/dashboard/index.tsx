@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { NavLink, Outlet } from 'react-router'
 import type { DashboardContextValue } from '@/components/dashboard/dashboard-context'
 import { fetchDashboardData, type DashboardData } from '@/services/dashboard.service'
+import { isBrokerUser } from '@/services/session.service'
 import type { DateRange } from '@/types/date-range'
 
 const DEFAULT_PERIOD: DateRange = { from: '2026-12-01', to: '2026-12-31' }
@@ -11,13 +12,15 @@ interface DashboardTab {
   to?: string
   icon?: string
   iconClass?: string
+  /** Só gerência: o corretor não vê (modelo `corretores/dashboard`). */
+  managementOnly?: boolean
 }
 
 const DASHBOARD_TABS: DashboardTab[] = [
   { label: 'Visão Geral', to: 'visao-geral' },
   { label: 'Meu Funil', to: 'meu-funil' },
   { label: 'Performance do Dia', to: 'performance-do-dia', icon: 'bolt', iconClass: 'text-accent' },
-  { label: 'Painel do Gerente', to: 'painel-do-gerente' },
+  { label: 'Painel do Gerente', to: 'painel-do-gerente', managementOnly: true },
 ]
 
 const tabBase =
@@ -49,6 +52,7 @@ function DashboardLayout() {
   const [loadError, setLoadError] = useState<string | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
   const [period, setPeriod] = useState<DateRange>(DEFAULT_PERIOD)
+  const isBrokerView = isBrokerUser()
 
   useEffect(() => {
     let isCancelled = false
@@ -89,7 +93,7 @@ function DashboardLayout() {
           aria-label="Visões do Dashboard"
           className="inline-flex self-start flex-wrap items-center gap-1 p-1 rounded-md bg-light-surface-container-lowest/80 backdrop-blur-xl border border-light-outline-variant/50 shadow-sm"
         >
-          {DASHBOARD_TABS.map((tab) =>
+          {DASHBOARD_TABS.filter((tab) => !tab.managementOnly || !isBrokerView).map((tab) =>
             tab.to ? (
               <NavLink
                 key={tab.label}
@@ -110,6 +114,12 @@ function DashboardLayout() {
             ),
           )}
         </nav>
+        {isBrokerView && (
+          <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-md bg-light-surface-container-lowest/85 border border-light-outline-variant/50 shadow-sm self-start xl:self-auto">
+            <span className="material-symbols-outlined text-body-md text-light-primary" aria-hidden="true">payments</span>
+            <span className="font-body text-label-md font-semibold text-light-on-surface">Previsão de Receita</span>
+          </div>
+        )}
       </header>
 
       {loadError && (

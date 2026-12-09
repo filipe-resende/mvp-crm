@@ -24,6 +24,7 @@ public sealed class Stage : Entity
 
     public void SetTotal(int total) => Total = Math.Max(0, total);
     public void Increment() => Total++;
+    public void Add(int count) => Total = Math.Max(0, Total + count);
     public void Decrement() => Total = Math.Max(0, Total - 1);
 }
 
@@ -57,6 +58,7 @@ public sealed class Origin : Entity
 
     public void Rename(string name) => Name = Guard.Required(name, nameof(Name));
     public void SetLeadCount(int leadCount) => LeadCount = Math.Max(0, leadCount);
+    public void AddLeads(int count) => LeadCount = Math.Max(0, LeadCount + count);
 }
 
 /// <summary>Página/landing de captação do lead.</summary>

@@ -15,10 +15,12 @@ crm-app/
    │  ├─ Abstractions/        ISender, ICommand/IQuery, IUnitOfWork, IRepository, IReadDbContext
    │  └─ Features/<Recurso>/  Um módulo por recurso (Leads, Stages, Accounts...)
    ├─ CrmApp.Infrastructure/  EF Core (DbContext, mapeamentos, migrations), UoW, repositórios, seed, hash de senha
+   ├─ CrmApp.Workers/         Serviços em segundo plano (hosted services): automação de leads
    └─ CrmApp.Api/             Controllers, tratamento de erros (ProblemDetails), OpenAPI/Scalar/Swagger UI
 ```
 
-Dependências: `Api → Application + Infrastructure`, `Infrastructure → Application`, `Application → Domain`.
+Dependências: `Api → Application + Infrastructure + Workers`, `Workers → Application`, `Infrastructure → Application`,
+`Application → Domain`. O Workers só envia comandos pelo `ISender`; as regras ficam no Application.
 
 ### CQRS e Unit of Work
 
@@ -99,6 +101,42 @@ credenciais erradas no login, `403` sem permissão, `404` não encontrado, `409`
 - Chave de assinatura: `Jwt:SigningKey` (mínimo 32 bytes; a API não sobe sem ela). Em Development há uma chave
   de desenvolvimento em `appsettings.Development.json`; em produção use a variável de ambiente `Jwt__SigningKey`.
 - No Scalar ou no Swagger, use "Authorize" com o `accessToken` do login (no Swagger ele fica salvo ao recarregar a página).
+
+### Cargos e equipes (o que cada login enxerga)
+
+O login é ligado a uma **conta da Equipe** (`accounts.userId`); o cargo e a equipe vêm dela. Sem conta ligada, as rotas
+por equipe respondem 403. O login devolve `access: { accountId, role, teamId, brokerId, seesAllTeams }`.
+
+| Cargo | Enxerga | Opera |
+|---|---|---|
+| `gerente-regional`, `diretor`, `superadmin` | Todas as equipes (as mesmas telas do gerente, com os dados de todos) | Escolhe a equipe com `managerId` (query no GET, corpo no POST/PATCH) |
+| `gerente` | A própria equipe: ele e os corretores com `managerId` = id da conta dele | Roleta, planilha, leads e corretores da equipe |
+| `corretor` | Só os próprios dados (leads com `brokerId` dele, a própria conta) | — |
+
+- A equipe é a conta do gerente: `accounts.managerId` (corretor), `leads.managerId`, `rouletteDays.managerId` (uma
+  roleta por data **e equipe**), `leadImports.managerId` e `teamSheets.id`.
+- Já aplicam a regra: `/leads`, `/accounts`, `/rouletteDays`, `/metaAdsSettings` (+ `/test`) e `/leadImports`. Lead
+  ou conta de outra equipe responde 404; pedir outra equipe (`managerId`) sem ver todas responde 403. **Ainda não
+  aplicam** (mostram tudo): dashboard, relatórios, agenda, propostas, metas, fila do dia.
+- **Quem cadastra quem** (contas, também ao promover): gerente cadastra corretores (sempre na equipe dele); gerente
+  regional cadastra gerentes e corretores; diretor e superadmin, todos os cargos. Corretor não cadastra ninguém, nem
+  gera ou revoga convites (403). A troca de equipe (`managerId`) é de quem vê todas.
+- **Corretor encaminhando**: o corretor só passa um lead dele para um corretor ativo (ou o gerente) da própria equipe
+  (400 fora da equipe; 403 para devolver à fila). O lead guarda `forwardedByBrokerId`: o corretor continua vendo-o
+  em `GET /leads` (aba "Encaminhados por mim"), mas editar volta 404. `GET /brokers` traz o `managerId` de cada
+  corretor.
+- **Agenda do corretor**: `GET /appointments` devolve só os compromissos dele; ver, editar ou excluir o de outro
+  volta 404; agendar lead que não é dele volta 400; o compromisso é sempre dele (`brokerId` enviado é ignorado na
+  criação e passar para outro corretor volta 403). Para os demais cargos a agenda segue sem filtro.
+- **Relatórios do corretor**: `GET /leadHistory` e `GET /dailyQueue` devolvem só os registros do corretor logado.
+- **Metas do corretor**: `GET /goals` devolve a meta da equipe e a individual dele; `PUT /goals/team/{mês}` é da
+  gerência (403); `GET /demandMetrics` calcula realizado e taxas só com os leads dele.
+- **Perfil do corretor**: `PATCH /users/{id}` não troca o e-mail de acesso do corretor (403; quem troca é a gerência). Conta ativa com e-mail ganha login (senha informada ou `Skip@Pass`) e, se corretor ou gerente, o
+  cadastro de corretor (`brokers`) para entrar na roleta. Gerente com corretores, leads ou roletas não pode ser
+  excluído (409).
+- Logins de teste do seed (senha `demo1234`): `regional@mvpcrm.dev` (Gerente Regional), `gerente@mvpcrm.dev` (Laura,
+  equipe com 29 leads), `gerente2@mvpcrm.dev` (Mikaelly, 31 leads), `corretor@mvpcrm.dev` (Arthur, equipe da Laura) e
+  `corretor@jpaivaimob.com.br` (João Paiva, diretor).
 
 ### Autenticação e usuários
 | Método | Rota | Descrição |
@@ -202,10 +240,12 @@ credenciais erradas no login, `403` sem permissão, `404` não encontrado, `409`
 ### Propostas comerciais
 | Método | Rota | Descrição |
 |---|---|---|
-| GET | `/proposals?brokerId=&table=&status=&leadId=&launchId=` | Propostas da mais recente para a mais antiga, com `developmentName`, `clientName` e `clientPhone` resolvidos |
-| GET | `/proposals/{id}` | Detalhe |
-| POST | `/proposals` | `{ table, launchId? \| developmentName, unit, typology?, parkingSpaces?, leadId? \| clientName, clientPhone?, brokerId?, listPrice?, salePrice, itbiBonus?, notes?, status? }` → 201 |
-| PATCH | `/proposals/{id}` | Parcial: `status` ou qualquer dado da proposta |
+| GET | `/proposals?brokerId=&table=&status=&leadId=&launchId=` | Propostas da mais recente para a mais antiga, com `developmentName`, `clientName` e `clientPhone` resolvidos. `images` vem vazio; `imageCount` diz quantas há |
+| GET | `/proposals/{id}` | Detalhe, com `images` |
+| POST | `/proposals` | `{ table, launchId? \| developmentName, unit, typology?, parkingSpaces?, leadId? \| clientName, clientPhone?, brokerId?, listPrice?, salePrice, itbiBonus?, notes?, status?, simulation?, scenarios?, images? }` → 201 |
+| PATCH | `/proposals/{id}` | Parcial: `status` ou qualquer dado da proposta. `images`, quando enviado, substitui todas |
+| GET | `/caixaSettings` | Parâmetros Caixa (Gerente) usados pelo montador |
+| PUT | `/caixaSettings` | Substitui os parâmetros: `{ pricePercent, sacPercent, sbpeAnnualRate, sbpeMaxTermMonths, constructionMonthlyRate, postConstructionMonthlyRate, defaultFinancedPercent, maxIncomeCommitment, mcmvBands: [{ name, maxIncome, propertyCeiling, maxFinancing?, annualRate, maxTermMonths }] }` |
 | DELETE | `/proposals/{id}` | Exclui → 204 |
 
 - `table`: `caixa` (Banco Caixa), `direta` (Direta Construtora), `especial` (Especial sem correção). `status`:
@@ -215,6 +255,23 @@ credenciais erradas no login, `403` sem permissão, `404` não encontrado, `409`
 - `salePrice` > 0; `listPrice` (valor de tabela, "De R$ ...") não pode ser menor que `salePrice` → 400. A diferença é o
   desconto concedido.
 - `itbiBonus` (ITBI + registro bonificados) só é aceito com `table = caixa` → 400.
+- `simulation` guarda só as **entradas** da simulação do montador (os valores calculados são refeitos no crm-web com
+  os Parâmetros Caixa): `{ program (mcmv|sbpe), amortization (price|sac), clientIncome, appraisalValue,
+  financedPercent, actValue, deliveryForecast "aaaa-mm", signals: [{ value, month "aaaa-mm", annual }],
+  installmentCount, constructionMonths, installmentStart (auto|contrato|personalizada), installmentStartMonth }`.
+  Caixa exige `program` e `amortization` (e zera `financedPercent`); Direta/Especial exigem `financedPercent` de 0 a
+  100 (e zeram os campos da Caixa). Até 3 sinais com valor > 0 e mês; prazo de 1 a 84; meses de obra entre 0 e o
+  prazo → senão 400. Gravada como JSON na coluna `Simulation`.
+- `scenarios`: até 3 `{ title, highlight?, downPayment?, financing?, downPaymentDetail?, postKeyInstallment?, system
+  (price|sac), note? }` (coluna JSON `Scenarios`).
+- `images`: até 6 `{ fileName, dataUrl }` com `data:image/jpeg|png|webp;base64,...` de até 3 milhões de caracteres
+  (o crm-web reduz a imagem antes). Ficam na tabela `ProposalImages` (cascata com a proposta), para a listagem não
+  carregar os megabytes.
+- Parâmetros Caixa (`CaixaSettings`, registro único): percentuais entre 0 e 100, taxas entre 0 e 100, prazos de 1 a
+  600 meses, ao menos uma faixa do MCMV e rendas máximas diferentes → senão 400. O seed (`caixaSettings` do
+  `db.json`) traz valores iniciais para conferir: Price 80%, SAC 90%, SBPE 11,49% a.a. em 420 meses, correção da
+  entrada 0,5% a.m. na obra e 1,5% a.m. depois, e as faixas 1 a 4 do MCMV (a 4 com teto de imóvel de R$ 600 mil e
+  de financiamento de R$ 440 mil, como no modelo).
 - Excluir o lead exclui as suas propostas (cascata); o corretor não pode ser excluído com propostas.
 
 ### Importação
@@ -236,9 +293,58 @@ credenciais erradas no login, `403` sem permissão, `404` não encontrado, `409`
 | PATCH | `/inviteCodes/{id}` | Revogar (`revokedAt`), `uses`, `maxUses`, `isDefault` |
 | GET | `/rouletteDays?date=` | Roleta do dia |
 | GET | `/rouletteDays/{id}` | Detalhe |
-| POST | `/rouletteDays` | `{ date, brokerIds }` → 201 (409 se já existir roleta na data) |
-| PATCH | `/rouletteDays/{id}` | `brokerIds`, `nextIndex`, `distributedCount` |
-| GET / PATCH | `/metaAdsSettings` | Configuração única da integração Meta Ads |
+| POST | `/rouletteDays` | `{ date, brokerIds, isActive? }` → 201 (409 se já existir roleta na data) |
+| PATCH | `/rouletteDays/{id}` | `brokerIds`, `nextIndex`, `distributedCount`, `isActive` ("Roleta Ativa"; padrão `true`) |
+| GET / PATCH | `/metaAdsSettings` | Configuração única da integração Meta Ads (inclui `sheetId` e `serviceAccountEmail` da planilha Google) |
+| POST | `/metaAdsSettings/test` | Testar Conexão: abre a planilha com a chave do servidor e confere abas e cabeçalho → `{ success, message, spreadsheetTitle, tabs }` (sempre 200) |
+
+#### Planilha Google do Meta Ads (service account)
+
+- **Uma service account do sistema** lê as planilhas de todas as equipes: cada gerente cola o link da planilha dele e a
+  compartilha (Leitor) com o e-mail dela, que a API devolve em `serviceAccountEmail` (somente leitura; null sem chave).
+  Nenhum segredo de gerente é guardado.
+- `GET/PATCH /metaAdsSettings` junta a parte da **empresa** (`metaAdsSettings`: app, `syncIntervalMinutes`,
+  `campaignRegions`... — só quem vê todas as equipes altera) com a **planilha da equipe** (`teamSheets`: `sheetId`,
+  `mainTab`, `extraTabs`, `lastSync` — gerente da equipe ou quem vê todas). `sheetId`: trecho entre `/d/` e `/edit`
+  da URL (20 a 100 letras, números, `-`, `_`); `null`/vazio remove → senão 400.
+- A **chave privada** da service account nunca vai para o banco nem para o git: configure
+  `GoogleSheets:CredentialsPath` (caminho do JSON baixado do Google Cloud, fora do repositório) ou
+  `GoogleSheets:CredentialsJson` por variável de ambiente (`GoogleSheets__CredentialsPath`). Sem chave a API sobe
+  normalmente e o teste avisa.
+- A planilha precisa estar compartilhada com o e-mail da service account (Leitor) e a Google Sheets API ativada no
+  projeto do Google Cloud. Cota padrão: cerca de 300 leituras/min por projeto, ou seja, umas 100 equipes a 1 min.
+- Cliente HTTP com **Refit** (`Infrastructure/Integrations/GoogleSheets`): o token vem do fluxo de service account
+  (JWT RS256 trocado em `oauth2.googleapis.com/token`, escopo `spreadsheets.readonly`) e fica em cache até expirar.
+- O JSON da API do Google é lido com metadados gerados em compilação (`GoogleJsonContext`): o Refit 18 não usa
+  reflexão. Todo tipo de resposta novo precisa de um `[JsonSerializable]` lá.
+
+#### Automação de leads (`CrmApp.Workers/LeadAutomationWorker`)
+
+Um `BackgroundService` repete um ciclo a cada `syncIntervalMinutes` da configuração do Meta Ads (padrão **1 min**:
+2 a 3 chamadas ao Google por ciclo, longe da cota de 60 leituras/min por usuário). "Sincronizar Planilha Agora"
+(`POST /leadImports` com `source: meta-ads`) acorda o ciclo na hora. Cada etapa roda num escopo próprio, e a falha
+de uma não bloqueia as outras:
+
+1. **Sincronização** (`SyncMetaAdsSheetCommand`): para cada equipe com planilha, lê a aba principal e as extras ativas (`values:batchGet`),
+   localiza as colunas pelo nome do cabeçalho e cria os leads novos em Encaminhar, com origem `meta-ads`, temperatura
+   quente e NC1. A data vem de `created_time`. Região vem de `campaign_name`, ou da tabela de conversão quando vem
+   `c:<id>`. Objetivo vira finalidade; a renda vira uma faixa. O lead entra na equipe dona da planilha. É
+   **duplicado** quem tem o mesmo id do Meta (`externalId`, índice único, em qualquer equipe) ou o mesmo telefone ou
+   e-mail de um lead **da equipe**; um duplicado nunca altera o lead existente. A falha de uma equipe não para as outras.
+   Grava `lastSync` (com `message` em falha ou aviso) e conclui os pedidos manuais pendentes (`erro` se falhou).
+   Sem planilha ou chave configurada, só registra falha quando há pedido manual.
+2. **Devolução** (`ReturnStaleLeadsCommand`): lead em Encaminhar com corretor há mais de `LeadAutomation:ReturnAfterHours`
+   (12 h) sem ação volta para a fila (sem corretor, `returnedToPoolAt`), com uma nota no histórico. Contam como ação
+   mudar a etapa e criar um agendamento depois do encaminhamento. Leads sem `assignedAt` (anteriores à regra) não
+   são afetados.
+3. **Distribuição** (`DistributePoolLeadsCommand`): para cada equipe cuja Roleta de hoje está em funcionamento, os leads da fila da equipe que
+   entraram **hoje** (criados ou devolvidos), de Meta ADS / Lead MVP / Site, recebem o próximo corretor, na ordem de
+   chegada. Um devolvido não volta para o mesmo corretor se houver outro. Leads de dias anteriores ficam para a
+   distribuição manual.
+
+Configuração (`LeadAutomation`): `Enabled` (padrão `true`; deixe ligado em **uma** instância só),
+`StartupDelaySeconds` (15) e `ReturnAfterHours` (12). `assignedAt`, `returnedToPoolAt` e `externalId` saem no JSON do
+lead e são preenchidos pela API (encaminhar pelo `PATCH /leads/{id}` com `brokerId` também grava `assignedAt`).
 
 ## Integração com o crm-web
 

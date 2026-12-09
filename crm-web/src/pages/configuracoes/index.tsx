@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router'
 import type { SettingsContextValue } from '@/components/settings/settings-context'
+import { isBrokerUser } from '@/services/session.service'
+import BrokerSettingsPage from './corretor'
 
 const SETTINGS_TABS = [
   { label: 'Geral & Integrações', to: 'geral', icon: 'tune' },
@@ -17,6 +19,9 @@ function SettingsLayout() {
   const [reloadKey, setReloadKey] = useState(0)
   const context: SettingsContextValue = { reloadKey }
 
+  // Corretor: só as configurações da própria conta (as abas do sistema são da gerência).
+  if (isBrokerUser()) return <BrokerSettingsPage />
+
   return (
     <main className="relative z-10 flex-1 min-w-0 p-5 lg:p-6 flex flex-col gap-5">
       <header className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
@@ -29,7 +34,7 @@ function SettingsLayout() {
             </span>
           </div>
           <p className="font-body text-body-md text-light-on-surface-variant max-w-3xl text-pretty">
-            Gestão centralizada de credenciais, senhas, contas de usuário e políticas de segurança da plataforma JPAIVA
+            Gestão centralizada de credenciais, senhas, contas de usuário e políticas de segurança da plataforma MVP
             CRM.
           </p>
         </div>

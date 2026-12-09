@@ -1,5 +1,6 @@
 using CrmApp.Application.Abstractions.Messaging;
 using CrmApp.Application.Abstractions.Persistence;
+using CrmApp.Application.Common;
 using CrmApp.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -20,7 +21,7 @@ public sealed record GetBrokerDailyQuery(DateOnly? From, DateOnly? To, string? B
 
 public sealed record GetBrokerStatsQuery : IQuery<IReadOnlyList<BrokerStatsDto>>;
 
-internal sealed class DashboardQueryHandlers(IReadDbContext db) :
+internal sealed class DashboardQueryHandlers(IReadDbContext db, ICurrentAccess currentAccess) :
     IQueryHandler<GetDashboardDailyQuery, IReadOnlyList<DashboardDailyDto>>,
     IQueryHandler<GetBrokerDailyQuery, IReadOnlyList<BrokerDailyDto>>,
     IQueryHandler<GetBrokerStatsQuery, IReadOnlyList<BrokerStatsDto>>
@@ -39,7 +40,10 @@ internal sealed class DashboardQueryHandlers(IReadDbContext db) :
 
     public async Task<IReadOnlyList<BrokerDailyDto>> Handle(GetBrokerDailyQuery query, CancellationToken cancellationToken)
     {
+        var access = await currentAccess.GetAsync(cancellationToken);
         var metrics = db.Query<BrokerDailyMetric>();
+        // Corretor: só as métricas dele.
+        if (access.IsBroker) metrics = metrics.Where(m => m.BrokerId == access.BrokerId);
         if (query.From is { } from) metrics = metrics.Where(m => m.Date >= from);
         if (query.To is { } to) metrics = metrics.Where(m => m.Date <= to);
         if (query.BrokerId is not null) metrics = metrics.Where(m => m.BrokerId == query.BrokerId);

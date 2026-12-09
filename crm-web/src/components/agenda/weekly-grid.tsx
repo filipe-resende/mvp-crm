@@ -18,9 +18,19 @@ interface WeeklyGridProps {
   standNames: Map<string, string>
   brokerShortNames: Map<string, string>
   onSelect: (appointment: Appointment) => void
+  /** Visão do corretor: a agenda é só dele, então o nome do corretor não aparece no compromisso. */
+  hideBroker?: boolean
 }
 
-function WeeklyGrid({ days, today, appointments, standNames, brokerShortNames, onSelect }: WeeklyGridProps) {
+function WeeklyGrid({
+  days,
+  today,
+  appointments,
+  standNames,
+  brokerShortNames,
+  onSelect,
+  hideBroker = false,
+}: WeeklyGridProps) {
   // Índice "data|hora" → compromissos daquele horário (um horário pode ter vários corretores).
   const bySlot = new Map<string, Appointment[]>()
   for (const appointment of appointments) {
@@ -104,10 +114,16 @@ function WeeklyGrid({ days, today, appointments, standNames, brokerShortNames, o
                         <span className="font-body text-label-sm truncate">
                           {standNames.get(item.standId) ?? item.standId}
                         </span>
-                        <span className="font-mono text-label-sm opacity-80 truncate">
-                          {time.endsWith(':00') ? '' : `${time} · `}
-                          {brokerName ?? 'Sem corretor'}
-                        </span>
+                        {hideBroker ? (
+                          !time.endsWith(':00') && (
+                            <span className="font-mono text-label-sm opacity-80 truncate">{time}</span>
+                          )
+                        ) : (
+                          <span className="font-mono text-label-sm opacity-80 truncate">
+                            {time.endsWith(':00') ? '' : `${time} · `}
+                            {brokerName ?? 'Sem corretor'}
+                          </span>
+                        )}
                       </button>
                     )
                   })}

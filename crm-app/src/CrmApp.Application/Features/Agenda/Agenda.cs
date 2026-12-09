@@ -48,13 +48,16 @@ public sealed record GetAppointmentsQuery(DateOnly? From, DateOnly? To, string? 
 
 public sealed record GetAppointmentByIdQuery(string Id) : IQuery<AppointmentDto>;
 
-internal sealed class AppointmentQueryHandlers(IReadDbContext db) :
+internal sealed class AppointmentQueryHandlers(IReadDbContext db, ICurrentAccess currentAccess) :
     IQueryHandler<GetAppointmentsQuery, IReadOnlyList<AppointmentDto>>,
     IQueryHandler<GetAppointmentByIdQuery, AppointmentDto>
 {
     public async Task<IReadOnlyList<AppointmentDto>> Handle(GetAppointmentsQuery q, CancellationToken cancellationToken)
     {
+        var access = await currentAccess.GetAsync(cancellationToken);
         var appointments = db.Query<Appointment>();
+        // Corretor vê só a própria agenda.
+        if (access.IsBroker) appointments = appointments.Where(a => a.BrokerId != null && a.BrokerId == access.BrokerId);
         var (start, end) = AgendaMapping.ToRange(q.From, q.To);
         if (start is { } s) appointments = appointments.Where(a => a.ScheduledAt >= s);
         if (end is { } e) appointments = appointments.Where(a => a.ScheduledAt < e);
@@ -79,6 +82,7 @@ internal sealed class AppointmentQueryHandlers(IReadDbContext db) :
                       .Join(db.Query<Lead>(), a => a.LeadId, l => l.Id, (a, l) => new { Appointment = a, Lead = l })
                       .FirstOrDefaultAsync(cancellationToken)
                   ?? throw new NotFoundException(nameof(Appointment), q.Id);
+        AgendaRules.EnsureOwnedByBroker(await currentAccess.GetAsync(cancellationToken), row.Appointment);
         return row.Appointment.ToDto(row.Lead);
     }
 }
@@ -143,14 +147,17 @@ internal sealed class UpdateAppointmentCommandValidator : AbstractValidator<Upda
     }
 }
 
-internal sealed class CreateAppointmentCommandHandler(IUnitOfWork unitOfWork, TimeProvider clock)
-    : ICommandHandler<CreateAppointmentCommand, AppointmentDto>
+internal sealed class CreateAppointmentCommandHandler(IUnitOfWork unitOfWork, TimeProvider clock,
+    ICurrentAccess currentAccess) : ICommandHandler<CreateAppointmentCommand, AppointmentDto>
 {
     public async Task<AppointmentDto> Handle(CreateAppointmentCommand c, CancellationToken cancellationToken)
     {
+        var access = await currentAccess.GetAsync(cancellationToken);
         var lead = await AgendaRules.GetLeadAsync(unitOfWork, c.LeadId, cancellationToken);
         await unitOfWork.EnsureReferenceAsync<Stand>(c.StandId, "standId", cancellationToken);
-        var brokerId = c.BrokerId ?? lead.BrokerId;
+        // Corretor agenda só leads dele, sempre na própria agenda.
+        AgendaRules.EnsureBrokerLead(access, lead);
+        var brokerId = access.IsBroker ? access.BrokerId : c.BrokerId ?? lead.BrokerId;
         await unitOfWork.EnsureReferenceAsync<Broker>(brokerId, "brokerId", cancellationToken);
 
         var appointment = new Appointment(Entity.NewId(),
@@ -166,12 +173,16 @@ internal sealed class CreateAppointmentCommandHandler(IUnitOfWork unitOfWork, Ti
     }
 }
 
-internal sealed class UpdateAppointmentCommandHandler(IUnitOfWork unitOfWork)
+internal sealed class UpdateAppointmentCommandHandler(IUnitOfWork unitOfWork, ICurrentAccess currentAccess)
     : ICommandHandler<UpdateAppointmentCommand, AppointmentDto>
 {
     public async Task<AppointmentDto> Handle(UpdateAppointmentCommand c, CancellationToken cancellationToken)
     {
+        var access = await currentAccess.GetAsync(cancellationToken);
         var appointment = await unitOfWork.GetRequiredAsync<Appointment>(c.Id, cancellationToken);
+        AgendaRules.EnsureOwnedByBroker(access, appointment);
+        if (access.IsBroker && c.BrokerId.HasValue && c.BrokerId.Value != access.BrokerId)
+            throw new ForbiddenException("O corretor não pode passar o compromisso para outro corretor.");
         var current = appointment.ToData();
         var data = new AppointmentData(
             c.Title.Or(current.Title), c.Kind.Or(current.Kind), c.StandId.Or(current.StandId),
@@ -180,6 +191,7 @@ internal sealed class UpdateAppointmentCommandHandler(IUnitOfWork unitOfWork)
             c.AlertMinutes.HasValue ? c.AlertMinutes.Value : current.AlertMinutes);
 
         var lead = await AgendaRules.GetLeadAsync(unitOfWork, data.LeadId, cancellationToken);
+        if (c.LeadId.HasValue) AgendaRules.EnsureBrokerLead(access, lead);
         if (c.StandId.HasValue) await unitOfWork.EnsureReferenceAsync<Stand>(data.StandId, "standId", cancellationToken);
         if (c.BrokerId.HasValue) await unitOfWork.EnsureReferenceAsync<Broker>(data.BrokerId, "brokerId", cancellationToken);
 
@@ -192,11 +204,13 @@ internal sealed class UpdateAppointmentCommandHandler(IUnitOfWork unitOfWork)
     }
 }
 
-internal sealed class DeleteAppointmentCommandHandler(IUnitOfWork unitOfWork) : ICommandHandler<DeleteAppointmentCommand, Unit>
+internal sealed class DeleteAppointmentCommandHandler(IUnitOfWork unitOfWork, ICurrentAccess currentAccess)
+    : ICommandHandler<DeleteAppointmentCommand, Unit>
 {
     public async Task<Unit> Handle(DeleteAppointmentCommand c, CancellationToken cancellationToken)
     {
         var appointment = await unitOfWork.GetRequiredAsync<Appointment>(c.Id, cancellationToken);
+        AgendaRules.EnsureOwnedByBroker(await currentAccess.GetAsync(cancellationToken), appointment);
         unitOfWork.Repository<Appointment>().Remove(appointment);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return Unit.Value;
@@ -205,6 +219,20 @@ internal sealed class DeleteAppointmentCommandHandler(IUnitOfWork unitOfWork) : 
 
 internal static class AgendaRules
 {
+    /// <summary>Compromisso de outro corretor responde 404 ao corretor, como se não existisse.</summary>
+    public static void EnsureOwnedByBroker(AccessContext access, Appointment appointment)
+    {
+        if (access.IsBroker && appointment.BrokerId != access.BrokerId)
+            throw new NotFoundException(nameof(Appointment), appointment.Id);
+    }
+
+    /// <summary>O corretor só agenda leads dele (400, como lead inexistente).</summary>
+    public static void EnsureBrokerLead(AccessContext access, Lead lead)
+    {
+        if (access.IsBroker && lead.BrokerId != access.BrokerId)
+            throw new DomainException($"leadId '{lead.Id}' não é um lead seu.");
+    }
+
     /// <summary>O lead é obrigatório: falha com 400 (e não 404) quando o id informado não existe.</summary>
     public static async Task<Lead> GetLeadAsync(IUnitOfWork uow, string leadId, CancellationToken ct)
     {

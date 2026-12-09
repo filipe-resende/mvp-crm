@@ -21,14 +21,16 @@ Atualizado em 2026-12-07.
 | Configurações — Origens | `/configuracoes/origens` | `configura_es_origens_de_leads_...` | Pronta |
 | **Agenda (stands e visitas)** | `/agenda` | `agenda_comercial_stands_visitas_...` | **Pronta (2026-12-06)**, com API, migration `AddAgenda` e seed |
 | Retornos Pendentes (popover do ícone de calendário) | — | `corretores/retornos_pendentes_agenda_r_pida_...` | **Pronto (2026-12-07)** |
-| Roleta do Dia (modal) | — | `roleta_do_dia_...` | Parcial: a lógica existe como seção em Configurações › Geral |
+| Roleta do Dia (modal) | botão "Roleta do Dia" do Pipeline | `roleta_do_dia_...` | **Pronto (2026-12-07)**: data, "Roleta Ativa" (`isActive`, migration `RouletteDayIsActive`), busca, ordem, salvar e distribuir o pool. A seção de Configurações › Geral continua editando a mesma roleta |
 | **Geração de Demanda** | `/geracao-demanda` | `gera_o_de_demanda_calculadora_de_metas_...` | **Pronta (2026-12-07)**, com API, migration `AddGoals` e seed |
 | **Lançamentos** + espelho de vendas | `/lancamentos` | `lan_amentos_...` | **Pronta (2026-12-07)**, com API, migration `AddLaunches` e seed |
 | Novo/Editar Lançamento (modal) | — | `novo_lan_amento_...` | **Pronto (2026-12-07)** |
-| **Propostas Comerciais** (listagem + estado vazio) | `/propostas-comerciais` | `proposta_comercial`, `corretores/propostas_comerciais_...` | **Pronta (2026-12-07)**, com API, migrations `AddProposals`/`ProposalMontadorFields` e seed. Parâmetros Caixa: "Em breve" |
-| **Montador de propostas — etapa 1** | `/propostas-comerciais/nova`, `/:id/editar` | `corretores/montador_de_propostas_...` | **Pronta (2026-12-07)**: dados, valores, ITBI, tabela, observações. Falta etapa 2: simulação (sinais, 84x, Caixa/MCMV, cenários), imagens, PDF |
+| **Propostas Comerciais** (listagem + estado vazio + Parâmetros Caixa) | `/propostas-comerciais` | `proposta_comercial`, `corretores/propostas_comerciais_...` | **Pronta (2026-12-07)**, com API, migrations `AddProposals`/`ProposalMontadorFields`/`ProposalSimulation` e seed |
+| **Montador de propostas** (completo) | `/propostas-comerciais/nova`, `/:id/editar` | `corretores/montador_de_propostas_...` | **Pronto (2026-12-07)**: dados, valores, ITBI, tabela, simulação Caixa/Direta/Especial, sinais, 84x, pós-chave, cenários, imagens e prévia em PDF |
 
-Itens do menu ainda sem tela: Armazenamento.
+| **Armazenamento de leads** (visão planilha) | `/armazenamento` | `corretores/armazenamento_de_leads_vis_o_planilha_...` | **Pronta (2026-12-08)**, só front (usa `/leads` e os cadastros; sem migration) |
+
+Todos os itens do menu da gerência têm tela.
 
 ## Telas do corretor (`pages_models/corretores`)
 
@@ -39,7 +41,9 @@ relatórios, configurações, criar lead. Antes disso é preciso **separar menu 
 ## API
 
 Pronta para todas as telas acima. Falta backend para: montador de propostas (cálculos Caixa/Direta/Especial, parâmetros Caixa),
-processamento real de importação, integrações WhatsApp/Facebook, disparo dos alertas da agenda.
+processamento de importação por arquivo/texto, integração WhatsApp, disparo dos alertas da agenda.
+Feito: sincronização da planilha do Meta Ads, distribuição automática pela roleta e devolução em 12 h
+(`CrmApp.Workers`).
 
 ## Pendências conhecidas
 
@@ -49,3 +53,6 @@ processamento real de importação, integrações WhatsApp/Facebook, disparo dos
 - Só existe um usuário de login no seed; não há cadastro de `users` pela API.
 - Erros da API chegam ao front só com o status (sem a mensagem do ProblemDetails).
 - Não há testes automatizados (nem na API nem no front).
+- Duas instâncias da API sincronizam ao mesmo tempo (o índice único de `externalId` evita duplicar, mas uma falha):
+  usar `LeadAutomation:Enabled=false` nas extras. A distribuição manual do front concorre com a automática no
+  `nextIndex` da roleta.

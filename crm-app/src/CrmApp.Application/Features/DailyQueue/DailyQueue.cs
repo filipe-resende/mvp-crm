@@ -35,13 +35,16 @@ public sealed record UpdateQueueItemCommand : ICommand<QueueItemDto>
     public Optional<DateTimeOffset?> LastContactAt { get; init; }
 }
 
-internal sealed class QueueQueryHandlers(IReadDbContext db) :
+internal sealed class QueueQueryHandlers(IReadDbContext db, ICurrentAccess currentAccess) :
     IQueryHandler<GetQueueItemsQuery, IReadOnlyList<QueueItemDto>>,
     IQueryHandler<GetQueueItemByIdQuery, QueueItemDto>
 {
     public async Task<IReadOnlyList<QueueItemDto>> Handle(GetQueueItemsQuery q, CancellationToken cancellationToken)
     {
+        var access = await currentAccess.GetAsync(cancellationToken);
         var items = db.Query<QueueItem>();
+        // Corretor: só a fila dele.
+        if (access.IsBroker) items = items.Where(i => i.BrokerId == access.BrokerId);
         if (q.BrokerId is not null) items = items.Where(i => i.BrokerId == q.BrokerId);
         if (q.Kind is not null) items = items.Where(i => i.Kind == q.Kind);
         if (q.Pending is true) items = items.Where(i => i.CompletedAt == null);
@@ -76,11 +79,14 @@ public sealed record GetInteractionsQuery(string? QueueItemId, string? BrokerId)
 public sealed record CreateInteractionCommand(string QueueItemId, string? BrokerId, string Kind, DateTimeOffset? CreatedAt)
     : ICommand<InteractionDto>;
 
-internal sealed class GetInteractionsQueryHandler(IReadDbContext db) : IQueryHandler<GetInteractionsQuery, IReadOnlyList<InteractionDto>>
+internal sealed class GetInteractionsQueryHandler(IReadDbContext db, ICurrentAccess currentAccess) : IQueryHandler<GetInteractionsQuery, IReadOnlyList<InteractionDto>>
 {
     public async Task<IReadOnlyList<InteractionDto>> Handle(GetInteractionsQuery q, CancellationToken cancellationToken)
     {
+        var access = await currentAccess.GetAsync(cancellationToken);
         var rows = db.Query<Interaction>();
+        // Corretor: só as interações dele.
+        if (access.IsBroker) rows = rows.Where(i => i.BrokerId == access.BrokerId);
         if (q.QueueItemId is not null) rows = rows.Where(i => i.QueueItemId == q.QueueItemId);
         if (q.BrokerId is not null) rows = rows.Where(i => i.BrokerId == q.BrokerId);
         var list = await rows.OrderByDescending(i => i.CreatedAt).ToListAsync(cancellationToken);

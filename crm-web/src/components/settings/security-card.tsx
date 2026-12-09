@@ -11,17 +11,32 @@ const PRACTICES = [
   },
 ]
 
-function SecurityCard() {
+const BROKER_PRACTICES = [
+  {
+    title: 'Armazenamento Criptografado (Bcrypt)',
+    text: 'Sua senha é protegida por hash criptográfico irreversível. Ninguém tem acesso à sua senha em texto legível, garantindo total privacidade às suas credenciais.',
+  },
+  {
+    title: 'Higiene de Senha & Boas Práticas',
+    text: 'Nunca compartilhe seus dados de login com outros corretores. Mantenha sua senha segura e utilize combinações exclusivas para a plataforma MVP CRM.',
+  },
+]
+
+/** Boas práticas de segurança; na visão do corretor, os textos falam da conta dele. */
+function SecurityCard({ isBrokerView = false }: { isBrokerView?: boolean }) {
+  const practices = isBrokerView ? BROKER_PRACTICES : PRACTICES
   return (
     <section className={`xl:col-span-5 ${cardClass} flex flex-col gap-4`}>
       <div className="flex items-center gap-2">
         <span className="material-symbols-outlined text-title-lg text-light-primary" aria-hidden="true">
           verified_user
         </span>
-        <h2 className="font-headline text-headline-md text-light-on-surface">Segurança &amp; Boas Práticas</h2>
+        <h2 className="font-headline text-headline-md text-light-on-surface">
+          {isBrokerView ? 'Segurança da Sua Conta' : 'Segurança & Boas Práticas'}
+        </h2>
       </div>
 
-      {PRACTICES.map((practice) => (
+      {practices.map((practice) => (
         <div
           key={practice.title}
           className="p-3.5 rounded-md bg-light-surface-container-low/80 border border-light-outline-variant/50 flex flex-col gap-1.5"

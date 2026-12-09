@@ -1,6 +1,10 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { MontadorSection, RequiredMark, TableSelector } from '@/components/proposal/montador-parts'
+import ImagesSection from '@/components/proposal/montador/images-section'
+import PaymentSection from '@/components/proposal/montador/payment-section'
+import PrintPreview from '@/components/proposal/montador/print-preview'
+import ScenariosSection from '@/components/proposal/montador/scenarios-section'
 import {
   glassPanelClass,
   montadorErrorClass,
@@ -8,10 +12,10 @@ import {
   montadorLabelClass,
   outlineButtonClass,
   solidButtonClass,
-  soonChipClass,
 } from '@/components/proposal/proposal-styles'
 import { LoadErrorBanner, LoadingState } from '@/components/settings/load-state'
 import { ApiError } from '@/services/api'
+import { getAccess, isBrokerUser } from '@/services/session.service'
 import {
   createProposal,
   fetchMontadorLookups,
@@ -27,15 +31,28 @@ import {
   finalPrice,
   formatMoney,
   maskMoney,
+  moneyInputValue,
+  nextKey,
+  parseInteger,
   parseMoney,
+  parsePercent,
   proposalToForm,
   validateMontadorForm,
   type MontadorFormErrors,
   type MontadorFormValues,
+  type ScenarioForm,
+  type SignalForm,
 } from '@/utils/proposal'
+import {
+  currentMonth,
+  downPaymentDetail,
+  parseDeliveryForecast,
+  scenarioTitle,
+  simulate,
+  type SimulationResult,
+} from '@/utils/proposal-simulation'
 
 const LIST_PATH = '/propostas-comerciais'
-const SOON_TITLE = 'Em breve: próxima etapa do montador'
 
 /** Ação escolhida no envio: o botão do topo salva; o do rodapé salva e gera (status "enviada"). */
 type SubmitMode = 'save' | 'generate'
@@ -57,12 +74,16 @@ function MontadorPropostaPage() {
 
   const [lookups, setLookups] = useState<MontadorLookups | null>(null)
   const [proposal, setProposal] = useState<Proposal | null>(null)
-  const [values, setValues] = useState<MontadorFormValues>(emptyMontadorForm)
+  const [values, setValues] = useState<MontadorFormValues>(() => emptyMontadorForm())
+  // Corretor: a proposta é sempre dele (sem "Corretor Responsável") e só vincula leads dele.
+  const isBrokerView = isBrokerUser()
+  const myBrokerId = getAccess()?.brokerId ?? ''
   const [errors, setErrors] = useState<MontadorFormErrors>({})
   const [loadError, setLoadError] = useState(false)
   const [reloadKey, setReloadKey] = useState(0)
   const [saving, setSaving] = useState<SubmitMode | null>(null)
   const [submitError, setSubmitError] = useState<string | null>(null)
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false)
 
   useEffect(() => {
     let isCancelled = false
@@ -71,7 +92,12 @@ function MontadorPropostaPage() {
         if (isCancelled) return
         setLookups(loadedLookups)
         setProposal(loadedProposal)
-        if (loadedProposal) setValues(proposalToForm(loadedProposal))
+        const financedPercent = loadedLookups.caixaSettings.defaultFinancedPercent
+        setValues(
+          loadedProposal
+            ? proposalToForm(loadedProposal, financedPercent)
+            : { ...emptyMontadorForm(financedPercent), brokerId: isBrokerUser() ? (getAccess()?.brokerId ?? '') : '' },
+        )
         setLoadError(false)
       })
       .catch(() => {
@@ -91,10 +117,76 @@ function MontadorPropostaPage() {
   const discount = parseMoney(values.discount)
   const salePrice = finalPrice(values)
 
+  // Simulação recalculada a cada alteração, com os Parâmetros Caixa vigentes.
+  const contractMonth = proposal ? proposal.createdAt.slice(0, 7) : currentMonth()
+  const sim: SimulationResult | null = useMemo(() => {
+    if (!lookups) return null
+    return simulate(
+      {
+        table: values.table,
+        salePrice,
+        program: values.program,
+        amortization: values.amortization,
+        clientIncome: parseMoney(values.clientIncome),
+        appraisalValue: parseMoney(values.appraisalValue),
+        financedPercent: parsePercent(values.financedPercent),
+        actValue: parseMoney(values.actValue),
+        signals: values.signals.map((signal) => ({ value: parseMoney(signal.value), month: signal.month })),
+        installmentCount: parseInteger(values.installmentCount),
+        constructionMonths: parseInteger(values.constructionMonths),
+        installmentStart: values.installmentStart,
+        installmentStartMonth: values.installmentStartMonth,
+        deliveryForecast: values.deliveryForecast,
+        contractMonth,
+      },
+      lookups.caixaSettings,
+    )
+  }, [lookups, values, salePrice, contractMonth])
+
   function setField<K extends keyof MontadorFormValues>(field: K, value: MontadorFormValues[K]) {
     setValues((current) => ({ ...current, [field]: value }))
     setErrors((current) => ({ ...current, [field]: undefined }))
   }
+
+  function setSignal(index: number, patch: Partial<SignalForm>) {
+    setValues((current) => ({
+      ...current,
+      signals: current.signals.map((signal, position) => (position === index ? { ...signal, ...patch } : signal)),
+    }))
+    setErrors((current) => ({ ...current, signals: undefined, actValue: undefined }))
+  }
+
+  /** Empreendimento igual a um lançamento: sugere a previsão de entrega cadastrada (se ainda vazia). */
+  function handleDevelopmentChange(name: string) {
+    const launch = lookups?.launches.find((item) => item.name.toLowerCase() === name.trim().toLowerCase())
+    const forecast = launch ? parseDeliveryForecast(launch.deliveryForecast) : null
+    setValues((current) => ({
+      ...current,
+      developmentName: name,
+      deliveryForecast: current.deliveryForecast || forecast || '',
+    }))
+    setErrors((current) => ({ ...current, developmentName: undefined }))
+  }
+
+  /** Novo cenário (ou atualização) com os valores da simulação atual. */
+  const scenarioFromSimulation = useCallback((): ScenarioForm => {
+    const count = parseInteger(values.installmentCount)
+    const isCaixa = values.table === 'caixa'
+    return {
+      key: nextKey('cenario'),
+      title: sim ? scenarioTitle(values.table, values.amortization, sim.financingPercent, count) : '',
+      highlight: isCaixa && values.itbiBonus ? 'Bônus ITBI' : '',
+      downPayment: sim ? moneyInputValue(sim.downPayment) : '',
+      financing: sim ? moneyInputValue(sim.financing) : '',
+      downPaymentDetail: sim
+        ? downPaymentDetail(parseMoney(values.actValue), values.signals.map((signal) => parseMoney(signal.value)), count,
+          sim.installment, sim.hasCorrection)
+        : '',
+      postKeyInstallment: sim && isCaixa ? moneyInputValue(sim.postKeyInstallment) : '',
+      system: values.amortization,
+      note: '',
+    }
+  }, [sim, values])
 
   /** Vincular um lead preenche nome/telefone (somente leitura) e sugere o corretor do lead. */
   function handleLeadChange(leadId: string) {
@@ -104,7 +196,7 @@ function MontadorPropostaPage() {
       leadId,
       clientName: lead ? lead.name : '',
       clientPhone: lead ? lead.primaryPhone : '',
-      brokerId: lead?.brokerId ?? current.brokerId,
+      brokerId: isBrokerView ? myBrokerId : (lead?.brokerId ?? current.brokerId),
     }))
     setErrors((current) => ({ ...current, clientName: undefined, brokerId: undefined }))
   }
@@ -116,7 +208,7 @@ function MontadorPropostaPage() {
 
   async function submit(mode: SubmitMode) {
     if (!lookups) return
-    const validation = validateMontadorForm(values)
+    const validation = validateMontadorForm(values, sim?.errors ?? [])
     setErrors(validation)
     if (Object.keys(validation).length > 0) {
       setSubmitError('Corrija os campos destacados antes de salvar.')
@@ -163,7 +255,7 @@ function MontadorPropostaPage() {
     )
   }
 
-  if (!lookups || (isEditing && !proposal)) {
+  if (!lookups || !sim || (isEditing && !proposal)) {
     return (
       <main className="relative z-10 flex-1 min-w-0 p-5 lg:p-6 flex flex-col gap-5">
         <LoadingState label="Carregando montador de propostas..." />
@@ -185,10 +277,9 @@ function MontadorPropostaPage() {
             </Link>
 
             <div className="flex flex-wrap items-center gap-2.5">
-              <button type="button" disabled title={SOON_TITLE} className={outlineButtonClass}>
+              <button type="button" onClick={() => setIsPreviewOpen(true)} className={outlineButtonClass}>
                 <span className="material-symbols-outlined text-title-md" aria-hidden="true">picture_as_pdf</span>
                 <span>Prévia de Impressão (PDF)</span>
-                <span className={soonChipClass}>Em breve</span>
               </button>
               <button type="button" disabled={isBusy} onClick={() => void submit('save')} className={solidButtonClass}>
                 <span className="material-symbols-outlined text-title-md" aria-hidden="true">save</span>
@@ -209,7 +300,7 @@ function MontadorPropostaPage() {
 
         <MontadorSection number={1} titleId="sec1-title" title="Empreendimento, Unidade & Cliente">
           {/* Extra da gerência (não está no modelo do corretor): vínculo com lead e corretor responsável. */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-3 rounded-lg bg-light-surface-variant/40 border border-light-outline-variant/40">
+          <div className={`grid grid-cols-1 ${isBrokerView ? '' : 'md:grid-cols-2'} gap-4 p-3 rounded-lg bg-light-surface-variant/40 border border-light-outline-variant/40`}>
             <label className="flex flex-col gap-1.5">
               <span className={montadorLabelClass}>Lead Vinculado (opcional)</span>
               <select
@@ -218,26 +309,28 @@ function MontadorPropostaPage() {
                 className={montadorFieldClass(false)}
               >
                 <option value="">Sem lead — digitar o cliente</option>
-                {lookups.leads.map((lead) => (
+                {lookups.leads.filter((lead) => !isBrokerView || lead.brokerId === myBrokerId).map((lead) => (
                   <option key={lead.id} value={lead.id}>{lead.name} · {lead.primaryPhone}</option>
                 ))}
               </select>
             </label>
-            <label className="flex flex-col gap-1.5">
-              <span className={montadorLabelClass}>Corretor Responsável <RequiredMark /></span>
-              <select
-                value={values.brokerId}
-                aria-invalid={Boolean(errors.brokerId)}
-                onChange={(event) => setField('brokerId', event.target.value)}
-                className={montadorFieldClass(Boolean(errors.brokerId))}
-              >
-                <option value="">Selecione o corretor</option>
-                {lookups.brokers.map((broker) => (
-                  <option key={broker.id} value={broker.id}>{brokerDisplayName(broker.name)}</option>
-                ))}
-              </select>
-              {errors.brokerId && <span className={montadorErrorClass}>{errors.brokerId}</span>}
-            </label>
+            {!isBrokerView && (
+              <label className="flex flex-col gap-1.5">
+                <span className={montadorLabelClass}>Corretor Responsável <RequiredMark /></span>
+                <select
+                  value={values.brokerId}
+                  aria-invalid={Boolean(errors.brokerId)}
+                  onChange={(event) => setField('brokerId', event.target.value)}
+                  className={montadorFieldClass(Boolean(errors.brokerId))}
+                >
+                  <option value="">Selecione o corretor</option>
+                  {lookups.brokers.map((broker) => (
+                    <option key={broker.id} value={broker.id}>{brokerDisplayName(broker.name)}</option>
+                  ))}
+                </select>
+                {errors.brokerId && <span className={montadorErrorClass}>{errors.brokerId}</span>}
+              </label>
+            )}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -278,7 +371,7 @@ function MontadorPropostaPage() {
                 maxLength={200}
                 value={values.developmentName}
                 aria-invalid={Boolean(errors.developmentName)}
-                onChange={(event) => setField('developmentName', event.target.value)}
+                onChange={(event) => handleDevelopmentChange(event.target.value)}
                 className={montadorFieldClass(Boolean(errors.developmentName))}
               />
               <datalist id="montador-lancamentos">
@@ -408,35 +501,42 @@ function MontadorPropostaPage() {
           description="Escolha a regra de pagamento aplicada na montagem automática da sequência por etapas."
         >
           <TableSelector value={values.table} onChange={handleTableChange} />
-          <div className="p-4 rounded-lg border-2 border-dashed border-light-outline-variant/60 bg-light-surface-container-low/60 flex items-start gap-3">
-            <span className="material-symbols-outlined text-title-lg text-light-primary" aria-hidden="true">construction</span>
-            <div className="flex flex-col gap-0.5">
-              <span className="inline-flex items-center gap-2 font-headline text-title-md text-light-on-surface">
-                Simulação de pagamento <span className={soonChipClass}>Em breve</span>
-              </span>
-              <span className="font-body text-body-sm text-light-on-surface-variant">
-                Regra de amortização, enquadramento Caixa e teto MCMV, sinais em até 3 parcelas, entrada diluída em até
-                84x e comparativo de cenários entram na próxima etapa do montador.
-              </span>
-            </div>
-          </div>
+          <PaymentSection
+            values={values}
+            errors={errors}
+            sim={sim}
+            settings={lookups.caixaSettings}
+            setField={setField}
+            setSignal={setSignal}
+          />
         </MontadorSection>
 
-        <MontadorSection number={5} titleId="sec5-title" title="Observações Adicionais para a Proposta">
-          <label className="flex flex-col gap-1.5 flex-1">
-            <span className="font-body text-label-md text-light-on-surface-variant">
-              Texto exibido no rodapé da proposta enviada ao cliente
-            </span>
-            <textarea
-              rows={5}
-              maxLength={2000}
-              placeholder="Inclua condições especiais, validade da proposta, documentação necessária..."
-              value={values.notes}
-              onChange={(event) => setField('notes', event.target.value)}
-              className="w-full flex-1 px-3 py-2.5 rounded-md border-light-outline-variant/60 bg-light-surface-container-low font-body text-body-sm text-light-on-surface focus:border-light-primary focus:ring-light-primary"
-            />
-          </label>
-        </MontadorSection>
+        <ScenariosSection
+          scenarios={values.scenarios}
+          error={errors.scenarios}
+          onChange={(scenarios) => setField('scenarios', scenarios)}
+          fromSimulation={scenarioFromSimulation}
+        />
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <ImagesSection images={values.images} onChange={(images) => setField('images', images)} />
+
+          <MontadorSection number={5} titleId="sec5-title" title="Observações Adicionais para a Proposta">
+            <label className="flex flex-col gap-1.5 flex-1">
+              <span className="font-body text-label-md text-light-on-surface-variant">
+                Texto exibido no rodapé da proposta enviada ao cliente
+              </span>
+              <textarea
+                rows={5}
+                maxLength={2000}
+                placeholder="Inclua condições especiais, validade da proposta, documentação necessária..."
+                value={values.notes}
+                onChange={(event) => setField('notes', event.target.value)}
+                className="w-full flex-1 px-3 py-2.5 rounded-md border-light-outline-variant/60 bg-light-surface-container-low font-body text-body-sm text-light-on-surface focus:border-light-primary focus:ring-light-primary"
+              />
+            </label>
+          </MontadorSection>
+        </div>
 
         {submitError && (
           <p role="alert" className="px-4 py-3 rounded-md bg-light-error-container text-light-on-error-container font-body text-body-sm">
@@ -455,7 +555,7 @@ function MontadorPropostaPage() {
           </button>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <button type="button" disabled title={SOON_TITLE} className={outlineButtonClass}>
+            <button type="button" onClick={() => setIsPreviewOpen(true)} className={outlineButtonClass}>
               <span className="material-symbols-outlined text-title-md" aria-hidden="true">picture_as_pdf</span>
               <span>Prévia de Impressão (PDF)</span>
             </button>
@@ -466,6 +566,15 @@ function MontadorPropostaPage() {
           </div>
         </footer>
       </form>
+
+      {isPreviewOpen && (
+        <PrintPreview
+          values={values}
+          sim={sim}
+          brokerName={brokerDisplayName(lookups.brokers.find((broker) => broker.id === values.brokerId)?.name ?? '')}
+          onClose={() => setIsPreviewOpen(false)}
+        />
+      )}
     </main>
   )
 }

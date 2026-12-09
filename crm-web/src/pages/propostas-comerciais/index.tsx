@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
+import CaixaSettingsDialog from '@/components/proposal/caixa-settings-dialog'
 import ProposalCard from '@/components/proposal/proposal-card'
 import ProposalDetailsDialog from '@/components/proposal/proposal-details-dialog'
 import {
@@ -8,7 +9,6 @@ import {
   primaryButtonClass,
   searchInputClass,
   secondaryButtonClass,
-  soonChipClass,
 } from '@/components/proposal/proposal-styles'
 import { LoadErrorBanner, LoadingState } from '@/components/settings/load-state'
 import StatusMessage, { type StatusFeedback } from '@/components/settings/status-message'
@@ -18,11 +18,11 @@ import {
   fetchProposals,
   type ProposalLookups,
 } from '@/services/proposal.service'
+import { isBrokerUser } from '@/services/session.service'
 import type { Proposal, ProposalTable } from '@/types/proposal'
 import { brokerDisplayName, matchesSearch, TABLE_LABEL, TABLE_OPTIONS } from '@/utils/proposal'
 
 const ALL = 'all'
-const SOON_TITLE = 'Em breve: parâmetros da simulação Caixa (próxima etapa do montador)'
 const NEW_PROPOSAL_PATH = '/propostas-comerciais/nova'
 
 function PropostasComerciaisPage() {
@@ -34,9 +34,12 @@ function PropostasComerciaisPage() {
   const [reloadKey, setReloadKey] = useState(0)
   const [search, setSearch] = useState('')
   const [brokerFilter, setBrokerFilter] = useState(ALL)
+  // Corretor: só as propostas dele (a API já filtra), sem filtro de corretor nem parâmetros Caixa.
+  const isBrokerView = isBrokerUser()
   const [tableFilter, setTableFilter] = useState<ProposalTable | typeof ALL>(ALL)
   const [selected, setSelected] = useState<Proposal | null>(null)
   const [deletingId, setDeletingId] = useState<string | null>(null)
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false)
   // O montador volta para cá com a mensagem de sucesso no estado da navegação.
   const [feedback, setFeedback] = useState<StatusFeedback | null>(
     () => (location.state as { feedback?: StatusFeedback } | null)?.feedback ?? null,
@@ -65,6 +68,7 @@ function PropostasComerciaisPage() {
   }, [])
 
   const closeDetails = useCallback(() => setSelected(null), [])
+  const closeSettings = useCallback(() => setIsSettingsOpen(false), [])
 
   const brokerNames = useMemo(
     () => new Map((lookups?.brokers ?? []).map((broker) => [broker.id, brokerDisplayName(broker.name)])),
@@ -128,11 +132,12 @@ function PropostasComerciaisPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          <button type="button" disabled title={SOON_TITLE} className={secondaryButtonClass}>
-            <span className="material-symbols-outlined text-title-md" aria-hidden="true">tune</span>
-            <span>Parâmetros Caixa (Gerente)</span>
-            <span className={soonChipClass}>Em breve</span>
-          </button>
+          {!isBrokerView && (
+            <button type="button" onClick={() => setIsSettingsOpen(true)} className={secondaryButtonClass}>
+              <span className="material-symbols-outlined text-title-md" aria-hidden="true">tune</span>
+              <span>Parâmetros Caixa (Gerente)</span>
+            </button>
+          )}
           <button type="button" onClick={() => navigate(NEW_PROPOSAL_PATH)} className={primaryButtonClass}>
             <span className="material-symbols-outlined text-title-md" aria-hidden="true">add_circle</span>
             <span>Gerar Nova Proposta</span>
@@ -162,19 +167,21 @@ function PropostasComerciaisPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-3 shrink-0">
-          <label className="flex items-center gap-2">
-            <span className="font-body text-body-sm text-light-on-surface-variant">Corretor:</span>
-            <select
-              value={brokerFilter}
-              onChange={(event) => setBrokerFilter(event.target.value)}
-              className={filterSelectClass}
-            >
-              <option value={ALL}>Todos os Corretores</option>
-              {brokerOptions.map((broker) => (
-                <option key={broker.id} value={broker.id}>{brokerDisplayName(broker.name)}</option>
-              ))}
-            </select>
-          </label>
+          {!isBrokerView && (
+            <label className="flex items-center gap-2">
+              <span className="font-body text-body-sm text-light-on-surface-variant">Corretor:</span>
+              <select
+                value={brokerFilter}
+                onChange={(event) => setBrokerFilter(event.target.value)}
+                className={filterSelectClass}
+              >
+                <option value={ALL}>Todos os Corretores</option>
+                {brokerOptions.map((broker) => (
+                  <option key={broker.id} value={broker.id}>{brokerDisplayName(broker.name)}</option>
+                ))}
+              </select>
+            </label>
+          )}
 
           <label className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1 font-body text-body-sm text-light-on-surface-variant">
@@ -238,6 +245,16 @@ function PropostasComerciaisPage() {
             />
           ))}
         </section>
+      )}
+
+      {isSettingsOpen && (
+        <CaixaSettingsDialog
+          onClose={closeSettings}
+          onSaved={() => {
+            setIsSettingsOpen(false)
+            setFeedback({ tone: 'success', text: 'Parâmetros Caixa atualizados. As próximas simulações já usam os novos valores.' })
+          }}
+        />
       )}
 
       {selected && lookups && (

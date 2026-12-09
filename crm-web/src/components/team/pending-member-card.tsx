@@ -1,7 +1,7 @@
 import type { UserAccount } from '@/types/settings'
 import { getInitials } from '@/utils/format'
 import { formatMemberContact } from '@/utils/team'
-import { avatarBaseClass, badgeClass, pendingCardClass } from './team-styles'
+import { avatarBaseClass, badgeClass, pendingCardClass, ROLE_LABEL } from './team-styles'
 
 interface PendingMemberCardProps {
   account: UserAccount
@@ -29,7 +29,7 @@ function PendingMemberCard({ account, isBusy, onApprove, onReject }: PendingMemb
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="font-body text-title-md text-light-on-surface break-words">{account.name}</h3>
             <span className={`${badgeClass} bg-light-surface-container text-light-on-surface-variant`}>
-              {account.role}
+              {ROLE_LABEL[account.role] ?? account.role}
             </span>
           </div>
           <p className="font-mono text-mono-sm text-light-on-surface-variant break-all">{formatMemberContact(account)}</p>

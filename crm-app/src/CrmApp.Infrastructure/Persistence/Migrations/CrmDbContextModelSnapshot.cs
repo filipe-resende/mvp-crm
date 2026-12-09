@@ -43,6 +43,10 @@ namespace CrmApp.Infrastructure.Persistence.Migrations
                         .HasMaxLength(254)
                         .HasColumnType("nvarchar(254)");
 
+                    b.Property<string>("ManagerId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -77,7 +81,11 @@ namespace CrmApp.Infrastructure.Persistence.Migrations
                         .IsUnique()
                         .HasFilter("[Email] IS NOT NULL");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("ManagerId");
+
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasFilter("[UserId] IS NOT NULL");
 
                     b.ToTable("Accounts", (string)null);
                 });
@@ -214,6 +222,55 @@ namespace CrmApp.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("BrokerStats", (string)null);
+                });
+
+            modelBuilder.Entity("CrmApp.Domain.Entities.CaixaSettings", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<decimal>("ConstructionMonthlyRate")
+                        .HasPrecision(7, 4)
+                        .HasColumnType("decimal(7,4)");
+
+                    b.Property<decimal>("DefaultFinancedPercent")
+                        .HasPrecision(7, 4)
+                        .HasColumnType("decimal(7,4)");
+
+                    b.Property<decimal>("MaxIncomeCommitment")
+                        .HasPrecision(7, 4)
+                        .HasColumnType("decimal(7,4)");
+
+                    b.Property<string>("McmvBands")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("PostConstructionMonthlyRate")
+                        .HasPrecision(7, 4)
+                        .HasColumnType("decimal(7,4)");
+
+                    b.Property<decimal>("PricePercent")
+                        .HasPrecision(7, 4)
+                        .HasColumnType("decimal(7,4)");
+
+                    b.Property<decimal>("SacPercent")
+                        .HasPrecision(7, 4)
+                        .HasColumnType("decimal(7,4)");
+
+                    b.Property<decimal>("SbpeAnnualRate")
+                        .HasPrecision(7, 4)
+                        .HasColumnType("decimal(7,4)");
+
+                    b.Property<int>("SbpeMaxTermMonths")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("CaixaSettings", (string)null);
                 });
 
             modelBuilder.Entity("CrmApp.Domain.Entities.DashboardDailyMetric", b =>
@@ -544,6 +601,9 @@ namespace CrmApp.Infrastructure.Persistence.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("nvarchar(64)");
 
+                    b.Property<DateTimeOffset?>("AssignedAt")
+                        .HasColumnType("datetimeoffset");
+
                     b.Property<string>("Awareness")
                         .IsRequired()
                         .HasMaxLength(10)
@@ -568,7 +628,19 @@ namespace CrmApp.Infrastructure.Persistence.Migrations
                         .HasMaxLength(254)
                         .HasColumnType("nvarchar(254)");
 
+                    b.Property<string>("ExternalId")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("ForwardedByBrokerId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
                     b.Property<string>("IncomeRangeId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("ManagerId")
                         .HasMaxLength(64)
                         .HasColumnType("nvarchar(64)");
 
@@ -607,6 +679,13 @@ namespace CrmApp.Infrastructure.Persistence.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<string>("ReturnedFromBrokerId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTimeOffset?>("ReturnedToPoolAt")
+                        .HasColumnType("datetimeoffset");
+
                     b.Property<string>("SecondaryPhone")
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
@@ -639,6 +718,10 @@ namespace CrmApp.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("CreatedAt");
 
+                    b.HasIndex("ExternalId")
+                        .IsUnique()
+                        .HasFilter("[ExternalId] IS NOT NULL");
+
                     b.HasIndex("IncomeRangeId");
 
                     b.HasIndex("OriginId");
@@ -647,9 +730,11 @@ namespace CrmApp.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("SourcePageId");
 
-                    b.HasIndex("StageId");
-
                     b.HasIndex("TypologyId");
+
+                    b.HasIndex("ManagerId", "StageId");
+
+                    b.HasIndex("StageId", "BrokerId", "AssignedAt");
 
                     b.ToTable("Leads", (string)null);
                 });
@@ -760,6 +845,10 @@ namespace CrmApp.Infrastructure.Persistence.Migrations
                     b.Property<long?>("FileSize")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("ManagerId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
                     b.Property<DateTimeOffset>("RequestedAt")
                         .HasColumnType("datetimeoffset");
 
@@ -806,11 +895,6 @@ namespace CrmApp.Infrastructure.Persistence.Migrations
 
                     b.Property<bool>("FacebookPageConnected")
                         .HasColumnType("bit");
-
-                    b.Property<string>("MainTab")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
 
                     b.Property<string>("OauthRedirectPath")
                         .IsRequired()
@@ -933,6 +1017,15 @@ namespace CrmApp.Infrastructure.Persistence.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<string>("Scenarios")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("nvarchar(max)")
+                        .HasDefaultValue("[]");
+
+                    b.Property<string>("Simulation")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -968,6 +1061,37 @@ namespace CrmApp.Infrastructure.Persistence.Migrations
                     b.HasIndex("BrokerId", "CreatedAt");
 
                     b.ToTable("Proposals", (string)null);
+                });
+
+            modelBuilder.Entity("CrmApp.Domain.Entities.ProposalImage", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("DataUrl")
+                        .IsRequired()
+                        .HasMaxLength(3000000)
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ProposalId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProposalId", "Position");
+
+                    b.ToTable("ProposalImages", (string)null);
                 });
 
             modelBuilder.Entity("CrmApp.Domain.Entities.QueueItem", b =>
@@ -1029,6 +1153,13 @@ namespace CrmApp.Infrastructure.Persistence.Migrations
                     b.Property<int>("DistributedCount")
                         .HasColumnType("int");
 
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ManagerId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
                     b.Property<int>("NextIndex")
                         .HasColumnType("int");
 
@@ -1037,8 +1168,11 @@ namespace CrmApp.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Date")
-                        .IsUnique();
+                    b.HasIndex("ManagerId");
+
+                    b.HasIndex("Date", "ManagerId")
+                        .IsUnique()
+                        .HasFilter("[ManagerId] IS NOT NULL");
 
                     b.ToTable("RouletteDays", (string)null);
                 });
@@ -1143,6 +1277,26 @@ namespace CrmApp.Infrastructure.Persistence.Migrations
                     b.ToTable("Stands", (string)null);
                 });
 
+            modelBuilder.Entity("CrmApp.Domain.Entities.TeamSheet", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("MainTab")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("SheetId")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("TeamSheets", (string)null);
+                });
+
             modelBuilder.Entity("CrmApp.Domain.Entities.Typology", b =>
                 {
                     b.Property<string>("Id")
@@ -1210,6 +1364,11 @@ namespace CrmApp.Infrastructure.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("BrokerId")
                         .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("CrmApp.Domain.Entities.Account", null)
+                        .WithMany()
+                        .HasForeignKey("ManagerId")
+                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.HasOne("CrmApp.Domain.Entities.User", null)
                         .WithMany()
@@ -1428,6 +1587,11 @@ namespace CrmApp.Infrastructure.Persistence.Migrations
                         .HasForeignKey("IncomeRangeId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("CrmApp.Domain.Entities.Account", null)
+                        .WithMany()
+                        .HasForeignKey("ManagerId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.HasOne("CrmApp.Domain.Entities.Origin", null)
                         .WithMany()
                         .HasForeignKey("OriginId")
@@ -1505,48 +1669,6 @@ namespace CrmApp.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("CrmApp.Domain.Entities.MetaAdsSettings", b =>
                 {
-                    b.OwnsOne("CrmApp.Domain.Entities.MetaAdsSyncResult", "LastSync", b1 =>
-                        {
-                            b1.Property<string>("Id")
-                                .HasMaxLength(64)
-                                .HasColumnType("nvarchar(64)");
-
-                            b1.Property<DateTimeOffset>("At")
-                                .HasColumnType("datetimeoffset")
-                                .HasColumnName("LastSyncAt");
-
-                            b1.Property<int>("Duplicated")
-                                .HasColumnType("int")
-                                .HasColumnName("LastSyncDuplicated");
-
-                            b1.Property<int>("Errors")
-                                .HasColumnType("int")
-                                .HasColumnName("LastSyncErrors");
-
-                            b1.Property<int>("Imported")
-                                .HasColumnType("int")
-                                .HasColumnName("LastSyncImported");
-
-                            b1.Property<string>("Mode")
-                                .IsRequired()
-                                .HasMaxLength(200)
-                                .HasColumnType("nvarchar(200)")
-                                .HasColumnName("LastSyncMode");
-
-                            b1.Property<string>("Provider")
-                                .IsRequired()
-                                .HasMaxLength(200)
-                                .HasColumnType("nvarchar(200)")
-                                .HasColumnName("LastSyncProvider");
-
-                            b1.HasKey("Id");
-
-                            b1.ToTable("MetaAdsSettings");
-
-                            b1.WithOwner()
-                                .HasForeignKey("Id");
-                        });
-
                     b.OwnsMany("CrmApp.Domain.Entities.CampaignRegion", "CampaignRegions", b1 =>
                         {
                             b1.Property<int>("Id")
@@ -1580,42 +1702,7 @@ namespace CrmApp.Infrastructure.Persistence.Migrations
                                 .HasForeignKey("MetaAdsSettingsId");
                         });
 
-                    b.OwnsMany("CrmApp.Domain.Entities.SheetTab", "ExtraTabs", b1 =>
-                        {
-                            b1.Property<int>("Id")
-                                .ValueGeneratedOnAdd()
-                                .HasColumnType("int");
-
-                            SqlServerPropertyBuilderExtensions.UseIdentityColumn(b1.Property<int>("Id"));
-
-                            b1.Property<bool>("Active")
-                                .HasColumnType("bit");
-
-                            b1.Property<string>("MetaAdsSettingsId")
-                                .IsRequired()
-                                .HasMaxLength(64)
-                                .HasColumnType("nvarchar(64)");
-
-                            b1.Property<string>("Name")
-                                .IsRequired()
-                                .HasMaxLength(200)
-                                .HasColumnType("nvarchar(200)");
-
-                            b1.HasKey("Id");
-
-                            b1.HasIndex("MetaAdsSettingsId");
-
-                            b1.ToTable("MetaAdsExtraTabs", (string)null);
-
-                            b1.WithOwner()
-                                .HasForeignKey("MetaAdsSettingsId");
-                        });
-
                     b.Navigation("CampaignRegions");
-
-                    b.Navigation("ExtraTabs");
-
-                    b.Navigation("LastSync");
                 });
 
             modelBuilder.Entity("CrmApp.Domain.Entities.OriginVariant", b =>
@@ -1646,6 +1733,15 @@ namespace CrmApp.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade);
                 });
 
+            modelBuilder.Entity("CrmApp.Domain.Entities.ProposalImage", b =>
+                {
+                    b.HasOne("CrmApp.Domain.Entities.Proposal", null)
+                        .WithMany()
+                        .HasForeignKey("ProposalId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("CrmApp.Domain.Entities.QueueItem", b =>
                 {
                     b.HasOne("CrmApp.Domain.Entities.Broker", null)
@@ -1661,6 +1757,11 @@ namespace CrmApp.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("CrmApp.Domain.Entities.RouletteDay", b =>
                 {
+                    b.HasOne("CrmApp.Domain.Entities.Account", null)
+                        .WithMany()
+                        .HasForeignKey("ManagerId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.OwnsMany("CrmApp.Domain.ValueObjects.BrokerSlot", "Brokers", b1 =>
                         {
                             b1.Property<string>("RouletteDayId")
@@ -1700,6 +1801,97 @@ namespace CrmApp.Infrastructure.Persistence.Migrations
                         .HasForeignKey("BrokerId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("CrmApp.Domain.Entities.TeamSheet", b =>
+                {
+                    b.HasOne("CrmApp.Domain.Entities.Account", null)
+                        .WithOne()
+                        .HasForeignKey("CrmApp.Domain.Entities.TeamSheet", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.OwnsOne("CrmApp.Domain.Entities.MetaAdsSyncResult", "LastSync", b1 =>
+                        {
+                            b1.Property<string>("Id")
+                                .HasMaxLength(64)
+                                .HasColumnType("nvarchar(64)");
+
+                            b1.Property<DateTimeOffset>("At")
+                                .HasColumnType("datetimeoffset")
+                                .HasColumnName("LastSyncAt");
+
+                            b1.Property<int>("Duplicated")
+                                .HasColumnType("int")
+                                .HasColumnName("LastSyncDuplicated");
+
+                            b1.Property<int>("Errors")
+                                .HasColumnType("int")
+                                .HasColumnName("LastSyncErrors");
+
+                            b1.Property<int>("Imported")
+                                .HasColumnType("int")
+                                .HasColumnName("LastSyncImported");
+
+                            b1.Property<string>("Message")
+                                .HasMaxLength(500)
+                                .HasColumnType("nvarchar(500)")
+                                .HasColumnName("LastSyncMessage");
+
+                            b1.Property<string>("Mode")
+                                .IsRequired()
+                                .HasMaxLength(60)
+                                .HasColumnType("nvarchar(60)")
+                                .HasColumnName("LastSyncMode");
+
+                            b1.Property<string>("Provider")
+                                .IsRequired()
+                                .HasMaxLength(60)
+                                .HasColumnType("nvarchar(60)")
+                                .HasColumnName("LastSyncProvider");
+
+                            b1.HasKey("Id");
+
+                            b1.ToTable("TeamSheets");
+
+                            b1.WithOwner()
+                                .HasForeignKey("Id");
+                        });
+
+                    b.OwnsMany("CrmApp.Domain.Entities.SheetTab", "ExtraTabs", b1 =>
+                        {
+                            b1.Property<int>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("int");
+
+                            SqlServerPropertyBuilderExtensions.UseIdentityColumn(b1.Property<int>("Id"));
+
+                            b1.Property<bool>("Active")
+                                .HasColumnType("bit");
+
+                            b1.Property<string>("Name")
+                                .IsRequired()
+                                .HasMaxLength(100)
+                                .HasColumnType("nvarchar(100)");
+
+                            b1.Property<string>("TeamSheetId")
+                                .IsRequired()
+                                .HasMaxLength(64)
+                                .HasColumnType("nvarchar(64)");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("TeamSheetId");
+
+                            b1.ToTable("TeamSheetTabs", (string)null);
+
+                            b1.WithOwner()
+                                .HasForeignKey("TeamSheetId");
+                        });
+
+                    b.Navigation("ExtraTabs");
+
+                    b.Navigation("LastSync");
                 });
 #pragma warning restore 612, 618
         }

@@ -200,7 +200,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div class="flex flex-col gap-3 pb-4 border-b border-light-outline-variant/40">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5 min-w-0">
-              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCd8lrQpHXOQ5R5laDJuCh2foKwkunjgBXgIYn3y7b038CAX4hr_90ozfzb6SjWv2pANWb2kKocqQKIHi6h56KCGxI-bPpx2L-QW4Y68sAH12smmcLR3rf_7XQIxFKPzJ7_wBBbj84ibbbSuZQDXJOSrB7vdlL67A6NoDCaQmsf_bY0U0B9Ahft2vUBpJiX_6kgXJjsS2vviDoTbDfLjJMg-57pXxkmAQdQ0IJinm44TGJxFm1vsbN9" alt="Camila Ferreira, Corretora" class="w-9 h-9 rounded-full object-cover shrink-0 border border-light-outline-variant/50">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAJ74LU_4fGqmqJ827h6kgeD7TCOFdWlZ2xPrsIiiRvjEO71cbZqdU0t2XzjailRPM7t-ybfY6Xb5u1PhHvdGIkuSVw-lJp37Vz5GCGA9DbhDimNPC5N4MPw8lJP9natIqntrKdQmQ_vccTHCkKWtBmhj8x8FfHP9EudDt_PqtlQiHifmecfnty9wdugzDZI-ioz5f3DmtqrrAC1pzT5LbkcMyQPJyYgCZoFLPg3yW7wBhBcW7xAe8F" alt="Camila Ferreira, Corretora" class="w-9 h-9 rounded-full object-cover shrink-0 border border-light-outline-variant/50">
               <div class="min-w-0 flex flex-col">
                 <span data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface truncate">Camila Ferreira</span>
                 <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant truncate">Corretora de Imóveis</span>
@@ -335,7 +335,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <section aria-label="Filtros de Propostas" class="p-4 rounded-xl bg-light-surface-container-lowest/85 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="relative flex-1 max-w-md">
           <span class="material-symbols-outlined text-body-md text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
-          <input type="text" placeholder="Buscar por cliente, empreendimento ou unidade..." class="w-full pl-9 pr-3 py-2 rounded-md border-light-outline-variant/60 bg-light-surface-container-low font-body text-body-sm text-light-on-surface focus:border-light-primary focus:ring-light-primary">
+          <input type="text" id="proposta-search" placeholder="Buscar por cliente, empreendimento ou unidade..." class="w-full pl-9 pr-3 py-2 rounded-md border-light-outline-variant/60 bg-light-surface-container-low font-body text-body-sm text-light-on-surface focus:border-light-primary focus:ring-light-primary">
         </div>
 
         <label class="flex items-center gap-2.5 shrink-0">
@@ -343,40 +343,205 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span class="material-symbols-outlined text-body-md" aria-hidden="true">filter_alt</span>
             <span>Tabela:</span>
           </span>
-          <select class="py-1.5 pr-8 rounded-md border-light-outline-variant/60 bg-light-surface-container-low font-body text-body-sm text-light-on-surface focus:border-light-primary focus:ring-light-primary">
-            <option value>Todas as Tabelas</option>
-            <option value="caixa">Tabela Caixa</option>
-            <option value="direta">Tabela Direta</option>
-            <option value="especial">Especial sem correção</option>
+          <select id="tabela-filter" class="py-1.5 pr-8 rounded-md border-light-outline-variant/60 bg-light-surface-container-low font-body text-body-sm text-light-on-surface focus:border-light-primary focus:ring-light-primary">
+            <option value="all">Todas as Tabelas</option>
+            <option value="BANCO CAIXA">Banco Caixa</option>
+            <option value="DIRETA CONSTRUTORA">Direta Construtora</option>
+            <option value="ESPECIAL">Especial sem correção</option>
           </select>
         </label>
       </section>
 
-      <!-- Empty State Card -->
-      <section aria-label="Lista de Propostas" class="flex-1 min-h-[340px] p-8 rounded-xl bg-light-surface-container-lowest/75 backdrop-blur-xl border-2 border-dashed border-light-outline-variant/60 flex flex-col items-center justify-center text-center gap-4">
-        <div class="w-12 h-12 rounded-xl bg-light-surface-variant text-light-primary flex items-center justify-center">
-          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">description</span>
-        </div>
-
-        <div class="flex flex-col gap-1 max-w-md">
-          <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">
-            Nenhuma proposta encontrada
-          </h2>
-          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant text-pretty">
-            Você ainda não gerou propostas comerciais. Clique no botão abaixo ou acesse a ficha de um lead.
-          </p>
-        </div>
-
-        <button type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-md bg-light-primary text-light-on-primary font-body text-label-md font-semibold shadow-sm hover:bg-light-primary-container transition-colors">
-          <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_circle</span>
-          <span>Gerar Proposta Agora</span>
-        </button>
-      </section>
+      <!-- Proposals 3-Column Grid -->
+      <section id="proposals-grid" aria-label="Lista de Propostas" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 items-stretch"></section>
 
     </main>
   </div>
 
   <script>
+    const PROPOSALS = [
+      {
+        tabela: 'BANCO CAIXA',
+        empreendimento: 'Residencial Vista Jardins',
+        unidade: 'BL 7 - 206 · 3 QUARTOS',
+        status: 'enviada',
+        cliente: 'Pedro Costa',
+        telefone: '(31) 9 8563-1923',
+        verFicha: true,
+        corretor: 'Camila Ferreira',
+        valorAntigo: '',
+        valorVenda: 'R$ 700.000,00',
+        bonus: 'ITBI + Registro bonificados',
+        data: '03 de dez. de 2026'
+      },
+      {
+        tabela: 'DIRETA CONSTRUTORA',
+        empreendimento: 'BENE - PAMPULHA',
+        unidade: 'BL 7 - 206 · 3 QUARTOS',
+        status: 'enviada',
+        cliente: 'João Augusto',
+        telefone: '(31) 9 8783-9843',
+        verFicha: false,
+        corretor: 'Camila Ferreira',
+        valorAntigo: 'De R$ 704.300,00',
+        valorVenda: 'R$ 632.300,00',
+        bonus: '',
+        data: '30 de nov. de 2026'
+      },
+      {
+        tabela: 'BANCO CAIXA',
+        empreendimento: 'Califórnia Residence',
+        unidade: 'Bloco 2 - 203 · 3 quartos com suíte e varanda',
+        status: 'enviada',
+        cliente: 'Paulo Couto',
+        telefone: '(31) 9 8455-2354',
+        verFicha: false,
+        corretor: 'Camila Ferreira',
+        valorAntigo: 'De R$ 522.555,00',
+        valorVenda: 'R$ 481.900,00',
+        bonus: 'ITBI + Registro bonificados',
+        data: '19 de nov. de 2026'
+      },
+      {
+        tabela: 'BANCO CAIXA',
+        empreendimento: 'Città Fiore - Ouro Preto',
+        unidade: 'A definir · 2 quartos com suíte e varanda',
+        status: 'enviada',
+        cliente: 'Lívia Meireles',
+        telefone: '(37) 9 9973-9976',
+        verFicha: true,
+        corretor: 'Camila Ferreira',
+        valorAntigo: 'De R$ 602.000,00',
+        valorVenda: 'R$ 552.000,00',
+        bonus: 'ITBI + Registro bonificados',
+        data: '12 de nov. de 2026'
+      },
+      {
+        tabela: 'BANCO CAIXA',
+        empreendimento: 'Castelo de Sintra',
+        unidade: '203 · 3 quartos tipo - 83m²',
+        status: 'enviada',
+        cliente: 'Daniel Ferreira',
+        telefone: '(31) 9 9998-5366',
+        verFicha: true,
+        corretor: 'Camila Ferreira',
+        valorAntigo: 'De R$ 1.055.000,00',
+        valorVenda: 'R$ 965.000,00',
+        bonus: 'ITBI + Registro bonificados',
+        data: '11 de nov. de 2026'
+      },
+      {
+        tabela: 'BANCO CAIXA',
+        empreendimento: 'ESSENZA - PALMARES',
+        unidade: 'BLOCO 1 - 705 (7 ANDAR) · 2 QUARTOS - SUÍTE VARANDA E ESCRITÓRIO',
+        status: 'enviada',
+        cliente: 'Tiago Cunha',
+        telefone: '(31) 9 8741-9252',
+        verFicha: true,
+        corretor: 'Camila Ferreira',
+        valorAntigo: '',
+        valorVenda: 'R$ 760.500,00',
+        bonus: 'ITBI + Registro bonificados',
+        data: '08 de nov. de 2026'
+      }
+    ];
+
+    function renderProposals() {
+      const q = (document.getElementById('proposta-search').value || '').toLowerCase();
+      const tabela = document.getElementById('tabela-filter').value;
+      const host = document.getElementById('proposals-grid');
+
+      const filtered = PROPOSALS.filter(p => {
+        const matchQ = !q ||
+          p.cliente.toLowerCase().includes(q) ||
+          p.empreendimento.toLowerCase().includes(q) ||
+          p.unidade.toLowerCase().includes(q);
+        const matchT = tabela === 'all' || p.tabela === tabela;
+        return matchQ && matchT;
+      });
+
+      host.innerHTML = filtered.map(p => `
+        <article class="p-4 rounded-xl bg-light-surface-container-lowest/90 backdrop-blur-xl border border-light-outline-variant/50 shadow-sm flex flex-col justify-between gap-3.5">
+          <div class="flex flex-col gap-3">
+            <!-- Header Row -->
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0 flex flex-col gap-0.5">
+                <span class="font-mono text-label-sm uppercase tracking-wider text-light-on-surface-variant">${p.tabela}</span>
+                <h2 class="font-headline text-title-md font-bold text-light-on-surface truncate">${p.empreendimento}</h2>
+                <p class="font-body text-body-sm text-light-on-surface-variant truncate">${p.unidade}</p>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-body text-label-sm font-semibold shrink-0">${p.status}</span>
+            </div>
+
+            <!-- Client Inset Card -->
+            <div class="p-3 rounded-lg bg-light-surface-container-low/85 border border-light-outline-variant/40 flex flex-col gap-1.5">
+              <div class="flex items-center gap-1.5 font-body text-label-lg font-semibold text-light-on-surface">
+                <span class="material-symbols-outlined text-body-md text-light-on-surface-variant" aria-hidden="true">person</span>
+                <span class="truncate">${p.cliente}</span>
+              </div>
+              ${p.telefone ? `
+                <div class="flex items-center gap-1.5 font-mono text-label-sm text-light-on-surface-variant tabular-nums">
+                  <span class="material-symbols-outlined text-body-sm" aria-hidden="true">call</span>
+                  <span>${p.telefone}</span>
+                </div>
+              ` : ''}
+              ${p.verFicha ? `
+                <a href="#ficha-lead" class="inline-flex items-center gap-0.5 font-body text-label-sm font-semibold text-light-primary hover:underline w-fit">
+                  <span>Ver Ficha do Lead</span>
+                  <span class="material-symbols-outlined text-body-sm" aria-hidden="true">chevron_right</span>
+                </a>
+              ` : ''}
+              <div class="pt-1.5 mt-0.5 border-t border-light-outline-variant/40 flex items-center justify-between gap-2 font-body text-label-sm">
+                <span class="text-light-on-surface-variant shrink-0">Criado por:</span>
+                <span class="font-semibold text-light-on-surface truncate">${p.corretor}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-2.5">
+            <!-- Price Row -->
+            <div class="flex items-baseline justify-between gap-2">
+              ${p.valorAntigo
+                ? `<span class="font-mono text-label-sm text-light-on-surface-variant line-through tabular-nums">${p.valorAntigo}</span>`
+                : `<span class="font-body text-label-sm text-light-on-surface-variant">Valor de Venda</span>`
+              }
+              <span class="font-headline text-title-md font-bold text-light-primary tabular-nums">${p.valorVenda}</span>
+            </div>
+
+            ${p.bonus ? `
+              <div class="px-2.5 py-1.5 rounded-md bg-warning-container/45 border border-warning/40 text-on-warning-container flex items-center gap-1.5 font-body text-label-sm font-medium">
+                <span class="material-symbols-outlined text-body-sm shrink-0" aria-hidden="true">sell</span>
+                <span>${p.bonus}</span>
+              </div>
+            ` : ''}
+
+            <!-- Footer Row -->
+            <div class="pt-2.5 border-t border-light-outline-variant/40 flex items-center justify-between gap-2 text-light-on-surface-variant">
+              <span class="inline-flex items-center gap-1 font-body text-label-sm tabular-nums">
+                <span class="material-symbols-outlined text-body-sm" aria-hidden="true">calendar_today</span>
+                <span>${p.data}</span>
+              </span>
+              <div class="flex items-center gap-1">
+                <button type="button" aria-label="Visualizar proposta de ${p.cliente}" class="w-7 h-7 rounded-md hover:bg-light-surface-container-low hover:text-light-on-surface inline-flex items-center justify-center transition-colors">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+                </button>
+                <button type="button" aria-label="Editar proposta de ${p.cliente}" class="w-7 h-7 rounded-md hover:bg-light-surface-container-low hover:text-light-on-surface inline-flex items-center justify-center transition-colors">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">edit_square</span>
+                </button>
+                <button type="button" aria-label="Excluir proposta de ${p.cliente}" class="w-7 h-7 rounded-md hover:bg-light-error-container hover:text-light-on-error-container inline-flex items-center justify-center transition-colors">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    renderProposals();
+    document.getElementById('proposta-search').addEventListener('input', renderProposals);
+    document.getElementById('tabela-filter').addEventListener('change', renderProposals);
+
     const mobileMenuBtn = document.getElementById('mobile-menu-btn');
     const sidebar = document.getElementById('sidebar');
     if (mobileMenuBtn && sidebar) {

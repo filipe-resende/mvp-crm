@@ -21,6 +21,10 @@ export async function fetchAgendaLookups(): Promise<AgendaLookups> {
   }
 }
 
+export function fetchStands(): Promise<Stand[]> {
+  return apiGet<Stand[]>('/stands')
+}
+
 /** Agendamentos entre `from` e `to` (datas aaaa-mm-dd, inclusivas), em ordem cronológica. */
 export function fetchAppointments(from: string, to: string): Promise<Appointment[]> {
   return apiGet<Appointment[]>('/appointments', { from, to })

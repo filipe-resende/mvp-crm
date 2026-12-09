@@ -4,5 +4,6 @@
     <Project Path="src/CrmApp.Application/CrmApp.Application.csproj" />
     <Project Path="src/CrmApp.Domain/CrmApp.Domain.csproj" />
     <Project Path="src/CrmApp.Infrastructure/CrmApp.Infrastructure.csproj" />
+    <Project Path="src/CrmApp.Workers/CrmApp.Workers.csproj" />
   </Folder>
 </Solution>

@@ -33,6 +33,8 @@ export interface Broker {
   id: string
   name: string
   shortName: string
+  /** Equipe do corretor (conta do gerente; o gerente é da própria equipe). */
+  managerId?: string | null
 }
 
 export interface Origin {
@@ -82,6 +84,16 @@ export interface Lead {
   timeframe?: LeadTimeframe | null
   paymentMethod?: PaymentMethod | null
   notes?: string | null
+  /** Quando o corretor atual recebeu o lead; sem ação em 12 h, o lead volta para a fila. */
+  assignedAt?: string | null
+  /** Quando o lead voltou para a fila por falta de ação do corretor. */
+  returnedToPoolAt?: string | null
+  /** Id do lead na origem externa (ex.: Meta Ads). */
+  externalId?: string | null
+  /** Equipe dona do lead (conta do gerente). */
+  managerId?: string | null
+  /** Corretor que encaminhou o lead a outro corretor (aba "Encaminhados por mim"). */
+  forwardedByBrokerId?: string | null
 }
 
 export type LeadPurpose = 'moradia' | 'investimento'

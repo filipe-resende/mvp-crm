@@ -1,4 +1,14 @@
-import type { Proposal, ProposalInput, ProposalStatus, ProposalTable } from '@/types/proposal'
+import type {
+  AmortizationSystem,
+  FinancingProgram,
+  InstallmentStart,
+  Proposal,
+  ProposalImageInput,
+  ProposalInput,
+  ProposalScenario,
+  ProposalStatus,
+  ProposalTable,
+} from '@/types/proposal'
 
 /** Rótulo do filtro (como no `<select>` do modelo). */
 export const TABLE_LABEL: Record<ProposalTable, string> = {
@@ -103,6 +113,29 @@ export function moneyInputValue(value: number): string {
   return value > 0 ? plainMoneyFormatter.format(value) : ''
 }
 
+export interface SignalForm {
+  value: string
+  month: string
+  annual: boolean
+}
+
+export interface ScenarioForm {
+  /** Chave local para a lista do React. */
+  key: string
+  title: string
+  highlight: string
+  downPayment: string
+  financing: string
+  downPaymentDetail: string
+  postKeyInstallment: string
+  system: AmortizationSystem
+  note: string
+}
+
+export interface ImageForm extends ProposalImageInput {
+  key: string
+}
+
 export interface MontadorFormValues {
   leadId: string
   clientName: string
@@ -116,6 +149,22 @@ export interface MontadorFormValues {
   discount: string
   itbiBonus: boolean
   table: ProposalTable
+  // Simulação
+  program: FinancingProgram
+  amortization: AmortizationSystem
+  clientIncome: string
+  appraisalValue: string
+  financedPercent: string
+  actValue: string
+  deliveryForecast: string
+  /** Sempre 3 cartões, como no modelo; sinal sem valor não é enviado. */
+  signals: SignalForm[]
+  installmentCount: string
+  constructionMonths: string
+  installmentStart: InstallmentStart
+  installmentStartMonth: string
+  scenarios: ScenarioForm[]
+  images: ImageForm[]
   notes: string
 }
 
@@ -124,7 +173,15 @@ export type MontadorFormErrors = Partial<Record<keyof MontadorFormValues, string
 export const DEFAULT_NOTES =
   'Proposta sujeita à aprovação de crédito junto à Caixa Econômica Federal e disponibilidade da unidade no momento da reserva. Validade: 5 dias úteis.'
 
-export function emptyMontadorForm(): MontadorFormValues {
+let localKey = 0
+export function nextKey(prefix: string): string {
+  localKey += 1
+  return `${prefix}-${localKey}`
+}
+
+const emptySignals = (): SignalForm[] => [0, 1, 2].map(() => ({ value: '', month: '', annual: false }))
+
+export function emptyMontadorForm(defaultFinancedPercent = 80): MontadorFormValues {
   return {
     leadId: '',
     clientName: '',
@@ -138,14 +195,51 @@ export function emptyMontadorForm(): MontadorFormValues {
     discount: '',
     itbiBonus: true,
     table: 'caixa',
+    program: 'mcmv',
+    amortization: 'price',
+    clientIncome: '',
+    appraisalValue: '',
+    financedPercent: String(defaultFinancedPercent),
+    actValue: '',
+    deliveryForecast: '',
+    signals: emptySignals(),
+    installmentCount: '84',
+    constructionMonths: '0',
+    installmentStart: 'auto',
+    installmentStartMonth: '',
+    scenarios: [],
+    images: [],
     notes: DEFAULT_NOTES,
   }
 }
 
-/** Preenche o montador com uma proposta existente (lápis de editar). Desconto = tabela − venda. */
-export function proposalToForm(proposal: Proposal): MontadorFormValues {
-  const listPrice = proposal.listPrice ?? proposal.salePrice
+const moneyOrEmpty = (value: number | null) => (value === null ? '' : moneyInputValue(value))
+
+export function scenarioToForm(scenario: ProposalScenario): ScenarioForm {
   return {
+    key: nextKey('cenario'),
+    title: scenario.title,
+    highlight: scenario.highlight ?? '',
+    downPayment: moneyOrEmpty(scenario.downPayment),
+    financing: moneyOrEmpty(scenario.financing),
+    downPaymentDetail: scenario.downPaymentDetail ?? '',
+    postKeyInstallment: moneyOrEmpty(scenario.postKeyInstallment),
+    system: scenario.system,
+    note: scenario.note ?? '',
+  }
+}
+
+/** Preenche o montador com uma proposta existente (lápis de editar). Desconto = tabela − venda. */
+export function proposalToForm(proposal: Proposal, defaultFinancedPercent = 80): MontadorFormValues {
+  const listPrice = proposal.listPrice ?? proposal.salePrice
+  const base = emptyMontadorForm(defaultFinancedPercent)
+  const sim = proposal.simulation
+  const signals = emptySignals().map((empty, index) => {
+    const signal = sim?.signals[index]
+    return signal ? { value: moneyInputValue(signal.value), month: signal.month ?? '', annual: signal.annual } : empty
+  })
+  return {
+    ...base,
     leadId: proposal.leadId ?? '',
     clientName: proposal.clientName,
     clientPhone: proposal.clientPhone ?? '',
@@ -158,6 +252,22 @@ export function proposalToForm(proposal: Proposal): MontadorFormValues {
     discount: moneyInputValue(listPrice - proposal.salePrice),
     itbiBonus: proposal.itbiBonus,
     table: proposal.table,
+    ...(sim && {
+      program: sim.program ?? base.program,
+      amortization: sim.amortization ?? base.amortization,
+      clientIncome: moneyOrEmpty(sim.clientIncome),
+      appraisalValue: moneyOrEmpty(sim.appraisalValue),
+      financedPercent: sim.financedPercent === null ? base.financedPercent : String(sim.financedPercent),
+      actValue: moneyOrEmpty(sim.actValue),
+      deliveryForecast: sim.deliveryForecast ?? '',
+      signals,
+      installmentCount: String(sim.installmentCount),
+      constructionMonths: String(sim.constructionMonths),
+      installmentStart: sim.installmentStart,
+      installmentStartMonth: sim.installmentStartMonth ?? '',
+    }),
+    scenarios: proposal.scenarios.map(scenarioToForm),
+    images: proposal.images.map((image) => ({ key: image.id, fileName: image.fileName, dataUrl: image.dataUrl })),
     notes: proposal.notes ?? '',
   }
 }
@@ -167,9 +277,24 @@ export function finalPrice(values: Pick<MontadorFormValues, 'listPrice' | 'disco
   return parseMoney(values.listPrice) - parseMoney(values.discount)
 }
 
-export function validateMontadorForm(values: MontadorFormValues): MontadorFormErrors {
+/** Número inteiro de um campo numérico (vazio → 0). */
+export function parseInteger(value: string): number {
+  const parsed = Number.parseInt(value, 10)
+  return Number.isFinite(parsed) ? parsed : 0
+}
+
+/** "80,5" → 80.5 */
+export function parsePercent(value: string): number {
+  const parsed = Number(value.replace(',', '.'))
+  return Number.isFinite(parsed) ? parsed : 0
+}
+
+export function validateMontadorForm(values: MontadorFormValues, simulationErrors: string[]): MontadorFormErrors {
   const listPrice = parseMoney(values.listPrice)
   const discount = parseMoney(values.discount)
+  const count = parseInteger(values.installmentCount)
+  const percent = parsePercent(values.financedPercent)
+  const signalsIncomplete = values.signals.some((signal) => parseMoney(signal.value) > 0 && !signal.month)
   const errors: MontadorFormErrors = {
     clientName: values.leadId || values.clientName.trim() ? undefined : 'Informe o nome do cliente.',
     brokerId: values.brokerId ? undefined : 'Escolha o corretor responsável.',
@@ -177,6 +302,26 @@ export function validateMontadorForm(values: MontadorFormValues): MontadorFormEr
     unit: values.unit.trim() ? undefined : 'Informe a unidade.',
     listPrice: listPrice > 0 ? undefined : 'Informe o valor de tabela.',
     discount: discount < listPrice || listPrice === 0 ? undefined : 'O desconto deve ser menor que o valor de tabela.',
+    clientIncome:
+      values.table !== 'caixa' || parseMoney(values.clientIncome) > 0 ? undefined : 'Informe a renda do cliente.',
+    appraisalValue:
+      values.table !== 'caixa' || parseMoney(values.appraisalValue) > 0 ? undefined : 'Informe o valor de avaliação.',
+    financedPercent:
+      values.table === 'caixa' || (percent >= 0 && percent <= 100) ? undefined : 'Informe um percentual de 0 a 100%.',
+    signals: signalsIncomplete ? 'Informe o mês/ano de cada sinal com valor.' : undefined,
+    actValue: simulationErrors[0],
+    installmentCount: count >= 1 && count <= 84 ? undefined : 'O prazo deve ser de 1 a 84 meses.',
+    constructionMonths:
+      parseInteger(values.constructionMonths) >= 0 && parseInteger(values.constructionMonths) <= count
+        ? undefined
+        : 'Os meses de obra não podem passar do prazo.',
+    installmentStartMonth:
+      values.installmentStart !== 'personalizada' || values.installmentStartMonth
+        ? undefined
+        : 'Escolha o mês de início.',
+    scenarios: values.scenarios.some((scenario) => !scenario.title.trim())
+      ? 'Todo cenário precisa de um título.'
+      : undefined,
   }
   return Object.fromEntries(Object.entries(errors).filter(([, message]) => message)) as MontadorFormErrors
 }
@@ -184,6 +329,8 @@ export function validateMontadorForm(values: MontadorFormValues): MontadorFormEr
 function optionalText(value: string): string | null {
   return value.trim() || null
 }
+
+const optionalMoney = (value: string) => (value.trim() ? parseMoney(value) : null)
 
 /**
  * Converte o formulário (já validado) no corpo da API. Se o empreendimento digitado for o nome de um lançamento
@@ -197,6 +344,7 @@ export function buildProposalInput(
   const development = values.developmentName.trim()
   const launch = launches.find((item) => normalize(item.name) === normalize(development))
   const listPrice = parseMoney(values.listPrice)
+  const isCaixa = values.table === 'caixa'
   return {
     table: values.table,
     status,
@@ -211,7 +359,34 @@ export function buildProposalInput(
     brokerId: values.brokerId,
     listPrice,
     salePrice: listPrice - parseMoney(values.discount),
-    itbiBonus: values.table === 'caixa' && values.itbiBonus,
+    itbiBonus: isCaixa && values.itbiBonus,
     notes: optionalText(values.notes),
+    simulation: {
+      program: isCaixa ? values.program : null,
+      amortization: isCaixa ? values.amortization : null,
+      clientIncome: isCaixa ? optionalMoney(values.clientIncome) : null,
+      appraisalValue: isCaixa ? optionalMoney(values.appraisalValue) : null,
+      financedPercent: isCaixa ? null : parsePercent(values.financedPercent),
+      actValue: parseMoney(values.actValue),
+      deliveryForecast: values.deliveryForecast || null,
+      signals: values.signals
+        .filter((signal) => parseMoney(signal.value) > 0)
+        .map((signal) => ({ value: parseMoney(signal.value), month: signal.month, annual: signal.annual })),
+      installmentCount: parseInteger(values.installmentCount),
+      constructionMonths: parseInteger(values.constructionMonths),
+      installmentStart: values.installmentStart,
+      installmentStartMonth: values.installmentStart === 'personalizada' ? values.installmentStartMonth : null,
+    },
+    scenarios: values.scenarios.map((scenario) => ({
+      title: scenario.title.trim(),
+      highlight: optionalText(scenario.highlight),
+      downPayment: optionalMoney(scenario.downPayment),
+      financing: optionalMoney(scenario.financing),
+      downPaymentDetail: optionalText(scenario.downPaymentDetail),
+      postKeyInstallment: optionalMoney(scenario.postKeyInstallment),
+      system: scenario.system,
+      note: optionalText(scenario.note),
+    })),
+    images: values.images.map(({ fileName, dataUrl }) => ({ fileName, dataUrl })),
   }
 }

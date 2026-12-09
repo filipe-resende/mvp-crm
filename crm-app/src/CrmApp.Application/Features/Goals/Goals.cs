@@ -60,11 +60,19 @@ public sealed record SaveTeamGoalCommand : SaveGoalCommand;
 /// <summary>Meta individual do usuário autenticado no mês.</summary>
 public sealed record SaveMyGoalCommand : SaveGoalCommand;
 
-internal sealed class GetGoalsQueryHandler(IReadDbContext db) : IQueryHandler<GetGoalsQuery, IReadOnlyList<GoalDto>>
+internal sealed class GetGoalsQueryHandler(IReadDbContext db, ICurrentAccess currentAccess, ICurrentUser currentUser)
+    : IQueryHandler<GetGoalsQuery, IReadOnlyList<GoalDto>>
 {
     public async Task<IReadOnlyList<GoalDto>> Handle(GetGoalsQuery q, CancellationToken cancellationToken)
     {
+        var access = await currentAccess.GetAsync(cancellationToken);
         var goals = db.Query<Goal>();
+        // Corretor: a meta da equipe (só leitura) e a própria meta individual.
+        if (access.IsBroker)
+        {
+            var userId = currentUser.Id;
+            goals = goals.Where(g => g.Scope == Goal.TeamScope || g.UserId == userId);
+        }
         if (q.Month is not null) goals = goals.Where(g => g.Month == q.Month);
         if (q.Scope is not null) goals = goals.Where(g => g.Scope == q.Scope);
         if (q.UserId is not null) goals = goals.Where(g => g.UserId == q.UserId);
@@ -89,11 +97,15 @@ internal sealed class SaveTeamGoalCommandValidator : SaveGoalCommandValidator<Sa
 
 internal sealed class SaveMyGoalCommandValidator : SaveGoalCommandValidator<SaveMyGoalCommand>;
 
-internal sealed class SaveTeamGoalCommandHandler(IUnitOfWork unitOfWork, TimeProvider clock)
+internal sealed class SaveTeamGoalCommandHandler(IUnitOfWork unitOfWork, TimeProvider clock, ICurrentAccess currentAccess)
     : ICommandHandler<SaveTeamGoalCommand, GoalDto>
 {
-    public Task<GoalDto> Handle(SaveTeamGoalCommand c, CancellationToken cancellationToken) =>
-        GoalRules.UpsertAsync(unitOfWork, c, Goal.TeamScope, null, clock.GetLocalNow(), cancellationToken);
+    public async Task<GoalDto> Handle(SaveTeamGoalCommand c, CancellationToken cancellationToken)
+    {
+        // A meta da equipe é definida pela gerência; para o corretor ela é só leitura (403).
+        (await currentAccess.GetAsync(cancellationToken)).EnsureManagement();
+        return await GoalRules.UpsertAsync(unitOfWork, c, Goal.TeamScope, null, clock.GetLocalNow(), cancellationToken);
+    }
 }
 
 internal sealed class SaveMyGoalCommandHandler(IUnitOfWork unitOfWork, ICurrentUser currentUser, TimeProvider clock)
@@ -141,7 +153,8 @@ internal sealed class GetDemandMetricsQueryValidator : AbstractValidator<GetDema
         RuleFor(x => x.Month).Matches(@"^\d{4}-(0[1-9]|1[0-2])$").WithMessage("Use o formato aaaa-mm (ex.: 2026-12).");
 }
 
-internal sealed class GetDemandMetricsQueryHandler(IReadDbContext db) : IQueryHandler<GetDemandMetricsQuery, DemandMetricsDto>
+internal sealed class GetDemandMetricsQueryHandler(IReadDbContext db, ICurrentAccess currentAccess)
+    : IQueryHandler<GetDemandMetricsQuery, DemandMetricsDto>
 {
     /// <summary>Quantos meses olhar para trás quando o mês sozinho não tem base para alguma taxa.</summary>
     private const int FallbackMonths = 3;
@@ -150,8 +163,11 @@ internal sealed class GetDemandMetricsQueryHandler(IReadDbContext db) : IQueryHa
     {
         var start = Goal.MonthStart(q.Month);
         var end = start.AddMonths(1);
+        var access = await currentAccess.GetAsync(cancellationToken);
         var history = db.Query<LeadHistoryEntry>();
-        if (q.BrokerId is not null) history = history.Where(h => h.BrokerId == q.BrokerId);
+        // Corretor: realizado e taxas calculados só com os leads dele.
+        var brokerId = access.IsBroker ? access.BrokerId : q.BrokerId;
+        if (brokerId is not null) history = history.Where(h => h.BrokerId == brokerId);
 
         var month = await CountAsync(history, start, end, cancellationToken);
         var salesValue = await history.Where(h => h.ClosedAt >= start && h.ClosedAt < end)

@@ -19,7 +19,9 @@ import {
   type SelectOption,
 } from '@/components/lead/lead-form'
 import { borderClass, inputClass, selectClass } from '@/components/lead/form-styles'
+import { BROKER_STAGE_VIEW } from '@/components/pipeline/broker-stages'
 import { createLead } from '@/services/lead.service'
+import { getSession, isBrokerUser } from '@/services/session.service'
 import { fetchPipelineData } from '@/services/pipeline.service'
 import type { PipelineData } from '@/types/pipeline'
 import { formatPhoneInput } from '@/utils/phone'
@@ -37,6 +39,8 @@ function CreateLeadPage() {
   const [showErrors, setShowErrors] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
+  // Corretor: cadastro na carteira dele (a API atribui o lead a ele), com os nomes de etapa do Meu Pipeline.
+  const isBrokerView = isBrokerUser()
 
   useEffect(() => {
     let isCancelled = false
@@ -166,19 +170,26 @@ function CreateLeadPage() {
               </span>
             </span>
             <h1 className="font-headline text-headline-lg text-light-on-surface text-balance">
-              Cadastro Completo de Lead — JPAIVA CRM
+              {isBrokerView ? 'Cadastro Completo de Lead — Minha Carteira' : 'Cadastro Completo de Lead — MVP CRM'}
             </h1>
           </div>
           <p className="font-body text-body-md text-light-on-surface-variant text-pretty">
-            Preencha todos os dados cadastrais obrigatórios. O sistema valida duplicação de telefone
-            em tempo real.
+            {isBrokerView
+              ? 'Cadastre um novo atendimento diretamente na sua carteira. O sistema valida duplicação de telefone em tempo real.'
+              : 'Preencha todos os dados cadastrais obrigatórios. O sistema valida duplicação de telefone em tempo real.'}
           </p>
         </div>
+        {isBrokerView && (
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-light-surface-variant text-light-primary font-body text-label-md shrink-0 self-start sm:self-auto">
+            <span className="material-symbols-outlined text-body-md" aria-hidden="true">person</span>
+            <span>Corretor: {getSession()?.name ?? ''}</span>
+          </span>
+        )}
         <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-success-container text-on-success-container font-body text-label-md shrink-0 self-start sm:self-auto">
           <span className="material-symbols-outlined text-body-md" aria-hidden="true">
             verified_user
           </span>
-          <span>Anti-duplicidade em tempo real</span>
+          <span>{isBrokerView ? 'Anti-duplicidade ativo' : 'Anti-duplicidade em tempo real'}</span>
         </span>
       </header>
 
@@ -329,7 +340,7 @@ function CreateLeadPage() {
               error={visibleErrors.originId}
               aside={
                 <span className="px-2 py-0.5 rounded-full bg-light-surface-variant text-light-primary font-body text-label-sm">
-                  Gerente (Livre Escolha)
+                  {isBrokerView ? 'Carteira do Corretor' : 'Gerente (Livre Escolha)'}
                 </span>
               }
             >
@@ -379,10 +390,10 @@ function CreateLeadPage() {
                   id="lead-stage-label"
                   className="font-body text-label-md font-semibold text-light-on-surface"
                 >
-                  Etapa Inicial no Funil de Vendas
+                  {isBrokerView ? 'Etapa Inicial no Meu Funil' : 'Etapa Inicial no Funil de Vendas'}
                 </span>
                 <span className="font-body text-body-sm text-light-on-surface-variant">
-                  Opções: Encaminhar ou Visita Agendada
+                  {isBrokerView ? 'Opções: Lead Recebido ou Visita Agendada' : 'Opções: Encaminhar ou Visita Agendada'}
                 </span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -409,10 +420,12 @@ function CreateLeadPage() {
                       />
                       <div className="flex flex-col gap-0.5">
                         <span className="font-body text-title-md text-light-on-surface">
-                          {stage ? `${stage.order}. ${stage.name}` : option.id}
+                          {stage
+                            ? `${stage.order}. ${isBrokerView ? (BROKER_STAGE_VIEW[stage.id]?.name ?? stage.name) : stage.name}${isBrokerView && stage.id === 'encaminhar' ? ' (Minha Carteira)' : ''}`
+                            : option.id}
                         </span>
                         <span className="font-body text-body-sm text-light-on-surface-variant">
-                          {option.description}
+                          {isBrokerView && option.id === 'encaminhar' ? 'Atribuído diretamente a você no Pipeline' : option.description}
                         </span>
                       </div>
                     </label>
@@ -461,7 +474,7 @@ function CreateLeadPage() {
             <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
               person_add
             </span>
-            <span>{isSubmitting ? 'Cadastrando...' : 'Cadastrar Lead'}</span>
+            <span>{isSubmitting ? 'Cadastrando...' : isBrokerView ? 'Cadastrar Lead na Minha Carteira' : 'Cadastrar Lead'}</span>
           </button>
         </div>
       </form>

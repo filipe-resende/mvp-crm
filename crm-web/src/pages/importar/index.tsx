@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { useSearchParams } from 'react-router'
 import ImportHistory from '@/components/import/import-history'
 import SpreadsheetDropzone from '@/components/import/spreadsheet-dropzone'
 import {
@@ -71,7 +72,11 @@ function FeedbackBanner({ feedback }: { feedback: Feedback }) {
 }
 
 function ImportPage() {
-  const [activeTab, setActiveTab] = useState<ImportTab>('planilha')
+  const [searchParams] = useSearchParams()
+  // `?aba=texto` abre direto no Texto Inteligente (atalho do Pipeline).
+  const [activeTab, setActiveTab] = useState<ImportTab>(() =>
+    searchParams.get('aba') === 'texto' ? 'texto' : 'planilha',
+  )
   const [file, setFile] = useState<File | null>(null)
   const [text, setText] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -180,7 +185,7 @@ function ImportPage() {
       <header className="flex flex-col gap-1">
         <div className="flex flex-wrap items-center gap-2.5">
           <h1 className="font-headline text-headline-lg text-light-on-surface">
-            Importação de Leads — JPAIVA CRM
+            Importação de Leads — MVP CRM
           </h1>
           <span className="px-3 py-1 rounded-full bg-light-surface-variant text-light-primary font-body text-label-sm">
             Planilhas &amp; Texto Múltiplo

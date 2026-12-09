@@ -2,7 +2,8 @@
 
 ## Produto
 
-CRM imobiliário (MVP) da **J. Paiva Imob** ("JPAIVA IMOB — CRM Imobiliário"). Centraliza o funil de vendas de
+CRM imobiliário (MVP) da **J. Paiva Imob**. Nome exibido na interface: **"MVP CRM"** (desde 2026-12-08; antes
+"JPAIVA IMOB" / "JPAIVA CRM", que ainda aparecem nos modelos de `pages_models`). Centraliza o funil de vendas de
 imóveis na planta: captação de leads (Meta Ads, site, indicações, importação de planilhas), distribuição entre
 corretores, acompanhamento por etapas, agenda de visitas nos stands e indicadores para a gerência.
 

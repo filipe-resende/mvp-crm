@@ -1,12 +1,16 @@
 using System.Text;
 using CrmApp.Application.Abstractions.Persistence;
 using CrmApp.Application.Abstractions.Services;
+using CrmApp.Infrastructure.Integrations.GoogleSheets;
+using CrmApp.Infrastructure.Integrations.MetaAds;
 using CrmApp.Infrastructure.Persistence;
 using CrmApp.Infrastructure.Persistence.Seed;
 using CrmApp.Infrastructure.Security;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
+using Refit;
 
 namespace CrmApp.Infrastructure;
 
@@ -35,8 +39,35 @@ public static class DependencyInjection
         services.AddSingleton<ITokenService, JwtTokenService>();
         services.AddSingleton(TimeProvider.System);
         services.AddScoped<DbJsonSeeder>();
+        services.AddGoogleSheets(configuration);
 
         return services;
+    }
+
+    /// <summary>
+    /// Leitura do Google Sheets (sincronização da planilha do Meta Ads): clientes Refit da OAuth e da Sheets API e a
+    /// chave da service account (seção "GoogleSheets"; sem chave, a API sobe e o teste de conexão avisa).
+    /// </summary>
+    private static void AddGoogleSheets(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddOptions<GoogleSheetsOptions>().Bind(configuration.GetSection(GoogleSheetsOptions.SectionName));
+        services.AddSingleton<GoogleServiceAccount>();
+
+        services.AddRefitGeneratedClient<IGoogleOAuthApi>(GoogleJsonContext.Default)
+            .ConfigureHttpClient((sp, http) =>
+            {
+                http.BaseAddress = new Uri(sp.GetRequiredService<IOptions<GoogleSheetsOptions>>().Value.OAuthBaseUrl);
+                http.Timeout = TimeSpan.FromSeconds(20);
+            });
+        services.AddRefitGeneratedClient<IGoogleSheetsApi>(GoogleJsonContext.Default)
+            .ConfigureHttpClient((sp, http) =>
+            {
+                http.BaseAddress = new Uri(sp.GetRequiredService<IOptions<GoogleSheetsOptions>>().Value.SheetsBaseUrl);
+                http.Timeout = TimeSpan.FromSeconds(20);
+            });
+
+        services.AddScoped<IGoogleSheetsReader, GoogleSheetsReader>();
+        services.AddSingleton<IMetaAdsSyncSignal, MetaAdsSyncSignal>();
     }
 
     /// <summary>Aplica as migrations pendentes e, se informado, importa o db.json (somente com o banco vazio).</summary>

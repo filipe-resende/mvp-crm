@@ -4,6 +4,7 @@ using CrmApp.Application;
 using CrmApp.Application.Abstractions.Services;
 using CrmApp.Infrastructure;
 using CrmApp.Infrastructure.Security;
+using CrmApp.Workers;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.IdentityModel.Tokens;
@@ -13,6 +14,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddWorkers(builder.Configuration);
 
 // Autenticação JWT Bearer: toda rota exige token, exceto as marcadas com [AllowAnonymous].
 var jwt = builder.Configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>() ?? new JwtOptions();

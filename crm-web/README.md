@@ -23,7 +23,19 @@ chamadas `/api` para a API em `http://localhost:5217`.
 - Token expirado ou inválido (HTTP 401) encerra a sessão e volta para `/login`.
 - A senha nunca é armazenada: a API guarda só o hash (PBKDF2) e compara o hash no login.
 
-Credenciais de demonstração: `corretor@jpaivaimob.com.br` / `demo1234` (João Paiva).
+Credenciais de demonstração (senha `demo1234`): `corretor@jpaivaimob.com.br` (João Paiva, diretor),
+`regional@mvpcrm.dev` (Gerente Regional), `gerente@mvpcrm.dev` e `gerente2@mvpcrm.dev` (gerentes de equipes
+diferentes) e `corretor@mvpcrm.dev` (corretor da equipe da Laura).
+
+Em `pnpm dev` a tela de login mostra esses logins como anotação (clicar preenche o formulário); o build de produção
+não inclui a lista.
+
+Na tela Equipe, o cartão de cada corretor mostra o gerente responsável. O corretor só consulta a Equipe (sem
+cadastrar membros nem convites). Uma sessão sem `access` (cargo) é descartada e pede novo login.
+
+Quem vê todas as equipes (gerente regional, diretor, superadmin) tem o seletor **Equipe** no menu lateral: ele filtra
+as telas e define a equipe da roleta, da planilha e dos cadastros (`services/api.ts` envia `managerId` nas rotas por
+equipe). A sessão guarda o `access` devolvido pelo login.
 
 O `db.json` deixou de ser servido pelo json-server: agora ele é a carga inicial (seed) do banco da API.
 
@@ -87,11 +99,29 @@ O `db.json` deixou de ser servido pelo json-server: agora ele é a carga inicial
   agendamentos do tipo `retorno` ainda em aberto (`/appointments?kind=retorno&pending=true`),
   do mais atrasado ao mais recente. Cada cartão tem ligar, WhatsApp e "Concluir" (status
   `realizada`). Fecha pelo próprio ícone, pelo X, por Esc ou clicando fora.
+  Uma bolinha vermelha no canto superior direito do ícone mostra quantos retornos estão em aberto (some com
+  zero; acima de 99 mostra "99+"); o número é recarregado ao trocar de tela e ao fechar o painel, e cai na hora ao
+  concluir um retorno no painel.
 - `/geracao-demanda`: calculadora de metas por engenharia reversa (`goals`, `demandMetrics`).
   Por mês de referência: meta da equipe e meta individual (VGV, visitas, pastas; salvas via PUT),
   realizado da equipe no mês contra a meta, taxas reais do funil e o volume necessário de leads,
   visitas agendadas, visitas realizadas e vendas. O alvo é a meta da equipe (ou a individual, se a
   da equipe for zero); o ticket médio (padrão R$ 600.000) é só um parâmetro local da calculadora.
+
+- `/armazenamento`: armazenamento de leads em visão planilha (modelo
+  `corretores/armazenamento_de_leads_vis_o_planilha_...`), sobre `leads`, `stages`, `origins`, `typologies`,
+  `brokers` e `incomeRanges`. Filtros no cliente (busca por nome/telefone/e-mail, etapa, temperatura, NC, origem,
+  tipologia, região e corretor, este um extra da gerência com "Sem corretor"), mais recentes primeiro, 25 por
+  página. A região é texto livre, então as opções vêm dos próprios leads. Clicar na linha (ou no olho) abre a ficha
+  completa do lead, somente leitura; o balão abre o WhatsApp. "Exportar CSV" baixa os leads filtrados com todos os
+  dados cadastrais; "Novo Lead" abre `/leads/novo`.
+  - "Sincronizar Planilha Meta" abre o modal "Sincronizar Planilha Google" (modelo `gerencia/sincroniza_planilha`,
+    `components/import/sync-sheet-dialog.tsx`): status da configuração, ID da planilha e service account (editáveis em
+    "Configurar"; aceita colar a URL inteira da planilha), última sincronização e pedido pendente, situação da Roleta do
+    Dia ("Gerenciar Roleta" fecha o modal e abre a Roleta), mapeamento das colunas e abas lidas, "Testar Conexão"
+    (`POST /metaAdsSettings/test`) e "Sincronizar Planilha Agora" (registra o pedido em `leadImports`, que acorda
+    a sincronização da API; o modal recarrega após 6 s e mostra o resultado e a `message` de falha/aviso). A API lê a
+    planilha sozinha a cada 1 min e distribui os leads do dia pela Roleta (ver `crm-app/README.md`).
 
 - `/lancamentos`: lançamentos imobiliários (`launches`, `launchUnits`). Cartões com capa, status da obra (com o
   % concluído), selo de destaque, preço "a partir de", metragem/dormitórios/vagas e o resumo do espelho de vendas
@@ -105,14 +135,28 @@ O `db.json` deixou de ser servido pelo json-server: agora ele é a carga inicial
   venda (e o "De R$ ..." riscado quando há desconto), bonificação e data. Busca por cliente, empreendimento ou
   unidade e filtros por corretor e tabela, no cliente. O olho abre os detalhes, com troca de status e a ficha do
   lead; a lixeira exclui. Sem propostas (ou sem resultado nos filtros), aparece o estado vazio do modelo
-  `corretores/propostas_comerciais_...` com "Gerar Proposta Agora". "Parâmetros Caixa (Gerente)" fica "Em breve".
+  `corretores/propostas_comerciais_...` com "Gerar Proposta Agora". "Parâmetros Caixa (Gerente)" abre um modal
+  para editar percentuais, taxas e as faixas do MCMV (`caixaSettings`).
 - `/propostas-comerciais/nova` e `/propostas-comerciais/:id/editar`: montador de propostas (modelo
   `corretores/montador_de_propostas_...`), aberto por "Gerar Nova Proposta" e pelo lápis do cartão. Etapa 1:
   lead vinculado (opcional) e corretor responsável (extras da gerência), cliente, empreendimento (sugere os
   lançamentos cadastrados; nome igual a um lançamento grava o vínculo), unidade, tipologia, vagas, valor de tabela,
   desconto e valor final, bônus de ITBI (só na tabela Caixa), seleção da tabela e observações. "Salvar Proposta"
-  grava como rascunho (ou mantém o status, ao editar); "Salvar e Gerar Proposta" grava como enviada. Simulação de
-  pagamento (sinais, 84x, enquadramento Caixa, cenários), imagens e prévia em PDF ficam para a próxima etapa.
+  grava como rascunho (ou mantém o status, ao editar); "Salvar e Gerar Proposta" grava como enviada.
+  - Simulação (seção 2), recalculada a cada tecla em `utils/proposal-simulation.ts` com os Parâmetros Caixa:
+    - Caixa: regra 80% Price / 90% SAC sobre a avaliação; uso interno com programa MCMV/SBPE, renda e avaliação
+      (não vão para o documento do cliente); enquadramento automático na faixa do MCMV (taxa, prazo, teto do imóvel,
+      comprometimento de renda) e o aviso de teto de financiamento aplicado; parcela pós-chave Price e 1ª SAC.
+    - Direta/Especial: % do valor de venda pago na entrega das chaves.
+    - Ato, previsão de entrega (sugerida pelo lançamento), até 3 sinais (com "Anual / Intermediária"), entrada
+      diluída em até 84x com início automático (mês seguinte ao último sinal), no mês seguinte ao contrato ou
+      escolhido, e meses de obra (sugeridos pela previsão de entrega).
+    - Parcela da entrada: parcela fixa equivalente com correção na obra e pós-obra (Caixa e Direta); na Especial,
+      saldo ÷ prazo, sem correção.
+  - Comparativo de até 3 cenários editáveis; "Adicionar Cenário" e o botão de atualizar preenchem com a simulação.
+  - Até 6 imagens (JPG, PNG, WEBP), reduzidas no navegador para 1600 px antes de enviar.
+  - "Prévia de Impressão (PDF)": documento do cliente (sem renda e avaliação) num portal fora do `#root`;
+    "Imprimir / Salvar PDF" usa a impressão do navegador (CSS `@media print` em `index.css`).
 
 ## Estrutura e estilos
 

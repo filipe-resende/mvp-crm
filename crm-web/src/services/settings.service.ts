@@ -4,13 +4,14 @@ import type {
   InviteCode,
   ManagerProfile,
   ManagerProfileInput,
+  MetaAdsConnectionTest,
   MetaAdsSettings,
   RouletteDay,
   UserAccount,
 } from '@/types/settings'
 import { toSaoPauloIsoString } from '@/utils/format'
 import { getTodayDate, isPoolLead, POOL_STAGE_ID } from '@/utils/roulette'
-import { ApiError, apiGet, apiPatch, apiPut } from './api'
+import { ApiError, apiGet, apiPatch, apiPost, apiPut } from './api'
 import { fetchRouletteDay } from './roulette.service'
 import { updateSession } from './session.service'
 
@@ -103,9 +104,14 @@ export function fetchMetaAdsSettings(): Promise<MetaAdsSettings> {
 }
 
 export function updateMetaAdsSettings(
-  changes: Partial<Pick<MetaAdsSettings, 'extraTabs' | 'campaignRegions'>>,
+  changes: Partial<Pick<MetaAdsSettings, 'extraTabs' | 'campaignRegions' | 'sheetId'>>,
 ): Promise<MetaAdsSettings> {
   return apiPatch<MetaAdsSettings>('/metaAdsSettings', changes)
+}
+
+/** Abre a planilha com a chave do servidor e confere abas e cabeçalho; o resultado vem em `success`/`message`. */
+export function testMetaAdsConnection(): Promise<MetaAdsConnectionTest> {
+  return apiPost<MetaAdsConnectionTest>('/metaAdsSettings/test', {})
 }
 
 export async function fetchPoolLeads(): Promise<Lead[]> {

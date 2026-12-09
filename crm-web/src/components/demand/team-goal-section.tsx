@@ -36,9 +36,11 @@ interface TeamGoalSectionProps {
   isSaving: boolean
   onChange: (field: keyof TargetsDraft, value: string) => void
   onSave: () => void
+  /** Corretor: meta definida pela gerência, só leitura (sem salvar). */
+  readOnly?: boolean
 }
 
-function TeamGoalSection({ month, draft, isSaving, onChange, onSave }: TeamGoalSectionProps) {
+function TeamGoalSection({ month, draft, isSaving, onChange, onSave, readOnly = false }: TeamGoalSectionProps) {
   return (
     <section
       aria-label="Meta da Equipe"
@@ -55,9 +57,17 @@ function TeamGoalSection({ month, draft, isSaving, onChange, onSave }: TeamGoalS
               <span className="px-2 py-0.5 rounded-full bg-dark-surface-container-high border border-dark-outline-variant/60 font-body text-label-sm uppercase tracking-wider text-dark-on-surface">
                 Global
               </span>
+              {readOnly && (
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-accent/15 border border-accent/40 font-body text-label-sm text-dark-secondary">
+                  <span className="material-symbols-outlined text-body-sm" aria-hidden="true">lock</span>
+                  <span>Somente Leitura</span>
+                </span>
+              )}
             </div>
             <p className="font-body text-body-sm text-dark-on-surface-variant">
-              Definida por você para alinhar o objetivo coletivo da equipe de vendas.
+              {readOnly
+                ? 'Meta global definida pela gerência como referência para a equipe.'
+                : 'Definida por você para alinhar o objetivo coletivo da equipe de vendas.'}
             </p>
           </div>
         </div>
@@ -66,15 +76,17 @@ function TeamGoalSection({ month, draft, isSaving, onChange, onSave }: TeamGoalS
           <span className="px-3 py-1 rounded-full bg-dark-surface-container-high border border-dark-outline-variant/60 font-mono text-mono-sm text-dark-on-surface tabular-nums">
             Mês: {month}
           </span>
-          <button
-            type="button"
-            disabled={isSaving}
-            onClick={onSave}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-accent text-light-on-surface font-body text-label-md font-semibold shadow-sm hover:opacity-90 transition-opacity shrink-0 whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed"
-          >
-            <span className="material-symbols-outlined text-title-md" aria-hidden="true">save</span>
-            <span>{isSaving ? 'Salvando...' : 'Salvar Meta da Equipe'}</span>
-          </button>
+          {!readOnly && (
+            <button
+              type="button"
+              disabled={isSaving}
+              onClick={onSave}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-accent text-light-on-surface font-body text-label-md font-semibold shadow-sm hover:opacity-90 transition-opacity shrink-0 whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              <span className="material-symbols-outlined text-title-md" aria-hidden="true">save</span>
+              <span>{isSaving ? 'Salvando...' : 'Salvar Meta da Equipe'}</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -85,6 +97,7 @@ function TeamGoalSection({ month, draft, isSaving, onChange, onSave }: TeamGoalS
         draft={draft}
         disabled={isSaving}
         onChange={onChange}
+        readOnly={readOnly}
       />
     </section>
   )

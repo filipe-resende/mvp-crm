@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ROLE_LABEL } from '@/components/team/team-styles'
 import {
   requestPasswordReset,
   updateAccountStatus,
@@ -150,7 +151,7 @@ function AccountsTable({ accounts, currentUserId, onAccountChange }: AccountsTab
                       </div>
                     </div>
                   </td>
-                  <td className="py-2.5 px-3 text-light-on-surface-variant">{account.role}</td>
+                  <td className="py-2.5 px-3 text-light-on-surface-variant">{ROLE_LABEL[account.role] ?? account.role}</td>
                   <td className="py-2.5 px-3">
                     <span className={`px-2 py-0.5 rounded-full ${STATUS_CLASS[account.status]} text-label-sm whitespace-nowrap`}>
                       {STATUS_LABEL[account.status]}

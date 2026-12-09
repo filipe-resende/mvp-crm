@@ -10,6 +10,7 @@ import FunnelChart from '@/components/dashboard/funnel-chart'
 import { buildFunnelCsv, summarizeFunnel } from '@/components/dashboard/funnel-metrics'
 import { DEFAULT_LAYER_STYLE, funnelLayerStyles } from '@/components/dashboard/funnel-styles'
 import PeriodFilter from '@/components/dashboard/period-filter'
+import { getAccess, isBrokerUser } from '@/services/session.service'
 import { downloadCsv } from '@/utils/download'
 import { formatLongDateRange, formatPeriodLabel, formatShortDate } from '@/utils/format'
 
@@ -21,11 +22,13 @@ const cardClass =
 
 function DashboardFunnelPage() {
   const { data, period, setPeriod } = useDashboardContext()
-  const [brokerId, setBrokerId] = useState(ALL_TEAM)
+  // Corretor: o funil é sempre o dele (sem o seletor de corretor).
+  const isBrokerView = isBrokerUser()
+  const [brokerId, setBrokerId] = useState(() => (isBrokerView ? (getAccess()?.brokerId ?? ALL_TEAM) : ALL_TEAM))
 
   const broker = data.brokers.find((item) => item.id === brokerId)
   const brokerLabel = broker?.name ?? ALL_TEAM_LABEL
-  const chartTitle = broker ? `Funil de ${broker.name}` : 'Funil de Gestor (Toda a equipe)'
+  const chartTitle = isBrokerView ? 'Meu Funil' : broker ? `Funil de ${broker.name}` : 'Funil de Gestor (Toda a equipe)'
 
   const summary = useMemo(
     () =>
@@ -49,28 +52,32 @@ function DashboardFunnelPage() {
   return (
     <>
       <PeriodFilter idPrefix="funil" label="Filtros do funil" period={period} onApply={setPeriod}>
-        <label
-          htmlFor="filtro-corretor"
-          className="font-body text-label-sm uppercase tracking-wider text-light-on-surface-variant inline-flex items-center gap-1"
-        >
-          <span className="material-symbols-outlined text-body-md" aria-hidden="true">
-            person
-          </span>
-          <span>Corretor</span>
-        </label>
-        <select
-          id="filtro-corretor"
-          value={brokerId}
-          onChange={(event) => setBrokerId(event.target.value)}
-          className="w-56 pl-2.5 pr-8 py-1.5 rounded-md bg-light-surface-container-lowest border border-light-outline-variant/60 font-body text-label-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"
-        >
-          <option value={ALL_TEAM}>{ALL_TEAM_LABEL}</option>
-          {data.brokers.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.name}
-            </option>
-          ))}
-        </select>
+        {!isBrokerView && (
+          <>
+            <label
+              htmlFor="filtro-corretor"
+              className="font-body text-label-sm uppercase tracking-wider text-light-on-surface-variant inline-flex items-center gap-1"
+            >
+              <span className="material-symbols-outlined text-body-md" aria-hidden="true">
+                person
+              </span>
+              <span>Corretor</span>
+            </label>
+            <select
+              id="filtro-corretor"
+              value={brokerId}
+              onChange={(event) => setBrokerId(event.target.value)}
+              className="w-56 pl-2.5 pr-8 py-1.5 rounded-md bg-light-surface-container-lowest border border-light-outline-variant/60 font-body text-label-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+            >
+              <option value={ALL_TEAM}>{ALL_TEAM_LABEL}</option>
+              {data.brokers.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.name}
+                </option>
+              ))}
+            </select>
+          </>
+        )}
         <ExportButton onClick={handleExport} />
       </PeriodFilter>
 

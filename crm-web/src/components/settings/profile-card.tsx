@@ -20,9 +20,22 @@ function validateProfile(input: ManagerProfileInput): ProfileErrors {
 interface ProfileCardProps {
   profile: ManagerProfile
   onSaved: (profile: ManagerProfile) => void
+  /**
+   * Visão do corretor (modelo `corretores/configuracoes`): "Dados Cadastrais do Corretor", e-mail só leitura (quem
+   * altera é a gerência) e rodapé com a data de início e a situação da conta.
+   */
+  broker?: { startDate: string | null; isActive: boolean }
 }
 
-function ProfileCard({ profile, onSaved }: ProfileCardProps) {
+const startDateFormatter = new Intl.DateTimeFormat('pt-BR', {
+  day: '2-digit',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'America/Sao_Paulo',
+})
+
+function ProfileCard({ profile, onSaved, broker }: ProfileCardProps) {
+  const isBrokerView = broker !== undefined
   const [form, setForm] = useState<ManagerProfileInput>({
     name: profile.name,
     email: profile.email,
@@ -72,13 +85,17 @@ function ProfileCard({ profile, onSaved }: ProfileCardProps) {
       <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-0.5">
           <div className="flex items-center gap-2">
-            <h3 className="font-headline text-title-lg text-light-on-surface">Dados do Gerente Geral</h3>
+            <h3 className="font-headline text-title-lg text-light-on-surface">
+              {isBrokerView ? 'Dados Cadastrais do Corretor' : 'Dados do Gerente Geral'}
+            </h3>
             <span className="px-2.5 py-0.5 rounded-full bg-light-surface-variant text-light-primary font-body text-label-sm">
-              Gerente Titular
+              {isBrokerView ? 'Corretor' : 'Gerente Titular'}
             </span>
           </div>
           <p className="font-body text-body-sm text-light-on-surface-variant">
-            Altere suas informações de perfil exibidas na equipe e nas configurações.
+            {isBrokerView
+              ? 'Edite suas informações de contato e registro profissional na plataforma MVP CRM.'
+              : 'Altere suas informações de perfil exibidas na equipe e nas configurações.'}
           </p>
         </div>
 
@@ -98,15 +115,23 @@ function ProfileCard({ profile, onSaved }: ProfileCardProps) {
           </label>
 
           <label className="flex flex-col gap-1">
-            <span className="font-body text-label-md text-light-on-surface">E-mail Oficial</span>
+            <span className="font-body text-label-md text-light-on-surface">
+              {isBrokerView ? 'E-mail de Acesso' : 'E-mail Oficial'}
+            </span>
             <input
               type="email"
+              readOnly={isBrokerView}
               value={form.email}
               onChange={(event) => updateField('email', event.target.value)}
               aria-invalid={Boolean(errors.email)}
               className={errors.email ? inputErrorClass : inputClass}
             />
             {errors.email && <span className="font-body text-body-sm text-light-error">{errors.email}</span>}
+            {isBrokerView && (
+              <span className="font-body text-body-sm text-light-on-surface-variant">
+                Para alterar o e-mail de acesso, contate o seu gerente.
+              </span>
+            )}
           </label>
 
           <label className="flex flex-col gap-1">
@@ -123,7 +148,7 @@ function ProfileCard({ profile, onSaved }: ProfileCardProps) {
           </label>
 
           <label className="flex flex-col gap-1 sm:col-span-2">
-            <span className="font-body text-label-md text-light-on-surface">CRECI (Opcional)</span>
+            <span className="font-body text-label-md text-light-on-surface">{isBrokerView ? 'CRECI' : 'CRECI (Opcional)'}</span>
             <input
               type="text"
               value={form.creci}
@@ -164,13 +189,38 @@ function ProfileCard({ profile, onSaved }: ProfileCardProps) {
 
       <div className="pt-3 border-t border-light-outline-variant/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex flex-col gap-0.5">
-          <span className="inline-flex items-center gap-1.5 font-body text-label-md text-success">
-            <span className="w-2 h-2 rounded-full bg-success" aria-hidden="true" />
-            <span>Atualizações em tempo real</span>
-          </span>
-          <span className="font-body text-body-sm text-light-on-surface-variant">
-            Esta conta possui acesso irrestrito a todos os dados da plataforma JPAIVA CRM.
-          </span>
+          {broker ? (
+            <>
+              <span className="flex flex-wrap items-center gap-2 font-body text-label-md text-light-on-surface">
+                {broker.startDate && (
+                  <span>Data de Início: {startDateFormatter.format(new Date(broker.startDate))}</span>
+                )}
+                <span
+                  className={`px-2 py-0.5 rounded-full font-body text-label-sm ${
+                    broker.isActive
+                      ? 'bg-success-container text-on-success-container'
+                      : 'bg-warning-container text-on-warning-container'
+                  }`}
+                >
+                  {broker.isActive ? 'Conta Ativa' : 'Conta Suspensa'}
+                </span>
+              </span>
+              <span className="inline-flex items-center gap-1 font-body text-body-sm text-light-on-surface-variant">
+                <span className="material-symbols-outlined text-body-md text-success" aria-hidden="true">verified_user</span>
+                Sessão autenticada e protegida na plataforma MVP CRM.
+              </span>
+            </>
+          ) : (
+            <>
+              <span className="inline-flex items-center gap-1.5 font-body text-label-md text-success">
+                <span className="w-2 h-2 rounded-full bg-success" aria-hidden="true" />
+                <span>Atualizações em tempo real</span>
+              </span>
+              <span className="font-body text-body-sm text-light-on-surface-variant">
+                Esta conta possui acesso irrestrito a todos os dados da plataforma MVP CRM.
+              </span>
+            </>
+          )}
           <StatusMessage feedback={feedback} />
         </div>
         <button type="submit" disabled={isSaving} className={primaryButtonClass}>

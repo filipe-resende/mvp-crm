@@ -1,7 +1,18 @@
-import { useCallback, useState } from 'react'
-import { NavLink, Outlet, useNavigate } from 'react-router'
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import PendingReturnsPopover, { PENDING_RETURNS_ID } from '@/components/agenda/pending-returns-popover'
-import { clearSession, getSession } from '@/services/session.service'
+import { fetchPendingReturns } from '@/services/agenda.service'
+import TeamFocusSelect from '@/components/layout/team-focus-select'
+import NewLeadWatcher from '@/components/lead/new-lead-watcher'
+import {
+  clearSession,
+  getAccess,
+  getSession,
+  getTeamFocus,
+  isBrokerUser,
+  seesAllTeams,
+  subscribeTeamFocus,
+} from '@/services/session.service'
 import { getInitials } from '@/utils/format'
 
 interface NavItem {
@@ -9,6 +20,8 @@ interface NavItem {
   icon: string
   to?: string
   badge?: number
+  /** Só gerência: some do menu do corretor (modelos de `pages_models/corretores`). */
+  managementOnly?: boolean
 }
 
 const NAV_ITEMS: NavItem[] = [
@@ -17,12 +30,12 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'Relatórios', icon: 'assessment', to: '/relatorios' },
   // Itens sem `to` ainda não têm tela: aparecem no menu como "Em breve".
   { label: 'Geração de Demanda', icon: 'calculate', to: '/geracao-demanda' },
-  { label: 'Armazenamento', icon: 'folder_open' },
+  { label: 'Armazenamento', icon: 'folder_open', to: '/armazenamento' },
   { label: 'Agenda', icon: 'event_available', to: '/agenda' },
   { label: 'Propostas Comerciais', icon: 'description', to: '/propostas-comerciais' },
-  { label: 'Lançamentos', icon: 'apartment', to: '/lancamentos' },
-  { label: 'Equipe de Corretores', icon: 'groups', to: '/equipe' },
-  { label: 'Importar Leads (CSV)', icon: 'upload_file', to: '/importar' },
+  { label: 'Lançamentos', icon: 'apartment', to: '/lancamentos', managementOnly: true },
+  { label: 'Equipe de Corretores', icon: 'groups', to: '/equipe', managementOnly: true },
+  { label: 'Importar Leads (CSV)', icon: 'upload_file', to: '/importar', managementOnly: true },
   { label: 'Configurações', icon: 'settings', to: '/configuracoes' },
 ]
 
@@ -87,7 +100,29 @@ function AppLayout() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
   const [isReturnsOpen, setIsReturnsOpen] = useState(false)
   const closeReturns = useCallback(() => setIsReturnsOpen(false), [])
+  const location = useLocation()
+  const [pendingReturns, setPendingReturns] = useState<number | null>(null)
+
+  // Contador do ícone de calendário: recarregado ao trocar de tela e ao fechar o painel (a Agenda pode ter criado
+  // ou concluído retornos). Com o painel aberto, quem atualiza é o próprio painel (`onRemainingChange`).
+  useEffect(() => {
+    if (isReturnsOpen) return
+    let isCancelled = false
+    fetchPendingReturns()
+      .then((items) => {
+        if (!isCancelled) setPendingReturns(items.length)
+      })
+      .catch(() => {
+        if (!isCancelled) setPendingReturns(null)
+      })
+    return () => {
+      isCancelled = true
+    }
+  }, [location.pathname, isReturnsOpen])
   const user = getSession()
+  const brokerId = getAccess()?.brokerId ?? null
+  // Trocar a equipe em foco recarrega a tela atual com os dados da equipe escolhida.
+  const teamFocus = useSyncExternalStore(subscribeTeamFocus, getTeamFocus)
   const userName = user?.name ?? 'Usuário'
   const userRole = user?.role ?? ''
 
@@ -112,7 +147,7 @@ function AppLayout() {
           <BrandMark size="sm" />
           <div className="flex flex-col">
             <span className="font-headline text-title-md text-light-on-surface leading-none">
-              JPAIVA IMOB
+              MVP CRM
             </span>
             <span className="font-body text-body-sm text-light-on-surface-variant">
               CRM Imobiliário
@@ -159,7 +194,11 @@ function AppLayout() {
               <div className="flex items-center gap-1 shrink-0">
                 <button
                   type="button"
-                  aria-label="Retornos Pendentes"
+                  aria-label={
+                    pendingReturns
+                      ? `Retornos Pendentes (${pendingReturns} em aberto)`
+                      : 'Retornos Pendentes'
+                  }
                   aria-expanded={isReturnsOpen}
                   aria-controls={PENDING_RETURNS_ID}
                   onClick={() => setIsReturnsOpen((open) => !open)}
@@ -175,6 +214,14 @@ function AppLayout() {
                   >
                     calendar_today
                   </span>
+                  {pendingReturns !== null && pendingReturns > 0 && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-light-error text-light-on-error ring-2 ring-light-surface-container-lowest inline-flex items-center justify-center font-body text-[10px] font-semibold leading-none tabular-nums"
+                    >
+                      {pendingReturns > 99 ? '99+' : pendingReturns}
+                    </span>
+                  )}
                 </button>
                 <button
                   type="button"
@@ -188,6 +235,7 @@ function AppLayout() {
                 </button>
               </div>
             </div>
+            {seesAllTeams() && <TeamFocusSelect />}
             <div
               role="status"
               className="flex items-start gap-2.5 px-3 py-2.5 rounded-md bg-warning-container/50 border border-warning/40 text-on-warning-container"
@@ -222,7 +270,7 @@ function AppLayout() {
             </NavLink>
 
             <nav aria-label="Menu principal" className="flex flex-col gap-0.5">
-              {NAV_ITEMS.map((item) =>
+              {NAV_ITEMS.filter((item) => !item.managementOnly || !isBrokerUser()).map((item) =>
                 item.to ? (
                   <NavLink
                     key={item.label}
@@ -266,7 +314,7 @@ function AppLayout() {
             <BrandMark size="md" />
             <div className="flex flex-col">
               <span className="font-headline text-title-lg text-light-on-surface tracking-tight">
-                JPAIVA IMOB
+                MVP CRM
               </span>
               <span className="font-body text-body-sm text-light-on-surface-variant">
                 CRM Imobiliário
@@ -276,9 +324,12 @@ function AppLayout() {
         </div>
       </aside>
 
-      <Outlet />
+      <Outlet key={teamFocus ?? 'todas'} />
 
-      {isReturnsOpen && <PendingReturnsPopover onClose={closeReturns} />}
+      {isReturnsOpen && <PendingReturnsPopover onClose={closeReturns} onRemainingChange={setPendingReturns} />}
+
+      {/* Corretor: alerta de lead novo (roleta do dia ou encaminhamento) em qualquer tela. */}
+      {isBrokerUser() && brokerId && <NewLeadWatcher brokerId={brokerId} />}
     </div>
   )
 }

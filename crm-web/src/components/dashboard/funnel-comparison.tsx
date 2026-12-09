@@ -146,7 +146,7 @@ function FunnelComparison({
           </span>
         </div>
         <span className="font-body text-body-sm text-light-on-surface-variant">
-          As {stages.length} etapas válidas oficiais do JPAIVA CRM
+          As {stages.length} etapas válidas oficiais do MVP CRM
         </span>
       </div>
 

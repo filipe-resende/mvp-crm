@@ -2,10 +2,12 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import AppLayout from './components/layout/app-layout'
 import AgendaPage from './pages/agenda'
 import GeracaoDemandaPage from './pages/geracao-demanda'
+import ArmazenamentoPage from './pages/armazenamento'
 import LancamentosPage from './pages/lancamentos'
 import PropostasComerciaisPage from './pages/propostas-comerciais'
 import MontadorPropostaPage from './pages/propostas-comerciais/montador'
 import RequireAuth from './components/require-auth'
+import RequireManagement from './components/require-management'
 import SettingsLayout from './pages/configuracoes'
 import GeneralSettingsPage from './pages/configuracoes/geral'
 import OriginSettingsPage from './pages/configuracoes/origens'
@@ -21,6 +23,13 @@ import LoginPage from './pages/login'
 import PipelinePage from './pages/pipeline'
 import ClassicReportsPage from './pages/relatorios/classicos'
 import ManagerReportsPage from './pages/relatorios/gerenciais'
+import { isBrokerUser } from './services/session.service'
+
+/** Relatórios gerenciais são da gerência: o corretor vai sempre para o relatório dele (clássicos, só os leads dele). */
+function ReportsRedirect({ managerPath }: { managerPath?: string }) {
+  if (isBrokerUser()) return <Navigate to="/relatorios/classicos" replace />
+  return managerPath ? <Navigate to={managerPath} replace /> : <ManagerReportsPage />
+}
 
 function App() {
   return (
@@ -40,20 +49,28 @@ function App() {
             <Route path="visao-geral" element={<DashboardOverviewPage />} />
             <Route path="meu-funil" element={<DashboardFunnelPage />} />
             <Route path="performance-do-dia" element={<DashboardPerformancePage />} />
-            <Route path="painel-do-gerente" element={<DashboardManagerPage />} />
+            <Route
+              path="painel-do-gerente"
+              element={
+                <RequireManagement fallback="/dashboard/visao-geral">
+                  <DashboardManagerPage />
+                </RequireManagement>
+              }
+            />
           </Route>
-          <Route path="/importar" element={<ImportPage />} />
-          <Route path="/relatorios" element={<Navigate to="/relatorios/gerenciais" replace />} />
-          <Route path="/relatorios/gerenciais" element={<ManagerReportsPage />} />
+          <Route path="/importar" element={<RequireManagement><ImportPage /></RequireManagement>} />
+          <Route path="/relatorios" element={<ReportsRedirect managerPath="/relatorios/gerenciais" />} />
+          <Route path="/relatorios/gerenciais" element={<ReportsRedirect />} />
           <Route path="/relatorios/classicos" element={<ClassicReportsPage />} />
           <Route path="/leads/novo" element={<CreateLeadPage />} />
           <Route path="/agenda" element={<AgendaPage />} />
           <Route path="/geracao-demanda" element={<GeracaoDemandaPage />} />
-          <Route path="/lancamentos" element={<LancamentosPage />} />
+          <Route path="/armazenamento" element={<ArmazenamentoPage />} />
+          <Route path="/lancamentos" element={<RequireManagement><LancamentosPage /></RequireManagement>} />
           <Route path="/propostas-comerciais" element={<PropostasComerciaisPage />} />
           <Route path="/propostas-comerciais/nova" element={<MontadorPropostaPage />} />
           <Route path="/propostas-comerciais/:id/editar" element={<MontadorPropostaPage />} />
-          <Route path="/equipe" element={<TeamPage />} />
+          <Route path="/equipe" element={<RequireManagement><TeamPage /></RequireManagement>} />
           <Route path="/configuracoes" element={<SettingsLayout />}>
             <Route index element={<Navigate to="geral" replace />} />
             <Route path="geral" element={<GeneralSettingsPage />} />

@@ -19,4 +19,6 @@ export interface LeadImport {
   requestedBy: string
   requestedAt: string
   summary: LeadImportSummary | null
+  /** Equipe que pediu (conta do gerente). */
+  managerId?: string | null
 }

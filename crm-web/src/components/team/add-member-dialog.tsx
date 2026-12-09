@@ -1,18 +1,21 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { getAccess, getTeamFocus, seesAllTeams } from '@/services/session.service'
 import { createMember } from '@/services/team.service'
 import type { AccountRole, UserAccount } from '@/types/settings'
 import type { NewMemberInput } from '@/types/team'
 import { formatPhoneInput } from '@/utils/phone'
 import {
   DEFAULT_MEMBER_PASSWORD,
+  getAssignableRoles,
   MIN_PASSWORD_LENGTH,
   validateNewMember,
   type NewMemberErrors,
 } from '@/utils/team'
 
-const ROLE_OPTIONS: { value: AccountRole; label: string }[] = [
+const ALL_ROLE_OPTIONS: { value: AccountRole; label: string }[] = [
   { value: 'corretor', label: 'Corretor de Imóveis' },
   { value: 'gerente', label: 'Gerente' },
+  { value: 'gerente-regional', label: 'Gerente Regional' },
   { value: 'diretor', label: 'Diretor' },
   { value: 'superadmin', label: 'Superadmin' },
 ]
@@ -45,6 +48,10 @@ interface AddMemberDialogProps {
 }
 
 function AddMemberDialog({ existingEmails, onClose, onCreated }: AddMemberDialogProps) {
+  // Gerente cadastra corretores; gerente regional, gerentes e corretores; diretor e superadmin, todos os cargos.
+  const assignable = getAssignableRoles(getAccess()?.role)
+  const ROLE_OPTIONS = ALL_ROLE_OPTIONS.filter((option) => assignable.includes(option.value))
+  const canAssignAnyTeam = seesAllTeams()
   const [input, setInput] = useState<NewMemberInput>(EMPTY_INPUT)
   const [errors, setErrors] = useState<NewMemberErrors>({})
   const [submitError, setSubmitError] = useState<string | null>(null)
@@ -68,6 +75,11 @@ function AddMemberDialog({ existingEmails, onClose, onCreated }: AddMemberDialog
     const validation = validateNewMember(input, existingEmails)
     setErrors(validation)
     if (Object.values(validation).some(Boolean)) return
+    // Corretor cadastrado por quem vê todas as equipes entra na equipe escolhida no menu lateral.
+    if (canAssignAnyTeam && input.role === 'corretor' && !getTeamFocus()) {
+      setSubmitError('Escolha a equipe do corretor no menu lateral (Equipe) antes de cadastrá-lo.')
+      return
+    }
 
     setIsSaving(true)
     setSubmitError(null)
@@ -105,7 +117,7 @@ function AddMemberDialog({ existingEmails, onClose, onCreated }: AddMemberDialog
               </h2>
             </div>
             <p className="font-body text-body-sm text-light-on-surface-variant text-balance">
-              Defina as permissões e dados cadastrais do profissional na plataforma JPAIVA CRM.
+              Defina as permissões e dados cadastrais do profissional na plataforma MVP CRM.
             </p>
           </div>
           <button
@@ -172,8 +184,14 @@ function AddMemberDialog({ existingEmails, onClose, onCreated }: AddMemberDialog
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="flex flex-col gap-1.5">
               <label htmlFor="novo-cargo" className={labelClass}>Nível de Acesso (Cargo) *</label>
+              {ROLE_OPTIONS.length === 0 && (
+                <span className={errorTextClass}>
+                  Seu cargo não pode cadastrar membros. Se você é gerente, saia e entre de novo para atualizar o acesso.
+                </span>
+              )}
               <select
                 id="novo-cargo"
+                disabled={ROLE_OPTIONS.length === 0}
                 value={input.role}
                 onChange={(event) => update('role', event.target.value as AccountRole)}
                 className={fieldClass(false, 'text', 'px-3')}

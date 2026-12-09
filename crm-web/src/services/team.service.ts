@@ -24,7 +24,7 @@ export async function deleteAccount(id: string): Promise<void> {
   await apiDelete(`/accounts/${id}`)
 }
 
-/** A senha inicial é enviada, mas a API ainda não cria login para membros e a descarta (nunca é gravada em texto). */
+/** Conta ativa ganha login com a senha inicial (a API guarda só o hash) e, se corretor, entra na equipe de quem cadastra. */
 export function createMember(input: NewMemberInput): Promise<UserAccount> {
   const account: Omit<UserAccount, 'id'> & { password: string } = {
     name: input.name.trim(),

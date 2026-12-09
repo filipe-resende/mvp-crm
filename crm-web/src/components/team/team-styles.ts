@@ -17,6 +17,7 @@ export const avatarBaseClass =
 export const ROLE_AVATAR_CLASS: Record<AccountRole, string> = {
   corretor: 'bg-light-primary text-light-on-primary',
   gerente: 'bg-light-primary-container text-light-on-primary',
+  'gerente-regional': 'bg-light-primary-container text-light-on-primary',
   diretor: 'bg-light-primary-container text-light-on-primary',
   superadmin: 'bg-light-secondary text-light-on-secondary',
 }
@@ -24,8 +25,17 @@ export const ROLE_AVATAR_CLASS: Record<AccountRole, string> = {
 export const ROLE_BADGE_CLASS: Record<AccountRole, string> = {
   corretor: 'bg-light-surface-variant text-light-primary',
   gerente: 'bg-light-primary text-light-on-primary',
+  'gerente-regional': 'bg-accent text-light-on-primary',
   diretor: 'bg-warning-container text-on-warning-container',
   superadmin: 'bg-light-primary text-light-on-primary',
+}
+
+export const ROLE_LABEL: Record<AccountRole, string> = {
+  corretor: 'Corretor',
+  gerente: 'Gerente',
+  'gerente-regional': 'Gerente Regional',
+  diretor: 'Diretor',
+  superadmin: 'Superadmin',
 }
 
 export const badgeClass = 'px-2 py-0.5 rounded-full font-body text-label-sm'

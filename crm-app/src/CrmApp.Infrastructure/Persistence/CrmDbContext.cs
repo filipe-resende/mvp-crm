@@ -25,6 +25,7 @@ public sealed class CrmDbContext(DbContextOptions<CrmDbContext> options) : DbCon
     public DbSet<InviteCode> InviteCodes => Set<InviteCode>();
     public DbSet<RouletteDay> RouletteDays => Set<RouletteDay>();
     public DbSet<MetaAdsSettings> MetaAdsSettings => Set<MetaAdsSettings>();
+    public DbSet<TeamSheet> TeamSheets => Set<TeamSheet>();
     public DbSet<OriginVariant> OriginVariants => Set<OriginVariant>();
     public DbSet<BrokerStats> BrokerStats => Set<BrokerStats>();
     public DbSet<Stand> Stands => Set<Stand>();
@@ -33,6 +34,8 @@ public sealed class CrmDbContext(DbContextOptions<CrmDbContext> options) : DbCon
     public DbSet<Launch> Launches => Set<Launch>();
     public DbSet<LaunchUnit> LaunchUnits => Set<LaunchUnit>();
     public DbSet<Proposal> Proposals => Set<Proposal>();
+    public DbSet<ProposalImage> ProposalImages => Set<ProposalImage>();
+    public DbSet<CaixaSettings> CaixaSettings => Set<CaixaSettings>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder) =>
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(CrmDbContext).Assembly);

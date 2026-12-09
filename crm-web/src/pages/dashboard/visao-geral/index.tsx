@@ -16,19 +16,26 @@ import {
 } from '@/components/dashboard/dashboard-styles'
 import ExportButton from '@/components/dashboard/export-button'
 import KpiCard from '@/components/dashboard/kpi-card'
+import { monthLabel } from '@/components/dashboard/month-period'
+import MonthYearFilter from '@/components/dashboard/month-year-filter'
 import PeriodFilter from '@/components/dashboard/period-filter'
+import { isBrokerUser } from '@/services/session.service'
 import { downloadCsv } from '@/utils/download'
 import { formatLongDateRange, formatShortDate } from '@/utils/format'
 
 function DashboardOverviewPage() {
   const { data, period, setPeriod } = useDashboardContext()
+  // Corretor: filtro por mês/ano e números só dele (o diário vem montado com os dados dele).
+  const isBrokerView = isBrokerUser()
 
   const summary = useMemo(
     () => summarizeDashboard(data.daily, data.stages, data.origins, period),
     [data, period],
   )
 
-  const periodBadge = `Período: de ${formatShortDate(period.from)} até ${formatShortDate(period.to)}`
+  const periodBadge = isBrokerView
+    ? `Período: ${monthLabel(period)}`
+    : `Período: de ${formatShortDate(period.from)} até ${formatShortDate(period.to)}`
 
   function handleExport() {
     downloadCsv(
@@ -39,22 +46,26 @@ function DashboardOverviewPage() {
 
   return (
     <>
-      <PeriodFilter
-        idPrefix="dashboard"
-        label="Filtro de período"
-        period={period}
-        onApply={setPeriod}
-      >
-        <ExportButton onClick={handleExport} />
-      </PeriodFilter>
+      {isBrokerView ? (
+        <MonthYearFilter period={period} onApply={setPeriod} />
+      ) : (
+        <PeriodFilter
+          idPrefix="dashboard"
+          label="Filtro de período"
+          period={period}
+          onApply={setPeriod}
+        >
+          <ExportButton onClick={handleExport} />
+        </PeriodFilter>
+      )}
 
       <div className="flex flex-col gap-0.5 px-0.5">
         <h1 className="font-headline text-title-lg text-light-on-surface">
-          {formatInteger(summary.totalLeads)} leads no funil de{' '}
-          {formatLongDateRange(period.from, period.to)}
+          {formatInteger(summary.totalLeads)} leads no funil{' '}
+          {isBrokerView ? `em ${monthLabel(period)}` : `de ${formatLongDateRange(period.from, period.to)}`}
         </h1>
         <p className="font-body text-body-sm text-light-on-surface-variant">
-          Métricas calculadas com base no histórico do período selecionado
+          Métricas calculadas com base no histórico do {isBrokerView ? 'mês' : 'período'} selecionado
         </p>
       </div>
 
@@ -100,7 +111,7 @@ function DashboardOverviewPage() {
       <div className="flex flex-col gap-5">
         <BarChartCard
           title={`Funil de Conversão (${summary.funnel.length - 1} Etapas)`}
-          subtitle="Passagens no período • % de conversão por etapa-base"
+          subtitle={`Passagens no ${isBrokerView ? 'mês' : 'período'} • % de conversão por etapa-base`}
           periodLabel={periodBadge}
           rows={summary.totalLeads > 0 ? summary.funnel : []}
           rowStyles={funnelRowStyles}

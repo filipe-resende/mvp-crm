@@ -1,4 +1,4 @@
-import type { UserAccount } from '@/types/settings'
+import type { AccountRole, UserAccount } from '@/types/settings'
 import type { BrokerStats, NewMemberInput, TeamTab } from '@/types/team'
 import { isValidPhone } from './phone'
 
@@ -8,6 +8,24 @@ export const DEFAULT_MEMBER_PASSWORD = 'Skip@Pass'
 export const MIN_PASSWORD_LENGTH = 8
 
 export const TEAM_TABS: TeamTab[] = ['equipe', 'pendentes', 'convites']
+
+/**
+ * Cargos que cada cargo pode cadastrar: gerente, só corretores; gerente regional, gerentes e corretores; diretor e
+ * superadmin, todos. Corretor não cadastra ninguém (a API aplica a mesma regra).
+ */
+export function getAssignableRoles(role: string | undefined): AccountRole[] {
+  switch (role) {
+    case 'gerente':
+      return ['corretor']
+    case 'gerente-regional':
+      return ['corretor', 'gerente']
+    case 'diretor':
+    case 'superadmin':
+      return ['corretor', 'gerente', 'gerente-regional', 'diretor', 'superadmin']
+    default:
+      return []
+  }
+}
 
 export function parseTeamTab(value: string | null): TeamTab {
   return TEAM_TABS.find((tab) => tab === value) ?? 'equipe'

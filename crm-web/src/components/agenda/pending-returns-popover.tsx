@@ -12,13 +12,15 @@ const contactLinkClass =
 
 interface PendingReturnsPopoverProps {
   onClose: () => void
+  /** Avisa quantos retornos continuam em aberto (contador do ícone de calendário no menu). */
+  onRemainingChange?: (count: number) => void
 }
 
 /**
  * "Retornos Pendentes (Agenda Rápida)": lista os agendamentos do tipo retorno ainda em aberto.
  * Modelo: pages_models/corretores/retornos_pendentes_agenda_r_pida_jpaiva_imob_corretor.
  */
-function PendingReturnsPopover({ onClose }: PendingReturnsPopoverProps) {
+function PendingReturnsPopover({ onClose, onRemainingChange }: PendingReturnsPopoverProps) {
   const [returns, setReturns] = useState<Appointment[] | null>(null)
   const [loadError, setLoadError] = useState(false)
   const [reloadKey, setReloadKey] = useState(0)
@@ -64,6 +66,10 @@ function PendingReturnsPopover({ onClose }: PendingReturnsPopoverProps) {
   }
 
   const remaining = (returns ?? []).filter((item) => !doneIds.has(item.id)).length
+
+  useEffect(() => {
+    if (returns) onRemainingChange?.(remaining)
+  }, [returns, remaining, onRemainingChange])
 
   return (
     <>

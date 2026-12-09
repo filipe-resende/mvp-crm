@@ -9,7 +9,8 @@ import DialogShell from './dialog-shell'
 interface AppointmentDetailsDialogProps {
   appointment: Appointment
   standName: string
-  brokerName: string | null
+  /** undefined esconde a linha (visão do corretor: a agenda é só dele). */
+  brokerName?: string | null
   onClose: () => void
   onUpdated: (appointment: Appointment) => void
   onDeleted: (id: string) => void
@@ -118,7 +119,9 @@ function AppointmentDetailsDialog({
             {appointment.leadPhone}
           </a>
         </DetailRow>
-        <DetailRow icon="badge" label="Corretor">{brokerName ?? 'Sem corretor'}</DetailRow>
+        {brokerName !== undefined && (
+          <DetailRow icon="badge" label="Corretor">{brokerName ?? 'Sem corretor'}</DetailRow>
+        )}
         <DetailRow icon="volume_up" label="Alertas">
           {alertLabels.length > 0 ? alertLabels.join(', ') : 'Nenhum'}
         </DetailRow>

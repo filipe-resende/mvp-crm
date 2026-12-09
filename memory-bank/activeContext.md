@@ -3,10 +3,43 @@
 ## Foco atual (2026-12-06)
 
 Implementar as telas da gerência que estão no menu como "Em breve", uma por vez, sempre com API, migration e
-seed (roteiro em `howto-new-module.md`). Já foram feitas a **Agenda**, a **Geração de Demanda** e os **Lançamentos**;
-e a listagem de **Propostas Comerciais**; restam Armazenamento e o montador de propostas.
+seed (roteiro em `howto-new-module.md`). Já foram feitas a **Agenda**, a **Geração de Demanda**, os **Lançamentos**,
+as **Propostas Comerciais** (com o montador) e o **Armazenamento** (2026-12-08): o menu da gerência está completo.
 
 ## Decisões recentes
+
+- **Equipes e Gerente Regional (2026-12-08)**: cada gerente tem a própria equipe (corretores com
+  `accounts.managerId`), planilha (`teamSheets`, lida pela **service account única do sistema**: o gerente só
+  compartilha a planilha) e Roleta do Dia (uma por data e equipe). Cargo novo `gerente-regional`: mesmas telas do
+  gerente, com os dados de todas as equipes, e só acompanha (não tem equipe). Gerente vê só a equipe dele; corretor,
+  só os próprios dados. O acesso vem da conta da Equipe ligada ao login (`ICurrentAccess`). Logins de teste no seed
+  (`*@mvpcrm.dev`, `demo1234`). Migration `TeamsAndRegionalManager`.
+- **Permissões de cadastro (2026-12-08)**: gerente cadastra corretores; gerente regional, gerentes e corretores;
+  diretor e superadmin, todos; corretor, ninguém. Logins de teste aparecem na tela de login só em `pnpm dev`. Os
+  "times" (subgrupos de corretores) foram criados e **descartados** pelo usuário: o agrupamento é só gerente → corretores,
+  e o cartão do corretor mostra o gerente responsável.
+- **Visão do corretor (2026-12-08, em andamento, tela a tela)**: o usuário passa os modelos de
+  `crm-web/pages_models/corretores` um por um; cada tela reaproveita a página da gerência com `isBrokerUser()`.
+  Feito: **Meu Pipeline** (colunas em `components/pipeline/broker-stages.ts`, aba "Encaminhados por mim" via
+  `Lead.ForwardedByBrokerId`, migration `LeadForwardedBy`). **Alerta de lead novo** (`components/lead/new-lead-watcher.tsx`, visual do modelo
+  `alerta_de_retorno_ouro_esmeralda...`): no layout, só para corretor, checa `/leads?stageId=encaminhar` a cada 60 s e
+  avisa leads recebidos nas últimas 12 h ainda não vistos (localStorage `mvp-crm:seen-leads:{brokerId}`).
+  **Agenda** do corretor: só os compromissos dele (API filtra), sem filtro/nome de corretor. Menu do corretor sem
+  Lançamentos, Equipe e Importar (`managementOnly` no `app-layout`). Usuário disse "a agenda é única por usuário":
+  falta confirmar se gerente/regional/diretor também passam a ver só a própria agenda.
+  **Relatórios** do corretor: a tela "Clássicos" com corretor fixo "(Você)", sem abas gerenciais; `/relatorios` e
+  `/relatorios/gerenciais` levam o corretor para `/relatorios/classicos`; API filtra `leadHistory` e `dailyQueue`.
+  **Geração de Demanda**: meta da equipe só leitura (cadeado), realizado/taxas dele. **Armazenamento**: só os leads
+  dele, sem coluna/filtro de corretor e sem "Sincronizar Planilha Meta". **Configurações**: `pages/configuracoes/
+  corretor.tsx` (perfil com e-mail só leitura, senha, alerta com "Testar Som", segurança); o alerta de lead novo toca
+  som (`utils/alert-sound.ts`). Faltam: Dashboard, Propostas (lista e montador), Criar Lead, Novo Agendamento. Regras de visão nas demais telas: o usuário decide depois.
+
+- **Automação de leads (2026-12-08)**: novo projeto `CrmApp.Workers` (pedido do usuário: hosted service separado em
+  class library) com `LeadAutomationWorker`: sincroniza a planilha do Meta Ads, devolve à fila os leads sem ação em
+  12 h e distribui pela Roleta do Dia. Intervalo escolhido de 1 min (`syncIntervalMinutes` = 1 no seed). Regras
+  decididas: distribuir só os leads de hoje, com duplicado por id do Meta, telefone ou e-mail. Migration
+  `LeadAutomation` (Lead: `ExternalId`, `AssignedAt`, `ReturnedToPoolAt`, `ReturnedFromBrokerId`;
+  `LastSyncMessage`). Testado ponta a ponta com um Google falso local.
 
 - **2026-12-06 — `pnpm start` sobe só o Vite.** A API roda à parte (`pnpm api` ou `dotnet run`), para não
   acoplar o front ao SDK .NET.
@@ -80,14 +113,84 @@ e a listagem de **Propostas Comerciais**; restam Armazenamento e o montador de p
   - Valores como no modelo: valor de tabela + desconto → valor final (máscara de centavos, sem "R$").
   - "Salvar Proposta" (topo) = rascunho, ou mantém o status ao editar; "Salvar e Gerar Proposta" (rodapé) = enviada.
     Ao salvar, volta à listagem com a mensagem de sucesso no `state` da navegação.
-  - Ficam para a etapa 2: regra de amortização, enquadramento Caixa/MCMV, sinais (até 3), entrada em até 84x,
-    parcela pós-chave, cenários (até 3), imagens, prévia em PDF e Parâmetros Caixa (Gerente).
+- **2026-12-07 — Montador de propostas, etapa 2** (o usuário apontou que faltava o resto do modelo):
+  - Migration `ProposalSimulation`: colunas JSON `Simulation` e `Scenarios` em `Proposals` (value converter
+    `HasJsonConversion`), tabela `ProposalImages` (data URLs, fora da listagem) e tabela `CaixaSettings` (registro
+    único, rota `api/caixaSettings`, seed `caixaSettings` no `db.json`).
+  - A API guarda só as **entradas** da simulação; o front recalcula tudo (`utils/proposal-simulation.ts`). Os números
+    do modelo conferem (464k/522k, teto 440k, entrada 130k, saldo 99k, Price 3.638,08, SAC 4.556,24, Especial
+    456k/114k/48x 2.062,50), **exceto** a parcela corrigida das 84x: o modelo mostra 1.903,04, que nenhuma fórmula
+    padrão reproduz; usamos a parcela fixa equivalente (valor presente com 0,5% a.m. na obra e 1,5% depois) =
+    1.790,13. Confirmar com o usuário se a construtora usa outra regra.
+  - Decisões sem modelo: Direta/Especial usam "% pago nas chaves" (padrão 80%, do cenário 3 do modelo); o toggle
+    Price/SAC da pós-chave é o mesmo estado da regra 80%/90%; MCMV sem enquadramento simula pelo SBPE e avisa; a
+    prévia em PDF usa a impressão do navegador e omite renda/avaliação e a faixa do MCMV.
+  - Valores iniciais dos Parâmetros Caixa são suposições a conferir pelo gerente (faixas 1 a 3 do MCMV de 2025;
+    faixa 4 ajustada ao modelo: renda até R$ 15 mil, teto R$ 600 mil, financiamento até R$ 440 mil, 10% a.a.).
   - O nome do corretor aparece sem o sufixo "(CRECI ...)" (`brokerDisplayName`), como no modelo.
+
+- **2026-12-07 — Pipeline (ajustes pedidos pelo usuário, um a um):**
+  - Cartão: nome completo do corretor numa linha própria; "Encaminhar" e "Agendar lead" lado a lado. "Agendar lead"
+    abre o modal da Agenda (`AppointmentDialog` ganhou `initialLeadId`).
+  - Encaminhar (individual e em massa) abre `components/pipeline/forward-leads-dialog.tsx`: corretor destinatário +
+    "Observação / Contexto da Tratativa (opcional)". A observação vai para o fim das `notes` do lead
+    (`Encaminhado para X em dd/mm/aaaa: ...`, `appendForwardNote`), como o "Origem anterior" da unificação de origens.
+    O encaminhamento não muda a etapa.
+  - Excluir abre `delete-lead-dialog.tsx` (em vez de `window.confirm`). Novo Lead → `/leads/novo`; Texto Inteligente
+    → `/importar?aba=texto`.
+  - Modais renderizados dentro de uma coluna do kanban usam portal: o `backdrop-blur` da coluna prende o `fixed`.
+- **2026-12-07 — Roleta do Dia (modal do Pipeline):** `components/pipeline/roulette-dialog.tsx`, fiel ao modelo.
+  Campo novo `RouletteDay.IsActive` (migration `RouletteDayIsActive`, padrão `true` só na migration: um
+  `HasDefaultValue(true)` em `bool` faria o EF gravar `true` quando o valor fosse `false`). A data é escolhível;
+  distribuir só com a data de hoje, sem alterações pendentes. `distributePoolLeads` agora devolve também as
+  atribuições, para o Pipeline atualizar os cartões.
+
+- **2026-12-08 — Armazenamento (visão planilha):** só front, sem API nova: todos os campos do modelo já existem no
+  lead. Mapeamentos: "Entrada" = data de entrada (`createdAt`), não o valor de entrada; "Lead Recebido" do modelo =
+  etapa Encaminhar; orçamento vazio = "A Combinar". Extras da gerência: filtro e coluna "Corretor" (com "Sem
+  corretor"). Região é texto livre, por isso o filtro lista as regiões existentes (comparação sem caixa/acento) em
+  vez da lista fixa do modelo. Paginação de 25 no cliente; a ficha "Lead Completo" (sem modelo) é um modal somente
+  leitura (`components/storage/lead-details-dialog.tsx`). "PocketBase" do modelo virou "Base Compartilhada da Equipe".
+  A barra de rolagem do `.table-scroll` foi feita com variantes arbitrárias do Tailwind (sem CSS por tela).
+- **2026-12-08 — Leads de exemplo completos:** `leads` do `db.json` passou de 15 para 60 (ids 16–60, com e-mail,
+  região, orçamento, entrada, finalidade, prazo, pagamento e observações; ~15% ficam parciais de propósito). Foram
+  inseridos também direto no banco de dev (`INSERT ... IF NOT EXISTS`), já que o `SeedCore` só roda com o banco vazio.
+  Os contadores `stages.total` e `origins.leadCount` **não** foram mexidos: são totais agregados da operação, não a
+  contagem da coleção `leads`.
+- **2026-12-08 — Contador de retornos pendentes** no ícone de calendário do menu (bolinha `bg-light-error`, canto
+  superior direito, oculta com zero, "99+" acima de 99). O `AppLayout` busca `/appointments?kind=retorno&pending=true`
+  ao trocar de rota e ao fechar o painel; com o painel aberto, o `PendingReturnsPopover` informa o restante por
+  `onRemainingChange`. Não há atualização em tempo real (sem polling).
+- **2026-12-08 — Marca "MVP CRM":** "JPAIVA IMOB" e "JPAIVA CRM" viraram "MVP CRM" em toda a interface (menu,
+  login, `<title>`, textos das telas). Ao copiar modelos de `pages_models`, trocar a marca. Chaves internas
+  (`jpaiva-crm:session`, `application/x-jpaiva-lead`) e o e-mail de demonstração ficaram como estavam.
+- **2026-12-08 — Importação Meta Ads, fase 1 (modal "Sincronizar Planilha Google"):**
+  - Plano combinado com o usuário em 4 fases: (1) configuração + Testar Conexão + modal; (2) sincronização manual
+    lendo as abas e criando leads com anti-duplicidade; (3) rotina automática de 15 min + Roleta do Dia no servidor;
+    (4) opcional: webhook Leadgen direto do Meta. **Fase 1 pronta.**
+  - `MetaAdsSettings` ganhou `SheetId` e `ServiceAccountEmail` (migration `MetaAdsSheetConfig`, método
+    `ConfigureSheet` fora do `Update` posicional). Valores do modelo no `db.json`; no banco de dev foram gravados por PATCH.
+  - A chave privada da service account fica só no servidor (`GoogleSheets:CredentialsPath`/`CredentialsJson`); a tela
+    mostra apenas o e-mail. `POST /metaAdsSettings/test` devolve sempre 200 com `success`/`message` (403 → compartilhar
+    a planilha; 404 → ID errado; chave recusada; e-mail da chave diferente do configurado; aba inexistente). Colunas
+    esperadas ausentes só geram aviso: o cabeçalho real ainda não foi confirmado.
+  - **Refit** por pedido do usuário (`Refit.HttpClientFactory` 18: o registro é `AddRefitGeneratedClient<T>()`, não
+    `AddRefitClient`). Sem o SDK do Google: o JWT RS256 é assinado com `Microsoft.IdentityModel.JsonWebTokens`, que já
+    existia. `Microsoft.Extensions.Options.ConfigurationExtensions` subiu para 10.0.15 (conflito NU1605 com o Refit).
+  - Verificado numa segunda instância da API (porta 5218): sem configuração, PATCH inválido (400), sem chave e com uma
+    chave falsa (o Google recusa e a mensagem certa aparece). Falta testar com a chave real.
+  - Pendências para a fase 2 (perguntadas ao usuário): cabeçalho real e linhas de exemplo das abas SBPE/MCMV, respostas
+    possíveis de renda e objetivo, chave JSON real, regra de duplicidade.
 
 ## Próximos passos
 
 1. Testar a Agenda no navegador (grade semanal, lista mensal, criar, mudar status, excluir).
-2. Testar Geração de Demanda, Lançamentos, Propostas e o montador no navegador; depois a etapa 2 do montador
-   (definir com o usuário as regras de cálculo Caixa/Direta/Especial) ou Armazenamento.
-3. Separar menu/rotas por perfil antes de começar as telas do corretor.
+2. Testar Geração de Demanda, Lançamentos, Propostas e o montador completo no navegador (inclusive a impressão em
+   PDF); confirmar com o usuário a fórmula das 84x corrigidas e os valores iniciais dos Parâmetros Caixa.
+   Testar o Armazenamento no navegador (filtros, paginação, ficha, CSV).
+3. Separar menu/rotas por perfil antes de começar as telas do corretor. Nelas: avisar o corretor do lead recebido e
+   mostrar o prazo de 12 h (`assignedAt`).
+5. Testar a sincronização com a chave real da service account (`GoogleSheets__CredentialsPath`).
+6. Aplicar a regra de equipe nas demais telas (dashboard, relatórios, agenda, propostas, metas, fila do dia) e
+   esconder do corretor o menu da gerência.
 4. Corrigir as pendências de documentação listadas em `progress.md`.

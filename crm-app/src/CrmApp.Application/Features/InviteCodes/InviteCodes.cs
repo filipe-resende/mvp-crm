@@ -48,11 +48,13 @@ internal sealed class CreateInviteCodeCommandValidator : AbstractValidator<Creat
     }
 }
 
-internal sealed class CreateInviteCodeCommandHandler(IUnitOfWork unitOfWork, TimeProvider clock)
+internal sealed class CreateInviteCodeCommandHandler(IUnitOfWork unitOfWork, TimeProvider clock, ICurrentAccess currentAccess)
     : ICommandHandler<CreateInviteCodeCommand, InviteCodeDto>
 {
     public async Task<InviteCodeDto> Handle(CreateInviteCodeCommand c, CancellationToken cancellationToken)
     {
+        // Convite cadastra membros: corretor não gera.
+        (await currentAccess.GetAsync(cancellationToken)).EnsureManagement();
         var code = c.Code.Trim().ToUpperInvariant();
         if (await unitOfWork.Repository<InviteCode>().AnyAsync(i => i.Code == code, cancellationToken))
             throw new ConflictException($"O código '{code}' já existe.");
@@ -73,10 +75,12 @@ internal sealed class UpdateInviteCodeCommandValidator : AbstractValidator<Updat
     }
 }
 
-internal sealed class UpdateInviteCodeCommandHandler(IUnitOfWork unitOfWork) : ICommandHandler<UpdateInviteCodeCommand, InviteCodeDto>
+internal sealed class UpdateInviteCodeCommandHandler(IUnitOfWork unitOfWork, ICurrentAccess currentAccess)
+    : ICommandHandler<UpdateInviteCodeCommand, InviteCodeDto>
 {
     public async Task<InviteCodeDto> Handle(UpdateInviteCodeCommand c, CancellationToken cancellationToken)
     {
+        (await currentAccess.GetAsync(cancellationToken)).EnsureManagement();
         var invite = await unitOfWork.GetRequiredAsync<InviteCode>(c.Id, cancellationToken);
         invite.Update(c.Uses.Or(invite.Uses), c.MaxUses.Or(invite.MaxUses), c.IsDefault.Or(invite.IsDefault),
             c.RevokedAt.Or(invite.RevokedAt));

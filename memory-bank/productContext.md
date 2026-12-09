@@ -22,12 +22,24 @@ e as regras de negócio que atravessam módulos.
 
 - **Pipeline**: mover lead = `PATCH /leads/{id}` com `stageId`; o front também ajusta o `total` das etapas.
   Criar lead valida nome, telefone e origem e avisa duplicidade de telefone em tempo real.
-- **Roleta do dia**: uma por data; ordem de corretores para distribuir em round-robin os leads de "Encaminhar"
+- **Roleta do dia**: uma por data; "Roleta Ativa" (`isActive`) pausa a roleta sem perder a ordem (em funcionamento =
+  ativa **e** com corretores); a distribuição do pool usa só a roleta de hoje. Ordem de corretores para distribuir em round-robin os leads de "Encaminhar"
   sem corretor vindos de Meta ADS / Lead MVP / Site.
+- **Cargos e equipes**: gerente regional, diretor e superadmin veem todas as equipes (seletor "Equipe" no menu);
+  gerente vê só a equipe dele (ele e os corretores dele); corretor vê só os próprios dados. Gerente cadastra só
+  corretores, sempre na equipe dele. Cada equipe tem planilha do Meta Ads e Roleta do Dia próprias.
+- **Cadastros por cargo**: gerente → corretores; gerente regional → gerentes e corretores; diretor e superadmin →
+  todos; corretor → ninguém. Não há "times": a equipe é o gerente e os corretores dele.
+- **Distribuição automática** (API, a cada ciclo de 1 min): só os leads da fila que entraram **hoje** (criados ou
+  devolvidos); se a roleta estiver pausada, distribui quando voltar. Os de dias anteriores esperam o gerente.
+- **Prazo de 12 h**: lead encaminhado sem ação do corretor (mudar etapa ou agendar) em 12 h volta para a fila, com nota
+  no histórico, e é redistribuído para outro corretor da roleta.
+- **Planilha Meta Ads**: lida a cada 1 min; duplicado = mesmo id do Meta, telefone ou e-mail, e nunca altera o lead
+  existente.
 - **Equipe**: "Adicionar Membro Manual" cria conta já ativa (senha inicial padrão `Skip@Pass`); convites
   `FORJA-XXXXX` com até 10 usos.
-- **Importação**: hoje só registra a solicitação (`leadImports` com status `pendente`); a leitura real de
-  planilha/texto/Meta Ads ainda não existe no backend.
+- **Importação**: planilha/texto só registram a solicitação (`leadImports` `pendente`); pedidos `meta-ads` são
+  processados pela sincronização automática (concluído/erro com o resumo).
 - **Lead parado** (relatórios): lead ativo sem contato há mais de 5 dias.
 - **Agenda** (2026-12-06):
   - Compromisso = `appointment` com tipo (`visita|proposta|stand|retorno`), stand, **lead obrigatório**, corretor
@@ -70,9 +82,11 @@ e as regras de negócio que atravessam módulos.
     de tabela (a diferença é o desconto, mostrado como "De R$ ..." riscado), tipologia, vagas e bônus de ITBI +
     registro (permitido **só** com a tabela Caixa).
   - Status `rascunho → enviada → aceita | recusada`. "Criado por" = corretor da proposta.
-  - Montador: a etapa 1 (dados, valores, ITBI, tabela, observações) existe. A simulação de pagamento (sinais,
-    entrada em até 84x, enquadramento Caixa/MCMV, cenários) ainda não existe; as regras de cálculo precisam ser
-    confirmadas com o usuário.
+  - Montador completo: dados, valores, ITBI, tabela, simulação (Caixa: 80% Price/90% SAC da avaliação,
+    enquadramento MCMV/SBPE e teto; Direta/Especial: % pago nas chaves), ato, até 3 sinais, entrada em até 84x
+    (corrigida na Caixa/Direta, fixa na Especial), parcela pós-chave, até 3 cenários, até 6 imagens e prévia em PDF.
+    Renda e avaliação são uso interno e não vão para o documento do cliente.
+  - Parâmetros Caixa (Gerente): percentuais, taxas, correção da entrada e faixas do MCMV, editáveis na listagem.
 
 ## Perfis e telas
 

@@ -17,8 +17,12 @@ interface AppointmentDialogProps {
   stands: Stand[]
   brokers: Broker[]
   leads: Lead[]
+  /** Lead já escolhido ao abrir (ex.: "Agendar lead" no pipeline). */
+  initialLeadId?: string
   onClose: () => void
   onCreated: (appointment: Appointment) => void
+  /** Visão do corretor (modelo `novo_agendamento`): o responsável é sempre ele mesmo, sem o campo de corretor. */
+  isBrokerView?: boolean
 }
 
 interface FormErrors {
@@ -49,13 +53,24 @@ function submitErrorMessage(error: unknown): string {
   return 'Não foi possível salvar o agendamento. Tente novamente.'
 }
 
-function AppointmentDialog({ stands, brokers, leads, onClose, onCreated }: AppointmentDialogProps) {
-  const [title, setTitle] = useState('')
+function AppointmentDialog({
+  stands,
+  brokers,
+  leads,
+  initialLeadId = '',
+  onClose,
+  onCreated,
+  isBrokerView = false,
+}: AppointmentDialogProps) {
+  const [title, setTitle] = useState(() => {
+    const lead = leads.find((item) => item.id === initialLeadId)
+    return lead ? `${KIND_TITLE.visita} — ${lead.name}` : ''
+  })
   const [isTitleEdited, setIsTitleEdited] = useState(false)
   const [kind, setKind] = useState<AppointmentKind>('visita')
   const [standId, setStandId] = useState(stands[0]?.id ?? '')
   const [start, setStart] = useState(defaultStartValue)
-  const [leadId, setLeadId] = useState('')
+  const [leadId, setLeadId] = useState(initialLeadId)
   const [brokerId, setBrokerId] = useState('')
   const [notes, setNotes] = useState('')
   const [alerts, setAlerts] = useState<AlertMinutes[]>(ALERT_OPTIONS.map((option) => option.value))
@@ -216,21 +231,23 @@ function AppointmentDialog({ stands, brokers, leads, onClose, onCreated }: Appoi
         </div>
 
         {/* Campo extra da visão da gerência: no modelo do corretor o responsável é sempre ele mesmo. */}
-        <label className="flex flex-col gap-1">
-          <span className={labelTextClass}>Corretor Responsável</span>
-          <select
-            value={brokerId}
-            onChange={(event) => setBrokerId(event.target.value)}
-            className={`${fieldBase} py-2 ${fieldBorder(false)}`}
-          >
-            <option value="">
-              {leadBroker ? `Corretor do lead (${leadBroker.name})` : 'Corretor do lead'}
-            </option>
-            {brokers.map((broker) => (
-              <option key={broker.id} value={broker.id}>{broker.name}</option>
-            ))}
-          </select>
-        </label>
+        {!isBrokerView && (
+          <label className="flex flex-col gap-1">
+            <span className={labelTextClass}>Corretor Responsável</span>
+            <select
+              value={brokerId}
+              onChange={(event) => setBrokerId(event.target.value)}
+              className={`${fieldBase} py-2 ${fieldBorder(false)}`}
+            >
+              <option value="">
+                {leadBroker ? `Corretor do lead (${leadBroker.name})` : 'Corretor do lead'}
+              </option>
+              {brokers.map((broker) => (
+                <option key={broker.id} value={broker.id}>{broker.name}</option>
+              ))}
+            </select>
+          </label>
+        )}
 
         <label className="flex flex-col gap-1">
           <span className={labelTextClass}>Observações (Opcional)</span>

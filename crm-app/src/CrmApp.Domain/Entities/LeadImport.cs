@@ -16,6 +16,8 @@ public sealed class LeadImport : Entity
     public string RequestedBy { get; private set; } = string.Empty;
     public DateTimeOffset RequestedAt { get; private set; }
     public LeadImportSummary? Summary { get; private set; }
+    /// <summary>Equipe que pediu (id da conta do gerente); a sincronização do Meta Ads conclui o pedido da equipe.</summary>
+    public string? ManagerId { get; private set; }
 
     private LeadImport() { }
 
@@ -32,7 +34,20 @@ public sealed class LeadImport : Entity
         Summary = summary;
     }
 
+    /// <summary>Processamento concluído com o resumo (criados, duplicados, inválidos).</summary>
+    public void Complete(LeadImportSummary summary)
+    {
+        Status = "concluido";
+        Summary = summary;
+    }
+
+    /// <summary>Processamento falhou (ex.: planilha sem acesso).</summary>
+    public void Fail() => Status = "erro";
+
     public static LeadImport Request(string source, string? fileName, long? fileSize, string? content,
-        string requestedBy, DateTimeOffset requestedAt) =>
-        new(NewId(), source, "pendente", fileName, fileSize, content, requestedBy, requestedAt, null);
+        string requestedBy, DateTimeOffset requestedAt, string? managerId = null) =>
+        new(NewId(), source, "pendente", fileName, fileSize, content, requestedBy, requestedAt, null)
+        {
+            ManagerId = managerId,
+        };
 }

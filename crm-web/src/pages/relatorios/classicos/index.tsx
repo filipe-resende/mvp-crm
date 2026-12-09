@@ -13,6 +13,7 @@ import { filterCardClass, periodPillClass, selectClass } from '@/components/repo
 import ReportsHeader from '@/components/reports/reports-header'
 import { useReportsData } from '@/components/reports/use-reports-data'
 import { LoadErrorBanner, LoadingState } from '@/components/settings/load-state'
+import { getAccess, getSession, isBrokerUser } from '@/services/session.service'
 import type { DateRange } from '@/types/date-range'
 import type { ReportPeriod } from '@/types/reports'
 import { downloadCsv, toCsv } from '@/utils/download'
@@ -55,7 +56,10 @@ function ClassicReportsPage() {
   const today = toSaoPauloDate(now)
   const [period, setPeriod] = useState<ReportPeriod>('30d')
   const [customRange, setCustomRange] = useState<DateRange>(() => ({ from: shiftIsoDate(today, -29), to: today }))
-  const [brokerId, setBrokerId] = useState(ALL_BROKERS)
+  // Corretor: o relatório é só dele (a API também filtra); o seletor fica fixo em "Nome (Você)".
+  const isBrokerView = isBrokerUser()
+  const myBrokerId = getAccess()?.brokerId ?? null
+  const [brokerId, setBrokerId] = useState(() => (isBrokerView && myBrokerId ? myBrokerId : ALL_BROKERS))
   const [originFilter, setOriginFilter] = useState(ALL_ORIGINS)
   const [dialog, setDialog] = useState<ReportListContent | null>(null)
   const closeDialog = useCallback(() => setDialog(null), [])
@@ -108,7 +112,12 @@ function ClassicReportsPage() {
 
   return (
     <main className="relative z-10 flex-1 min-w-0 p-5 lg:p-6 flex flex-col gap-5">
-      <ReportsHeader isReady={report !== null} onRefresh={reload} onExportCsv={handleExportAll} />
+      <ReportsHeader
+        isReady={report !== null}
+        onRefresh={reload}
+        onExportCsv={handleExportAll}
+        isBrokerView={isBrokerView}
+      />
 
       <section
         aria-label="Filtros do Relatório Clássico"
@@ -157,12 +166,18 @@ function ClassicReportsPage() {
               onChange={(event) => setBrokerId(event.target.value)}
               className={selectClass}
             >
-              <option value={ALL_BROKERS}>Toda a Equipe</option>
-              {data?.brokers.map((broker) => (
-                <option key={broker.id} value={broker.id}>
-                  {report?.lookups.brokerNames.get(broker.id) ?? broker.name}
-                </option>
-              ))}
+              {isBrokerView ? (
+                <option value={brokerId}>{getSession()?.name ?? 'Você'} (Você)</option>
+              ) : (
+                <>
+                  <option value={ALL_BROKERS}>Toda a Equipe</option>
+                  {data?.brokers.map((broker) => (
+                    <option key={broker.id} value={broker.id}>
+                      {report?.lookups.brokerNames.get(broker.id) ?? broker.name}
+                    </option>
+                  ))}
+                </>
+              )}
             </select>
           </label>
           <label className="flex items-center gap-2">

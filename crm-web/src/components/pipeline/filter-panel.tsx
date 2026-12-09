@@ -17,6 +17,7 @@ import {
   type PipelineFilters,
 } from './pipeline-filters'
 import type { DateRange } from '@/types/date-range'
+import { addDays, todayIsoDate } from '@/utils/agenda'
 import { temperatureConfig } from './pipeline-styles'
 
 interface FilterPanelProps {
@@ -27,7 +28,16 @@ interface FilterPanelProps {
   incomeRanges: IncomeRange[]
   typologies: Typology[]
   onChange: (filters: PipelineFilters) => void
+  /** Visão do corretor: sem o seletor de corretor e com atalhos de "Data de cadastro". */
+  isBrokerView?: boolean
 }
+
+/** Atalhos de período da visão do corretor (dias contando hoje). */
+const QUICK_PERIODS = [
+  { label: 'Hoje', days: 1 },
+  { label: 'Últimos 7 dias', days: 7 },
+  { label: 'Últimos 30 dias', days: 30 },
+]
 
 const selectClass =
   'w-full rounded-md border-light-outline-variant/60 bg-light-surface-container-lowest/85 text-body-sm font-body text-light-on-surface focus:border-light-primary focus:ring-light-primary'
@@ -42,6 +52,7 @@ function FilterPanel({
   incomeRanges,
   typologies,
   onChange,
+  isBrokerView = false,
 }: FilterPanelProps) {
   const [draftPeriod, setDraftPeriod] = useState<DateRange>(
     filters.period ?? DEFAULT_DATE_RANGE,
@@ -59,25 +70,27 @@ function FilterPanel({
       aria-label="Filtros avançados do pipeline"
       className="p-4 rounded-lg bg-light-surface-container-lowest/75 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-sm flex flex-col gap-3"
     >
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <label className="flex flex-col gap-1">
-          <span className="font-body text-label-md text-light-on-surface-variant">
-            Corretor
-          </span>
-          <select
-            className={selectClass}
-            value={filters.brokerId}
-            onChange={(event) => update('brokerId', event.target.value)}
-          >
-            <option value={ALL}>Todos os Corretores</option>
-            <option value={UNASSIGNED}>Sem Atribuição</option>
-            {brokers.map((broker) => (
-              <option key={broker.id} value={broker.id}>
-                {broker.name}
-              </option>
-            ))}
-          </select>
-        </label>
+      <div className={`grid grid-cols-1 sm:grid-cols-2 gap-3 ${isBrokerView ? 'lg:grid-cols-3' : 'lg:grid-cols-4'}`}>
+        {!isBrokerView && (
+          <label className="flex flex-col gap-1">
+            <span className="font-body text-label-md text-light-on-surface-variant">
+              Corretor
+            </span>
+            <select
+              className={selectClass}
+              value={filters.brokerId}
+              onChange={(event) => update('brokerId', event.target.value)}
+            >
+              <option value={ALL}>Todos os Corretores</option>
+              <option value={UNASSIGNED}>Sem Atribuição</option>
+              {brokers.map((broker) => (
+                <option key={broker.id} value={broker.id}>
+                  {broker.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
 
         <label className="flex flex-col gap-1">
           <span className="font-body text-label-md text-light-on-surface-variant">
@@ -224,6 +237,34 @@ function FilterPanel({
             update('period', { ...draftPeriod })
           }}
         >
+          {isBrokerView && (
+            <>
+              <span className="font-body text-label-md text-light-on-surface-variant mr-0.5">Data de cadastro:</span>
+              {QUICK_PERIODS.map((quick) => {
+                const today = todayIsoDate()
+                const range = { from: addDays(today, 1 - quick.days), to: today }
+                const isActive = filters.period?.from === range.from && filters.period.to === range.to
+                return (
+                  <button
+                    key={quick.label}
+                    type="button"
+                    aria-pressed={isActive}
+                    onClick={() => {
+                      setDraftPeriod(range)
+                      update('period', range)
+                    }}
+                    className={`px-2.5 py-1 rounded-full font-body text-label-md transition-colors ${
+                      isActive
+                        ? 'bg-light-primary text-light-on-primary'
+                        : 'bg-light-surface-container text-light-on-surface-variant hover:bg-light-surface-variant'
+                    }`}
+                  >
+                    {quick.label}
+                  </button>
+                )
+              })}
+            </>
+          )}
           <label
             htmlFor="filtro-data-de"
             className="font-body text-label-sm uppercase tracking-wider text-light-on-surface-variant"

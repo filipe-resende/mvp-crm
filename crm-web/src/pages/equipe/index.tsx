@@ -7,7 +7,7 @@ import InviteCodesPanel from '@/components/team/invite-codes-panel'
 import MemberCard from '@/components/team/member-card'
 import PendingMemberCard from '@/components/team/pending-member-card'
 import { headerButtonClass, surfaceCardClass } from '@/components/team/team-styles'
-import { getSession } from '@/services/session.service'
+import { getAccess, getSession } from '@/services/session.service'
 import { updateAccountStatus } from '@/services/settings.service'
 import {
   createInviteCode,
@@ -28,6 +28,8 @@ const tabIdle = 'text-light-on-surface-variant hover:text-light-on-surface'
 
 function TeamPage() {
   const session = getSession()
+  // Corretor só consulta: não cadastra membros, times nem convites (a API também recusa).
+  const canManage = getAccess()?.role !== 'corretor'
   const [searchParams, setSearchParams] = useSearchParams()
   const activeTab = parseTeamTab(searchParams.get('aba'))
   const [data, setData] = useState<TeamData | null>(null)
@@ -190,6 +192,11 @@ function TeamPage() {
     (account) =>
       (activeTab === 'equipe' || account.status === 'pendente') && matchesMemberSearch(account, query),
   )
+  // Nome do gerente responsável exibido no cartão de cada corretor.
+  const managerNames = useMemo(
+    () => new Map((data?.accounts ?? []).map((account) => [account.id, account.name])),
+    [data],
+  )
   const existingEmails = useMemo(
     () => (data?.accounts.map((account) => account.email).filter((email): email is string => Boolean(email)) ?? []),
     [data],
@@ -205,26 +212,28 @@ function TeamPage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          <button
-            type="button"
-            disabled={!data || isGenerating}
-            onClick={() => void handleGenerateCode()}
-            className={`${headerButtonClass} bg-accent text-light-on-surface`}
-          >
-            <span className="material-symbols-outlined text-body-md" aria-hidden="true">confirmation_number</span>
-            <span>{isGenerating ? 'Gerando...' : 'Gerar Código de Convite'}</span>
-          </button>
-          <button
-            type="button"
-            disabled={!data}
-            onClick={() => setIsDialogOpen(true)}
-            className={`${headerButtonClass} bg-light-primary text-light-on-primary`}
-          >
-            <span className="material-symbols-outlined text-body-md" aria-hidden="true">person_add</span>
-            <span>Adicionar Membro Manual</span>
-          </button>
-        </div>
+        {canManage && (
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              disabled={!data || isGenerating}
+              onClick={() => void handleGenerateCode()}
+              className={`${headerButtonClass} bg-accent text-light-on-surface`}
+            >
+              <span className="material-symbols-outlined text-body-md" aria-hidden="true">confirmation_number</span>
+              <span>{isGenerating ? 'Gerando...' : 'Gerar Código de Convite'}</span>
+            </button>
+            <button
+              type="button"
+              disabled={!data}
+              onClick={() => setIsDialogOpen(true)}
+              className={`${headerButtonClass} bg-light-primary text-light-on-primary`}
+            >
+              <span className="material-symbols-outlined text-body-md" aria-hidden="true">person_add</span>
+              <span>Adicionar Membro Manual</span>
+            </button>
+          </div>
+        )}
       </header>
 
       <section
@@ -360,6 +369,8 @@ function TeamPage() {
                   isBusy={busyId === account.id}
                   onToggleSuspension={handleToggleSuspension}
                   onDelete={handleDelete}
+                  managerName={account.managerId ? managerNames.get(account.managerId) : undefined}
+                  canManage={canManage}
                 />
               ),
             )}

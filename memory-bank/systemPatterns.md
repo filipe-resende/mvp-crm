@@ -18,10 +18,13 @@ crm-app/src/
 ├─ CrmApp.Domain/          Entidades, objetos de valor, regras. Sem dependências externas.
 ├─ CrmApp.Application/     CQRS: comandos, consultas, handlers, DTOs, validação. Um arquivo por recurso.
 ├─ CrmApp.Infrastructure/  EF Core (DbContext, configurações, migrations), UoW, repositórios, seed, JWT, hash.
+├─ CrmApp.Workers/         Hosted services (BackgroundService). Só enviam comandos via ISender, um escopo por etapa.
 └─ CrmApp.Api/             Controllers finos, ProblemDetails, OpenAPI/Scalar/Swagger UI, Program.cs.
 ```
 
-Dependências: `Api → Application + Infrastructure`, `Infrastructure → Application`, `Application → Domain`.
+Dependências: `Api → Application + Infrastructure + Workers`, `Workers → Application`, `Infrastructure → Application`,
+`Application → Domain`. Regra de negócio de um job fica num comando do Application (testável e reutilizável); o
+worker só agenda, registra log e engole erro por etapa. Options do worker no próprio projeto (`AddWorkers`).
 
 ## Domain
 
@@ -89,6 +92,18 @@ Mensagens em português, voltadas ao usuário final.
 - Propriedades calculadas da entidade (`EndsAt`) recebem `b.Ignore(...)`.
 - Migrations em `Persistence/Migrations`, aplicadas no startup quando `Database:ApplyMigrationsOnStartup=true`
   (Development).
+
+## Integrações externas
+
+- Clientes HTTP com **Refit** em `Infrastructure/Integrations/<Serviço>/` (interfaces + records de resposta),
+  registrados com `AddRefitGeneratedClient<T>().ConfigureHttpClient(...)` e base URL nas options da seção.
+- O Application só conhece uma abstração própria (ex.: `IGoogleSheetsReader` em `Abstractions/Services`); erros do
+  serviço externo viram uma exceção própria com o status HTTP (`GoogleSheetsException`), que o handler traduz em
+  mensagem para o usuário.
+- Segredos (chaves, tokens) só por configuração/variável de ambiente, nunca no banco nem no git.
+- Refit 18 não serializa JSON por reflexão: passe um `JsonSerializerContext` (`[JsonSerializable]` por tipo) em
+  `AddRefitGeneratedClient<T>(Context.Default)`. Sem isso a chamada responde 200 e falha ao ler o corpo.
+- Para testar sem o Google real: aponte `GoogleSheets:OAuthBaseUrl`/`SheetsBaseUrl` para um servidor falso local.
 
 ## Seed (`Persistence/Seed/DbJsonSeeder.cs`)
 

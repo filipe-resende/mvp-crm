@@ -1,5 +1,6 @@
 using CrmApp.Application.Abstractions.Messaging;
 using CrmApp.Application.Abstractions.Persistence;
+using CrmApp.Application.Common;
 using CrmApp.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -15,12 +16,15 @@ public sealed record LeadHistoryDto(
 public sealed record GetLeadHistoryQuery(string? BrokerId, string? OriginId, string? StageId,
     DateTimeOffset? CreatedFrom, DateTimeOffset? CreatedTo) : IQuery<IReadOnlyList<LeadHistoryDto>>;
 
-internal sealed class GetLeadHistoryQueryHandler(IReadDbContext db)
+internal sealed class GetLeadHistoryQueryHandler(IReadDbContext db, ICurrentAccess currentAccess)
     : IQueryHandler<GetLeadHistoryQuery, IReadOnlyList<LeadHistoryDto>>
 {
     public async Task<IReadOnlyList<LeadHistoryDto>> Handle(GetLeadHistoryQuery q, CancellationToken cancellationToken)
     {
+        var access = await currentAccess.GetAsync(cancellationToken);
         var rows = db.Query<LeadHistoryEntry>();
+        // Corretor: relatórios só com os leads dele.
+        if (access.IsBroker) rows = rows.Where(h => h.BrokerId == access.BrokerId);
         if (q.BrokerId is not null) rows = rows.Where(h => h.BrokerId == q.BrokerId);
         if (q.OriginId is not null) rows = rows.Where(h => h.OriginId == q.OriginId);
         if (q.StageId is not null) rows = rows.Where(h => h.StageId == q.StageId);

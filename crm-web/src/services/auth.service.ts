@@ -1,11 +1,21 @@
 import { ApiError, apiPost } from './api'
-import { saveSession, type SessionUser } from './session.service'
+import { saveSession, type SessionAccess, type SessionUser } from './session.service'
 
 interface LoginResponse {
   accessToken: string
   tokenType: string
   expiresAt: string
   user: SessionUser & { phone: string | null; creci: string | null; whatsappConnected: boolean }
+  /** Null quando o login não está ligado a uma conta da Equipe. */
+  access: SessionAccess | null
+}
+
+/** Login válido, mas sem conta da Equipe ligada: sem cargo, nenhuma tela funciona. */
+export class NoTeamAccountError extends Error {
+  constructor() {
+    super('O login não está ligado a uma conta da Equipe')
+    this.name = 'NoTeamAccountError'
+  }
 }
 
 function isLoginResponse(value: unknown): value is LoginResponse {
@@ -40,8 +50,10 @@ export async function login(email: string, password: string): Promise<SessionUse
     throw new Error('A API devolveu uma resposta de login inválida')
   }
 
+  if (!body.access) throw new NoTeamAccountError()
+
   const { id, name, email: userEmail, role } = body.user
   const user: SessionUser = { id, name, email: userEmail, role }
-  saveSession(user, body.accessToken, body.expiresAt)
+  saveSession(user, body.accessToken, body.expiresAt, body.access)
   return user
 }

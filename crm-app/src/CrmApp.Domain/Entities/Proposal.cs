@@ -17,7 +17,9 @@ public sealed record ProposalData(
     decimal? ListPrice,
     decimal SalePrice,
     bool ItbiBonus,
-    string? Notes);
+    string? Notes,
+    ProposalSimulation? Simulation = null,
+    IReadOnlyList<ProposalScenario>? Scenarios = null);
 
 /// <summary>
 /// Proposta comercial de uma unidade para um cliente, em uma tabela de pagamento (Caixa, Direta ou Especial).
@@ -50,6 +52,10 @@ public sealed class Proposal : Entity
     /// <summary>ITBI + registro bonificados. Permitido só com financiamento Banco Caixa.</summary>
     public bool ItbiBonus { get; private set; }
     public string? Notes { get; private set; }
+    /// <summary>Simulação de pagamento do montador (nula nas propostas antigas, sem simulação).</summary>
+    public ProposalSimulation? Simulation { get; private set; }
+    /// <summary>Comparativo de cenários (até 3).</summary>
+    public List<ProposalScenario> Scenarios { get; private set; } = [];
     public DateTimeOffset CreatedAt { get; private set; }
     public DateTimeOffset UpdatedAt { get; private set; }
 
@@ -64,7 +70,7 @@ public sealed class Proposal : Entity
 
     public ProposalData ToData() =>
         new(Table, LaunchId, DevelopmentName, Unit, Typology, ParkingSpaces, LeadId, ClientName, ClientPhone, BrokerId,
-            ListPrice, SalePrice, ItbiBonus, Notes);
+            ListPrice, SalePrice, ItbiBonus, Notes, Simulation, Scenarios);
 
     public void Update(ProposalData data, DateTimeOffset updatedAt)
     {
@@ -94,6 +100,11 @@ public sealed class Proposal : Entity
             ? data.ItbiBonus
             : throw new DomainException("O bônus de ITBI é permitido exclusivamente com financiamento Banco Caixa.");
         Notes = Trimmed(data.Notes);
+        Simulation = data.Simulation?.Validated(Table);
+        var scenarios = data.Scenarios ?? [];
+        if (scenarios.Count > ProposalScenario.MaxScenarios)
+            throw new DomainException($"A proposta aceita no máximo {ProposalScenario.MaxScenarios} cenários.");
+        Scenarios = scenarios.Select(c => c.Validated()).ToList();
         UpdatedAt = updatedAt;
     }
 

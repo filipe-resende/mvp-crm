@@ -11,11 +11,14 @@ namespace CrmApp.Api.Controllers;
 [Tags("Leads")]
 public sealed class LeadsController(ISender sender) : ControllerBase
 {
-    /// <summary>Lista leads. Filtros opcionais: stageId, originId, brokerId.</summary>
+    /// <summary>
+    /// Lista os leads visíveis ao usuário: gerente regional, diretor e superadmin veem todas as equipes; gerente, a
+    /// dele; corretor, os encaminhados a ele. Filtros opcionais: stageId, originId, brokerId, managerId (equipe).
+    /// </summary>
     [HttpGet]
     public Task<IReadOnlyList<LeadDto>> List([FromQuery] string? stageId, [FromQuery] string? originId,
-        [FromQuery] string? brokerId, CancellationToken ct) =>
-        sender.Send(new GetLeadsQuery(stageId, originId, brokerId), ct);
+        [FromQuery] string? brokerId, [FromQuery] string? managerId, CancellationToken ct) =>
+        sender.Send(new GetLeadsQuery(stageId, originId, brokerId, managerId), ct);
 
     [HttpGet("{id}")]
     public Task<LeadDto> GetById(string id, CancellationToken ct) => sender.Send(new GetLeadByIdQuery(id), ct);

@@ -13,7 +13,8 @@ public sealed record CreateLeadCommand(
     string StageId, string Name, string Temperature, string Awareness, string? TypologyId, string PrimaryPhone,
     string? SecondaryPhone, string? IncomeRangeId, string OriginId, string? SourcePageId, string? ReferredBy,
     string? BrokerId, DateTimeOffset? CreatedAt, string? Email, string? Region, string? Purpose, string? BudgetRange,
-    string? DownPayment, string? Timeframe, string? PaymentMethod, string? Notes) : ICommand<LeadDto>;
+    string? DownPayment, string? Timeframe, string? PaymentMethod, string? Notes, string? ManagerId = null)
+    : ICommand<LeadDto>;
 
 internal sealed class CreateLeadCommandValidator : AbstractValidator<CreateLeadCommand>
 {
@@ -32,17 +33,25 @@ internal sealed class CreateLeadCommandValidator : AbstractValidator<CreateLeadC
     }
 }
 
-internal sealed class CreateLeadCommandHandler(IUnitOfWork unitOfWork, TimeProvider clock)
+internal sealed class CreateLeadCommandHandler(IUnitOfWork unitOfWork, TimeProvider clock, ICurrentAccess currentAccess)
     : ICommandHandler<CreateLeadCommand, LeadDto>
 {
     public async Task<LeadDto> Handle(CreateLeadCommand c, CancellationToken cancellationToken)
     {
+        var access = await currentAccess.GetAsync(cancellationToken);
+        // Corretor: o lead que ele cadastra entra na carteira dele.
+        var brokerId = access.IsBroker ? access.BrokerId : c.BrokerId;
         var data = new LeadData(c.StageId, c.Name, c.Temperature, c.Awareness, c.TypologyId, c.PrimaryPhone,
-            c.SecondaryPhone, c.IncomeRangeId, c.OriginId, c.SourcePageId, c.ReferredBy, c.BrokerId, c.Email, c.Region,
+            c.SecondaryPhone, c.IncomeRangeId, c.OriginId, c.SourcePageId, c.ReferredBy, brokerId, c.Email, c.Region,
             c.Purpose, c.BudgetRange, c.DownPayment, c.Timeframe, c.PaymentMethod, c.Notes);
         await LeadReferences.EnsureAsync(unitOfWork, data, cancellationToken);
 
+        // Equipe do lead: a do usuário; quem vê todas escolhe (ou deixa sem equipe).
+        var team = access.ResolveTeam(c.ManagerId);
+        await LeadReferences.EnsureTeamAsync(unitOfWork, team, cancellationToken);
+
         var lead = new Lead(Entity.NewId(), data, c.CreatedAt ?? clock.GetLocalNow());
+        lead.AssignTeam(team);
         unitOfWork.Repository<Lead>().Add(lead);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return lead.ToDto();
@@ -74,6 +83,8 @@ public sealed record UpdateLeadCommand : ICommand<LeadDto>
     public Optional<string?> Timeframe { get; init; }
     public Optional<string?> PaymentMethod { get; init; }
     public Optional<string?> Notes { get; init; }
+    /// <summary>Trocar a equipe do lead: só gerente regional, diretor e superadmin.</summary>
+    public Optional<string?> ManagerId { get; init; }
 }
 
 internal sealed class UpdateLeadCommandValidator : AbstractValidator<UpdateLeadCommand>
@@ -92,11 +103,20 @@ internal sealed class UpdateLeadCommandValidator : AbstractValidator<UpdateLeadC
     }
 }
 
-internal sealed class UpdateLeadCommandHandler(IUnitOfWork unitOfWork) : ICommandHandler<UpdateLeadCommand, LeadDto>
+internal sealed class UpdateLeadCommandHandler(IUnitOfWork unitOfWork, TimeProvider clock, ICurrentAccess currentAccess)
+    : ICommandHandler<UpdateLeadCommand, LeadDto>
 {
     public async Task<LeadDto> Handle(UpdateLeadCommand c, CancellationToken cancellationToken)
     {
         var lead = await unitOfWork.GetRequiredAsync<Lead>(c.Id, cancellationToken);
+        var access = await currentAccess.GetAsync(cancellationToken);
+        LeadReferences.EnsureVisible(access, lead);
+        if (c.ManagerId.HasValue && c.ManagerId.Value != lead.ManagerId)
+        {
+            access.EnsureAllTeams();
+            await LeadReferences.EnsureTeamAsync(unitOfWork, c.ManagerId.Value, cancellationToken);
+            lead.AssignTeam(c.ManagerId.Value);
+        }
         var d = lead.ToData();
         var data = new LeadData(
             c.StageId.Or(d.StageId), c.Name.Or(d.Name), c.Temperature.Or(d.Temperature), c.Awareness.Or(d.Awareness),
@@ -107,7 +127,15 @@ internal sealed class UpdateLeadCommandHandler(IUnitOfWork unitOfWork) : IComman
             c.Timeframe.Or(d.Timeframe), c.PaymentMethod.Or(d.PaymentMethod), c.Notes.Or(d.Notes));
         await LeadReferences.EnsureAsync(unitOfWork, data, cancellationToken);
 
-        lead.Update(data);
+        // Corretor encaminha só para um corretor (ou o gerente) da própria equipe, e fica registrado como quem encaminhou.
+        if (access.IsBroker && data.BrokerId != d.BrokerId)
+        {
+            await LeadReferences.EnsureTeamBrokerAsync(unitOfWork, access, data.BrokerId, cancellationToken);
+            lead.MarkForwardedBy(access.BrokerId!);
+        }
+
+        // Trocar o corretor (encaminhar) reinicia o prazo de 12 h para a ação do corretor.
+        lead.Update(data, clock.GetLocalNow());
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return lead.ToDto();
     }
@@ -117,11 +145,15 @@ internal sealed class UpdateLeadCommandHandler(IUnitOfWork unitOfWork) : IComman
 
 public sealed record DeleteLeadCommand(string Id) : ICommand;
 
-internal sealed class DeleteLeadCommandHandler(IUnitOfWork unitOfWork) : ICommandHandler<DeleteLeadCommand, Unit>
+internal sealed class DeleteLeadCommandHandler(IUnitOfWork unitOfWork, ICurrentAccess currentAccess)
+    : ICommandHandler<DeleteLeadCommand, Unit>
 {
     public async Task<Unit> Handle(DeleteLeadCommand c, CancellationToken cancellationToken)
     {
         var lead = await unitOfWork.GetRequiredAsync<Lead>(c.Id, cancellationToken);
+        var access = await currentAccess.GetAsync(cancellationToken);
+        LeadReferences.EnsureVisible(access, lead);
+        access.EnsureManagement();
         unitOfWork.Repository<Lead>().Remove(lead);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return Unit.Value;
@@ -138,5 +170,32 @@ internal static class LeadReferences
         await uow.EnsureReferenceAsync<IncomeRange>(d.IncomeRangeId, "incomeRangeId", ct);
         await uow.EnsureReferenceAsync<SourcePage>(d.SourcePageId, "sourcePageId", ct);
         await uow.EnsureReferenceAsync<Broker>(d.BrokerId, "brokerId", ct);
+    }
+
+    /// <summary>A equipe precisa ser a conta de um gerente.</summary>
+    public static async Task EnsureTeamAsync(IUnitOfWork uow, string? managerId, CancellationToken ct)
+    {
+        if (managerId is null) return;
+        if (!await uow.Repository<Account>().AnyAsync(a => a.Id == managerId && a.Role == Catalogs.ManagerRole, ct))
+            throw new DomainException($"managerId '{managerId}' não é a conta de um gerente.");
+    }
+
+    /// <summary>Destino de um encaminhamento feito pelo corretor: corretor ativo da equipe dele ou o próprio gerente.</summary>
+    public static async Task EnsureTeamBrokerAsync(IUnitOfWork uow, AccessContext access, string? brokerId,
+        CancellationToken ct)
+    {
+        if (brokerId is null) throw new ForbiddenException("O corretor não pode devolver o lead para a fila.");
+        var inTeam = await uow.Repository<Account>().AnyAsync(a => a.BrokerId == brokerId && a.Status == "ativo" &&
+            ((a.Role == Catalogs.BrokerRole && a.ManagerId == access.TeamId) || a.Id == access.TeamId), ct);
+        if (!inTeam) throw new DomainException("Encaminhe o lead para um corretor da sua equipe.");
+    }
+
+    /// <summary>Lead de outra equipe (ou de outro corretor) responde 404, como se não existisse.</summary>
+    public static void EnsureVisible(AccessContext access, Lead lead)
+    {
+        var visible = access.SeesAllTeams ||
+                      (access.IsBroker ? lead.BrokerId is not null && lead.BrokerId == access.BrokerId
+                                       : lead.ManagerId == access.TeamId);
+        if (!visible) throw new NotFoundException(nameof(Lead), lead.Id);
     }
 }

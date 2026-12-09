@@ -50,20 +50,84 @@ public sealed class Lead : Entity
     public string? PaymentMethod { get; private set; }
     public string? Notes { get; private set; }
 
+    /// <summary>Id do lead na origem externa (ex.: <c>l:123...</c> do Meta Ads); impede importar a mesma linha duas vezes.</summary>
+    public string? ExternalId { get; private set; }
+
+    /// <summary>Equipe dona do lead (id da conta do gerente). Null = sem equipe (só os cargos que veem tudo enxergam).</summary>
+    public string? ManagerId { get; private set; }
+
+    /// <summary>Quando o corretor atual recebeu o lead (encaminhamento manual ou roleta); null sem corretor.</summary>
+    public DateTimeOffset? AssignedAt { get; private set; }
+
+    /// <summary>Quando o lead voltou para a fila por falta de ação do corretor (regra das 12 horas).</summary>
+    public DateTimeOffset? ReturnedToPoolAt { get; private set; }
+
+    /// <summary>Corretor de quem o lead voltou, para a roleta não devolvê-lo ao mesmo corretor.</summary>
+    public string? ReturnedFromBrokerId { get; private set; }
+
+    /// <summary>Corretor que encaminhou o lead a outro corretor (aba "Encaminhados por mim" do corretor).</summary>
+    public string? ForwardedByBrokerId { get; private set; }
+
     private Lead() { }
 
     public Lead(string id, LeadData data, DateTimeOffset createdAt) : base(id)
     {
         CreatedAt = createdAt;
         Update(data);
+        if (BrokerId is not null) AssignedAt = createdAt;
     }
 
     public LeadData ToData() => new(StageId, Name, Temperature, Awareness, TypologyId, PrimaryPhone, SecondaryPhone,
         IncomeRangeId, OriginId, SourcePageId, ReferredBy, BrokerId, Email, Region, Purpose, BudgetRange,
         DownPayment, Timeframe, PaymentMethod, Notes);
 
-    public void Update(LeadData data)
+    /// <summary>Vincula o id externo uma única vez (importação).</summary>
+    public void AssignTeam(string? managerId) => ManagerId = string.IsNullOrWhiteSpace(managerId) ? null : managerId;
+
+    public void LinkExternalId(string externalId)
     {
+        if (ExternalId is not null) throw new DomainException("O lead já tem id externo.");
+        ExternalId = Guard.Required(externalId, nameof(ExternalId));
+    }
+
+    /// <summary>Atribui o corretor (distribuição automática pela Roleta do Dia) e marca o início do prazo de ação.</summary>
+    public void AssignBroker(string brokerId, DateTimeOffset now)
+    {
+        BrokerId = Guard.Required(brokerId, nameof(BrokerId));
+        AssignedAt = now;
+    }
+
+    /// <summary>Registra o corretor que passou o lead adiante; ele continua vendo o lead, só para consulta.</summary>
+    public void MarkForwardedBy(string brokerId) => ForwardedByBrokerId = Guard.Required(brokerId, nameof(brokerId));
+
+    /// <summary>
+    /// Devolve o lead à fila (sem corretor) porque o corretor não agiu no prazo; registra o motivo nas observações.
+    /// </summary>
+    public void ReturnToPool(DateTimeOffset now, string note)
+    {
+        ReturnedFromBrokerId = BrokerId;
+        BrokerId = null;
+        AssignedAt = null;
+        ReturnedToPoolAt = now;
+        Notes = AppendNote(Notes, note);
+    }
+
+    private static string AppendNote(string? notes, string note)
+    {
+        var text = string.IsNullOrWhiteSpace(notes) ? note : $"{notes.TrimEnd()}\n{note}";
+        return text.Length <= MaxNotesLength ? text : text[^MaxNotesLength..];
+    }
+
+    /// <summary>Tamanho da coluna <c>Notes</c>.</summary>
+    public const int MaxNotesLength = 4000;
+
+    /// <summary>
+    /// Atualiza os dados. Quando o corretor muda, <paramref name="now"/> reinicia o prazo de ação
+    /// (<see cref="AssignedAt"/>); sem corretor, o prazo é apagado.
+    /// </summary>
+    public void Update(LeadData data, DateTimeOffset? now = null)
+    {
+        var previousBrokerId = BrokerId;
         StageId = Guard.Required(data.StageId, nameof(StageId));
         Name = Guard.Required(data.Name, nameof(Name));
         Temperature = Guard.OneOf(data.Temperature, Catalogs.Temperatures, nameof(Temperature));
@@ -84,5 +148,8 @@ public sealed class Lead : Entity
         Timeframe = Guard.OneOfOrNull(data.Timeframe, Catalogs.LeadTimeframes, nameof(Timeframe));
         PaymentMethod = Guard.OneOfOrNull(data.PaymentMethod, Catalogs.PaymentMethods, nameof(PaymentMethod));
         Notes = data.Notes;
+
+        if (BrokerId != previousBrokerId)
+            AssignedAt = BrokerId is null ? null : now ?? AssignedAt;
     }
 }

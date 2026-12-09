@@ -53,3 +53,37 @@ export async function deleteLead(lead: Lead, stage: Stage): Promise<void> {
     total: Math.max(0, stage.total - 1),
   })
 }
+
+const forwardDateFormatter = new Intl.DateTimeFormat('pt-BR', {
+  timeZone: 'America/Sao_Paulo',
+})
+
+/**
+ * Observações do lead com o registro do encaminhamento no fim (como o `Origem anterior: X` da unificação de
+ * origens). Sem observação, as notas ficam como estão.
+ */
+export function appendForwardNote(
+  notes: string | null | undefined,
+  brokerName: string,
+  note: string,
+): string | null {
+  const trimmedNote = note.trim()
+  if (!trimmedNote) return notes ?? null
+  const entry = `Encaminhado para ${brokerName} em ${forwardDateFormatter.format(new Date())}: ${trimmedNote}`
+  return notes?.trim() ? `${notes.trim()}\n${entry}` : entry
+}
+
+/**
+ * Encaminha o lead para outro corretor (PATCH parcial em `brokerId`). Com `notes`, grava também as observações
+ * (já com o registro do encaminhamento, ver `appendForwardNote`).
+ */
+export function forwardLead(
+  lead: Lead,
+  toBrokerId: string,
+  notes?: string | null,
+): Promise<Lead> {
+  return apiPatch<Lead>(
+    `/leads/${lead.id}`,
+    notes === undefined ? { brokerId: toBrokerId } : { brokerId: toBrokerId, notes },
+  )
+}

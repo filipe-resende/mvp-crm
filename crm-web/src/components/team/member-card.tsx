@@ -10,6 +10,7 @@ import {
   memberCardClass,
   ROLE_AVATAR_CLASS,
   ROLE_BADGE_CLASS,
+  ROLE_LABEL,
 } from './team-styles'
 
 interface MemberCardProps {
@@ -19,6 +20,10 @@ interface MemberCardProps {
   isBusy: boolean
   onToggleSuspension: (account: UserAccount) => void
   onDelete: (account: UserAccount) => void
+  /** Nome do gerente responsável (corretores); ausente quando não há gerente ou ele não é visível. */
+  managerName?: string
+  /** Gerente e acima suspendem e excluem; o corretor só vê. */
+  canManage: boolean
 }
 
 function StatValue({ label, value, highlightClass }: { label: string; value: number; highlightClass: string }) {
@@ -30,7 +35,16 @@ function StatValue({ label, value, highlightClass }: { label: string; value: num
   )
 }
 
-function MemberCard({ account, stats, isCurrentUser, isBusy, onToggleSuspension, onDelete }: MemberCardProps) {
+function MemberCard({
+  account,
+  stats,
+  isCurrentUser,
+  isBusy,
+  onToggleSuspension,
+  onDelete,
+  managerName,
+  canManage,
+}: MemberCardProps) {
   const isSuspended = account.status === 'suspenso'
   const avatarClass = isCurrentUser ? 'bg-light-primary text-light-on-primary' : ROLE_AVATAR_CLASS[account.role]
 
@@ -49,7 +63,10 @@ function MemberCard({ account, stats, isCurrentUser, isBusy, onToggleSuspension,
               {account.name}
               {isCurrentUser && <span className="text-light-primary font-semibold"> (Você)</span>}
             </h3>
-            <span className={`${badgeClass} ${ROLE_BADGE_CLASS[account.role]}`}>{account.role}</span>
+            <span className={`${badgeClass} ${ROLE_BADGE_CLASS[account.role]}`}>{ROLE_LABEL[account.role] ?? account.role}</span>
+            {managerName && (
+              <span className={`${badgeClass} bg-light-surface-variant text-light-primary`}>Gerente: {managerName}</span>
+            )}
           </div>
           <p className="font-mono text-mono-sm text-light-on-surface-variant break-all">{formatMemberContact(account)}</p>
         </div>
@@ -70,7 +87,7 @@ function MemberCard({ account, stats, isCurrentUser, isBusy, onToggleSuspension,
             Acesso Ativo
           </span>
         )}
-        {!isCurrentUser && (
+        {canManage && !isCurrentUser && (
           <div className="flex items-center gap-1.5">
             <button
               type="button"

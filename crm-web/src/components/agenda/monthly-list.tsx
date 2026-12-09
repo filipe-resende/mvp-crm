@@ -7,10 +7,12 @@ interface MonthlyListProps {
   appointments: Appointment[]
   standNames: Map<string, string>
   brokerNames: Map<string, string>
+  /** Visão do corretor: sem o "Corretor: ..." em cada compromisso. */
+  hideBroker?: boolean
   onSelect: (appointment: Appointment) => void
 }
 
-function MonthlyList({ monthDate, appointments, standNames, brokerNames, onSelect }: MonthlyListProps) {
+function MonthlyList({ monthDate, appointments, standNames, brokerNames, onSelect, hideBroker = false }: MonthlyListProps) {
   const activeCount = appointments.filter((item) => item.status !== 'cancelada').length
 
   return (
@@ -61,8 +63,11 @@ function MonthlyList({ monthDate, appointments, standNames, brokerNames, onSelec
                       </span>
                     </span>
                     <span className="font-body text-body-sm text-light-on-surface-variant">
-                      {standNames.get(item.standId) ?? item.standId} · Corretor:{' '}
-                      {(item.brokerId && brokerNames.get(item.brokerId)) || 'Sem corretor'} · {item.leadPhone}
+                      {standNames.get(item.standId) ?? item.standId} ·{' '}
+                      {!hideBroker && (
+                        <>Corretor: {(item.brokerId && brokerNames.get(item.brokerId)) || 'Sem corretor'} · </>
+                      )}
+                      {item.leadPhone}
                     </span>
                   </div>
                 </div>

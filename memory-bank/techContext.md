@@ -5,7 +5,7 @@
 | Camada | Tecnologia |
 |---|---|
 | Front | React 19, React Router 8, Vite 8, TypeScript 6 (strict), Tailwind CSS v4 (`@tailwindcss/vite`, `@tailwindcss/forms`), ESLint 10, pnpm 10 |
-| API | .NET 10 (ASP.NET Core, controllers), EF Core 10 + SQL Server, FluentValidation 12, JWT Bearer, OpenAPI + Scalar + Swagger UI (Swashbuckle.AspNetCore.SwaggerUI) |
+| API | .NET 10 (ASP.NET Core, controllers), EF Core 10 + SQL Server, FluentValidation 12, Refit 18 (HTTP externo), JWT Bearer, OpenAPI + Scalar + Swagger UI (Swashbuckle.AspNetCore.SwaggerUI) |
 | Banco | SQL Server 2022 Developer em Docker (`crm-app/docker-compose.yml`), banco `CrmApp` |
 | Ferramentas | `dotnet-ef` 10 (tool local em `crm-app/dotnet-tools.json`), Docker Desktop (Windows + WSL2) |
 
@@ -50,6 +50,10 @@ Não copie senhas para este documento; veja onde elas ficam:
 - **DBeaver**: host `127.0.0.1`, porta `1433`, banco `CrmApp`, SQL Server Authentication com o `sa`, e nas
   driver properties `encrypt=false` e `trustServerCertificate=true` (sem isso a conexão fica "conectando" para
   sempre).
+
+- **Google Sheets (planilha do Meta Ads)**: a chave JSON da service account fica fora do repositório; aponte
+  `GoogleSheets__CredentialsPath` para o arquivo (variável de ambiente) antes de subir a API. Sem ela a API sobe e o
+  "Testar Conexão" avisa que a chave não está instalada.
 
 ## Comandos úteis
 

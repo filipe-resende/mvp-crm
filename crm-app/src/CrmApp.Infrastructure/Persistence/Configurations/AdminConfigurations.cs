@@ -15,6 +15,7 @@ internal sealed class LeadImportConfiguration : IEntityTypeConfiguration<LeadImp
         b.Property(i => i.FileName).HasMaxLength(260);
         b.Property(i => i.Content).HasMaxLength(-1); // nvarchar(max): texto colado do WhatsApp
         b.HasIndex(i => i.RequestedAt);
+        b.Property(i => i.ManagerId).HasMaxLength(Keys.IdLength);
 
         b.OwnsOne(i => i.Summary, s =>
         {
@@ -43,6 +44,12 @@ internal sealed class AccountConfiguration : IEntityTypeConfiguration<Account>
         b.Property(a => a.UserId).HasMaxLength(Keys.IdLength);
         b.HasOne<Broker>().WithMany().HasForeignKey(a => a.BrokerId).OnDelete(DeleteBehavior.SetNull);
         b.HasOne<User>().WithMany().HasForeignKey(a => a.UserId).OnDelete(DeleteBehavior.SetNull);
+        // Equipe do corretor. Sem ação em cascata (auto-relação): excluir gerente com equipe é barrado na aplicação.
+        b.Property(a => a.ManagerId).HasMaxLength(Keys.IdLength);
+        b.HasOne<Account>().WithMany().HasForeignKey(a => a.ManagerId).OnDelete(DeleteBehavior.NoAction);
+        b.HasIndex(a => a.UserId).IsUnique().HasFilter("[UserId] IS NOT NULL");
+        b.Ignore(a => a.TeamId);
+        b.Ignore(a => a.SeesAllTeams);
     }
 }
 
@@ -64,7 +71,10 @@ internal sealed class RouletteDayConfiguration : IEntityTypeConfiguration<Roulet
     {
         b.ToTable("RouletteDays");
         b.HasStringKey();
-        b.HasIndex(r => r.Date).IsUnique();
+        // Uma roleta por data e equipe.
+        b.Property(r => r.ManagerId).HasMaxLength(Keys.IdLength);
+        b.HasIndex(r => new { r.Date, r.ManagerId }).IsUnique();
+        b.HasOne<Account>().WithMany().HasForeignKey(r => r.ManagerId).OnDelete(DeleteBehavior.NoAction);
         b.Ignore(r => r.BrokerIds);
 
         b.OwnsMany(r => r.Brokers, slot =>
@@ -87,27 +97,6 @@ internal sealed class MetaAdsSettingsConfiguration : IEntityTypeConfiguration<Me
         b.HasStringKey();
         b.Property(s => s.WebhookCallbackUrl).HasMaxLength(500);
 
-        b.OwnsOne(s => s.LastSync, l =>
-        {
-            l.WithOwner().HasForeignKey("Id");
-            l.Property<string>("Id").HasMaxLength(Keys.IdLength);
-            l.Property(x => x.At).HasColumnName("LastSyncAt");
-            l.Property(x => x.Mode).HasColumnName("LastSyncMode");
-            l.Property(x => x.Provider).HasColumnName("LastSyncProvider");
-            l.Property(x => x.Imported).HasColumnName("LastSyncImported");
-            l.Property(x => x.Duplicated).HasColumnName("LastSyncDuplicated");
-            l.Property(x => x.Errors).HasColumnName("LastSyncErrors");
-        });
-
-        b.OwnsMany(s => s.ExtraTabs, t =>
-        {
-            t.ToTable("MetaAdsExtraTabs");
-            t.WithOwner().HasForeignKey("MetaAdsSettingsId");
-            t.Property<string>("MetaAdsSettingsId").HasMaxLength(Keys.IdLength);
-            t.Property<int>("Id").ValueGeneratedOnAdd();
-            t.HasKey("Id");
-        });
-
         b.OwnsMany(s => s.CampaignRegions, r =>
         {
             r.ToTable("MetaAdsCampaignRegions");
@@ -116,6 +105,43 @@ internal sealed class MetaAdsSettingsConfiguration : IEntityTypeConfiguration<Me
             r.Property<int>("Id").ValueGeneratedOnAdd();
             r.HasKey("Id");
             r.Property(x => x.Code).HasMaxLength(60);
+        });
+    }
+}
+
+/// <summary>Planilha de cada equipe: Id = id da conta do gerente.</summary>
+internal sealed class TeamSheetConfiguration : IEntityTypeConfiguration<TeamSheet>
+{
+    public void Configure(EntityTypeBuilder<TeamSheet> b)
+    {
+        b.ToTable("TeamSheets");
+        b.HasStringKey();
+        b.Property(s => s.SheetId).HasMaxLength(100);
+        b.Property(s => s.MainTab).HasMaxLength(100);
+        b.Ignore(s => s.ActiveTabs);
+        b.HasOne<Account>().WithOne().HasForeignKey<TeamSheet>(s => s.Id).OnDelete(DeleteBehavior.Cascade);
+
+        b.OwnsOne(s => s.LastSync, l =>
+        {
+            l.WithOwner().HasForeignKey("Id");
+            l.Property<string>("Id").HasMaxLength(Keys.IdLength);
+            l.Property(x => x.At).HasColumnName("LastSyncAt");
+            l.Property(x => x.Mode).HasColumnName("LastSyncMode").HasMaxLength(60);
+            l.Property(x => x.Provider).HasColumnName("LastSyncProvider").HasMaxLength(60);
+            l.Property(x => x.Imported).HasColumnName("LastSyncImported");
+            l.Property(x => x.Duplicated).HasColumnName("LastSyncDuplicated");
+            l.Property(x => x.Errors).HasColumnName("LastSyncErrors");
+            l.Property(x => x.Message).HasColumnName("LastSyncMessage").HasMaxLength(500);
+        });
+
+        b.OwnsMany(s => s.ExtraTabs, t =>
+        {
+            t.ToTable("TeamSheetTabs");
+            t.WithOwner().HasForeignKey("TeamSheetId");
+            t.Property<string>("TeamSheetId").HasMaxLength(Keys.IdLength);
+            t.Property<int>("Id").ValueGeneratedOnAdd();
+            t.HasKey("Id");
+            t.Property(x => x.Name).HasMaxLength(100);
         });
     }
 }

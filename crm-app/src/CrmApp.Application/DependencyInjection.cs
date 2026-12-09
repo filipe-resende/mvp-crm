@@ -11,6 +11,7 @@ public static class DependencyInjection
         var assembly = typeof(DependencyInjection).Assembly;
 
         services.AddScoped<ISender, Sender>();
+        services.AddScoped<Common.ICurrentAccess, Common.CurrentAccess>();
         services.AddValidatorsFromAssembly(assembly, includeInternalTypes: true);
 
         var handlerInterfaces = new[] { typeof(ICommandHandler<,>), typeof(IQueryHandler<,>) };
