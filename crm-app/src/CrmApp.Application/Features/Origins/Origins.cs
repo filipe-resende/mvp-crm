@@ -20,11 +20,19 @@ public sealed record UpdateOriginCommand : ICommand<OriginDto>
     public Optional<int> LeadCount { get; init; }
 }
 
-internal sealed class GetOriginsQueryHandler(IReadDbContext db) : IQueryHandler<GetOriginsQuery, IReadOnlyList<OriginDto>>
+/// <summary>Origens com o total real de leads de cada uma, contando só os leads que quem pede pode ver.</summary>
+internal sealed class GetOriginsQueryHandler(IReadDbContext db, ICurrentAccess currentAccess)
+    : IQueryHandler<GetOriginsQuery, IReadOnlyList<OriginDto>>
 {
-    public async Task<IReadOnlyList<OriginDto>> Handle(GetOriginsQuery query, CancellationToken cancellationToken) =>
-        await db.Query<Origin>().OrderByDescending(o => o.LeadCount)
-            .Select(o => new OriginDto(o.Id, o.Name, o.LeadCount)).ToListAsync(cancellationToken);
+    public async Task<IReadOnlyList<OriginDto>> Handle(GetOriginsQuery query, CancellationToken cancellationToken)
+    {
+        var access = await currentAccess.GetAsync(cancellationToken);
+        var totals = await db.Query<Lead>().VisibleTo(access).GroupBy(l => l.OriginId)
+            .Select(g => new { g.Key, Count = g.Count() }).ToDictionaryAsync(g => g.Key, g => g.Count, cancellationToken);
+        return (await db.Query<Origin>().ToListAsync(cancellationToken))
+            .Select(o => new OriginDto(o.Id, o.Name, totals.GetValueOrDefault(o.Id)))
+            .OrderByDescending(o => o.LeadCount).ThenBy(o => o.Name).ToList();
+    }
 }
 
 internal sealed class GetOriginByIdQueryHandler(IReadDbContext db) : IQueryHandler<GetOriginByIdQuery, OriginDto>

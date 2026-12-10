@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import LeadAlertCard from '@/components/settings/lead-alert-card'
-import { LoadErrorBanner, LoadingState } from '@/components/settings/load-state'
+import { LoadErrorBanner } from '@/components/settings/load-state'
 import PasswordCard from '@/components/settings/password-card'
 import ProfileCard from '@/components/settings/profile-card'
 import SecurityCard from '@/components/settings/security-card'
@@ -8,6 +8,7 @@ import { apiGet } from '@/services/api'
 import { getAccess, getSession } from '@/services/session.service'
 import { fetchManagerProfile } from '@/services/settings.service'
 import type { ManagerProfile, UserAccount } from '@/types/settings'
+import { FormSkeleton } from '@/components/ui/skeleton'
 
 interface BrokerSettingsData {
   profile: ManagerProfile
@@ -71,7 +72,7 @@ function BrokerSettingsPage() {
         <button
           type="button"
           onClick={reload}
-          className="self-start xl:self-auto inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-light-surface-container-lowest/85 border border-light-outline-variant/60 text-light-on-surface hover:bg-light-surface-container-low font-body text-label-md shadow-sm transition-colors"
+          className="self-start xl:self-auto inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-light-surface-container-lowest border border-light-outline-variant/60 text-light-on-surface hover:bg-light-surface-container-low font-body text-label-md shadow-sm transition-colors"
         >
           <span className="material-symbols-outlined text-body-md" aria-hidden="true">refresh</span>
           <span>Atualizar</span>
@@ -84,7 +85,7 @@ function BrokerSettingsPage() {
           onRetry={reload}
         />
       )}
-      {!data && !error && <LoadingState label="Carregando configurações..." />}
+      {!data && !error && <FormSkeleton label="Carregando configurações..." sections={3} />}
 
       {data && (
         <>

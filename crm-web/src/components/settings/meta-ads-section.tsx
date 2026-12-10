@@ -11,7 +11,7 @@ const panelClass = 'p-4 rounded-md bg-light-surface-container-low/70 border bord
 const saveButtonClass =
   'shrink-0 px-3 py-1 rounded-sm bg-light-primary text-light-on-primary font-body text-label-sm hover:opacity-90 disabled:opacity-60'
 const addButtonClass =
-  'shrink-0 px-3 py-1.5 rounded-md bg-accent text-light-on-surface font-body text-label-md font-semibold disabled:opacity-60'
+  'shrink-0 px-3 py-1.5 rounded-md bg-accent text-white font-body text-label-md font-semibold disabled:opacity-60'
 const iconButtonClass =
   'w-7 h-7 inline-flex items-center justify-center rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-error'
 
@@ -68,7 +68,8 @@ function MetaAdsSection({ settings, onSettingsChange }: MetaAdsSectionProps) {
     setBusy('sync')
     setSyncFeedback(null)
     try {
-      await requestMetaAdsSync()
+      // Sem equipe (conta agregadora): sincroniza as planilhas de todas as equipes.
+      await requestMetaAdsSync(settings.managerId ?? undefined)
       setSyncFeedback({
         tone: 'success',
         text: 'Sincronização solicitada. O resultado aparecerá aqui e em Importar após o processamento.',
@@ -433,7 +434,7 @@ function MetaAdsSection({ settings, onSettingsChange }: MetaAdsSectionProps) {
           </div>
         </div>
 
-        <div className="p-3.5 rounded-md bg-light-surface-container-lowest/80 border border-light-outline-variant/40 flex flex-col gap-1.5">
+        <div className="p-3.5 rounded-md bg-light-surface-container-lowest border border-light-outline-variant/40 flex flex-col gap-1.5">
           <span className="font-body text-title-md text-light-on-surface">Como Funciona a Inscrição da Página no Leadgen:</span>
           <ol className="list-decimal list-inside space-y-1 font-body text-body-sm text-light-on-surface-variant">
             <li>

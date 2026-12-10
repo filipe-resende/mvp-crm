@@ -24,7 +24,7 @@ function RealizedRow({ label, value, valueClass, target, targetUnit = '', extra 
   return (
     <article className="px-4 py-3 rounded-lg bg-light-surface-container-low border border-light-outline-variant/40 flex items-center justify-between gap-3">
       <div className="flex flex-col gap-0.5">
-        <span className="font-body text-label-sm uppercase tracking-wider text-light-on-surface-variant">{label}</span>
+        <span className="font-body text-label-smr text-light-on-surface-variant">{label}</span>
         <span className={`font-headline text-headline-lg tabular-nums ${valueClass}`}>{formatInteger(value)}</span>
         {extra && <span className="font-mono text-mono-sm text-success">{extra}</span>}
       </div>

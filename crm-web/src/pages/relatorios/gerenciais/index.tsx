@@ -10,7 +10,7 @@ import StageReportList from '@/components/reports/stage-report-list'
 import TeamPerformanceTable from '@/components/reports/team-performance-table'
 import { useReportsData } from '@/components/reports/use-reports-data'
 import { toSaoPauloDate } from '@/components/dashboard/performance-metrics'
-import { LoadErrorBanner, LoadingState } from '@/components/settings/load-state'
+import { LoadErrorBanner } from '@/components/settings/load-state'
 import type { ManagerReportSection, ReportPeriod } from '@/types/reports'
 import { downloadCsv } from '@/utils/download'
 import {
@@ -37,6 +37,7 @@ import {
   toLeadDetailRows,
   toLeadRows,
 } from '@/utils/reports'
+import { DashboardSkeleton } from '@/components/ui/skeleton'
 
 const SECTIONS_WITH_STAGES: ManagerReportSection[] = ['completa', 'etapas']
 const SECTIONS_WITH_BOTTLENECK: ManagerReportSection[] = ['completa', 'etapas', 'gargalos']
@@ -145,7 +146,7 @@ function ManagerReportsPage() {
       </section>
 
       {hasError && <LoadErrorBanner message="Não foi possível carregar os relatórios." onRetry={reload} />}
-      {!report && !hasError && <LoadingState label="Carregando relatórios..." />}
+      {!report && !hasError && <DashboardSkeleton label="Carregando relatórios..." />}
 
       {report && (
         <>

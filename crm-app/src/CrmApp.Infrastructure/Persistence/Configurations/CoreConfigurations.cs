@@ -144,6 +144,7 @@ internal sealed class LeadConfiguration : IEntityTypeConfiguration<Lead>
         b.Property(l => l.ExternalId).HasMaxLength(100);
         b.Property(l => l.ReturnedFromBrokerId).HasMaxLength(Keys.IdLength);
         b.Property(l => l.ForwardedByBrokerId).HasMaxLength(Keys.IdLength);
+        b.Property(l => l.OfferedToBrokerId).HasMaxLength(Keys.IdLength);
 
         b.HasOne<Stage>().WithMany().HasForeignKey(l => l.StageId).OnDelete(DeleteBehavior.Restrict);
         b.HasOne<Origin>().WithMany().HasForeignKey(l => l.OriginId).OnDelete(DeleteBehavior.Restrict);
@@ -162,5 +163,7 @@ internal sealed class LeadConfiguration : IEntityTypeConfiguration<Lead>
         b.HasIndex(l => new { l.ManagerId, l.StageId });
         // Fila do Encaminhar e regra das 12 horas.
         b.HasIndex(l => new { l.StageId, l.BrokerId, l.AssignedAt });
+        // Ofertas abertas da roleta (alerta do corretor e expiração a cada ciclo).
+        b.HasIndex(l => l.OfferedToBrokerId).HasFilter("[OfferedToBrokerId] IS NOT NULL");
     }
 }

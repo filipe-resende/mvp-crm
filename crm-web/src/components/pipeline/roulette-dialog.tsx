@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
-import { getTeamFocus, seesAllTeams } from '@/services/session.service'
+import { seesAllTeams } from '@/services/session.service'
 import { createPortal } from 'react-dom'
 import { LoadErrorBanner, LoadingState } from '@/components/settings/load-state'
 import StatusMessage, { type StatusFeedback } from '@/components/settings/status-message'
-import { distributePoolLeads, fetchRouletteDay, saveRouletteDay } from '@/services/roulette.service'
+import { ApiError } from '@/services/api'
+import { fetchRouletteDay, runRouletteJob, saveRouletteDay, type RouletteJobKind } from '@/services/roulette.service'
 import { fetchAccounts } from '@/services/settings.service'
 import type { Lead } from '@/types/pipeline'
 import type { RouletteDay, UserAccount } from '@/types/settings'
-import { getTodayDate, isRouletteRunning, moveItem, type RouletteAssignment } from '@/utils/roulette'
+import { distributionMessage, getTodayDate, isRouletteRunning, moveItem } from '@/utils/roulette'
 
 // Modal do modelo pages_models/gerencia/roleta_do_dia_jpaiva_imob_gerencia (aberto pelo botão "Roleta do Dia" do
 // Pipeline). A mesma roleta também é editada em Configurações › Geral.
@@ -16,7 +17,7 @@ interface RouletteDialogProps {
   /** Leads do pool (Encaminhar, sem corretor, de Meta ADS / Lead MVP / Site), calculados pelo Pipeline. */
   poolLeads: Lead[]
   onClose: () => void
-  onDistributed: (assignments: RouletteAssignment[]) => void
+  /** Recarrega o pool e o pipeline (também depois de distribuir). */
   onRefreshPool: () => void
 }
 
@@ -46,7 +47,7 @@ function toRouletteBrokers(accounts: UserAccount[]): RouletteBroker[] {
     .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))
 }
 
-function RouletteDialog({ poolLeads, onClose, onDistributed, onRefreshPool }: RouletteDialogProps) {
+function RouletteDialog({ poolLeads, onClose, onRefreshPool }: RouletteDialogProps) {
   const today = getTodayDate()
   const [date, setDate] = useState(today)
   const [brokers, setBrokers] = useState<RouletteBroker[] | null>(null)
@@ -58,15 +59,16 @@ function RouletteDialog({ poolLeads, onClose, onDistributed, onRefreshPool }: Ro
   const [reloadKey, setReloadKey] = useState(0)
   const [search, setSearch] = useState('')
   const [isSaving, setIsSaving] = useState(false)
-  const [isDistributing, setIsDistributing] = useState(false)
+  /** Tarefa da roleta rodando em segundo plano na API (a tela e o resto do site seguem livres). */
+  const [runningJob, setRunningJob] = useState<RouletteJobKind | null>(null)
   const [feedback, setFeedback] = useState<StatusFeedback | null>(null)
-  const isBusy = isSaving || isDistributing
-  // Quem vê todas as equipes opera a roleta de uma equipe por vez (a escolhida no menu lateral).
-  const needsTeam = seesAllTeams() && !getTeamFocus()
+  const isBusy = isSaving || runningJob !== null
+  // Gerente regional, diretor e superadmin montam a Roleta Geral: corretores de qualquer equipe, para os leads da
+  // fila das equipes sem roleta própria em funcionamento.
+  const isGeneral = seesAllTeams()
 
   // Corretores ativos e a roleta da data escolhida; trocar a data recarrega a roleta.
   useEffect(() => {
-    if (needsTeam) return
     let isCancelled = false
     Promise.all([fetchAccounts(), fetchRouletteDay(date)])
       .then(([accounts, loadedDay]) => {
@@ -88,7 +90,7 @@ function RouletteDialog({ poolLeads, onClose, onDistributed, onRefreshPool }: Ro
     return () => {
       isCancelled = true
     }
-  }, [date, reloadKey, needsTeam])
+  }, [date, reloadKey])
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -98,18 +100,12 @@ function RouletteDialog({ poolLeads, onClose, onDistributed, onRefreshPool }: Ro
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [isBusy, onClose])
 
-  const brokersById = useMemo(
-    () => new Map((brokers ?? []).map((broker) => [broker.brokerId, broker])),
-    [brokers],
-  )
+  const brokersById = useMemo(() => new Map((brokers ?? []).map((broker) => [broker.brokerId, broker])), [brokers])
   const visibleBrokers = useMemo(() => {
     const query = search.trim().toLocaleLowerCase('pt-BR')
     if (!query) return brokers ?? []
     return (brokers ?? []).filter((broker) =>
-      [broker.name, broker.email ?? '', broker.creci ?? '']
-        .join(' ')
-        .toLocaleLowerCase('pt-BR')
-        .includes(query),
+      [broker.name, broker.email ?? '', broker.creci ?? ''].join(' ').toLocaleLowerCase('pt-BR').includes(query),
     )
   }, [brokers, search])
 
@@ -141,9 +137,7 @@ function RouletteDialog({ poolLeads, onClose, onDistributed, onRefreshPool }: Ro
   }
 
   function toggleBroker(brokerId: string) {
-    changeSelection(
-      selected.includes(brokerId) ? selected.filter((id) => id !== brokerId) : [...selected, brokerId],
-    )
+    changeSelection(selected.includes(brokerId) ? selected.filter((id) => id !== brokerId) : [...selected, brokerId])
   }
 
   async function handleSave() {
@@ -167,9 +161,9 @@ function RouletteDialog({ poolLeads, onClose, onDistributed, onRefreshPool }: Ro
     }
   }
 
-  async function handleDistribute() {
+  async function handleJob(kind: RouletteJobKind) {
     if (!isToday) {
-      setFeedback({ tone: 'error', text: 'A distribuição do pool usa a roleta de hoje. Volte a data para hoje.' })
+      setFeedback({ tone: 'error', text: 'A distribuição usa a roleta de hoje. Volte a data para hoje.' })
       return
     }
     if (isDirty) {
@@ -183,23 +177,28 @@ function RouletteDialog({ poolLeads, onClose, onDistributed, onRefreshPool }: Ro
       })
       return
     }
-    setIsDistributing(true)
-    setFeedback(null)
+    setRunningJob(kind)
+    setFeedback({
+      tone: 'info',
+      text: 'Distribuindo em segundo plano. Você pode fechar esta janela e continuar usando o CRM.',
+    })
     try {
-      const result = await distributePoolLeads(day, poolLeads)
-      setDay(result.day)
-      onDistributed(result.assignments)
-      setFeedback({
-        tone: 'success',
-        text: `${result.assignments.length} lead(s) distribuído(s) na roleta.`,
-      })
-    } catch {
+      const job = await runRouletteJob(day.id, kind)
+      setFeedback(
+        job.status === 'concluido'
+          ? { tone: 'success', text: distributionMessage(job.distributed ?? 0, job.waiting ?? 0) }
+          : { tone: 'error', text: job.message ?? 'A distribuição falhou. Tente novamente.' },
+      )
+      onRefreshPool()
+      reload()
+    } catch (caught) {
       setFeedback({
         tone: 'error',
-        text: 'A distribuição foi interrompida. Atualize o pool e tente novamente.',
+        text:
+          caught instanceof ApiError && caught.detail ? caught.detail : 'A distribuição não começou. Tente novamente.',
       })
     } finally {
-      setIsDistributing(false)
+      setRunningJob(null)
     }
   }
 
@@ -226,15 +225,19 @@ function RouletteDialog({ poolLeads, onClose, onDistributed, onRefreshPool }: Ro
             onClick={onClose}
             className="absolute top-3 right-3 w-8 h-8 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface inline-flex items-center justify-center transition-colors"
           >
-            <span className="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+            <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+              close
+            </span>
           </button>
 
-          {!needsTeam && !isLoading && !loadError && !isRunning && (
+          {!isLoading && !loadError && !isRunning && (
             <div
               role="alert"
               className="mr-8 rounded-xl bg-warning-container/60 border border-warning/50 px-3.5 py-2.5 flex items-start gap-3 text-on-warning-container"
             >
-              <span className="material-symbols-outlined text-title-lg shrink-0 mt-0.5" aria-hidden="true">error</span>
+              <span className="material-symbols-outlined text-title-lg shrink-0 mt-0.5" aria-hidden="true">
+                error
+              </span>
               <div className="min-w-0 flex flex-col gap-1">
                 <p className="font-body text-label-lg font-semibold">
                   {isToday
@@ -243,8 +246,8 @@ function RouletteDialog({ poolLeads, onClose, onDistributed, onRefreshPool }: Ro
                 </p>
                 <p className="font-body text-body-sm leading-snug text-pretty">
                   Enquanto a roleta de hoje não for cadastrada e salva com corretores, os novos leads de Meta ADS, Lead
-                  MVP e Site não serão distribuídos automaticamente e ficarão aguardando no pool (coluna Encaminhar) para
-                  distribuição manual pelo gerente.
+                  MVP e Site não serão distribuídos automaticamente e ficarão aguardando no pool (coluna Encaminhar)
+                  para distribuição manual pelo gerente.
                 </p>
               </div>
             </div>
@@ -254,25 +257,33 @@ function RouletteDialog({ poolLeads, onClose, onDistributed, onRefreshPool }: Ro
             <div className="flex flex-col gap-1.5 min-w-0">
               <div className="flex flex-wrap items-center gap-2.5">
                 <span className="w-8 h-8 rounded-lg bg-light-primary text-light-on-primary inline-flex items-center justify-center shrink-0 shadow-sm">
-                  <span className="material-symbols-outlined text-title-md" aria-hidden="true">autorenew</span>
+                  <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                    autorenew
+                  </span>
                 </span>
                 <h1 id="roleta-title" className="font-headline text-headline-md text-light-on-surface text-balance">
-                  Roleta do Dia — Distribuição Automática Meta ADS
+                  {isGeneral ? 'Roleta Geral' : 'Roleta do Dia'} — Distribuição Automática Meta ADS
                 </h1>
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-body text-label-sm font-semibold">
-                  <span className="material-symbols-outlined text-body-sm" aria-hidden="true">auto_awesome</span>
+                  <span className="material-symbols-outlined text-body-sm" aria-hidden="true">
+                    auto_awesome
+                  </span>
                   <span>Round-Robin</span>
                 </span>
               </div>
               <p className="font-body text-body-sm text-light-on-surface-variant max-w-2xl text-pretty">
-                Defina diariamente quais corretores receberão os leads novos importados da campanha da Meta ADS (Google
-                Sheets / Webhook). Cada lead importado é atribuído ao próximo corretor da fila em rodízio contínuo.
+                {isGeneral
+                  ? 'Escolha os corretores (de qualquer equipe) que receberão os leads novos das equipes sem roleta própria ativa. Cada lead vai para o próximo corretor da fila em rodízio contínuo e passa para a equipe dele.'
+                  : 'Defina diariamente quais corretores receberão os leads novos importados da campanha da Meta ADS (Google Sheets / Webhook). Cada lead importado é atribuído ao próximo corretor da fila em rodízio contínuo.'}
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5 shrink-0 self-start lg:self-center">
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-light-surface-container-low border border-light-outline-variant/70">
-                <span className="material-symbols-outlined text-body-md text-light-on-surface-variant" aria-hidden="true">
+                <span
+                  className="material-symbols-outlined text-body-md text-light-on-surface-variant"
+                  aria-hidden="true"
+                >
                   calendar_today
                 </span>
                 <input
@@ -320,11 +331,7 @@ function RouletteDialog({ poolLeads, onClose, onDistributed, onRefreshPool }: Ro
             </div>
           </header>
 
-          {needsTeam ? (
-            <p role="status" className="py-10 text-center font-body text-body-sm text-light-on-surface-variant">
-              Escolha uma equipe no menu lateral (Equipe): cada gerente tem a própria Roleta do Dia.
-            </p>
-          ) : isLoading && !brokers ? (
+          {isLoading && !brokers ? (
             <LoadingState label="Carregando a roleta..." />
           ) : loadError ? (
             <LoadErrorBanner
@@ -340,7 +347,7 @@ function RouletteDialog({ poolLeads, onClose, onDistributed, onRefreshPool }: Ro
                 <article className="h-full rounded-xl bg-success-container/25 border border-success/45 px-3.5 py-2.5 flex flex-col justify-between gap-1">
                   <div className="flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true" />
-                    <span className="font-body text-label-sm font-semibold text-on-success-container uppercase tracking-wide">
+                    <span className="font-body text-label-sm font-semibold text-on-success-container">
                       Próximo da Fila
                     </span>
                   </div>
@@ -349,10 +356,13 @@ function RouletteDialog({ poolLeads, onClose, onDistributed, onRefreshPool }: Ro
 
                 <article className="h-full rounded-xl bg-light-surface-container-low/70 border border-light-outline-variant/50 px-3.5 py-2.5 flex flex-col justify-between gap-1">
                   <div className="flex items-center gap-1.5">
-                    <span className="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">
+                    <span
+                      className="material-symbols-outlined text-title-md text-light-on-surface-variant"
+                      aria-hidden="true"
+                    >
                       groups
                     </span>
-                    <span className="font-body text-label-sm font-semibold text-light-on-surface-variant uppercase tracking-wide">
+                    <span className="font-body text-label-sm font-semibold text-light-on-surface-variant">
                       Corretores no Rodízio
                     </span>
                   </div>
@@ -369,7 +379,7 @@ function RouletteDialog({ poolLeads, onClose, onDistributed, onRefreshPool }: Ro
                     <span className="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">
                       auto_awesome
                     </span>
-                    <span className="font-body text-label-sm font-semibold text-light-on-surface-variant uppercase tracking-wide">
+                    <span className="font-body text-label-sm font-semibold text-light-on-surface-variant">
                       Distribuídos na Roleta (Dia)
                     </span>
                   </div>
@@ -384,10 +394,13 @@ function RouletteDialog({ poolLeads, onClose, onDistributed, onRefreshPool }: Ro
                 <article className="h-full rounded-xl bg-warning-container/35 border border-warning/45 px-3.5 py-2.5 flex flex-col justify-between gap-1">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5 min-w-0">
-                      <span className="material-symbols-outlined text-title-md text-on-warning-container shrink-0" aria-hidden="true">
+                      <span
+                        className="material-symbols-outlined text-title-md text-on-warning-container shrink-0"
+                        aria-hidden="true"
+                      >
                         schedule
                       </span>
-                      <span className="font-body text-label-sm font-semibold text-on-warning-container uppercase tracking-wide leading-tight">
+                      <span className="font-body text-label-sm font-semibold text-on-warning-container leading-tight">
                         Pool Pendente (Meta ADS / Lead MVP / Site)
                       </span>
                     </div>
@@ -398,7 +411,9 @@ function RouletteDialog({ poolLeads, onClose, onDistributed, onRefreshPool }: Ro
                       onClick={onRefreshPool}
                       className="w-6 h-6 rounded text-on-warning-container hover:bg-warning-container/60 inline-flex items-center justify-center shrink-0"
                     >
-                      <span className="material-symbols-outlined text-body-md" aria-hidden="true">refresh</span>
+                      <span className="material-symbols-outlined text-body-md" aria-hidden="true">
+                        refresh
+                      </span>
                     </button>
                   </div>
                   <p className="font-headline text-title-md font-bold text-light-on-surface tabular-nums">
@@ -428,16 +443,16 @@ function RouletteDialog({ poolLeads, onClose, onDistributed, onRefreshPool }: Ro
                         onClick={() =>
                           changeSelection([
                             ...selected,
-                            ...(brokers ?? [])
-                              .map((broker) => broker.brokerId)
-                              .filter((id) => !selected.includes(id)),
+                            ...(brokers ?? []).map((broker) => broker.brokerId).filter((id) => !selected.includes(id)),
                           ])
                         }
                         className="text-light-primary hover:underline font-semibold"
                       >
                         Marcar Todos
                       </button>
-                      <span className="text-light-outline-variant" aria-hidden="true">|</span>
+                      <span className="text-light-outline-variant" aria-hidden="true">
+                        |
+                      </span>
                       <button
                         type="button"
                         onClick={() => changeSelection([])}
@@ -513,7 +528,9 @@ function RouletteDialog({ poolLeads, onClose, onDistributed, onRefreshPool }: Ro
                   {selected.length === 0 ? (
                     <div className="flex-1 rounded-xl border border-light-outline-variant/60 bg-light-surface-container-lowest p-4 flex flex-col items-center justify-center text-center gap-2">
                       <span className="w-11 h-11 rounded-full bg-light-surface-variant/70 text-light-on-surface-variant inline-flex items-center justify-center">
-                        <span className="material-symbols-outlined text-title-lg" aria-hidden="true">group</span>
+                        <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
+                          group
+                        </span>
                       </span>
                       <p className="font-headline text-title-md font-semibold text-light-on-surface">
                         Nenhum corretor na roleta {isToday ? 'de hoje' : 'deste dia'}
@@ -549,7 +566,9 @@ function RouletteDialog({ poolLeads, onClose, onDistributed, onRefreshPool }: Ro
                                 onClick={() => changeSelection(moveItem(selected, index, -1))}
                                 className={arrowButtonClass}
                               >
-                                <span className="material-symbols-outlined text-body-md" aria-hidden="true">arrow_upward</span>
+                                <span className="material-symbols-outlined text-body-md" aria-hidden="true">
+                                  arrow_upward
+                                </span>
                               </button>
                               <button
                                 type="button"
@@ -558,7 +577,9 @@ function RouletteDialog({ poolLeads, onClose, onDistributed, onRefreshPool }: Ro
                                 onClick={() => changeSelection(moveItem(selected, index, 1))}
                                 className={arrowButtonClass}
                               >
-                                <span className="material-symbols-outlined text-body-md" aria-hidden="true">arrow_downward</span>
+                                <span className="material-symbols-outlined text-body-md" aria-hidden="true">
+                                  arrow_downward
+                                </span>
                               </button>
                             </div>
                           </li>
@@ -573,7 +594,10 @@ function RouletteDialog({ poolLeads, onClose, onDistributed, onRefreshPool }: Ro
 
           <footer className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-2.5 border-t border-light-outline-variant/40">
             <div className="flex items-start gap-2 max-w-xl text-light-on-surface">
-              <span className="material-symbols-outlined text-title-md text-light-on-surface-variant shrink-0 mt-0.5" aria-hidden="true">
+              <span
+                className="material-symbols-outlined text-title-md text-light-on-surface-variant shrink-0 mt-0.5"
+                aria-hidden="true"
+              >
                 info
               </span>
               <p className="font-body text-body-sm text-light-on-surface-variant leading-snug text-pretty">
@@ -594,12 +618,27 @@ function RouletteDialog({ poolLeads, onClose, onDistributed, onRefreshPool }: Ro
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => void handleDistribute()}
+                  onClick={() => void handleJob('redistribuir')}
+                  disabled={isBusy || isLoading || !isRunning}
+                  title="Depois de incluir um corretor na roleta já iniciada: oferece de novo os leads de Encaminhar que ainda não estão com nenhum corretor."
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg border border-light-outline-variant text-light-primary hover:bg-light-surface-container-low font-body text-label-md font-semibold transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                  <span className="material-symbols-outlined text-body-md" aria-hidden="true">
+                    sync
+                  </span>
+                  <span>{runningJob === 'redistribuir' ? 'Redistribuindo...' : 'Redistribuir leads'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => void handleJob('distribuir')}
                   disabled={isBusy || isLoading || poolLeads.length === 0}
                   className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-warning-container/40 border border-warning/50 text-on-warning-container hover:bg-warning-container/70 font-body text-label-md font-semibold transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
                 >
-                  <span className="material-symbols-outlined text-body-md" aria-hidden="true">send</span>
-                  <span>{isDistributing ? 'Distribuindo...' : 'Distribuir leads pendentes agora'}</span>
+                  <span className="material-symbols-outlined text-body-md" aria-hidden="true">
+                    send
+                  </span>
+                  <span>{runningJob === 'distribuir' ? 'Distribuindo...' : 'Distribuir leads pendentes agora'}</span>
                   <span className="inline-flex items-center justify-center min-w-6 h-5 px-1.5 rounded-full bg-warning-container text-on-warning-container font-mono text-label-sm font-bold tabular-nums">
                     {poolLeads.length}
                   </span>

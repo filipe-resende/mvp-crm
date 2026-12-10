@@ -17,8 +17,8 @@ import {
   type PipelineFilters,
 } from './pipeline-filters'
 import type { DateRange } from '@/types/date-range'
-import { addDays, todayIsoDate } from '@/utils/agenda'
 import { temperatureConfig } from './pipeline-styles'
+import { AWARENESS_INFO, startAttributeDrag } from './lead-attribute-drag'
 
 interface FilterPanelProps {
   filters: PipelineFilters
@@ -28,21 +28,14 @@ interface FilterPanelProps {
   incomeRanges: IncomeRange[]
   typologies: Typology[]
   onChange: (filters: PipelineFilters) => void
-  /** Visão do corretor: sem o seletor de corretor e com atalhos de "Data de cadastro". */
+  /** Visão do corretor: sem o seletor de corretor (ele só vê os próprios leads). */
   isBrokerView?: boolean
 }
 
-/** Atalhos de período da visão do corretor (dias contando hoje). */
-const QUICK_PERIODS = [
-  { label: 'Hoje', days: 1 },
-  { label: 'Últimos 7 dias', days: 7 },
-  { label: 'Últimos 30 dias', days: 30 },
-]
-
 const selectClass =
-  'w-full rounded-md border-light-outline-variant/60 bg-light-surface-container-lowest/85 text-body-sm font-body text-light-on-surface focus:border-light-primary focus:ring-light-primary'
+  'w-full rounded-md border-light-outline-variant/60 bg-light-surface-container-lowest text-body-sm font-body text-light-on-surface focus:border-light-primary focus:ring-light-primary'
 const dateInputClass =
-  'px-2.5 py-1 rounded-md bg-light-surface-container-lowest/90 border border-light-outline-variant/60 font-mono text-mono-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary'
+  'px-2.5 py-1 rounded-md bg-light-surface-container-lowest border border-light-outline-variant/60 font-mono text-mono-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary'
 
 function FilterPanel({
   filters,
@@ -68,7 +61,7 @@ function FilterPanel({
   return (
     <section
       aria-label="Filtros avançados do pipeline"
-      className="p-4 rounded-lg bg-light-surface-container-lowest/75 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-sm flex flex-col gap-3"
+      className="p-4 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/70 shadow-sm flex flex-col gap-3"
     >
       <div className={`grid grid-cols-1 sm:grid-cols-2 gap-3 ${isBrokerView ? 'lg:grid-cols-3' : 'lg:grid-cols-4'}`}>
         {!isBrokerView && (
@@ -163,13 +156,16 @@ function FilterPanel({
                   key={temperature}
                   type="button"
                   aria-pressed={isActive}
+                  draggable
+                  onDragStart={(event) => startAttributeDrag(event, { kind: 'temperature', value: temperature })}
+                  title={`Clique para filtrar ou arraste até um lead para marcá-lo como ${config.label.toLowerCase()}`}
                   onClick={() =>
                     update(
                       'temperatures',
                       toggleItem(filters.temperatures, temperature),
                     )
                   }
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-body text-label-md hover:opacity-90 transition-opacity ${config.chip}${isActive ? ` ring-2 ${config.chipRing}` : ''}`}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-body text-label-md hover:opacity-90 transition-opacity cursor-grab active:cursor-grabbing ${config.chip}${isActive ? ` ring-2 ${config.chipRing}` : ''}`}
                 >
                   <span
                     className={`material-symbols-outlined text-body-md ${config.chipIcon}${config.chipIconFilled ? ' icon-filled' : ''}`}
@@ -195,10 +191,13 @@ function FilterPanel({
                   key={level}
                   type="button"
                   aria-pressed={isActive}
+                  draggable
+                  onDragStart={(event) => startAttributeDrag(event, { kind: 'awareness', value: level })}
+                  title={`${level}: ${AWARENESS_INFO[level].label}. Clique para filtrar ou arraste até um lead`}
                   onClick={() =>
                     update('awareness', toggleItem(filters.awareness, level))
                   }
-                  className={`px-2 py-1 rounded-full font-mono text-mono-sm transition-colors duration-150 ease-out ${
+                  className={`px-2 py-1 rounded-full font-mono text-mono-sm transition-colors duration-150 ease-out cursor-grab active:cursor-grabbing ${
                     isActive
                       ? 'bg-light-primary text-light-on-primary'
                       : 'bg-light-surface-container text-light-on-surface-variant hover:bg-light-surface-variant'
@@ -218,7 +217,7 @@ function FilterPanel({
               aria-label="Tipologia"
               value={filters.typologyId}
               onChange={(event) => update('typologyId', event.target.value)}
-              className="rounded-full border-light-outline-variant/60 bg-light-surface-container-lowest/85 py-1 pl-3 pr-7 text-label-md font-body text-light-on-surface focus:border-light-primary focus:ring-light-primary"
+              className="rounded-full border-light-outline-variant/60 bg-light-surface-container-lowest py-1 pl-3 pr-7 text-label-md font-body text-light-on-surface focus:border-light-primary focus:ring-light-primary"
             >
               <option value={ALL}>Todas</option>
               {typologies.map((typology) => (
@@ -237,37 +236,9 @@ function FilterPanel({
             update('period', { ...draftPeriod })
           }}
         >
-          {isBrokerView && (
-            <>
-              <span className="font-body text-label-md text-light-on-surface-variant mr-0.5">Data de cadastro:</span>
-              {QUICK_PERIODS.map((quick) => {
-                const today = todayIsoDate()
-                const range = { from: addDays(today, 1 - quick.days), to: today }
-                const isActive = filters.period?.from === range.from && filters.period.to === range.to
-                return (
-                  <button
-                    key={quick.label}
-                    type="button"
-                    aria-pressed={isActive}
-                    onClick={() => {
-                      setDraftPeriod(range)
-                      update('period', range)
-                    }}
-                    className={`px-2.5 py-1 rounded-full font-body text-label-md transition-colors ${
-                      isActive
-                        ? 'bg-light-primary text-light-on-primary'
-                        : 'bg-light-surface-container text-light-on-surface-variant hover:bg-light-surface-variant'
-                    }`}
-                  >
-                    {quick.label}
-                  </button>
-                )
-              })}
-            </>
-          )}
           <label
             htmlFor="filtro-data-de"
-            className="font-body text-label-sm uppercase tracking-wider text-light-on-surface-variant"
+            className="font-body text-label-smr text-light-on-surface-variant"
           >
             De
           </label>
@@ -283,7 +254,7 @@ function FilterPanel({
           />
           <label
             htmlFor="filtro-data-para"
-            className="font-body text-label-sm uppercase tracking-wider text-light-on-surface-variant ml-1"
+            className="font-body text-label-smr text-light-on-surface-variant ml-1"
           >
             Até
           </label>

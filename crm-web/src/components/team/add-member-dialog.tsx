@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { getAccess, getTeamFocus, seesAllTeams } from '@/services/session.service'
+import { getAccess, seesAllTeams } from '@/services/session.service'
+import TeamSelect from './team-select'
 import { createMember } from '@/services/team.service'
 import type { AccountRole, UserAccount } from '@/types/settings'
 import type { NewMemberInput } from '@/types/team'
@@ -75,9 +76,9 @@ function AddMemberDialog({ existingEmails, onClose, onCreated }: AddMemberDialog
     const validation = validateNewMember(input, existingEmails)
     setErrors(validation)
     if (Object.values(validation).some(Boolean)) return
-    // Corretor cadastrado por quem vê todas as equipes entra na equipe escolhida no menu lateral.
-    if (canAssignAnyTeam && input.role === 'corretor' && !getTeamFocus()) {
-      setSubmitError('Escolha a equipe do corretor no menu lateral (Equipe) antes de cadastrá-lo.')
+    // Corretor cadastrado por quem vê todas as equipes entra na equipe escolhida no campo "Equipe".
+    if (canAssignAnyTeam && input.role === 'corretor' && !input.managerId) {
+      setSubmitError('Escolha a equipe do corretor antes de cadastrá-lo.')
       return
     }
 
@@ -203,6 +204,17 @@ function AddMemberDialog({ existingEmails, onClose, onCreated }: AddMemberDialog
                 ))}
               </select>
             </div>
+            {canAssignAnyTeam && input.role === 'corretor' && (
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="novo-equipe" className={labelClass}>Equipe (Gerente) *</label>
+                <TeamSelect
+                  id="novo-equipe"
+                  value={input.managerId ?? ''}
+                  onChange={(value) => update('managerId', value)}
+                  className={fieldClass(false, 'text', 'px-3')}
+                />
+              </div>
+            )}
             <div className="flex flex-col gap-1.5">
               <label htmlFor="novo-creci" className={labelClass}>CRECI</label>
               <input

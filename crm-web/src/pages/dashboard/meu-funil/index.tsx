@@ -18,7 +18,7 @@ const ALL_TEAM = 'equipe'
 const ALL_TEAM_LABEL = 'Toda a equipe (Funil de Gestor)'
 
 const cardClass =
-  'p-4 rounded-lg bg-light-surface-container-lowest/75 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-sm'
+  'p-4 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/70 shadow-sm'
 
 function DashboardFunnelPage() {
   const { data, period, setPeriod } = useDashboardContext()
@@ -56,7 +56,7 @@ function DashboardFunnelPage() {
           <>
             <label
               htmlFor="filtro-corretor"
-              className="font-body text-label-sm uppercase tracking-wider text-light-on-surface-variant inline-flex items-center gap-1"
+              className="font-body text-label-smr text-light-on-surface-variant inline-flex items-center gap-1"
             >
               <span className="material-symbols-outlined text-body-md" aria-hidden="true">
                 person
@@ -103,7 +103,7 @@ function DashboardFunnelPage() {
             const style = funnelLayerStyles[layer.id] ?? DEFAULT_LAYER_STYLE
             return (
               <article key={layer.id} className={`${cardClass} flex flex-col gap-1.5`}>
-                <h2 className="font-body text-label-sm uppercase tracking-wider text-light-on-surface-variant">
+                <h2 className="font-body text-label-smr text-light-on-surface-variant">
                   {layer.cardTitle}
                 </h2>
                 <div className="flex items-center gap-2">
@@ -128,7 +128,7 @@ function DashboardFunnelPage() {
 
           <section aria-label="Resumo do mês" className={`${cardClass} flex flex-col gap-2.5`}>
             <header className="flex items-center justify-between gap-2 pb-2 border-b border-light-outline-variant/30">
-              <h2 className="font-body text-label-sm uppercase tracking-wider text-light-on-surface-variant">
+              <h2 className="font-body text-label-smr text-light-on-surface-variant">
                 Resumo do mês
               </h2>
               <span className="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">

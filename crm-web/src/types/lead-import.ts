@@ -21,4 +21,6 @@ export interface LeadImport {
   summary: LeadImportSummary | null
   /** Equipe que pediu (conta do gerente). */
   managerId?: string | null
+  /** Corretor que pediu (texto do corretor: os leads ficam com ele). */
+  brokerId?: string | null
 }

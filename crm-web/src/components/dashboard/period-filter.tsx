@@ -10,9 +10,9 @@ interface PeriodFilterProps {
 }
 
 const dateInputClass =
-  'px-2.5 py-1 rounded-md bg-light-surface-container-lowest/90 border border-light-outline-variant/60 font-mono text-mono-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary'
+  'px-2.5 py-1 rounded-md bg-light-surface-container-lowest border border-light-outline-variant/60 font-mono text-mono-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary'
 const labelClass =
-  'font-body text-label-sm uppercase tracking-wider text-light-on-surface-variant'
+  'font-body text-label-smr text-light-on-surface-variant'
 
 function PeriodFilter({ idPrefix, label, period, onApply, children }: PeriodFilterProps) {
   const [draft, setDraft] = useState<DateRange>(period)
@@ -27,7 +27,7 @@ function PeriodFilter({ idPrefix, label, period, onApply, children }: PeriodFilt
   return (
     <section
       aria-label={label}
-      className="p-3.5 rounded-lg bg-light-surface-container-lowest/75 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-sm flex flex-wrap items-center justify-between gap-3"
+      className="p-3.5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/70 shadow-sm flex flex-wrap items-center justify-between gap-3"
     >
       <form className="flex flex-wrap items-center gap-2" onSubmit={handleSubmit}>
         <label htmlFor={`${idPrefix}-data-de`} className={labelClass}>

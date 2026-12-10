@@ -13,7 +13,7 @@ import {
   outlineButtonClass,
   solidButtonClass,
 } from '@/components/proposal/proposal-styles'
-import { LoadErrorBanner, LoadingState } from '@/components/settings/load-state'
+import { LoadErrorBanner } from '@/components/settings/load-state'
 import { ApiError } from '@/services/api'
 import { getAccess, isBrokerUser } from '@/services/session.service'
 import {
@@ -51,6 +51,7 @@ import {
   simulate,
   type SimulationResult,
 } from '@/utils/proposal-simulation'
+import { FormSkeleton } from '@/components/ui/skeleton'
 
 const LIST_PATH = '/propostas-comerciais'
 
@@ -258,7 +259,7 @@ function MontadorPropostaPage() {
   if (!lookups || !sim || (isEditing && !proposal)) {
     return (
       <main className="relative z-10 flex-1 min-w-0 p-5 lg:p-6 flex flex-col gap-5">
-        <LoadingState label="Carregando montador de propostas..." />
+        <FormSkeleton label="Carregando montador de propostas..." sections={4} />
       </main>
     )
   }
@@ -457,7 +458,7 @@ function MontadorPropostaPage() {
               </label>
 
               <div className="p-3 rounded-md bg-success-container/55 border border-success/35 flex flex-col justify-center gap-0.5">
-                <span className="font-body text-label-sm uppercase tracking-wide text-on-success-container">Valor Final de Venda</span>
+                <span className="font-body text-label-sm text-on-success-container">Valor Final de Venda</span>
                 <span className="font-headline text-headline-md text-on-success-container tabular-nums" aria-live="polite">
                   {formatMoney(Math.max(salePrice, 0))}
                 </span>
@@ -544,7 +545,7 @@ function MontadorPropostaPage() {
           </p>
         )}
 
-        <footer className="p-4 rounded-xl bg-light-surface-container-lowest/90 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <footer className="p-4 rounded-xl bg-light-surface-container-lowest border border-light-outline-variant/70 shadow-sm flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
             disabled={isBusy}

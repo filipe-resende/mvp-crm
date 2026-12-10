@@ -24,7 +24,7 @@ export async function deleteAccount(id: string): Promise<void> {
   await apiDelete(`/accounts/${id}`)
 }
 
-/** Conta ativa ganha login com a senha inicial (a API guarda só o hash) e, se corretor, entra na equipe de quem cadastra. */
+/** Conta ativa ganha login com a senha inicial (a API guarda só o hash) e, se corretor, entra na equipe de quem cadastra (ou na escolhida, para quem vê todas). */
 export function createMember(input: NewMemberInput): Promise<UserAccount> {
   const account: Omit<UserAccount, 'id'> & { password: string } = {
     name: input.name.trim(),
@@ -39,7 +39,10 @@ export function createMember(input: NewMemberInput): Promise<UserAccount> {
     userId: null,
     passwordResetRequestedAt: null,
   }
-  return apiPost<UserAccount>('/accounts', account)
+  return apiPost<UserAccount>(
+    '/accounts',
+    input.role === 'corretor' && input.managerId ? { ...account, managerId: input.managerId } : account,
+  )
 }
 
 export function createInviteCode(existing: InviteCode[]): Promise<InviteCode> {

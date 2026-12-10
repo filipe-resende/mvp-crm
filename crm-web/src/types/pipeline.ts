@@ -94,6 +94,9 @@ export interface Lead {
   managerId?: string | null
   /** Corretor que encaminhou o lead a outro corretor (aba "Encaminhados por mim"). */
   forwardedByBrokerId?: string | null
+  /** Corretor a quem a roleta ofereceu o lead (ainda sem iniciar o atendimento; vence em 1 min). */
+  offeredToBrokerId?: string | null
+  offeredAt?: string | null
 }
 
 export type LeadPurpose = 'moradia' | 'investimento'

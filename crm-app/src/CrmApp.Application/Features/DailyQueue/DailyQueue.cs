@@ -43,8 +43,12 @@ internal sealed class QueueQueryHandlers(IReadDbContext db, ICurrentAccess curre
     {
         var access = await currentAccess.GetAsync(cancellationToken);
         var items = db.Query<QueueItem>();
-        // Corretor: só a fila dele.
-        if (access.IsBroker) items = items.Where(i => i.BrokerId == access.BrokerId);
+        // Corretor: a fila da equipe dele (Performance do Dia mostra todos); agir só nos itens dele.
+        if (access.IsBroker)
+        {
+            var team = db.TeamBrokerIds(access.TeamId);
+            items = items.Where(i => i.BrokerId != null && team.Contains(i.BrokerId));
+        }
         if (q.BrokerId is not null) items = items.Where(i => i.BrokerId == q.BrokerId);
         if (q.Kind is not null) items = items.Where(i => i.Kind == q.Kind);
         if (q.Pending is true) items = items.Where(i => i.CompletedAt == null);
@@ -59,11 +63,13 @@ internal sealed class QueueQueryHandlers(IReadDbContext db, ICurrentAccess curre
          ?? throw new NotFoundException(nameof(QueueItem), q.Id)).ToDto();
 }
 
-internal sealed class UpdateQueueItemCommandHandler(IUnitOfWork unitOfWork) : ICommandHandler<UpdateQueueItemCommand, QueueItemDto>
+internal sealed class UpdateQueueItemCommandHandler(IUnitOfWork unitOfWork, ICurrentAccess currentAccess)
+    : ICommandHandler<UpdateQueueItemCommand, QueueItemDto>
 {
     public async Task<QueueItemDto> Handle(UpdateQueueItemCommand c, CancellationToken cancellationToken)
     {
         var item = await unitOfWork.GetRequiredAsync<QueueItem>(c.Id, cancellationToken);
+        QueueAccess.EnsureOwn(await currentAccess.GetAsync(cancellationToken), item);
         if (c.CompletedAt.HasValue) item.SetCompletedAt(c.CompletedAt.Value);
         if (c.LastContactAt.HasValue) item.RegisterContact(c.LastContactAt.Value);
         await unitOfWork.SaveChangesAsync(cancellationToken);
@@ -85,8 +91,12 @@ internal sealed class GetInteractionsQueryHandler(IReadDbContext db, ICurrentAcc
     {
         var access = await currentAccess.GetAsync(cancellationToken);
         var rows = db.Query<Interaction>();
-        // Corretor: só as interações dele.
-        if (access.IsBroker) rows = rows.Where(i => i.BrokerId == access.BrokerId);
+        // Corretor: as interações da equipe dele.
+        if (access.IsBroker)
+        {
+            var team = db.TeamBrokerIds(access.TeamId);
+            rows = rows.Where(i => i.BrokerId != null && team.Contains(i.BrokerId));
+        }
         if (q.QueueItemId is not null) rows = rows.Where(i => i.QueueItemId == q.QueueItemId);
         if (q.BrokerId is not null) rows = rows.Where(i => i.BrokerId == q.BrokerId);
         var list = await rows.OrderByDescending(i => i.CreatedAt).ToListAsync(cancellationToken);
@@ -103,12 +113,13 @@ internal sealed class CreateInteractionCommandValidator : AbstractValidator<Crea
     }
 }
 
-internal sealed class CreateInteractionCommandHandler(IUnitOfWork unitOfWork, TimeProvider clock)
+internal sealed class CreateInteractionCommandHandler(IUnitOfWork unitOfWork, TimeProvider clock, ICurrentAccess currentAccess)
     : ICommandHandler<CreateInteractionCommand, InteractionDto>
 {
     public async Task<InteractionDto> Handle(CreateInteractionCommand c, CancellationToken cancellationToken)
     {
         var item = await unitOfWork.GetRequiredAsync<QueueItem>(c.QueueItemId, cancellationToken);
+        QueueAccess.EnsureOwn(await currentAccess.GetAsync(cancellationToken), item);
         await unitOfWork.EnsureReferenceAsync<Broker>(c.BrokerId, "brokerId", cancellationToken);
 
         var createdAt = c.CreatedAt ?? clock.GetLocalNow();
@@ -118,5 +129,15 @@ internal sealed class CreateInteractionCommandHandler(IUnitOfWork unitOfWork, Ti
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return interaction.ToDto();
+    }
+}
+
+internal static class QueueAccess
+{
+    /// <summary>O corretor vê a fila da equipe, mas só conclui tarefas e registra contatos nos itens dele.</summary>
+    public static void EnsureOwn(AccessContext access, QueueItem item)
+    {
+        if (access.IsBroker && item.BrokerId != access.BrokerId)
+            throw new ForbiddenException("Você só pode atuar nos itens da sua fila.");
     }
 }

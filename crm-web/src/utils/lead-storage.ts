@@ -49,6 +49,8 @@ export interface StorageLookups {
   typologyNames: Map<string, string>
   brokerNames: Map<string, string>
   incomeRangeLabels: Map<string, string>
+  /** Páginas de origem (campanhas); só a ficha do lead usa. */
+  sourcePageNames?: Map<string, string>
 }
 
 function labelMap(options: { value: string; label: string }[]): Map<string, string> {

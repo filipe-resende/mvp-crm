@@ -18,9 +18,9 @@ function KpiCard({
   valueClassName = 'text-light-on-surface',
 }: KpiCardProps) {
   return (
-    <article className="h-full p-4 rounded-lg bg-light-surface-container-lowest/75 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-sm flex flex-col justify-between gap-3">
+    <article className="h-full p-4 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/70 shadow-sm flex flex-col justify-between gap-3">
       <header className="flex items-center justify-between gap-1.5 min-w-0">
-        <h2 className="font-body text-label-sm uppercase tracking-tight text-light-on-surface-variant min-w-0">
+        <h2 className="font-body text-label-sm tracking-tight text-light-on-surface-variant min-w-0">
           {title}
         </h2>
         <span

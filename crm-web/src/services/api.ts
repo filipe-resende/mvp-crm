@@ -1,16 +1,24 @@
 import axios, { AxiosHeaders, isAxiosError } from 'axios'
-import { clearSession, getAccessToken, getAccess, getTeamFocus } from './session.service'
+import { clearSession, getAccessToken } from './session.service'
 
 const LOGIN_PATH = '/auth/login'
 
 export class ApiError extends Error {
   readonly status: number
+  /** Mensagem da API para o usuário (campo `detail` do ProblemDetails), quando houver. */
+  readonly detail: string | null
 
-  constructor(status: number, path: string) {
+  constructor(status: number, path: string, detail: string | null = null) {
     super(`A requisição para ${path} falhou com status ${status}`)
     this.name = 'ApiError'
     this.status = status
+    this.detail = detail
   }
+}
+
+function problemDetail(data: unknown): string | null {
+  if (typeof data !== 'object' || data === null || !('detail' in data)) return null
+  return typeof data.detail === 'string' ? data.detail : null
 }
 
 /** Parâmetros de query string; valores undefined/null são omitidos. */
@@ -28,38 +36,8 @@ http.interceptors.request.use((config) => {
     config.headers = AxiosHeaders.from(config.headers)
     config.headers.set('Authorization', `Bearer ${token}`)
   }
-  return withTeamFocus(config)
-})
-
-/**
- * Rotas que operam numa equipe. Para quem vê todas as equipes, a equipe escolhida no topo vai como `managerId`
- * (query no GET, corpo no POST/PATCH). Gerente e corretor não enviam: a API usa a equipe deles.
- * Só as rotas exatas (ex.: PATCH /leads/{id} nunca recebe managerId, que trocaria a equipe do lead).
- */
-const TEAM_SCOPED_PATHS = new Set([
-  '/leads',
-  '/rouletteDays',
-  '/metaAdsSettings',
-  '/metaAdsSettings/test',
-  '/leadImports',
-  '/accounts',
-])
-
-function withTeamFocus<T extends { url?: string; method?: string; params?: unknown; data?: unknown }>(config: T): T {
-  if (!getAccess()?.seesAllTeams || !config.url || !TEAM_SCOPED_PATHS.has(config.url)) return config
-  const managerId = getTeamFocus()
-  if (!managerId) return config
-
-  const method = (config.method ?? 'get').toLowerCase()
-  const isQuery = method === 'get' || config.url === '/metaAdsSettings/test'
-  if (isQuery) {
-    const params = typeof config.params === 'object' && config.params !== null ? config.params : {}
-    if (!('managerId' in params)) config.params = { ...params, managerId }
-  } else if (typeof config.data === 'object' && config.data !== null && !('managerId' in config.data)) {
-    config.data = { ...config.data, managerId }
-  }
   return config
-}
+})
 
 http.interceptors.response.use(
   (response) => response,
@@ -80,7 +58,7 @@ http.interceptors.response.use(
       }
     }
 
-    return Promise.reject(new ApiError(status, path))
+    return Promise.reject(new ApiError(status, path, problemDetail(error.response.data)))
   },
 )
 

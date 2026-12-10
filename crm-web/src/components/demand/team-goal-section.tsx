@@ -54,7 +54,7 @@ function TeamGoalSection({ month, draft, isSaving, onChange, onSave, readOnly = 
           <div className="flex flex-col gap-0.5">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="font-headline text-headline-md text-dark-on-surface">Meta da Equipe</h2>
-              <span className="px-2 py-0.5 rounded-full bg-dark-surface-container-high border border-dark-outline-variant/60 font-body text-label-sm uppercase tracking-wider text-dark-on-surface">
+              <span className="px-2 py-0.5 rounded-full bg-dark-surface-container-high border border-dark-outline-variant/60 font-body text-label-smr text-dark-on-surface">
                 Global
               </span>
               {readOnly && (
@@ -81,7 +81,7 @@ function TeamGoalSection({ month, draft, isSaving, onChange, onSave, readOnly = 
               type="button"
               disabled={isSaving}
               onClick={onSave}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-accent text-light-on-surface font-body text-label-md font-semibold shadow-sm hover:opacity-90 transition-opacity shrink-0 whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-accent text-white font-body text-label-md font-semibold shadow-sm hover:opacity-90 transition-opacity shrink-0 whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed"
             >
               <span className="material-symbols-outlined text-title-md" aria-hidden="true">save</span>
               <span>{isSaving ? 'Salvando...' : 'Salvar Meta da Equipe'}</span>

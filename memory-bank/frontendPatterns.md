@@ -51,8 +51,12 @@ para objetos e `type` para uniões de strings.
 ## Estado e carregamento (padrão das páginas)
 
 - `useState` + `useEffect` com flag `isCancelled` para ignorar respostas antigas; `reloadKey` para recarregar.
-- Enquanto carrega: `<LoadingState label="..." />`; erro: `<LoadErrorBanner message="..." onRetry={reload} />`
-  (`components/settings/load-state.tsx`).
+- Enquanto a **tela** carrega: skeleton com o formato dela (`components/ui/skeleton.tsx`: `KanbanSkeleton`,
+  `DashboardSkeleton`, `TableSkeleton`, `CardGridSkeleton`, `AgendaSkeleton`, `ListSkeleton`, `FormSkeleton`, ou o bloco
+  `Skeleton`; desde 2026-12-09). `<LoadingState label="..." />` fica para modais e trechos pequenos. Erro:
+  `<LoadErrorBanner message="..." onRetry={reload} />` (`components/settings/load-state.tsx`).
+- Animações respeitam "reduzir movimento" (`motion-reduce:`). Cartão do pipeline que muda de coluna desliza com View
+  Transitions (`utils/view-transition.ts`, `animateLeadMove`; o cartão tem `data-lead-id`).
 - Feedback de ações: `<StatusMessage feedback={{ tone: 'success' | 'error' | 'info', text }} />`.
 - Após mutação, atualizar o estado local com o objeto devolvido pela API (`map`/`filter`), em vez de recarregar
   tudo; recarregar só quando a mudança pode afetar o intervalo exibido.
@@ -89,3 +93,16 @@ para objetos e `type` para uniões de strings.
 - TypeScript strict; nada de `any`. Rodar `pnpm typecheck` e `pnpm lint` antes de concluir.
 - Acessibilidade: `aria-label` em botões só com ícone, `aria-pressed` em botões de alternância, `role="alert"`
   em erros.
+- Identidade visual (2026-12-09): marca MVP BH, azul-marinho, branco e vermelho. `light-primary` = azul `#152b57`,
+  `accent`/`light-secondary` = vermelho; neutros azulados. Logo em `components/brand/mvp-logo.tsx` (mesmo desenho do
+  `public/favicon.svg`); cabeçalho azul com o logo no topo do menu lateral e na barra do celular.
+- Redesenho com a skill frontend-design (2026-12-09): fonte única **Archivo** (variável; `.font-headline`/`.font-display`
+  em largura 80%, `.font-mono` = Archivo com algarismos tabulares). Menu lateral sólido `bg-ink` (#0c1a36); item ativo
+  com o fio vermelho vertical do logo (`before:bg-accent`). Sem efeito de vidro (`backdrop-blur` só em fundo de modal),
+  sem manchas de cor no fundo, cartões brancos com borda fina. Rótulos em caixa normal (sem `uppercase`, exceto a
+  proposta impressa e o campo UF). Vermelho = sinal (ativo, urgente, criar); botão vermelho sólido usa `text-white`.
+  Login em duas colunas: marca azul à esquerda, formulário à direita.
+- Menu lateral recolhível no computador (2026-12-09): aba azul em meia-pílula na borda direita do menu, alinhada ao
+  centro do logo (pedido do usuário; 16px para caber na margem da página sem encostar no título; fica fora do `<aside>`
+  que rola), seta `chevron_left`/`chevron_right`; logo centralizado. Recolhe para faixa de ícones de 72px; nomes viram `title` + `lg:sr-only`;
+  estado em `localStorage` (`mvp-crm:sidebar-collapsed`). No celular segue o menu do topo.

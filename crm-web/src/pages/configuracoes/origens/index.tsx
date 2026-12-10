@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { LoadErrorBanner, LoadingState } from '@/components/settings/load-state'
+import { LoadErrorBanner } from '@/components/settings/load-state'
 import OriginConsolidation from '@/components/settings/origin-consolidation'
 import StatusMessage, { type StatusFeedback } from '@/components/settings/status-message'
 import { useSettingsData } from '@/components/settings/use-settings-data'
 import { fetchOriginMappingData } from '@/services/origin.service'
+import { ListSkeleton } from '@/components/ui/skeleton'
 
 function OriginSettingsPage() {
   const { data, version, error, retry } = useSettingsData(fetchOriginMappingData)
@@ -16,7 +17,7 @@ function OriginSettingsPage() {
         onRetry={retry}
       />
     ) : (
-      <LoadingState label="Carregando origens..." />
+      <ListSkeleton label="Carregando origens..." items={6} />
     )
   }
 

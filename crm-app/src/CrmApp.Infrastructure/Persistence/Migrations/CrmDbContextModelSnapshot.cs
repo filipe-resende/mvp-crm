@@ -653,6 +653,13 @@ namespace CrmApp.Infrastructure.Persistence.Migrations
                         .HasMaxLength(4000)
                         .HasColumnType("nvarchar(4000)");
 
+                    b.Property<DateTimeOffset?>("OfferedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("OfferedToBrokerId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
                     b.Property<string>("OriginId")
                         .IsRequired()
                         .HasMaxLength(64)
@@ -724,6 +731,9 @@ namespace CrmApp.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("IncomeRangeId");
 
+                    b.HasIndex("OfferedToBrokerId")
+                        .HasFilter("[OfferedToBrokerId] IS NOT NULL");
+
                     b.HasIndex("OriginId");
 
                     b.HasIndex("PrimaryPhone");
@@ -737,6 +747,47 @@ namespace CrmApp.Infrastructure.Persistence.Migrations
                     b.HasIndex("StageId", "BrokerId", "AssignedAt");
 
                     b.ToTable("Leads", (string)null);
+                });
+
+            modelBuilder.Entity("CrmApp.Domain.Entities.LeadEvent", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("BrokerId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("FromStageId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("LeadId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("ToStageId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("At");
+
+                    b.HasIndex("LeadId", "At");
+
+                    b.ToTable("LeadEvents", (string)null);
                 });
 
             modelBuilder.Entity("CrmApp.Domain.Entities.LeadHistoryEntry", b =>
@@ -834,6 +885,10 @@ namespace CrmApp.Infrastructure.Persistence.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("nvarchar(64)");
 
+                    b.Property<string>("BrokerId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
                     b.Property<string>("Content")
                         .HasMaxLength(-1)
                         .HasColumnType("nvarchar(max)");
@@ -868,6 +923,8 @@ namespace CrmApp.Infrastructure.Persistence.Migrations
                         .HasColumnType("nvarchar(20)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("BrokerId");
 
                     b.HasIndex("RequestedAt");
 
@@ -1615,6 +1672,15 @@ namespace CrmApp.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
                 });
 
+            modelBuilder.Entity("CrmApp.Domain.Entities.LeadEvent", b =>
+                {
+                    b.HasOne("CrmApp.Domain.Entities.Lead", null)
+                        .WithMany()
+                        .HasForeignKey("LeadId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("CrmApp.Domain.Entities.LeadHistoryEntry", b =>
                 {
                     b.HasOne("CrmApp.Domain.Entities.Broker", null)
@@ -1638,6 +1704,11 @@ namespace CrmApp.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("CrmApp.Domain.Entities.LeadImport", b =>
                 {
+                    b.HasOne("CrmApp.Domain.Entities.Broker", null)
+                        .WithMany()
+                        .HasForeignKey("BrokerId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.OwnsOne("CrmApp.Domain.Entities.LeadImportSummary", "Summary", b1 =>
                         {
                             b1.Property<string>("Id")

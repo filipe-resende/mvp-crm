@@ -68,6 +68,18 @@ public sealed class Lead : Entity
     /// <summary>Corretor que encaminhou o lead a outro corretor (aba "Encaminhados por mim" do corretor).</summary>
     public string? ForwardedByBrokerId { get; private set; }
 
+    /// <summary>
+    /// Corretor a quem a roleta ofereceu o lead. O lead só passa a ser dele (<see cref="BrokerId"/>) quando ele inicia o
+    /// atendimento; sem iniciar no prazo (<see cref="OfferTimeout"/>), a oferta passa para o próximo da vez.
+    /// </summary>
+    public string? OfferedToBrokerId { get; private set; }
+
+    /// <summary>Quando a oferta atual foi feita.</summary>
+    public DateTimeOffset? OfferedAt { get; private set; }
+
+    /// <summary>Prazo para o corretor iniciar o atendimento de um lead oferecido pela roleta.</summary>
+    public static readonly TimeSpan OfferTimeout = TimeSpan.FromMinutes(1);
+
     private Lead() { }
 
     public Lead(string id, LeadData data, DateTimeOffset createdAt) : base(id)
@@ -95,6 +107,49 @@ public sealed class Lead : Entity
     {
         BrokerId = Guard.Required(brokerId, nameof(BrokerId));
         AssignedAt = now;
+    }
+
+    /// <summary>Roleta oferece o lead ao corretor da vez (o lead continua sem corretor até ele iniciar o atendimento).</summary>
+    public void Offer(string brokerId, DateTimeOffset now)
+    {
+        if (BrokerId is not null) throw new DomainException("O lead já está com um corretor.");
+        OfferedToBrokerId = Guard.Required(brokerId, nameof(brokerId));
+        OfferedAt = now;
+    }
+
+    /// <summary>
+    /// "Iniciar atendimento": o lead passa a ser do corretor a quem foi oferecido e vai para
+    /// <paramref name="firstContactStageId"/> (Tentativa de Contato).
+    /// </summary>
+    public void AcceptOffer(string brokerId, string firstContactStageId, DateTimeOffset now)
+    {
+        if (OfferedToBrokerId != brokerId)
+            throw new DomainException("Este lead não está mais oferecido a você: o prazo acabou ou ele passou para outro corretor.");
+        BrokerId = brokerId;
+        AssignedAt = now;
+        StageId = Guard.Required(firstContactStageId, nameof(firstContactStageId));
+        ClearOffer();
+    }
+
+    /// <summary>
+    /// Oferta recusada ("passar para o próximo") ou vencida: o lead volta à fila e a roleta prefere outro corretor na
+    /// próxima oferta.
+    /// </summary>
+    public void EndOffer(DateTimeOffset now)
+    {
+        if (OfferedToBrokerId is null) return;
+        ReturnedFromBrokerId = OfferedToBrokerId;
+        // Conta como volta à fila hoje: a roleta automática oferece de novo mesmo lead de outro dia.
+        ReturnedToPoolAt = now;
+        ClearOffer();
+    }
+
+    public bool IsOfferExpired(DateTimeOffset now) => OfferedAt is { } at && now - at >= OfferTimeout;
+
+    private void ClearOffer()
+    {
+        OfferedToBrokerId = null;
+        OfferedAt = null;
     }
 
     /// <summary>Registra o corretor que passou o lead adiante; ele continua vendo o lead, só para consulta.</summary>
@@ -151,5 +206,7 @@ public sealed class Lead : Entity
 
         if (BrokerId != previousBrokerId)
             AssignedAt = BrokerId is null ? null : now ?? AssignedAt;
+        // Encaminhado à mão: a oferta da roleta perde o sentido.
+        if (BrokerId is not null) ClearOffer();
     }
 }

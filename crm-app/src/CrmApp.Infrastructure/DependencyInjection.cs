@@ -2,6 +2,7 @@ using System.Text;
 using CrmApp.Application.Abstractions.Persistence;
 using CrmApp.Application.Abstractions.Services;
 using CrmApp.Infrastructure.Integrations.GoogleSheets;
+using CrmApp.Infrastructure.Integrations.Spreadsheets;
 using CrmApp.Infrastructure.Integrations.MetaAds;
 using CrmApp.Infrastructure.Persistence;
 using CrmApp.Infrastructure.Persistence.Seed;
@@ -40,6 +41,7 @@ public static class DependencyInjection
         services.AddSingleton(TimeProvider.System);
         services.AddScoped<DbJsonSeeder>();
         services.AddGoogleSheets(configuration);
+        services.AddSingleton<ISpreadsheetFileReader, SpreadsheetFileReader>();
 
         return services;
     }
@@ -78,5 +80,33 @@ public static class DependencyInjection
 
         if (!string.IsNullOrWhiteSpace(dbJsonSeedPath))
             await scope.ServiceProvider.GetRequiredService<DbJsonSeeder>().SeedAsync(dbJsonSeedPath);
+
+        await BackfillLeadEventsAsync(scope.ServiceProvider.GetRequiredService<CrmDbContext>());
     }
+
+    /// <summary>
+    /// Leads sem nenhum evento (de antes do registro de eventos ou do seed): ganham a entrada na etapa atual na data de
+    /// criação e, com corretor, o "recebido" na data em que o receberam; oferta aberta sem registro ganha o "oferecido".
+    /// Assim o Dashboard não começa zerado.
+    /// </summary>
+    private static Task<int> BackfillLeadEventsAsync(CrmDbContext db) => db.Database.ExecuteSqlRawAsync("""
+        INSERT INTO LeadEvents (Id, LeadId, Kind, FromStageId, ToStageId, BrokerId, [At])
+        SELECT LEFT(REPLACE(CONVERT(varchar(36), NEWID()), '-', ''), 12), l.Id, 'entrada', NULL, l.StageId, l.BrokerId, l.CreatedAt
+        FROM Leads l WHERE NOT EXISTS (SELECT 1 FROM LeadEvents e WHERE e.LeadId = l.Id);
+
+        INSERT INTO LeadEvents (Id, LeadId, Kind, FromStageId, ToStageId, BrokerId, [At])
+        SELECT LEFT(REPLACE(CONVERT(varchar(36), NEWID()), '-', ''), 12), l.Id, 'recebido', NULL, l.StageId, l.BrokerId,
+               COALESCE(l.AssignedAt, l.CreatedAt)
+        FROM Leads l
+        WHERE l.BrokerId IS NOT NULL
+          AND NOT EXISTS (SELECT 1 FROM LeadEvents e WHERE e.LeadId = l.Id AND e.Kind <> 'entrada');
+
+        INSERT INTO LeadEvents (Id, LeadId, Kind, FromStageId, ToStageId, BrokerId, [At])
+        SELECT LEFT(REPLACE(CONVERT(varchar(36), NEWID()), '-', ''), 12), l.Id, 'oferecido', l.StageId, l.StageId,
+               l.OfferedToBrokerId, COALESCE(l.OfferedAt, l.CreatedAt)
+        FROM Leads l
+        WHERE l.OfferedToBrokerId IS NOT NULL
+          AND NOT EXISTS (SELECT 1 FROM LeadEvents e WHERE e.LeadId = l.Id AND e.Kind = 'oferecido'
+                          AND e.BrokerId = l.OfferedToBrokerId);
+        """);
 }

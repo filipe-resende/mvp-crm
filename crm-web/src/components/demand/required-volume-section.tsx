@@ -32,7 +32,7 @@ function RequiredVolumeSection({ plan, month }: { plan: DemandPlan; month: strin
 
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch">
         <article className="p-4 rounded-lg bg-light-surface-variant/55 border border-light-primary/25 flex flex-col justify-between gap-2">
-          <span className="font-body text-label-sm uppercase tracking-wider font-semibold text-light-primary">
+          <span className="font-body text-label-smr font-semibold text-light-primary">
             Leads Necessários
           </span>
           <span className="font-headline text-display-lg text-light-on-surface tabular-nums">{formatCount(plan.leads)}</span>
@@ -42,7 +42,7 @@ function RequiredVolumeSection({ plan, month }: { plan: DemandPlan; month: strin
         </article>
 
         <article className="p-4 rounded-lg bg-light-surface-variant/45 border border-light-primary/20 flex flex-col justify-between gap-2">
-          <span className="font-body text-label-sm uppercase tracking-wider font-semibold text-light-primary">
+          <span className="font-body text-label-smr font-semibold text-light-primary">
             Visitas Agendadas
           </span>
           <span className="font-headline text-display-lg text-light-on-surface tabular-nums">
@@ -54,7 +54,7 @@ function RequiredVolumeSection({ plan, month }: { plan: DemandPlan; month: strin
         </article>
 
         <article className="p-4 rounded-lg bg-light-surface-container-low border border-light-outline-variant/45 flex flex-col justify-between gap-2">
-          <span className="font-body text-label-sm uppercase tracking-wider font-semibold text-light-on-surface-variant">
+          <span className="font-body text-label-smr font-semibold text-light-on-surface-variant">
             Visitas Realizadas
           </span>
           <span className="font-headline text-display-lg text-light-on-surface tabular-nums">
@@ -66,7 +66,7 @@ function RequiredVolumeSection({ plan, month }: { plan: DemandPlan; month: strin
         </article>
 
         <article className="p-4 rounded-lg bg-success-container/50 border border-success/50 flex flex-col justify-between gap-2">
-          <span className="font-body text-label-sm uppercase tracking-wider font-semibold text-success">Vendas Fechadas</span>
+          <span className="font-body text-label-smr font-semibold text-success">Vendas Fechadas</span>
           <span className="font-headline text-display-lg text-success tabular-nums">{formatInteger(plan.units)}</span>
           <span className="font-body text-body-sm font-medium text-success">Meta de Sucesso 100%</span>
         </article>

@@ -58,7 +58,8 @@ function App() {
               }
             />
           </Route>
-          <Route path="/importar" element={<RequireManagement><ImportPage /></RequireManagement>} />
+          {/* O corretor entra só no Texto Inteligente (a página esconde o resto). */}
+          <Route path="/importar" element={<ImportPage />} />
           <Route path="/relatorios" element={<ReportsRedirect managerPath="/relatorios/gerenciais" />} />
           <Route path="/relatorios/gerenciais" element={<ReportsRedirect />} />
           <Route path="/relatorios/classicos" element={<ClassicReportsPage />} />

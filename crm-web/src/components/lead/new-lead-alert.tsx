@@ -1,173 +1,237 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { ApiError } from '@/services/api'
+import { OFFER_TIMEOUT_MS } from '@/services/new-leads.service'
 import type { Lead } from '@/types/pipeline'
-import { buildWhatsAppUrl, formatDateTime } from '@/utils/format'
-import { playAlertSound } from '@/utils/alert-sound'
-import { toPhoneDigits } from '@/utils/phone'
+import { buildWhatsAppUrl } from '@/utils/format'
+import { toTelHref } from '@/utils/phone'
 
 interface NewLeadAlertProps {
   lead: Lead
-  /** Quantos outros leads novos esperam depois deste. */
+  /** Quantas outras ofertas esperam depois desta. */
   queued: number
-  /** "Iniciar atendimento": move o lead para Tentativa de Contato. */
+  /** "Iniciar atendimento": o lead passa a ser do corretor e vai para Tentativa de Contato. */
   onStart: (lead: Lead) => Promise<void>
-  /** "Ver no Meu Pipeline": marca o aviso como visto e abre o pipeline. */
-  onOpenPipeline: (lead: Lead) => void
-  /** "Depois": marca o aviso como visto sem sair da tela atual. */
-  onDismiss: (lead: Lead) => void
+  /** "Passar para o próximo": recusa a oferta. */
+  onDecline: (lead: Lead) => Promise<void>
+  /** O prazo da oferta acabou na tela (a roleta já passou o lead adiante). */
+  onExpire: (lead: Lead) => void
+  /** "Ocultar": recolhe o alerta num aviso pequeno no canto (a oferta continua valendo até o prazo). */
+  onMinimize: () => void
+}
+
+const PURPOSE_LABELS: Record<string, string> = { moradia: 'para morar', investimento: 'para investir' }
+
+function formatClock(date: Date): string {
+  return date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+}
+
+/** Prazo do lead encaminhado à mão (regra das 12 h): sem ação nesse tempo, volta para a fila. */
+const FORWARD_TIMEOUT_MS = 12 * 60 * 60 * 1000
+
+function formatRemaining(ms: number): string {
+  if (ms <= 0) return 'prazo encerrado'
+  // Oferta da roleta (1 min): contagem em segundos.
+  if (ms < 2 * 60_000) return `faltam ${Math.ceil(ms / 1000)} s`
+  const totalMinutes = Math.ceil(ms / 60_000)
+  const hours = Math.floor(totalMinutes / 60)
+  const minutes = totalMinutes % 60
+  if (hours > 0) return `faltam ${hours} h ${String(minutes).padStart(2, '0')} min`
+  return minutes === 1 ? 'falta 1 min' : `faltam ${minutes} min`
+}
+
+/** Hora atual, atualizada a cada segundo (a oferta conta em segundos). */
+function useNow(): number {
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1_000)
+    return () => window.clearInterval(timer)
+  }, [])
+  return now
 }
 
 /**
- * Alerta de lead novo do corretor (roleta do dia ou encaminhamento), sobre qualquer tela. Visual do modelo
- * `corretores/alerta_de_retorno_ouro_esmeralda_fundo_branco_desfocado`: fundo branco desfocado e cartão escuro
- * dourado e esmeralda.
+ * Oferta de lead da roleta para o corretor. O lead só passa a ser dele quando ele inicia o atendimento; o destaque é o
+ * prazo de 1 min da oferta (a barra vermelha esvazia). Ligar ou chamar no WhatsApp também inicia o atendimento.
+ * "Passar para o próximo" recusa. Esc, o fundo ou o botão do canto ocultam sem perder a oferta.
  */
-function NewLeadAlert({ lead, queued, onStart, onOpenPipeline, onDismiss }: NewLeadAlertProps) {
-  const [isStarting, setIsStarting] = useState(false)
+function NewLeadAlert({ lead, queued, onStart, onDecline, onExpire, onMinimize }: NewLeadAlertProps) {
+  const [isBusy, setIsBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const receivedAt = lead.assignedAt ?? lead.createdAt
+  const startRef = useRef<HTMLButtonElement>(null)
+  const now = useNow()
 
-  // Aviso sonoro a cada lead novo mostrado.
+  // Oferta da roleta (1 min, pode passar adiante) ou lead encaminhado à mão (já é do corretor; 12 h).
+  const isOffer = Boolean(lead.offeredToBrokerId)
+  const timeout = isOffer ? OFFER_TIMEOUT_MS : FORWARD_TIMEOUT_MS
+  const receivedAt = new Date((isOffer ? lead.offeredAt : lead.assignedAt) ?? lead.createdAt)
+  const deadline = new Date(receivedAt.getTime() + timeout)
+  const remaining = deadline.getTime() - now
+  const remainingShare = Math.min(1, Math.max(0, remaining / timeout))
+  const isExpired = remaining <= 0
+  const context = [lead.region, lead.purpose ? PURPOSE_LABELS[lead.purpose] : null].filter(Boolean).join(', ')
+
+  // Foco na ação principal ao abrir; Esc oculta o alerta (a oferta continua).
   useEffect(() => {
-    playAlertSound()
+    startRef.current?.focus({ preventScroll: true })
   }, [lead.id])
+  // Prazo encerrado na tela: alguns segundos com o aviso e o alerta sai (a roleta oferece ao próximo).
+  useEffect(() => {
+    if (!isExpired || isBusy) return
+    const timer = window.setTimeout(() => onExpire(lead), 4_000)
+    return () => window.clearTimeout(timer)
+  }, [isExpired, isBusy, lead, onExpire])
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') onMinimize()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [onMinimize])
 
-  async function handleStart() {
-    setIsStarting(true)
+  async function run(action: (lead: Lead) => Promise<void>, fallback: string) {
+    setIsBusy(true)
     setError(null)
     try {
-      await onStart(lead)
-    } catch {
-      setError('Não foi possível iniciar o atendimento. Tente novamente.')
-      setIsStarting(false)
+      await action(lead)
+    } catch (caught) {
+      setError(caught instanceof ApiError && caught.detail ? caught.detail : fallback)
+      setIsBusy(false)
     }
   }
 
+  const handleStart = () => run(onStart, 'O atendimento não foi iniciado. Confira a conexão e tente de novo.')
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-6">
-      <div aria-hidden="true" className="absolute inset-0 bg-light-surface-bright/75 backdrop-blur-2xl" />
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 sm:p-6">
+      <div aria-hidden="true" className="absolute inset-0 bg-ink/45" onClick={onMinimize} />
       <section
         role="alertdialog"
         aria-modal="true"
-        aria-labelledby="novo-lead-titulo"
-        className="relative w-full max-w-xl rounded-xl bg-dark-surface-container-low border border-accent/60 shadow-2xl overflow-hidden flex flex-col"
+        aria-labelledby="novo-lead-nome"
+        aria-describedby="novo-lead-prazo"
+        className="relative w-full max-w-md rounded-xl bg-light-surface-container-lowest shadow-2xl overflow-hidden motion-safe:animate-[lead-alert-in_260ms_cubic-bezier(0.2,0.8,0.2,1)]"
       >
-        <header className="px-7 py-5 bg-dark-surface-container border-b border-dark-outline-variant/60 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <div className="w-11 h-11 rounded-md bg-accent/15 border border-accent/50 text-dark-secondary flex items-center justify-center shrink-0">
-              <span className="material-symbols-outlined text-title-lg icon-filled" aria-hidden="true">
-                notifications_active
+        <div className="bg-ink text-white px-6 pt-5 pb-6">
+          <div className="flex items-start justify-between gap-4">
+            <p className="font-body text-body-sm text-white/70">
+              {isOffer ? 'Lead oferecido a você' : 'Lead encaminhado para você'}
+              {queued > 0 && <span className="text-white/50">, mais {queued} na fila</span>}
+            </p>
+            <button
+              type="button"
+              onClick={onMinimize}
+              title="Ocultar (fica no canto da tela)"
+              aria-label="Ocultar alerta de lead novo"
+              className="-mr-2 -mt-1.5 w-9 h-9 rounded-md inline-flex items-center justify-center text-white/60 hover:text-white hover:bg-white/10 transition-colors"
+            >
+              <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
+                close_fullscreen
+              </span>
+            </button>
+          </div>
+
+          <h1
+            id="novo-lead-nome"
+            className="mt-1 font-display text-[2.125rem] leading-[1.05] font-bold [font-stretch:78%] break-words"
+          >
+            {lead.name}
+          </h1>
+          <p className="mt-2 font-body text-title-lg font-semibold tabular-nums tracking-wide text-white/90">
+            {lead.primaryPhone}
+          </p>
+          {context && <p className="mt-1 font-body text-body-sm text-white/60 first-letter:uppercase">{context}</p>}
+
+          <div className="mt-5" id="novo-lead-prazo">
+            <div className="flex items-baseline justify-between gap-3 font-body text-body-sm">
+              <span className="text-white">
+                {isOffer ? 'Inicie em até 1 minuto' : `Inicie até ${formatClock(deadline)}`}
+              </span>
+              <span className={remaining <= timeout / 3 ? 'text-accent font-semibold' : 'text-white/70'}>
+                {formatRemaining(remaining)}
               </span>
             </div>
-            <div className="flex flex-col gap-0.5">
-              <h1 id="novo-lead-titulo" className="font-headline text-headline-lg text-dark-on-surface">
-                Novo Lead Recebido
-              </h1>
-              <p className="font-body text-body-sm text-dark-on-surface-variant">
-                Entre em contato em até 12 horas, ou o lead volta para a fila.
-              </p>
-            </div>
-          </div>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-success-container text-on-success-container font-mono text-mono-sm font-bold uppercase tracking-wider shrink-0">
-            <span className="material-symbols-outlined text-body-md icon-filled" aria-hidden="true">
-              bolt
-            </span>
-            <span>Novo</span>
-          </span>
-        </header>
-
-        <div className="p-7 flex flex-col gap-5">
-          <div className="p-5 rounded-lg bg-dark-surface-container border border-dark-outline-variant/50 flex flex-col gap-4">
-            <div className="flex items-center justify-between gap-4">
-              <div className="flex flex-col gap-0.5 min-w-0">
-                <span className="font-body text-label-sm uppercase tracking-wider text-dark-primary">Lead</span>
-                <span className="font-headline text-headline-md text-dark-on-surface truncate">{lead.name}</span>
-              </div>
-              <div className="w-10 h-10 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
-                <span className="material-symbols-outlined text-title-md icon-filled" aria-hidden="true">
-                  person
-                </span>
-              </div>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-dark-outline-variant/50">
-              <div className="flex flex-col gap-0.5">
-                <span className="font-body text-label-sm uppercase tracking-wider text-dark-on-surface-variant">
-                  Telefone
-                </span>
-                <span className="font-mono text-body-md font-bold text-dark-on-surface tabular-nums">
-                  {lead.primaryPhone}
-                </span>
-              </div>
-              <div className="flex flex-col gap-0.5">
-                <span className="font-body text-label-sm uppercase tracking-wider text-dark-secondary">
-                  Recebido em:
-                </span>
-                <span className="font-mono text-body-md font-bold text-dark-secondary tabular-nums">
-                  {formatDateTime(receivedAt)}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <a
-              href={`tel:${toPhoneDigits(lead.primaryPhone)}`}
-              className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-md bg-light-primary text-light-on-primary font-body text-label-lg font-semibold shadow-sm hover:bg-light-primary-container transition-colors"
+            <div
+              className="mt-2 h-1.5 rounded-full bg-white/15 overflow-hidden"
+              role="progressbar"
+              aria-label={isOffer ? 'Tempo restante da oferta de 1 minuto' : 'Tempo restante do prazo de 12 horas'}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(remainingShare * 100)}
             >
-              <span className="material-symbols-outlined text-title-lg icon-filled" aria-hidden="true">
+              <div
+                className="h-full rounded-full bg-accent origin-left motion-safe:transition-transform motion-safe:duration-700"
+                style={{ transform: `scaleX(${remainingShare})` }}
+              />
+            </div>
+            <p className="mt-2 font-body text-body-sm text-white/55">
+              {!isOffer
+                ? 'Sem atendimento até lá, o lead volta para a fila.'
+                : isExpired
+                  ? 'O prazo acabou: o lead passou para o próximo corretor.'
+                  : 'Sem iniciar até lá, o lead passa para o próximo corretor.'}
+            </p>
+          </div>
+        </div>
+
+        <div className="px-6 py-5 flex flex-col gap-3">
+          <button
+            ref={startRef}
+            type="button"
+            disabled={isBusy || isExpired}
+            onClick={() => void handleStart()}
+            className="h-12 rounded-md bg-light-primary text-light-on-primary font-body text-label-lg font-semibold hover:bg-light-primary-container transition-colors disabled:opacity-60"
+          >
+            {isBusy ? 'Iniciando atendimento...' : 'Iniciar atendimento'}
+          </button>
+          <div className="grid grid-cols-2 gap-2.5">
+            <a
+              href={toTelHref(lead.primaryPhone)}
+              aria-disabled={isExpired}
+              onClick={(event) => (isExpired ? event.preventDefault() : void handleStart())}
+              className="inline-flex items-center justify-center gap-2 h-11 rounded-md border border-light-outline-variant text-light-primary font-body text-label-lg font-semibold hover:bg-light-surface-container-low transition-colors aria-disabled:opacity-50 aria-disabled:pointer-events-none"
+            >
+              <span className="material-symbols-outlined text-title-md icon-filled" aria-hidden="true">
                 call
               </span>
-              <span>Ligar Agora</span>
+              Ligar
             </a>
             <a
               href={buildWhatsAppUrl(lead.primaryPhone)}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-md bg-success text-on-success font-body text-label-lg font-semibold shadow-sm hover:opacity-90 transition-opacity"
+              aria-disabled={isExpired}
+              onClick={(event) => (isExpired ? event.preventDefault() : void handleStart())}
+              className="inline-flex items-center justify-center gap-2 h-11 rounded-md bg-success text-on-success font-body text-label-lg font-semibold hover:opacity-90 transition-opacity aria-disabled:opacity-50 aria-disabled:pointer-events-none"
             >
-              <span className="material-symbols-outlined text-title-lg icon-filled" aria-hidden="true">
+              <span className="material-symbols-outlined text-title-md icon-filled" aria-hidden="true">
                 chat
               </span>
-              <span>WhatsApp</span>
+              WhatsApp
             </a>
           </div>
+          <p className="font-body text-body-sm text-light-on-surface-variant">
+            O lead passa a ser seu e vai para Tentativa de Contato. Ligar ou chamar no WhatsApp também inicia o
+            atendimento.
+          </p>
 
-          <div className="flex flex-col gap-2.5 pt-1 border-t border-dark-outline-variant/40">
-            {error && (
-              <p role="alert" className="font-body text-body-sm text-light-error-container">
-                {error}
-              </p>
-            )}
-            <button
-              type="button"
-              disabled={isStarting}
-              onClick={() => void handleStart()}
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-md bg-accent text-light-on-surface font-body text-label-lg font-semibold shadow-sm hover:opacity-90 transition-opacity disabled:opacity-60"
-            >
-              <span className="material-symbols-outlined text-title-lg icon-filled" aria-hidden="true">
-                check_circle
-              </span>
-              <span>{isStarting ? 'Iniciando...' : 'Iniciar Atendimento'}</span>
-            </button>
-            <button
-              type="button"
-              disabled={isStarting}
-              onClick={() => onOpenPipeline(lead)}
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface font-body text-label-lg hover:bg-dark-surface-container transition-colors disabled:opacity-60"
-            >
-              <span className="material-symbols-outlined text-title-lg text-dark-on-surface-variant icon-filled" aria-hidden="true">
-                visibility
-              </span>
-              <span>Ver no Meu Pipeline</span>
-            </button>
-            <button
-              type="button"
-              disabled={isStarting}
-              onClick={() => onDismiss(lead)}
-              className="self-center px-3 py-1 font-body text-label-md text-dark-on-surface-variant hover:text-dark-on-surface disabled:opacity-60"
-            >
-              {queued > 0 ? `Depois (mais ${queued} ${queued === 1 ? 'lead novo' : 'leads novos'})` : 'Depois'}
-            </button>
-          </div>
+          {error && (
+            <p role="alert" className="font-body text-body-sm text-light-error">
+              {error}
+            </p>
+          )}
+
+          {isOffer && (
+            <div className="flex justify-end pt-3 border-t border-light-outline-variant/60">
+              <button
+                type="button"
+                disabled={isBusy || isExpired}
+                onClick={() => void run(onDecline, 'A oferta não foi recusada. Tente de novo.')}
+                className="font-body text-label-md text-light-on-surface-variant hover:text-light-on-surface disabled:opacity-60"
+              >
+                Passar para o próximo corretor
+              </button>
+            </div>
+          )}
         </div>
       </section>
     </div>

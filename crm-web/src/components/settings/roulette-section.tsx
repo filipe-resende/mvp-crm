@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react'
-import { getTeamFocus, seesAllTeams } from '@/services/session.service'
-import { distributePoolLeads, saveRouletteDay } from '@/services/roulette.service'
+import { ApiError } from '@/services/api'
+import { runRouletteJob, saveRouletteDay, type RouletteJobKind } from '@/services/roulette.service'
 import type { Lead } from '@/types/pipeline'
 import type { RouletteDay, UserAccount } from '@/types/settings'
-import { getRouletteLabel, getTodayDate, isRouletteRunning, moveItem } from '@/utils/roulette'
+import { distributionMessage, getRouletteLabel, getTodayDate, isRouletteRunning, moveItem } from '@/utils/roulette'
 import { cardClass } from './settings-styles'
 import StatusMessage, { type StatusFeedback } from './status-message'
 
@@ -12,8 +12,10 @@ interface RouletteBroker {
   label: string
 }
 
-const kpiClass = 'p-3.5 rounded-md bg-light-surface-container-low/80 border border-light-outline-variant/50 flex flex-col gap-1'
-const columnClass = 'p-4 rounded-md bg-light-surface-container-low/70 border border-light-outline-variant/50 flex flex-col gap-3'
+const kpiClass =
+  'p-3.5 rounded-md bg-light-surface-container-low/80 border border-light-outline-variant/50 flex flex-col gap-1'
+const columnClass =
+  'p-4 rounded-md bg-light-surface-container-low/70 border border-light-outline-variant/50 flex flex-col gap-3'
 const arrowButtonClass =
   'w-7 h-7 inline-flex items-center justify-center rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface disabled:opacity-40 disabled:hover:bg-transparent'
 
@@ -26,10 +28,11 @@ interface RouletteSectionProps {
   day: RouletteDay | null
   poolLeads: Lead[]
   onDayChange: (day: RouletteDay) => void
-  onLeadsDistributed: (leadIds: string[]) => void
+  /** A distribuição em segundo plano terminou: recarrega a roleta e o pool. */
+  onDistributed: () => void
 }
 
-function RouletteSection({ accounts, day, poolLeads, onDayChange, onLeadsDistributed }: RouletteSectionProps) {
+function RouletteSection({ accounts, day, poolLeads, onDayChange, onDistributed }: RouletteSectionProps) {
   const available = useMemo<RouletteBroker[]>(
     () =>
       accounts
@@ -43,7 +46,7 @@ function RouletteSection({ accounts, day, poolLeads, onDayChange, onLeadsDistrib
   const savedIds = day?.brokerIds ?? []
   const [selected, setSelected] = useState<string[]>(() => savedIds.filter((id) => labels.has(id)))
   const [isSaving, setIsSaving] = useState(false)
-  const [isDistributing, setIsDistributing] = useState(false)
+  const [runningJob, setRunningJob] = useState<RouletteJobKind | null>(null)
   const [feedback, setFeedback] = useState<StatusFeedback | null>(null)
 
   const isActive = isRouletteRunning(day)
@@ -77,9 +80,10 @@ function RouletteSection({ accounts, day, poolLeads, onDayChange, onLeadsDistrib
       onDayChange(await saveRouletteDay(day, getTodayDate(), selected))
       setFeedback({
         tone: 'success',
-        text: selected.length > 0
-          ? `Roleta de hoje salva com ${selected.length} corretor(es).`
-          : 'Roleta de hoje salva sem corretores — distribuição automática pausada.',
+        text:
+          selected.length > 0
+            ? `Roleta de hoje salva com ${selected.length} corretor(es).`
+            : 'Roleta de hoje salva sem corretores — distribuição automática pausada.',
       })
     } catch {
       setFeedback({ tone: 'error', text: 'Não foi possível salvar a roleta. Tente novamente.' })
@@ -88,7 +92,7 @@ function RouletteSection({ accounts, day, poolLeads, onDayChange, onLeadsDistrib
     }
   }
 
-  async function handleDistribute() {
+  async function handleJob(kind: RouletteJobKind) {
     if (!day || !isActive) {
       setFeedback({ tone: 'error', text: 'Salve a roleta de hoje com ao menos um corretor antes de distribuir.' })
       return
@@ -97,26 +101,25 @@ function RouletteSection({ accounts, day, poolLeads, onDayChange, onLeadsDistrib
       setFeedback({ tone: 'error', text: 'Há alterações não salvas na roleta. Salve antes de distribuir.' })
       return
     }
-    setIsDistributing(true)
-    setFeedback(null)
+    setRunningJob(kind)
+    setFeedback({ tone: 'info', text: 'Distribuindo em segundo plano. Você pode continuar usando o CRM.' })
     try {
-      const result = await distributePoolLeads(day, poolLeads)
-      onDayChange(result.day)
-      onLeadsDistributed(poolLeads.map((lead) => lead.id))
-      setFeedback({ tone: 'success', text: `${poolLeads.length} lead(s) distribuído(s) na roleta.` })
-    } catch {
-      setFeedback({ tone: 'error', text: 'A distribuição foi interrompida. Atualize os dados e tente novamente.' })
+      const job = await runRouletteJob(day.id, kind)
+      setFeedback(
+        job.status === 'concluido'
+          ? { tone: 'success', text: distributionMessage(job.distributed ?? 0, job.waiting ?? 0) }
+          : { tone: 'error', text: job.message ?? 'A distribuição falhou. Tente novamente.' },
+      )
+      onDistributed()
+    } catch (caught) {
+      setFeedback({
+        tone: 'error',
+        text:
+          caught instanceof ApiError && caught.detail ? caught.detail : 'A distribuição não começou. Tente novamente.',
+      })
     } finally {
-      setIsDistributing(false)
+      setRunningJob(null)
     }
-  }
-
-  if (seesAllTeams() && !getTeamFocus()) {
-    return (
-      <p role="status" className="p-4 rounded-lg bg-light-surface-container-low font-body text-body-sm text-light-on-surface-variant">
-        Escolha uma equipe no menu lateral (Equipe): cada gerente tem a própria Roleta do Dia.
-      </p>
-    )
   }
 
   return (
@@ -126,7 +129,9 @@ function RouletteSection({ accounts, day, poolLeads, onDayChange, onLeadsDistrib
           role="alert"
           className="p-4 rounded-lg bg-warning-container/60 border border-warning/40 text-on-warning-container flex items-start gap-3"
         >
-          <span className="material-symbols-outlined text-title-lg shrink-0 mt-0.5" aria-hidden="true">warning</span>
+          <span className="material-symbols-outlined text-title-lg shrink-0 mt-0.5" aria-hidden="true">
+            warning
+          </span>
           <div className="flex flex-col gap-1">
             <span className="font-body text-title-md font-semibold">
               Nenhuma roleta ativa para hoje — distribuição automática pausada. Cadastre a roleta de hoje.
@@ -149,7 +154,9 @@ function RouletteSection({ accounts, day, poolLeads, onDayChange, onLeadsDistrib
             <span className="px-2.5 py-0.5 rounded-full bg-light-surface-variant text-light-primary font-body text-label-sm">
               Round-Robin
             </span>
-            <span className="px-2.5 py-0.5 rounded-full bg-accent/15 text-light-on-surface font-body text-label-sm">Hoje</span>
+            <span className="px-2.5 py-0.5 rounded-full bg-accent/15 text-light-on-surface font-body text-label-sm">
+              Hoje
+            </span>
             <span
               className={`px-2.5 py-0.5 rounded-full font-body text-label-sm ${isActive ? 'bg-success-container text-on-success-container' : 'bg-light-surface-container-high text-light-on-surface-variant'}`}
             >
@@ -190,7 +197,9 @@ function RouletteSection({ accounts, day, poolLeads, onDayChange, onLeadsDistrib
           </div>
 
           <div className="p-3.5 rounded-md bg-warning-container/40 border border-warning/40 flex flex-col gap-1">
-            <span className="font-body text-label-sm text-on-warning-container">Pool Pendente (Meta ADS / Lead MVP / Site)</span>
+            <span className="font-body text-label-sm text-on-warning-container">
+              Pool Pendente (Meta ADS / Lead MVP / Site)
+            </span>
             <span className="font-headline text-headline-md text-on-warning-container tabular-nums">
               {poolLeads.length} sem corretor
             </span>
@@ -210,7 +219,9 @@ function RouletteSection({ accounts, day, poolLeads, onDayChange, onLeadsDistrib
                 <button type="button" onClick={selectAll} className="text-light-primary hover:underline">
                   Marcar Todos
                 </button>
-                <span className="text-light-outline-variant" aria-hidden="true">|</span>
+                <span className="text-light-outline-variant" aria-hidden="true">
+                  |
+                </span>
                 <button
                   type="button"
                   onClick={() => setSelected([])}
@@ -258,14 +269,19 @@ function RouletteSection({ accounts, day, poolLeads, onDayChange, onLeadsDistrib
 
               {selected.length === 0 ? (
                 <div className="p-6 rounded-md border border-dashed border-light-outline-variant text-center flex flex-col items-center gap-1.5 bg-light-surface-container-lowest/60">
-                  <span className="material-symbols-outlined text-headline-md text-light-on-surface-variant" aria-hidden="true">
+                  <span
+                    className="material-symbols-outlined text-headline-md text-light-on-surface-variant"
+                    aria-hidden="true"
+                  >
                     casino
                   </span>
-                  <span className="font-body text-title-md text-light-on-surface">Nenhum corretor na roleta de hoje</span>
+                  <span className="font-body text-title-md text-light-on-surface">
+                    Nenhum corretor na roleta de hoje
+                  </span>
                   <p className="font-body text-body-sm text-light-on-surface-variant max-w-md text-pretty">
-                    Marque corretores na coluna da esquerda para compor a ordem do rodízio. Sem corretores
-                    selecionados, os novos leads do Meta ADS ficarão sem atribuição (pool/encaminhar), mantendo o
-                    comportamento padrão.
+                    Marque corretores na coluna da esquerda para compor a ordem do rodízio. Sem corretores selecionados,
+                    os novos leads do Meta ADS ficarão sem atribuição (pool/encaminhar), mantendo o comportamento
+                    padrão.
                   </p>
                 </div>
               ) : (
@@ -283,7 +299,9 @@ function RouletteSection({ accounts, day, poolLeads, onDayChange, onLeadsDistrib
                         </span>
                         <span className="flex-1 min-w-0 truncate text-light-on-surface">{label}</span>
                         {isNext && (
-                          <span className="px-2 py-0.5 rounded-full bg-accent/15 text-light-on-surface text-label-sm">Próximo</span>
+                          <span className="px-2 py-0.5 rounded-full bg-accent/15 text-light-on-surface text-label-sm">
+                            Próximo
+                          </span>
                         )}
                         <button
                           type="button"
@@ -292,7 +310,9 @@ function RouletteSection({ accounts, day, poolLeads, onDayChange, onLeadsDistrib
                           onClick={() => move(index, -1)}
                           className={arrowButtonClass}
                         >
-                          <span className="material-symbols-outlined text-body-md" aria-hidden="true">arrow_upward</span>
+                          <span className="material-symbols-outlined text-body-md" aria-hidden="true">
+                            arrow_upward
+                          </span>
                         </button>
                         <button
                           type="button"
@@ -301,7 +321,9 @@ function RouletteSection({ accounts, day, poolLeads, onDayChange, onLeadsDistrib
                           onClick={() => move(index, 1)}
                           className={arrowButtonClass}
                         >
-                          <span className="material-symbols-outlined text-body-md" aria-hidden="true">arrow_downward</span>
+                          <span className="material-symbols-outlined text-body-md" aria-hidden="true">
+                            arrow_downward
+                          </span>
                         </button>
                         <button
                           type="button"
@@ -309,7 +331,9 @@ function RouletteSection({ accounts, day, poolLeads, onDayChange, onLeadsDistrib
                           onClick={() => toggleBroker(brokerId)}
                           className={arrowButtonClass}
                         >
-                          <span className="material-symbols-outlined text-body-md" aria-hidden="true">close</span>
+                          <span className="material-symbols-outlined text-body-md" aria-hidden="true">
+                            close
+                          </span>
                         </button>
                       </li>
                     )
@@ -334,11 +358,23 @@ function RouletteSection({ accounts, day, poolLeads, onDayChange, onLeadsDistrib
           </div>
           <button
             type="button"
-            onClick={handleDistribute}
-            disabled={isDistributing || poolLeads.length === 0}
+            onClick={() => void handleJob('redistribuir')}
+            disabled={runningJob !== null || !isActive}
+            title="Depois de incluir um corretor na roleta já iniciada: oferece de novo os leads de Encaminhar que ainda não estão com nenhum corretor."
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-light-surface-container-lowest border border-light-outline-variant/60 text-light-primary hover:bg-light-surface-container-low font-body text-label-md shadow-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            <span className="material-symbols-outlined text-body-md" aria-hidden="true">
+              sync
+            </span>
+            <span>{runningJob === 'redistribuir' ? 'Redistribuindo...' : 'Redistribuir leads'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleJob('distribuir')}
+            disabled={runningJob !== null || poolLeads.length === 0}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-light-surface-container-lowest border border-light-outline-variant/60 text-light-on-surface hover:bg-light-surface-container-low font-body text-label-md shadow-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
           >
-            <span>{isDistributing ? 'Distribuindo...' : 'Distribuir leads pendentes agora'}</span>
+            <span>{runningJob === 'distribuir' ? 'Distribuindo...' : 'Distribuir leads pendentes agora'}</span>
             <span className="px-1.5 py-0.5 rounded-full bg-warning-container text-on-warning-container text-label-sm tabular-nums">
               {poolLeads.length}
             </span>

@@ -31,6 +31,7 @@ import { fetchLeadHistory } from '@/services/manager.service'
 import type { LeadHistoryEntry } from '@/types/manager'
 import { downloadCsv } from '@/utils/download'
 import { formatPeriodLabel, formatShortDate } from '@/utils/format'
+import { DashboardSkeleton } from '@/components/ui/skeleton'
 
 interface OverviewCard {
   title: string
@@ -203,7 +204,7 @@ function DashboardManagerPage() {
               className="h-full p-4 rounded-md bg-light-surface-container-low/70 border border-light-outline-variant/35 flex flex-col justify-between gap-2.5"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="font-body text-label-sm uppercase tracking-wider text-light-on-surface-variant">
+                <span className="font-body text-label-smr text-light-on-surface-variant">
                   {card.title}
                 </span>
                 <span
@@ -267,12 +268,7 @@ function DashboardManagerPage() {
       )}
 
       {isLoading && !history && (
-        <div className="flex items-center justify-center gap-2 py-16 text-light-on-surface-variant font-body text-body-md">
-          <span className="material-symbols-outlined text-title-lg animate-spin" aria-hidden="true">
-            progress_activity
-          </span>
-          Carregando base de leads...
-        </div>
+        <DashboardSkeleton label="Carregando base de leads..." />
       )}
 
       {quality && velocity && alerts && (

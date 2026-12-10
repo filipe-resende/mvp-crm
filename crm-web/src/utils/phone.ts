@@ -4,6 +4,15 @@ export function toPhoneDigits(value: string): string {
   return digits.length > 11 && digits.startsWith('55') ? digits.slice(2, 13) : digits.slice(0, 11)
 }
 
+/**
+ * Link de ligação (`tel:+5531999990000`). No computador, abre o programa padrão para ligações do Windows (Vincular ao
+ * Celular, que liga pelo chip do celular do corretor); no celular, o discador.
+ */
+export function toTelHref(value: string): string {
+  const digits = toPhoneDigits(value)
+  return digits.length >= 10 ? `tel:+55${digits}` : `tel:${digits}`
+}
+
 /** Aplica a máscara "(31) 99999-0000" (celular) ou "(31) 3224-0000" (fixo) conforme a digitação. */
 export function formatPhoneInput(value: string): string {
   const digits = toPhoneDigits(value)

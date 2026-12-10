@@ -60,14 +60,14 @@ function ReportsHeader({ isReady, onRefresh, onExportCsv, isBrokerView = false }
       {!isBrokerView && (
         <nav
           aria-label="Tipo de relatório"
-          className="inline-flex flex-wrap items-center gap-1 p-1 rounded-md bg-light-surface-container-lowest/80 backdrop-blur-xl border border-light-outline-variant/50 shadow-sm self-start print:hidden"
+          className="inline-flex flex-wrap items-center gap-1 p-1 rounded-md bg-light-surface-container-lowest border border-light-outline-variant/50 shadow-sm self-start print:hidden"
         >
           <NavLink
             to="/relatorios/gerenciais"
             className={({ isActive }) => `${modeBase} ${isActive ? modeActive : modeIdle}`}
           >
             <span>Relatórios Gerenciais (Pipeline, Gargalos &amp; Equipe)</span>
-            <span className="px-1.5 py-0.5 rounded-full bg-accent text-light-on-surface font-body text-label-sm font-semibold">
+            <span className="px-1.5 py-0.5 rounded-full bg-accent text-white font-body text-label-sm font-semibold">
               Novo
             </span>
           </NavLink>

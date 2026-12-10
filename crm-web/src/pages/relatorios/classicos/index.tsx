@@ -12,7 +12,7 @@ import { CsvButton, PdfButton } from '@/components/reports/report-section-header
 import { filterCardClass, periodPillClass, selectClass } from '@/components/reports/report-styles'
 import ReportsHeader from '@/components/reports/reports-header'
 import { useReportsData } from '@/components/reports/use-reports-data'
-import { LoadErrorBanner, LoadingState } from '@/components/settings/load-state'
+import { LoadErrorBanner } from '@/components/settings/load-state'
 import { getAccess, getSession, isBrokerUser } from '@/services/session.service'
 import type { DateRange } from '@/types/date-range'
 import type { ReportPeriod } from '@/types/reports'
@@ -50,6 +50,7 @@ import {
   toLeadRows,
   toQueueRows,
 } from '@/utils/reports'
+import { DashboardSkeleton } from '@/components/ui/skeleton'
 
 function ClassicReportsPage() {
   const { data, hasError, now, reload } = useReportsData()
@@ -202,7 +203,7 @@ function ClassicReportsPage() {
       </section>
 
       {hasError && <LoadErrorBanner message="Não foi possível carregar os relatórios." onRetry={reload} />}
-      {!report && !hasError && <LoadingState label="Carregando relatórios..." />}
+      {!report && !hasError && <DashboardSkeleton label="Carregando relatórios..." />}
 
       {report && (
         <>

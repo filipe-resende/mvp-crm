@@ -1,7 +1,7 @@
 export type KpiTone = 'neutral' | 'success' | 'primary' | 'error' | 'warning'
 
 const NEUTRAL_CARD =
-  'bg-light-surface-container-lowest/75 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40'
+  'bg-light-surface-container-lowest border border-light-outline-variant/70'
 
 const CARD_CLASS: Record<KpiTone, string> = {
   neutral: NEUTRAL_CARD,
@@ -37,7 +37,7 @@ interface ReportKpiCardProps {
 function ReportKpiCard({ label, value, caption, tone = 'neutral' }: ReportKpiCardProps) {
   return (
     <article className={`p-4 rounded-lg shadow-sm flex flex-col justify-between gap-2 ${CARD_CLASS[tone]}`}>
-      <span className={`font-body text-label-sm uppercase tracking-wider ${LABEL_CLASS[tone]}`}>{label}</span>
+      <span className={`font-body text-label-md font-semibold ${LABEL_CLASS[tone]}`}>{label}</span>
       <span className={`font-headline text-display-lg tabular-nums ${VALUE_CLASS[tone]}`}>{value}</span>
       <span className={`font-body text-body-sm tabular-nums ${LABEL_CLASS[tone]}`}>{caption}</span>
     </article>

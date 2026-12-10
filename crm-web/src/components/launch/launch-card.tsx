@@ -63,11 +63,11 @@ function LaunchCard({ launch, isBusy, onOpenUnits, onEdit, onDelete }: LaunchCar
         />
 
         <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
-          <span className="px-2.5 py-1 rounded-md bg-dark-surface/80 text-dark-on-surface font-body text-label-sm font-semibold uppercase tracking-wide">
+          <span className="px-2.5 py-1 rounded-md bg-dark-surface/80 text-dark-on-surface font-body text-label-sm font-semibold">
             {statusBadgeText(launch)}
           </span>
           {launch.isFeatured && (
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-accent text-light-on-surface font-body text-label-sm font-bold uppercase tracking-wide shadow-sm">
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-accent text-white font-body text-label-sm font-bold shadow-sm">
               <span className="material-symbols-outlined text-body-sm" aria-hidden="true">star</span>
               <span>Destaque</span>
             </span>
@@ -77,13 +77,13 @@ function LaunchCard({ launch, isBusy, onOpenUnits, onEdit, onDelete }: LaunchCar
         <div className="absolute bottom-3 left-3.5 flex flex-col">
           {launch.priceFrom !== null ? (
             <>
-              <span className="font-body text-label-sm text-dark-on-surface/85 uppercase tracking-wider">A partir de</span>
+              <span className="font-body text-label-sm text-dark-on-surface/85r">A partir de</span>
               <span className="font-headline text-headline-md font-bold text-dark-on-surface tabular-nums">
                 {formatPrice(launch.priceFrom)}
               </span>
             </>
           ) : (
-            <span className="font-body text-label-md text-dark-on-surface/85 uppercase tracking-wider">Preço sob consulta</span>
+            <span className="font-body text-label-md text-dark-on-surface/85r">Preço sob consulta</span>
           )}
         </div>
       </div>

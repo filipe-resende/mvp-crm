@@ -15,7 +15,9 @@ namespace CrmApp.Workers;
 /// <list type="number">
 /// <item>importa as linhas novas da planilha do Meta Ads;</item>
 /// <item>devolve à fila os leads sem ação do corretor no prazo (12 h);</item>
-/// <item>distribui pela Roleta do Dia os leads da fila que entraram hoje.</item>
+/// <item>encerra as ofertas da roleta sem atendimento em 1 min (vencidas são checadas a cada ciclo);</item>
+/// <item>oferece pela Roleta do Dia os leads da fila que entraram hoje (o lead só fica com o corretor quando ele inicia o
+/// atendimento).</item>
 /// </list>
 /// Cada etapa roda num escopo próprio: a falha de uma não desfaz nem bloqueia as outras.
 /// </summary>
@@ -78,6 +80,11 @@ internal sealed class LeadAutomationWorker(
         if (returned > 0)
             logger.LogInformation("{Count} lead(s) voltaram para a fila após {Hours} h sem ação do corretor.",
                 returned, settings.ReturnAfterHours);
+
+        var expired = await RunStepAsync("ofertas da roleta vencidas",
+            sender => sender.Send(new ExpireLeadOffersCommand(), stoppingToken), stoppingToken);
+        if (expired > 0)
+            logger.LogInformation("{Count} oferta(s) da roleta venceram sem atendimento e passam para o próximo corretor.", expired);
 
         var distributed = await RunStepAsync("distribuição pela Roleta do Dia",
             sender => sender.Send(new DistributePoolLeadsCommand(), stoppingToken), stoppingToken);

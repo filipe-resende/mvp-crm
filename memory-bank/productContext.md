@@ -24,8 +24,11 @@ e as regras de negócio que atravessam módulos.
   Criar lead valida nome, telefone e origem e avisa duplicidade de telefone em tempo real.
 - **Roleta do dia**: uma por data; "Roleta Ativa" (`isActive`) pausa a roleta sem perder a ordem (em funcionamento =
   ativa **e** com corretores); a distribuição do pool usa só a roleta de hoje. Ordem de corretores para distribuir em round-robin os leads de "Encaminhar"
-  sem corretor vindos de Meta ADS / Lead MVP / Site.
-- **Cargos e equipes**: gerente regional, diretor e superadmin veem todas as equipes (seletor "Equipe" no menu);
+  sem corretor vindos de Meta ADS / Lead MVP / Site. **Roleta Geral** (2026-12-09): gerente regional, diretor e
+  superadmin montam uma roleta sem equipe, com corretores de qualquer equipe; ela distribui os leads das equipes sem
+  roleta própria em funcionamento, e o lead passa para a equipe do corretor que o recebe.
+- **Cargos e equipes**: gerente regional, diretor e superadmin veem sempre todas as equipes (sem seletor no menu;
+  a equipe é escolhida no próprio formulário da planilha do Meta Ads e do cadastro de corretor);
   gerente vê só a equipe dele (ele e os corretores dele); corretor vê só os próprios dados. Gerente cadastra só
   corretores, sempre na equipe dele. Cada equipe tem planilha do Meta Ads e Roleta do Dia próprias.
 - **Cadastros por cargo**: gerente → corretores; gerente regional → gerentes e corretores; diretor e superadmin →

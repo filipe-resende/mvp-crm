@@ -53,7 +53,7 @@ function InviteCodesPanel({ codes, busyId, onRevoke }: InviteCodesPanelProps) {
             className={`p-4 ${surfaceCardClass} flex flex-col lg:flex-row lg:items-center justify-between gap-4`}
           >
             <div className="flex items-center gap-3.5 min-w-0">
-              <span className="w-11 h-11 rounded-md bg-accent text-light-on-surface inline-flex items-center justify-center shrink-0">
+              <span className="w-11 h-11 rounded-md bg-accent text-white inline-flex items-center justify-center shrink-0">
                 <span className="material-symbols-outlined text-title-md" aria-hidden="true">confirmation_number</span>
               </span>
               <div className="flex flex-col gap-0.5 min-w-0">

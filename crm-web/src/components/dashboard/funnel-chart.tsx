@@ -17,10 +17,10 @@ function FunnelChart({ title, periodLabel, layers }: FunnelChartProps) {
   return (
     <section
       aria-label="Funil de conversão visual"
-      className="xl:col-span-7 p-5 rounded-lg bg-light-surface-container-lowest/75 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-sm flex flex-col gap-5"
+      className="xl:col-span-7 p-5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/70 shadow-sm flex flex-col gap-5"
     >
       <header className="flex flex-col items-center text-center gap-0.5">
-        <span className="font-mono text-mono-sm uppercase tracking-wider text-light-primary">
+        <span className="font-mono text-mono-smr text-light-primary">
           {periodLabel}
         </span>
         <h2 className="font-headline text-title-lg text-light-on-surface">{title}</h2>

@@ -3,7 +3,7 @@ import { fetchPendingReturns, updateAppointmentStatus } from '@/services/agenda.
 import type { Appointment } from '@/types/agenda'
 import { formatAppointmentDateTime } from '@/utils/agenda'
 import { buildWhatsAppUrl } from '@/utils/format'
-import { toPhoneDigits } from '@/utils/phone'
+import { toTelHref } from '@/utils/phone'
 
 export const PENDING_RETURNS_ID = 'popover-retornos-pendentes'
 
@@ -153,7 +153,7 @@ function PendingReturnsPopover({ onClose, onRemainingChange }: PendingReturnsPop
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <a
-                        href={`tel:${toPhoneDigits(item.leadPhone)}`}
+                        href={toTelHref(item.leadPhone)}
                         aria-label={`Ligar para ${item.leadName}`}
                         className={contactLinkClass}
                       >

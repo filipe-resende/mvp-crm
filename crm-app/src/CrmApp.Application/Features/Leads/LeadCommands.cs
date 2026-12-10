@@ -53,6 +53,8 @@ internal sealed class CreateLeadCommandHandler(IUnitOfWork unitOfWork, TimeProvi
         var lead = new Lead(Entity.NewId(), data, c.CreatedAt ?? clock.GetLocalNow());
         lead.AssignTeam(team);
         unitOfWork.Repository<Lead>().Add(lead);
+        // Totais da etapa e da origem (números do pipeline e dos relatórios) mantidos aqui, não pela tela.
+        await LeadCounters.AddAsync(unitOfWork, lead.StageId, lead.OriginId, 1, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return lead.ToDto();
     }
@@ -127,6 +129,10 @@ internal sealed class UpdateLeadCommandHandler(IUnitOfWork unitOfWork, TimeProvi
             c.Timeframe.Or(d.Timeframe), c.PaymentMethod.Or(d.PaymentMethod), c.Notes.Or(d.Notes));
         await LeadReferences.EnsureAsync(unitOfWork, data, cancellationToken);
 
+        // Lead só sai da coluna Encaminhar com um corretor associado.
+        if (d.StageId == Catalogs.PoolStageId && data.StageId != Catalogs.PoolStageId && data.BrokerId is null)
+            throw new DomainException("Associe um corretor ao lead antes de tirá-lo da coluna Encaminhar.");
+
         // Corretor encaminha só para um corretor (ou o gerente) da própria equipe, e fica registrado como quem encaminhou.
         if (access.IsBroker && data.BrokerId != d.BrokerId)
         {
@@ -134,8 +140,17 @@ internal sealed class UpdateLeadCommandHandler(IUnitOfWork unitOfWork, TimeProvi
             lead.MarkForwardedBy(access.BrokerId!);
         }
 
+        // Quem vê todas as equipes (Roleta Geral, encaminhamento) passa o lead para a equipe do novo corretor, para o
+        // gerente dele vê-lo.
+        if (access.SeesAllTeams && !c.ManagerId.HasValue && data.BrokerId is { } newBroker && data.BrokerId != d.BrokerId)
+        {
+            var teams = await LeadDistribution.LeadDistributionRules.BrokerTeamsAsync(unitOfWork, [newBroker], cancellationToken);
+            if (teams.GetValueOrDefault(newBroker) is { } brokerTeam) lead.AssignTeam(brokerTeam);
+        }
+
         // Trocar o corretor (encaminhar) reinicia o prazo de 12 h para a ação do corretor.
         lead.Update(data, clock.GetLocalNow());
+        await LeadCounters.MoveAsync(unitOfWork, d.StageId, data.StageId, d.OriginId, data.OriginId, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return lead.ToDto();
     }
@@ -153,8 +168,12 @@ internal sealed class DeleteLeadCommandHandler(IUnitOfWork unitOfWork, ICurrentA
         var lead = await unitOfWork.GetRequiredAsync<Lead>(c.Id, cancellationToken);
         var access = await currentAccess.GetAsync(cancellationToken);
         LeadReferences.EnsureVisible(access, lead);
-        access.EnsureManagement();
+        // O corretor exclui só os leads que estão com ele (não os que já encaminhou a outro).
+        if (access.IsBroker && lead.BrokerId != access.BrokerId)
+            throw new ForbiddenException("Você só pode excluir os seus leads.");
         unitOfWork.Repository<Lead>().Remove(lead);
+        // A origem conta os leads recebidos: excluir tira só da etapa.
+        (await unitOfWork.GetRequiredAsync<Stage>(lead.StageId, cancellationToken)).Add(-1);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return Unit.Value;
     }
@@ -197,5 +216,30 @@ internal static class LeadReferences
                       (access.IsBroker ? lead.BrokerId is not null && lead.BrokerId == access.BrokerId
                                        : lead.ManagerId == access.TeamId);
         if (!visible) throw new NotFoundException(nameof(Lead), lead.Id);
+    }
+}
+
+/// <summary>Totais das etapas (<c>Stage.Total</c>) e das origens (<c>Origin.LeadCount</c>) a cada lead criado ou movido.</summary>
+internal static class LeadCounters
+{
+    public static async Task AddAsync(IUnitOfWork uow, string stageId, string originId, int count, CancellationToken ct)
+    {
+        (await uow.GetRequiredAsync<Stage>(stageId, ct)).Add(count);
+        (await uow.GetRequiredAsync<Origin>(originId, ct)).AddLeads(count);
+    }
+
+    public static async Task MoveAsync(IUnitOfWork uow, string fromStage, string toStage, string fromOrigin,
+        string toOrigin, CancellationToken ct)
+    {
+        if (fromStage != toStage)
+        {
+            (await uow.GetRequiredAsync<Stage>(fromStage, ct)).Add(-1);
+            (await uow.GetRequiredAsync<Stage>(toStage, ct)).Add(1);
+        }
+        if (fromOrigin != toOrigin)
+        {
+            (await uow.GetRequiredAsync<Origin>(fromOrigin, ct)).AddLeads(-1);
+            (await uow.GetRequiredAsync<Origin>(toOrigin, ct)).AddLeads(1);
+        }
     }
 }

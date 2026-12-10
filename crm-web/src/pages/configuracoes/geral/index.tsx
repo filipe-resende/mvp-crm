@@ -1,7 +1,7 @@
 import { useCallback } from 'react'
 import AccountsTable from '@/components/settings/accounts-table'
 import InviteCodesCard from '@/components/settings/invite-codes-card'
-import { LoadErrorBanner, LoadingState } from '@/components/settings/load-state'
+import { LoadErrorBanner } from '@/components/settings/load-state'
 import MetaAdsSection from '@/components/settings/meta-ads-section'
 import PasswordCard from '@/components/settings/password-card'
 import ProfileCard from '@/components/settings/profile-card'
@@ -11,6 +11,7 @@ import { useSettingsData } from '@/components/settings/use-settings-data'
 import { getSession } from '@/services/session.service'
 import { fetchGeneralSettings } from '@/services/settings.service'
 import type { UserAccount } from '@/types/settings'
+import { FormSkeleton } from '@/components/ui/skeleton'
 
 function GeneralSettingsPage() {
   const userId = String(getSession()?.id ?? '')
@@ -33,14 +34,17 @@ function GeneralSettingsPage() {
         onRetry={retry}
       />
     ) : (
-      <LoadingState label="Carregando configurações..." />
+      <FormSkeleton label="Carregando configurações..." sections={3} />
     )
   }
 
   return (
     <>
       {error && (
-        <LoadErrorBanner message="Não foi possível atualizar os dados. Exibindo a última versão carregada." onRetry={retry} />
+        <LoadErrorBanner
+          message="Não foi possível atualizar os dados. Exibindo a última versão carregada."
+          onRetry={retry}
+        />
       )}
 
       <div className="flex items-center gap-2 pt-1">
@@ -72,11 +76,10 @@ function GeneralSettingsPage() {
         day={data.rouletteDay}
         poolLeads={data.poolLeads}
         onDayChange={(rouletteDay) => setData((current) => ({ ...current, rouletteDay }))}
-        onLeadsDistributed={(leadIds) =>
-          setData((current) => ({
-            ...current,
-            poolLeads: current.poolLeads.filter((lead) => !leadIds.includes(lead.id)),
-          }))
+        onDistributed={() =>
+          void load()
+            .then(({ rouletteDay, poolLeads }) => setData((current) => ({ ...current, rouletteDay, poolLeads })))
+            .catch(() => undefined)
         }
       />
 

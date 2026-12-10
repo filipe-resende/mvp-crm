@@ -29,23 +29,23 @@ export const BROKER_STAGE_VIEW: Record<string, BrokerStageView> = {
   'conversa-iniciada': neutral,
   retorno: {
     header: 'bg-warning-container text-on-warning-container',
-    badge: 'bg-light-surface-container-lowest/80 text-on-warning-container',
+    badge: 'bg-light-surface-container-lowest text-on-warning-container',
   },
   'follow-up': {
     header: 'bg-light-primary-container text-light-on-primary',
     badge: 'bg-light-on-primary/20 text-light-on-primary',
   },
   agendar: {
-    header: 'bg-accent text-light-on-surface',
-    badge: 'bg-light-surface-container-lowest/80 text-light-on-surface',
+    header: 'bg-accent text-white',
+    badge: 'bg-light-surface-container-lowest text-light-on-surface',
   },
   'visita-agendada': {
     header: 'bg-success-container text-on-success-container',
-    badge: 'bg-light-surface-container-lowest/80 text-on-success-container',
+    badge: 'bg-light-surface-container-lowest text-on-success-container',
   },
   'nao-compareceu': {
     header: 'bg-light-error-container text-light-on-error-container',
-    badge: 'bg-light-surface-container-lowest/80 text-light-on-error-container',
+    badge: 'bg-light-surface-container-lowest text-light-on-error-container',
   },
   'visita-realizada': neutral,
   'proposta-apresentada': neutral,

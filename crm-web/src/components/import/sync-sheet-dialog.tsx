@@ -6,7 +6,7 @@ import { fetchMetaAdsSettings, testMetaAdsConnection, updateMetaAdsSettings } fr
 import type { LeadImport } from '@/types/lead-import'
 import type { MetaAdsConnectionTest, MetaAdsSettings, RouletteDay } from '@/types/settings'
 import { formatSyncDateTime, parseSheetId } from '@/utils/meta-ads'
-import { getTeamFocus, seesAllTeams } from '@/services/session.service'
+import { isBrokerUser, seesAllTeams } from '@/services/session.service'
 import { getTodayDate, isRouletteRunning } from '@/utils/roulette'
 
 // Classes copiadas do modelo pages_models/gerencia/sincroniza_planilha.
@@ -23,7 +23,7 @@ const smallButtonClass =
 const credentialBoxClass =
   'p-3.5 rounded-lg bg-light-surface-container-low/80 border border-light-outline-variant/40 flex flex-col gap-1 min-w-0'
 
-const credentialLabelClass = 'font-body text-label-sm uppercase tracking-wider text-light-on-surface-variant'
+const credentialLabelClass = 'font-body text-label-smr text-light-on-surface-variant'
 
 /** Colunas da planilha do Meta Ads e o campo do lead preenchido por cada uma (texto do modelo). */
 const COLUMN_MAPPING: { column: string; field: string; note?: string }[] = [
@@ -63,15 +63,16 @@ type ConfigErrors = Partial<Record<keyof ConfigDraft, string>>
 
 interface SyncSheetDialogProps {
   onClose: () => void
-  /** "Gerenciar Roleta": quem abre o modal decide (ex.: fecha este e abre a Roleta do Dia). */
-  onManageRoulette: () => void
+  /** "Gerenciar Roleta": quem abre o modal decide (ex.: fecha este e abre a Roleta do Dia). Sem ele, o botão some. */
+  onManageRoulette?: () => void
 }
 
 /**
  * Modal "Sincronizar Planilha Google" (modelo `gerencia/sincroniza_planilha`): planilha do Meta Ads da equipe, o
  * e-mail da service account do sistema (com quem o gerente compartilha a planilha), teste de conexão, situação da
  * Roleta do Dia e o pedido de sincronização. A leitura da planilha e a criação dos leads ficam no backend.
- * Quem vê todas as equipes precisa escolher uma no menu lateral.
+ * Quem vê todas as equipes escolhe a equipe no próprio modal. O corretor só consulta e pede a sincronização: não
+ * configura a planilha nem testa a conexão (a API recusa).
  */
 function SyncSheetDialog({ onClose, onManageRoulette }: SyncSheetDialogProps) {
   const [settings, setSettings] = useState<MetaAdsSettings | null>(null)
@@ -93,7 +94,11 @@ function SyncSheetDialog({ onClose, onManageRoulette }: SyncSheetDialogProps) {
   const [syncFeedback, setSyncFeedback] = useState<{ tone: 'success' | 'error'; text: string } | null>(null)
 
   const isBusy = isSavingConfig || isTesting || isSyncing
-  const needsTeam = seesAllTeams() && !getTeamFocus()
+  const isReadOnly = isBrokerUser()
+  // Gerente regional, diretor e superadmin: a planilha é de uma equipe, escolhida aqui (gerente e corretor usam a deles).
+  // Conta agregadora (regional, diretor, superadmin): sincroniza as planilhas de todas as equipes de uma vez, sem
+  // escolher equipe; configurar a planilha fica com o gerente de cada equipe.
+  const isAllTeams = seesAllTeams()
   const [copied, setCopied] = useState(false)
   const refreshTimer = useRef<number | null>(null)
 
@@ -102,14 +107,16 @@ function SyncSheetDialog({ onClose, onManageRoulette }: SyncSheetDialogProps) {
   }, [])
 
   useEffect(() => {
-    if (needsTeam) return
+    if (isAllTeams) return
     let isCancelled = false
     Promise.all([fetchMetaAdsSettings(), fetchRouletteDay(getTodayDate()), fetchLeadImports()])
       .then(([loadedSettings, loadedDay, imports]) => {
         if (isCancelled) return
         setSettings(loadedSettings)
         setRouletteDay(loadedDay)
-        setLastRequest(imports.find((item) => item.source === 'meta-ads') ?? null)
+        setLastRequest(
+          imports.find((item) => item.source === 'meta-ads') ?? null,
+        )
         setLoadError(false)
       })
       .catch(() => {
@@ -118,7 +125,7 @@ function SyncSheetDialog({ onClose, onManageRoulette }: SyncSheetDialogProps) {
     return () => {
       isCancelled = true
     }
-  }, [reloadKey, needsTeam])
+  }, [reloadKey, isAllTeams])
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -297,12 +304,27 @@ function SyncSheetDialog({ onClose, onManageRoulette }: SyncSheetDialogProps) {
               </button>
             </div>
           )}
-          {needsTeam && (
-            <p role="status" className="py-10 text-center font-body text-body-sm text-light-on-surface-variant">
-              Escolha uma equipe no menu lateral (Equipe) para configurar e sincronizar a planilha dela.
-            </p>
+          {isAllTeams && (
+            <section
+              aria-label="Todas as equipes"
+              className="p-5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/60 flex flex-col gap-2"
+            >
+              <h3 className="font-headline text-title-md text-light-on-surface">Sincronizar todas as equipes</h3>
+              <p className="font-body text-body-sm text-light-on-surface-variant text-pretty">
+                Lê as planilhas do Meta de todas as equipes. Cada lead entra na equipe dona da planilha, e você vê todos
+                no pipeline. A planilha de cada equipe é configurada pelo gerente dela.
+              </p>
+              {syncFeedback && (
+                <p
+                  role={syncFeedback.tone === 'error' ? 'alert' : 'status'}
+                  className={`font-body text-body-sm ${syncFeedback.tone === 'error' ? 'text-light-error' : 'text-success'}`}
+                >
+                  {syncFeedback.text}
+                </p>
+              )}
+            </section>
           )}
-          {!needsTeam && !loadError && !settings && (
+          {!isAllTeams && !loadError && !settings && (
             <p className="py-10 text-center font-body text-body-sm text-light-on-surface-variant">Carregando configuração...</p>
           )}
 
@@ -326,7 +348,7 @@ function SyncSheetDialog({ onClose, onManageRoulette }: SyncSheetDialogProps) {
                       <span className="material-symbols-outlined text-body-sm" aria-hidden="true">{status.icon}</span>
                       <span>{status.label}</span>
                     </span>
-                    {!draft && (
+                    {!draft && !isReadOnly && (
                       <button type="button" onClick={startEditing} disabled={isBusy} className={smallButtonClass}>
                         Configurar
                       </button>
@@ -373,10 +395,10 @@ function SyncSheetDialog({ onClose, onManageRoulette }: SyncSheetDialogProps) {
                     <div className={credentialBoxClass}>
                       <span className={credentialLabelClass}>ID da Planilha (Sheet ID)</span>
                       <span className="font-mono text-label-md font-semibold text-light-on-surface truncate" title={settings.sheetId ?? undefined}>
-                        {settings.sheetId ?? 'Não configurado'}
+                        {settings.sheetId ?? (isReadOnly ? 'Não configurado: peça ao seu gerente' : 'Não configurado')}
                       </span>
                     </div>
-                    {serviceAccountBox}
+                    {!isReadOnly && serviceAccountBox}
                   </div>
                 )}
 
@@ -429,14 +451,16 @@ function SyncSheetDialog({ onClose, onManageRoulette }: SyncSheetDialogProps) {
                       </span>
                     )}
                   </div>
-                  <button
-                    type="button"
-                    onClick={onManageRoulette}
-                    disabled={isBusy}
-                    className="px-3.5 py-1.5 rounded-md bg-success-container/50 border border-success/40 text-on-success-container font-body text-label-md font-semibold hover:bg-success-container transition-colors disabled:opacity-60"
-                  >
-                    Gerenciar Roleta
-                  </button>
+                  {onManageRoulette && (
+                    <button
+                      type="button"
+                      onClick={onManageRoulette}
+                      disabled={isBusy}
+                      className="px-3.5 py-1.5 rounded-md bg-success-container/50 border border-success/40 text-on-success-container font-body text-label-md font-semibold hover:bg-success-container transition-colors disabled:opacity-60"
+                    >
+                      Gerenciar Roleta
+                    </button>
+                  )}
                 </div>
               </section>
 
@@ -519,18 +543,22 @@ function SyncSheetDialog({ onClose, onManageRoulette }: SyncSheetDialogProps) {
         </div>
 
         <footer className="px-6 py-4 bg-light-surface-container-lowest border-t border-light-outline-variant/40 flex flex-wrap items-center justify-between gap-3">
-          <button
-            type="button"
-            onClick={runTest}
-            disabled={!settings || !isConfigured || Boolean(draft) || isBusy}
-            title={!isConfigured ? 'Configure a planilha e a service account primeiro' : undefined}
-            className={outlineButtonClass}
-          >
-            <span className={`material-symbols-outlined text-title-md${isTesting ? ' animate-spin' : ''}`} aria-hidden="true">
-              {isTesting ? 'progress_activity' : 'visibility'}
-            </span>
-            <span>{isTesting ? 'Testando...' : 'Testar Conexão'}</span>
-          </button>
+          {isReadOnly ? (
+            <span />
+          ) : (
+            <button
+              type="button"
+              onClick={runTest}
+              disabled={!settings || !isConfigured || Boolean(draft) || isBusy}
+              title={!isConfigured ? 'Configure a planilha e a service account primeiro' : undefined}
+              className={outlineButtonClass}
+            >
+              <span className={`material-symbols-outlined text-title-md${isTesting ? ' animate-spin' : ''}`} aria-hidden="true">
+                {isTesting ? 'progress_activity' : 'visibility'}
+              </span>
+              <span>{isTesting ? 'Testando...' : 'Testar Conexão'}</span>
+            </button>
+          )}
 
           <div className="flex items-center gap-2.5">
             <button type="button" onClick={onClose} disabled={isBusy} className={outlineButtonClass}>
@@ -539,13 +567,13 @@ function SyncSheetDialog({ onClose, onManageRoulette }: SyncSheetDialogProps) {
             <button
               type="button"
               onClick={requestSync}
-              disabled={!settings || !isConfigured || Boolean(draft) || isBusy}
+              disabled={isAllTeams ? isBusy : !settings || !isConfigured || Boolean(draft) || isBusy}
               className={primaryButtonClass}
             >
               <span className={`material-symbols-outlined text-title-md${isSyncing ? ' animate-spin' : ''}`} aria-hidden="true">
                 sync
               </span>
-              <span>{isSyncing ? 'Solicitando...' : 'Sincronizar Planilha Agora'}</span>
+              <span>{isSyncing ? 'Solicitando...' : isAllTeams ? 'Sincronizar Todas' : 'Sincronizar Planilha Agora'}</span>
             </button>
           </div>
         </footer>

@@ -2,7 +2,8 @@ import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import DialogShell from '@/components/agenda/dialog-shell'
 import type { Lead } from '@/types/pipeline'
-import { buildWhatsAppUrl } from '@/utils/format'
+import { buildWhatsAppUrl, formatDateTime } from '@/utils/format'
+import { toTelHref } from '@/utils/phone'
 import {
   brokerLabel,
   budgetLabel,
@@ -22,7 +23,10 @@ interface LeadDetailsDialogProps {
   lead: Lead
   lookups: StorageLookups
   onClose: () => void
+  /** Esconde "Abrir no Pipeline" quando a ficha já é aberta pelo Pipeline. */
+  showPipelineLink?: boolean
 }
+
 
 function Item({ term, children, wide = false }: { term: string; children: ReactNode; wide?: boolean }) {
   return (
@@ -37,12 +41,15 @@ function Item({ term, children, wide = false }: { term: string; children: ReactN
  * "Lead Completo" (clique na linha ou no olho da planilha). O modelo não tem esta ficha: ela mostra todos os dados
  * cadastrais do lead, somente leitura, com atalhos para o WhatsApp e o Pipeline.
  */
-function LeadDetailsDialog({ lead, lookups, onClose }: LeadDetailsDialogProps) {
+function LeadDetailsDialog({ lead, lookups, onClose, showPipelineLink = true }: LeadDetailsDialogProps) {
   const navigate = useNavigate()
   const titleId = `lead-details-${lead.id}`
   const typology = lead.typologyId ? (lookups.typologyNames.get(lead.typologyId) ?? lead.typologyId) : EMPTY_CELL
   const incomeRange = lead.incomeRangeId
     ? (lookups.incomeRangeLabels.get(lead.incomeRangeId) ?? lead.incomeRangeId)
+    : EMPTY_CELL
+  const sourcePage = lead.sourcePageId
+    ? (lookups.sourcePageNames?.get(lead.sourcePageId) ?? lead.sourcePageId)
     : EMPTY_CELL
 
   return (
@@ -67,13 +74,37 @@ function LeadDetailsDialog({ lead, lookups, onClose }: LeadDetailsDialogProps) {
 
       <dl className="grid grid-cols-2 gap-x-4 gap-y-3 p-3 rounded-lg bg-light-surface-container-low/85 border border-light-outline-variant/40">
         <Item term="Telefone principal">
-          <span className="font-mono tabular-nums">{lead.primaryPhone}</span>
+          <a href={toTelHref(lead.primaryPhone)} title="Ligar pelo computador" className="font-mono tabular-nums text-light-primary hover:underline underline-offset-2">
+            {lead.primaryPhone}
+          </a>
         </Item>
         <Item term="Telefone secundário">
-          <span className="font-mono tabular-nums">{lead.secondaryPhone ?? EMPTY_CELL}</span>
+          {lead.secondaryPhone ? (
+            <a href={toTelHref(lead.secondaryPhone)} title="Ligar pelo computador" className="font-mono tabular-nums text-light-primary hover:underline underline-offset-2">
+              {lead.secondaryPhone}
+            </a>
+          ) : (
+            <span className="font-mono tabular-nums">{EMPTY_CELL}</span>
+          )}
         </Item>
         <Item term="E-mail">{lead.email ?? EMPTY_CELL}</Item>
         <Item term="Corretor">{brokerLabel(lookups, lead.brokerId)}</Item>
+        <Item term="Origem">{lookups.originNames.get(lead.originId) ?? lead.originId}</Item>
+        <Item term="Página de origem">{sourcePage}</Item>
+        <Item term="Entrada no CRM">{formatDateTime(lead.createdAt)}</Item>
+        <Item term="Recebido pelo corretor">{lead.assignedAt ? formatDateTime(lead.assignedAt) : EMPTY_CELL}</Item>
+        {lead.offeredToBrokerId && (
+          <Item term="Oferecido pela roleta a">
+            {brokerLabel(lookups, lead.offeredToBrokerId)}
+            {lead.offeredAt && ` em ${formatDateTime(lead.offeredAt)}`}
+          </Item>
+        )}
+        {lead.forwardedByBrokerId && (
+          <Item term="Encaminhado por">{brokerLabel(lookups, lead.forwardedByBrokerId)}</Item>
+        )}
+        {lead.returnedToPoolAt && (
+          <Item term="Voltou para a fila em">{formatDateTime(lead.returnedToPoolAt)}</Item>
+        )}
         <Item term="Orçamento">{budgetLabel(lead.budgetRange)}</Item>
         <Item term="Entrada (valor)">{lead.downPayment ?? EMPTY_CELL}</Item>
         <Item term="Faixa de renda">{incomeRange}</Item>
@@ -101,14 +132,16 @@ function LeadDetailsDialog({ lead, lookups, onClose }: LeadDetailsDialogProps) {
             <span className="material-symbols-outlined text-body-md" aria-hidden="true">chat</span>
             WhatsApp
           </a>
-          <button
-            type="button"
-            onClick={() => navigate('/pipeline')}
-            className={`${iconButtonClass} w-auto px-3 gap-1.5 font-body text-label-md`}
-          >
-            <span className="material-symbols-outlined text-body-md" aria-hidden="true">view_kanban</span>
-            Abrir no Pipeline
-          </button>
+          {showPipelineLink && (
+            <button
+              type="button"
+              onClick={() => navigate('/pipeline')}
+              className={`${iconButtonClass} w-auto px-3 gap-1.5 font-body text-label-md`}
+            >
+              <span className="material-symbols-outlined text-body-md" aria-hidden="true">view_kanban</span>
+              Abrir no Pipeline
+            </button>
+          )}
         </div>
         <button
           type="button"

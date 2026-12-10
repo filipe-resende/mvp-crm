@@ -3,7 +3,7 @@ import type { ProposalStatus } from '@/types/proposal'
 // Classes copiadas do modelo pages_models/gerencia/proposta_comercial.
 
 export const glassPanelClass =
-  'rounded-xl bg-light-surface-container-lowest/85 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-sm'
+  'rounded-xl bg-light-surface-container-lowest border border-light-outline-variant/70 shadow-sm'
 
 export const secondaryButtonClass =
   'inline-flex items-center gap-1.5 px-4 py-2.5 rounded-md bg-light-surface-container-low border border-light-outline-variant/60 text-light-on-surface font-body text-label-md font-semibold hover:bg-light-surface-variant/60 transition-colors disabled:opacity-60 disabled:hover:bg-light-surface-container-low'
@@ -18,7 +18,7 @@ export const filterSelectClass =
   'py-1.5 pr-8 rounded-md border-light-outline-variant/60 bg-light-surface-container-low font-body text-body-sm text-light-on-surface focus:border-light-primary focus:ring-light-primary'
 
 export const cardClass =
-  'p-4 rounded-xl bg-light-surface-container-lowest/90 backdrop-blur-xl border border-light-outline-variant/50 shadow-sm flex flex-col justify-between gap-3.5'
+  'p-4 rounded-xl bg-light-surface-container-lowest border border-light-outline-variant/50 shadow-sm flex flex-col justify-between gap-3.5'
 
 export const footerIconButtonClass =
   'w-7 h-7 rounded-md hover:bg-light-surface-container-low hover:text-light-on-surface inline-flex items-center justify-center transition-colors disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-light-on-surface-variant'

@@ -18,6 +18,11 @@ public sealed class LeadImport : Entity
     public LeadImportSummary? Summary { get; private set; }
     /// <summary>Equipe que pediu (id da conta do gerente); a sincronização do Meta Ads conclui o pedido da equipe.</summary>
     public string? ManagerId { get; private set; }
+    /// <summary>
+    /// Corretor que pediu (só quando o pedido vem de um corretor): os leads do texto importado ficam com ele, em vez de
+    /// irem para a fila da equipe.
+    /// </summary>
+    public string? BrokerId { get; private set; }
 
     private LeadImport() { }
 
@@ -41,13 +46,17 @@ public sealed class LeadImport : Entity
         Summary = summary;
     }
 
+    /// <summary>Observação do processamento (ex.: abas ignoradas da planilha), mostrada no histórico.</summary>
+    public void Annotate(string note) => Content = note.Length <= 2000 ? note : note[..2000];
+
     /// <summary>Processamento falhou (ex.: planilha sem acesso).</summary>
     public void Fail() => Status = "erro";
 
     public static LeadImport Request(string source, string? fileName, long? fileSize, string? content,
-        string requestedBy, DateTimeOffset requestedAt, string? managerId = null) =>
+        string requestedBy, DateTimeOffset requestedAt, string? managerId = null, string? brokerId = null) =>
         new(NewId(), source, "pendente", fileName, fileSize, content, requestedBy, requestedAt, null)
         {
             ManagerId = managerId,
+            BrokerId = brokerId,
         };
 }

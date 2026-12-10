@@ -1,10 +1,10 @@
 import type { AppointmentKind, AppointmentStatus } from '@/types/agenda'
 
 export const surfacePanelClass =
-  'rounded-lg bg-light-surface-container-lowest/85 backdrop-blur-xl border border-light-outline-variant/50 shadow-sm'
+  'rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/50 shadow-sm'
 
 export const filterSelectClass =
-  'rounded-md border-light-outline-variant/60 bg-light-surface-container-lowest/90 py-2 pl-3 pr-8 font-body text-body-sm text-light-on-surface focus:border-light-primary focus:ring-light-primary shadow-sm'
+  'rounded-md border-light-outline-variant/60 bg-light-surface-container-lowest py-2 pl-3 pr-8 font-body text-body-sm text-light-on-surface focus:border-light-primary focus:ring-light-primary shadow-sm'
 
 /** Cor do cartão na grade conforme o tipo de compromisso. */
 export const KIND_CARD_CLASS: Record<AppointmentKind, string> = {

@@ -6,7 +6,7 @@ import IndividualGoalSection from '@/components/demand/individual-goal-section'
 import MonthRealizedSection from '@/components/demand/month-realized-section'
 import RequiredVolumeSection from '@/components/demand/required-volume-section'
 import TeamGoalSection from '@/components/demand/team-goal-section'
-import { LoadErrorBanner, LoadingState } from '@/components/settings/load-state'
+import { LoadErrorBanner } from '@/components/settings/load-state'
 import StatusMessage, { type StatusFeedback } from '@/components/settings/status-message'
 import { fetchDemandData, saveMyGoal, saveTeamGoal } from '@/services/demand.service'
 import { getSession, isBrokerUser } from '@/services/session.service'
@@ -20,6 +20,7 @@ import {
   toDraft,
   type TargetsDraft,
 } from '@/utils/demand'
+import { DashboardSkeleton } from '@/components/ui/skeleton'
 
 type SavingTarget = 'equipe' | 'individual' | null
 
@@ -137,7 +138,7 @@ function GeracaoDemandaPage() {
       )}
 
       {!metrics || !plan ? (
-        !loadError && <LoadingState label="Carregando metas e indicadores..." />
+        !loadError && <DashboardSkeleton label="Carregando metas e indicadores..." kpis={3} />
       ) : (
         <>
           <TeamGoalSection

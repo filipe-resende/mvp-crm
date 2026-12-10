@@ -3,11 +3,12 @@ import LaunchCard from '@/components/launch/launch-card'
 import LaunchDialog from '@/components/launch/launch-dialog'
 import { primaryButtonClass, searchInputClass, statusFilterClass } from '@/components/launch/launch-styles'
 import LaunchUnitsDialog from '@/components/launch/launch-units-dialog'
-import { LoadErrorBanner, LoadingState } from '@/components/settings/load-state'
+import { LoadErrorBanner } from '@/components/settings/load-state'
 import StatusMessage, { type StatusFeedback } from '@/components/settings/status-message'
 import { deleteLaunch, fetchLaunches } from '@/services/launch.service'
 import type { Launch, LaunchStatus, LaunchUnitSummary } from '@/types/launch'
 import { LAUNCH_STATUS_LABEL, LAUNCH_STATUS_OPTIONS, matchesSearch } from '@/utils/launch'
+import { CardGridSkeleton } from '@/components/ui/skeleton'
 
 const ALL = 'all'
 
@@ -160,7 +161,7 @@ function LancamentosPage() {
       <StatusMessage feedback={feedback} />
 
       {loadError && <LoadErrorBanner message="Não foi possível carregar os lançamentos." onRetry={reload} />}
-      {!launches && !loadError && <LoadingState label="Carregando lançamentos..." />}
+      {!launches && !loadError && <CardGridSkeleton label="Carregando lançamentos..." withCover />}
 
       {launches && filtered.length === 0 && (
         <div className="flex flex-col items-center gap-2 py-16 text-center text-light-on-surface-variant">

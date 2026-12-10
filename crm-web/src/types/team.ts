@@ -17,4 +17,6 @@ export interface NewMemberInput {
   phone: string
   creci: string
   role: AccountRole
+  /** Equipe do corretor, quando quem cadastra vê todas as equipes (vazio = nenhuma). */
+  managerId?: string
 }

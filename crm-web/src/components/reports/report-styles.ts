@@ -1,11 +1,11 @@
 export const reportCardClass =
-  'p-5 rounded-lg bg-light-surface-container-lowest/75 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-sm flex flex-col gap-4'
+  'p-5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/70 shadow-sm flex flex-col gap-4'
 
 export const filterCardClass =
-  'p-4 rounded-lg bg-light-surface-container-lowest/75 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-sm'
+  'p-4 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/70 shadow-sm'
 
 export const headerButtonClass =
-  'inline-flex items-center gap-1.5 px-3 py-2 rounded-md bg-light-surface-container-lowest/85 border border-light-outline-variant/60 text-light-on-surface hover:bg-light-surface-container-low font-body text-label-md shadow-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed'
+  'inline-flex items-center gap-1.5 px-3 py-2 rounded-md bg-light-surface-container-lowest border border-light-outline-variant/60 text-light-on-surface hover:bg-light-surface-container-low font-body text-label-md shadow-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed'
 
 export const headerPrimaryButtonClass =
   'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-light-primary text-light-on-primary hover:opacity-90 font-body text-label-md shadow-sm transition-opacity disabled:opacity-60 disabled:cursor-not-allowed'

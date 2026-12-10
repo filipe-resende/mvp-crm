@@ -21,7 +21,7 @@ function ManagerSection({ title, subtitle, icon, aside, headerClassName, childre
   return (
     <section
       aria-label={title}
-      className="p-5 rounded-lg bg-light-surface-container-lowest/75 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-sm flex flex-col gap-4"
+      className="p-5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/70 shadow-sm flex flex-col gap-4"
     >
       <header
         className={`pb-3 border-b border-light-outline-variant/30 ${headerClassName ?? 'flex flex-wrap items-start justify-between gap-2'}`}

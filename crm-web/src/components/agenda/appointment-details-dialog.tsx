@@ -34,7 +34,7 @@ function DetailRow({ icon, label, children }: { icon: string; label: string; chi
         {icon}
       </span>
       <div className="flex flex-col min-w-0">
-        <span className="font-body text-label-sm uppercase tracking-wide text-light-on-surface-variant">{label}</span>
+        <span className="font-body text-label-sm text-light-on-surface-variant">{label}</span>
         <span className="font-body text-body-md text-light-on-surface break-words">{children}</span>
       </div>
     </div>

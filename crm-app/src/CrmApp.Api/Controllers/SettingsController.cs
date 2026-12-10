@@ -1,3 +1,4 @@
+using CrmApp.Application.Features.LeadDistribution;
 using CrmApp.Application.Abstractions.Messaging;
 using CrmApp.Application.Features.Accounts;
 using CrmApp.Application.Features.InviteCodes;
@@ -96,6 +97,22 @@ public sealed class RouletteDaysController(ISender sender) : ControllerBase
     [HttpPatch("{id}")]
     public Task<RouletteDayDto> Update(string id, UpdateRouletteDayCommand body, CancellationToken ct) =>
         sender.Send(body with { Id = id }, ct);
+
+    /// <summary>
+    /// "Distribuir leads" (<c>kind=distribuir</c>) ou "Redistribuir leads" (<c>kind=redistribuir</c>): entra na fila e
+    /// responde na hora (202); o serviço em segundo plano entrega os leads de Encaminhar sem corretor aos corretores
+    /// livres. Acompanhe em <c>GET /api/rouletteDays/jobs/{jobId}</c>.
+    /// </summary>
+    [HttpPost("{id}/jobs")]
+    [ProducesResponseType<RouletteJobDto>(StatusCodes.Status202Accepted)]
+    public async Task<ActionResult<RouletteJobDto>> RequestJob(string id, [FromQuery] string kind, CancellationToken ct)
+    {
+        var job = await sender.Send(new RequestRouletteJobCommand(id, kind), ct);
+        return Accepted($"/api/rouletteDays/jobs/{job.Id}", job);
+    }
+
+    [HttpGet("jobs/{jobId}")]
+    public Task<RouletteJobDto> GetJob(string jobId, CancellationToken ct) => sender.Send(new GetRouletteJobQuery(jobId), ct);
 }
 
 [ApiController]

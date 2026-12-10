@@ -86,7 +86,7 @@ function AmortizationCard({ system, isSelected, title, description, amount, onSe
       className={`text-left p-3.5 rounded-lg flex items-center justify-between gap-3 transition-colors ${
         isSelected
           ? 'bg-light-surface-container-lowest border-2 border-light-primary shadow-sm'
-          : 'bg-light-surface-container-lowest/70 border border-light-outline-variant/60 hover:border-light-primary/60'
+          : 'bg-light-surface-container-lowest border border-light-outline-variant/60 hover:border-light-primary/60'
       }`}
     >
       <div className="flex flex-col gap-0.5">
@@ -211,7 +211,7 @@ function PaymentSection({ values, errors, sim, settings, setField, setSignal }: 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <div className="p-3.5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/60 flex flex-col gap-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-body text-label-sm uppercase tracking-wide text-light-primary font-semibold">Enquadramento Automático Caixa</span>
+                    <span className="font-body text-label-sm text-light-primary font-semibold">Enquadramento Automático Caixa</span>
                     <span
                       className={`px-2 py-0.5 rounded-full font-body text-label-sm font-semibold ${
                         framing.eligible
@@ -334,7 +334,7 @@ function PaymentSection({ values, errors, sim, settings, setField, setSignal }: 
         </label>
         <div className="p-3 rounded-md bg-light-surface-variant/60 border border-light-outline-variant/60 flex items-center justify-between gap-3">
           <div className="flex flex-col">
-            <span className="font-body text-label-sm uppercase text-light-on-surface-variant">Resumo Entrada / Financiamento</span>
+            <span className="font-body text-label-sm text-light-on-surface-variant">Resumo Entrada / Financiamento</span>
             <span className="font-mono text-title-md text-light-primary font-bold">Entrada: {formatMoney(sim.downPayment)}</span>
           </div>
           <div className="text-right">

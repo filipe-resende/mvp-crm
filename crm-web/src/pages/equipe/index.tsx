@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { LoadErrorBanner, LoadingState } from '@/components/settings/load-state'
+import { LoadErrorBanner } from '@/components/settings/load-state'
 import StatusMessage, { type StatusFeedback } from '@/components/settings/status-message'
 import AddMemberDialog from '@/components/team/add-member-dialog'
 import InviteCodesPanel from '@/components/team/invite-codes-panel'
@@ -20,6 +20,7 @@ import type { InviteCode, UserAccount } from '@/types/settings'
 import type { TeamTab } from '@/types/team'
 import { isInviteAvailable } from '@/utils/invite-codes'
 import { getMemberStats, isTeamMember, matchesMemberSearch, parseTeamTab } from '@/utils/team'
+import { CardGridSkeleton } from '@/components/ui/skeleton'
 
 const tabBase =
   'inline-flex items-center gap-2 px-3.5 py-2 rounded-sm font-body text-label-md transition-colors'
@@ -218,7 +219,7 @@ function TeamPage() {
               type="button"
               disabled={!data || isGenerating}
               onClick={() => void handleGenerateCode()}
-              className={`${headerButtonClass} bg-accent text-light-on-surface`}
+              className={`${headerButtonClass} bg-accent text-white`}
             >
               <span className="material-symbols-outlined text-body-md" aria-hidden="true">confirmation_number</span>
               <span>{isGenerating ? 'Gerando...' : 'Gerar Código de Convite'}</span>
@@ -268,7 +269,7 @@ function TeamPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <nav
           aria-label="Abas da equipe"
-          className="inline-flex flex-wrap items-center gap-1 p-1 rounded-md bg-light-surface-container-lowest/80 backdrop-blur-xl border border-light-outline-variant/50 shadow-sm"
+          className="inline-flex flex-wrap items-center gap-1 p-1 rounded-md bg-light-surface-container-lowest border border-light-outline-variant/50 shadow-sm"
         >
           <button
             type="button"
@@ -305,7 +306,7 @@ function TeamPage() {
         <button
           type="button"
           onClick={reload}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-light-surface-container-lowest/80 border border-light-outline-variant/60 text-light-on-surface font-body text-label-md hover:bg-light-surface-container-low transition-colors shrink-0"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-light-surface-container-lowest border border-light-outline-variant/60 text-light-on-surface font-body text-label-md hover:bg-light-surface-container-low transition-colors shrink-0"
         >
           <span className="material-symbols-outlined text-body-md" aria-hidden="true">refresh</span>
           <span>Atualizar</span>
@@ -316,7 +317,7 @@ function TeamPage() {
 
       {loadError && <LoadErrorBanner message="Não foi possível carregar a equipe." onRetry={reload} />}
 
-      {!data && !loadError && <LoadingState label="Carregando equipe..." />}
+      {!data && !loadError && <CardGridSkeleton label="Carregando equipe..." />}
 
       {data && activeTab === 'convites' && (
         <InviteCodesPanel codes={data.inviteCodes} busyId={busyId} onRevoke={handleRevoke} />
@@ -337,7 +338,7 @@ function TeamPage() {
               onChange={(event) => setQuery(event.target.value)}
               aria-label="Buscar por nome, e-mail ou CRECI"
               placeholder="Buscar por nome, e-mail ou CRECI..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-light-surface-container-lowest/80 backdrop-blur-xl border border-light-outline-variant/60 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant shadow-sm focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+              className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/60 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant shadow-sm focus:border-light-primary focus:ring-1 focus:ring-light-primary"
             />
           </div>
 

@@ -69,10 +69,14 @@ interface TemperatureConfig {
   label: string
   icon: string
   badge: string
+  /** Selo do cartão na visão do corretor (modelo `corretores/meu_pipeline`). */
+  brokerBadge: string
   chip: string
   chipIcon: string
   chipIconFilled: boolean
   chipRing: string
+  /** Faixa na borda esquerda do cartão do lead (a temperatura lida de relance na coluna). */
+  spine: string
 }
 
 export const temperatureConfig: Record<Temperature, TemperatureConfig> = {
@@ -80,28 +84,34 @@ export const temperatureConfig: Record<Temperature, TemperatureConfig> = {
     label: 'Quente',
     icon: 'local_fire_department',
     badge: 'bg-light-error text-light-on-error',
+    brokerBadge: 'bg-light-error text-light-on-error shadow-sm',
     chip: 'bg-light-error-container text-light-on-error-container',
     chipIcon: 'text-light-error',
     chipIconFilled: true,
     chipRing: 'ring-light-error',
+    spine: 'bg-light-error',
   },
   morno: {
     label: 'Morno',
     icon: 'wb_sunny',
-    badge: 'bg-accent text-light-on-primary',
+    badge: 'bg-warning text-on-warning',
+    brokerBadge: 'bg-warning text-on-warning shadow-sm',
     chip: 'bg-warning-container text-on-warning-container',
     chipIcon: 'text-warning',
     chipIconFilled: true,
     chipRing: 'ring-warning',
+    spine: 'bg-warning',
   },
   frio: {
     label: 'Frio',
     icon: 'ac_unit',
     badge: 'bg-light-primary-container text-light-on-primary',
+    brokerBadge: 'bg-light-surface-variant text-light-primary',
     chip: 'bg-light-surface-variant text-light-primary',
     chipIcon: 'text-light-primary',
     chipIconFilled: false,
     chipRing: 'ring-light-primary',
+    spine: 'bg-light-primary-container',
   },
 }
 
@@ -123,7 +133,7 @@ export const incomeToneClasses: Record<IncomeTone, IncomeToneClasses> = {
   },
   warning: {
     container:
-      'bg-warning-container text-on-warning-container border border-accent/40',
+      'bg-warning-container text-on-warning-container border border-warning/40',
     icon: 'text-warning',
   },
   accent: {

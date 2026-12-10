@@ -44,7 +44,15 @@ public sealed class DbJsonSeeder(CrmDbContext db, IPasswordHasher hasher, ILogge
         if (seedAgenda) SeedAgenda(data);
         if (seedGoals) SeedGoals(data);
         if (seedLaunches) SeedLaunches(data);
-        if (seedProposals) SeedProposals(data);
+        if (seedProposals)
+        {
+            // Só as propostas cujo lead existe: depois de uma limpeza dos leads de exemplo, a tabela vazia não traz de
+            // volta propostas apontando para leads apagados (violaria a FK).
+            var leadIds = seedCore
+                ? data.Leads.Select(l => l.Id).ToHashSet()
+                : (await db.Leads.Select(l => l.Id).ToListAsync(cancellationToken)).ToHashSet();
+            SeedProposals(data, leadIds);
+        }
         if (seedCaixa) SeedCaixaSettings(data);
 
         var rows = await db.SaveChangesAsync(cancellationToken);
@@ -63,8 +71,8 @@ public sealed class DbJsonSeeder(CrmDbContext db, IPasswordHasher hasher, ILogge
     }
 
     /// <summary>Propostas comerciais. Dependem dos corretores, leads e lançamentos já existentes no banco.</summary>
-    private void SeedProposals(SeedData data) =>
-        db.Proposals.AddRange((data.Proposals ?? []).Select(p => new Proposal(p.Id,
+    private void SeedProposals(SeedData data, HashSet<string> leadIds) =>
+        db.Proposals.AddRange((data.Proposals ?? []).Where(p => p.LeadId is null || leadIds.Contains(p.LeadId)).Select(p => new Proposal(p.Id,
             new ProposalData(p.Table, p.LaunchId, p.DevelopmentName, p.Unit, p.Typology, p.ParkingSpaces, p.LeadId,
                 p.ClientName, p.ClientPhone, p.BrokerId, p.ListPrice, p.SalePrice, p.ItbiBonus, p.Notes), p.Status,
             p.CreatedAt)));

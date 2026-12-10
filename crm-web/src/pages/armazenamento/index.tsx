@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router'
 import SyncSheetDialog from '@/components/import/sync-sheet-dialog'
 import { AWARENESS_OPTIONS, TEMPERATURE_OPTIONS } from '@/components/lead/lead-form'
 import RouletteDialog from '@/components/pipeline/roulette-dialog'
-import { LoadErrorBanner, LoadingState } from '@/components/settings/load-state'
+import { LoadErrorBanner } from '@/components/settings/load-state'
 import LeadDetailsDialog from '@/components/storage/lead-details-dialog'
 import {
   activePageButtonClass,
@@ -46,7 +46,9 @@ import {
 import { brokerDisplayName } from '@/utils/proposal'
 import { BROKER_STAGE_VIEW } from '@/components/pipeline/broker-stages'
 import { getAccess, isBrokerUser } from '@/services/session.service'
-import { isPoolLead, type RouletteAssignment } from '@/utils/roulette'
+import { toTelHref } from '@/utils/phone'
+import { isPoolLead } from '@/utils/roulette'
+import { TableSkeleton } from '@/components/ui/skeleton'
 
 const SCROLL_STEP = 280
 
@@ -153,20 +155,6 @@ function ArmazenamentoPage() {
     downloadCsv(`leads-${today}.csv`, buildLeadsCsv(filtered, lookups))
   }
 
-  /** A Roleta distribuiu leads do pool: atualiza o corretor das linhas sem recarregar a planilha. */
-  function handleRouletteDistributed(assignments: RouletteAssignment[]) {
-    const brokerByLead = new Map(assignments.map((item) => [item.lead.id, item.brokerId]))
-    setData((current) =>
-      current && {
-        ...current,
-        leads: current.leads.map((lead) => {
-          const brokerId = brokerByLead.get(lead.id)
-          return brokerId ? { ...lead, brokerId } : lead
-        }),
-      },
-    )
-  }
-
   const countLabel = isFiltering
     ? `Exibindo ${filtered.length} ${filtered.length === 1 ? 'lead filtrado' : 'leads filtrados'}`
     : `Exibindo ${allLeads.length} ${allLeads.length === 1 ? 'lead encontrado' : 'leads encontrados'}`
@@ -208,7 +196,7 @@ function ArmazenamentoPage() {
       </header>
 
       {loadError && <LoadErrorBanner message="Não foi possível carregar a base de leads." onRetry={reload} />}
-      {!loadError && (!data || !lookups) && <LoadingState label="Carregando leads..." />}
+      {!loadError && (!data || !lookups) && <TableSkeleton label="Carregando leads..." rows={10} columns={7} />}
 
       {data && lookups && (
         <>
@@ -331,7 +319,7 @@ function ArmazenamentoPage() {
             </div>
           </section>
 
-          <section aria-label="Tabela de Leads" className={`${panelClass} bg-light-surface-container-lowest/90 overflow-hidden flex flex-col`}>
+          <section aria-label="Tabela de Leads" className={`${panelClass} bg-light-surface-container-lowest overflow-hidden flex flex-col`}>
             <div className="px-4 py-3 bg-light-surface-container-low/80 border-b border-light-outline-variant/40 flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-3">
                 <span aria-live="polite" className="font-body text-label-lg font-semibold text-light-on-surface tabular-nums">
@@ -361,7 +349,7 @@ function ArmazenamentoPage() {
             <div ref={scrollRef} className={tableScrollClass}>
               <table className="w-full text-left border-collapse min-w-[1240px]">
                 <thead>
-                  <tr className="bg-light-surface-container-low/60 border-b border-light-outline-variant/50 font-body text-label-sm uppercase tracking-wider text-light-on-surface-variant">
+                  <tr className="bg-light-surface-container-low/60 border-b border-light-outline-variant/50 font-body text-label-smr text-light-on-surface-variant">
                     <th scope="col" className="py-2.5 px-3.5 font-semibold">Nome do Lead</th>
                     <th scope="col" className="py-2.5 px-3 font-semibold">Telefone</th>
                     <th scope="col" className="py-2.5 px-3 font-semibold">Etapa Atual</th>
@@ -403,7 +391,14 @@ function ArmazenamentoPage() {
                           <span className="block truncate" title={lead.name}>{lead.name}</span>
                         </td>
                         <td className="py-2.5 px-3 font-mono text-mono-sm text-light-on-surface-variant whitespace-nowrap tabular-nums">
-                          {lead.primaryPhone}
+                          <a
+                            href={toTelHref(lead.primaryPhone)}
+                            title="Ligar pelo computador"
+                            onClick={(event) => event.stopPropagation()}
+                            className="hover:text-light-primary hover:underline underline-offset-2"
+                          >
+                            {lead.primaryPhone}
+                          </a>
                         </td>
                         <td className="py-2.5 px-3 whitespace-nowrap">
                           <span className={`${badgeClass} ${stageBadgeClass(lead.stageId)}`}>
@@ -516,7 +511,6 @@ function ArmazenamentoPage() {
         <RouletteDialog
           poolLeads={poolLeads}
           onClose={() => setIsRouletteOpen(false)}
-          onDistributed={handleRouletteDistributed}
           onRefreshPool={reload}
         />
       )}

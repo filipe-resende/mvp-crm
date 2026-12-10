@@ -23,10 +23,10 @@ function BottleneckCard({ row, onShowLeads }: BottleneckCardProps) {
         </div>
         <div className="flex flex-wrap items-center gap-3 font-body text-body-md text-on-warning-container">
           <span className="font-semibold">Etapa: {row.stage.name}</span>
-          <span className="px-2 py-0.5 rounded-full bg-light-surface-container-lowest/80 text-on-warning-container font-mono text-mono-sm tabular-nums">
+          <span className="px-2 py-0.5 rounded-full bg-light-surface-container-lowest text-on-warning-container font-mono text-mono-sm tabular-nums">
             {row.count} leads retidos
           </span>
-          <span className="px-2 py-0.5 rounded-full bg-light-surface-container-lowest/80 text-on-warning-container font-mono text-mono-sm tabular-nums">
+          <span className="px-2 py-0.5 rounded-full bg-light-surface-container-lowest text-on-warning-container font-mono text-mono-sm tabular-nums">
             Tempo médio: {average}
           </span>
         </div>

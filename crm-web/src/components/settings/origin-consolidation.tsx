@@ -156,7 +156,7 @@ function OriginConsolidation({ data, onReload, onMerged }: OriginConsolidationPr
             type="button"
             onClick={handleMerge}
             disabled={isMerging || summary.pendingRows === 0}
-            className="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-md bg-accent text-light-on-surface font-body text-label-lg font-semibold shadow-sm hover:opacity-90 transition-opacity disabled:opacity-60 disabled:cursor-not-allowed"
+            className="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-md bg-accent text-white font-body text-label-lg font-semibold shadow-sm hover:opacity-90 transition-opacity disabled:opacity-60 disabled:cursor-not-allowed"
           >
             <span className={`material-symbols-outlined text-body-md ${isMerging ? 'animate-spin' : ''}`} aria-hidden="true">
               {isMerging ? 'progress_activity' : 'merge'}

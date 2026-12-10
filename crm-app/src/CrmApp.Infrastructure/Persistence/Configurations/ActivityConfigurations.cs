@@ -147,3 +147,21 @@ internal sealed class InteractionConfiguration : IEntityTypeConfiguration<Intera
         b.HasOne<Broker>().WithMany().HasForeignKey(i => i.BrokerId).OnDelete(DeleteBehavior.Restrict);
     }
 }
+
+internal sealed class LeadEventConfiguration : IEntityTypeConfiguration<LeadEvent>
+{
+    public void Configure(EntityTypeBuilder<LeadEvent> b)
+    {
+        b.ToTable("LeadEvents");
+        b.HasStringKey();
+        b.Property(e => e.LeadId).HasMaxLength(Keys.IdLength);
+        b.Property(e => e.Kind).HasMaxLength(20);
+        b.Property(e => e.FromStageId).HasMaxLength(Keys.IdLength);
+        b.Property(e => e.ToStageId).HasMaxLength(Keys.IdLength);
+        b.Property(e => e.BrokerId).HasMaxLength(Keys.IdLength);
+        // Excluir o lead leva junto os eventos dele.
+        b.HasOne<Lead>().WithMany().HasForeignKey(e => e.LeadId).OnDelete(DeleteBehavior.Cascade);
+        b.HasIndex(e => e.At);
+        b.HasIndex(e => new { e.LeadId, e.At });
+    }
+}

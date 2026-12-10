@@ -10,7 +10,10 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
 
-var builder = WebApplication.CreateBuilder(args);
+// Seed do db.json só sob pedido: "dotnet run -- --seed" (ou Seed__Enabled=true). Sem o parâmetro, a API só aplica as
+// migrations e nunca cria dados de exemplo.
+var seedRequested = args.Contains("--seed", StringComparer.OrdinalIgnoreCase);
+var builder = WebApplication.CreateBuilder(args.Where(a => !a.Equals("--seed", StringComparison.OrdinalIgnoreCase)).ToArray());
 
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
@@ -84,7 +87,9 @@ app.MapControllers();
 
 if (app.Configuration.GetValue("Database:ApplyMigrationsOnStartup", false))
 {
-    var seedPath = app.Configuration["Seed:DbJsonPath"];
+    var seedPath = seedRequested || app.Configuration.GetValue("Seed:Enabled", false)
+        ? app.Configuration["Seed:DbJsonPath"]
+        : null;
     await app.Services.InitializeDatabaseAsync(
         string.IsNullOrWhiteSpace(seedPath) ? null : Path.GetFullPath(seedPath, app.Environment.ContentRootPath));
 }

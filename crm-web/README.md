@@ -33,9 +33,10 @@ não inclui a lista.
 Na tela Equipe, o cartão de cada corretor mostra o gerente responsável. O corretor só consulta a Equipe (sem
 cadastrar membros nem convites). Uma sessão sem `access` (cargo) é descartada e pede novo login.
 
-Quem vê todas as equipes (gerente regional, diretor, superadmin) tem o seletor **Equipe** no menu lateral: ele filtra
-as telas e define a equipe da roleta, da planilha e dos cadastros (`services/api.ts` envia `managerId` nas rotas por
-equipe). A sessão guarda o `access` devolvido pelo login.
+Quem vê todas as equipes (gerente regional, diretor, superadmin) vê sempre os dados de todas (não há seletor de
+equipe no menu). Ele monta a **Roleta Geral** (corretores de qualquer equipe) e escolhe a equipe no próprio formulário
+da planilha do Meta Ads e do cadastro de corretor (`components/team/team-select.tsx`, que envia `managerId`). A sessão
+guarda o `access` devolvido pelo login.
 
 O `db.json` deixou de ser servido pelo json-server: agora ele é a carga inicial (seed) do banco da API.
 

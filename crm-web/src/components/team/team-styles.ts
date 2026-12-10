@@ -1,15 +1,15 @@
 import type { AccountRole } from '@/types/settings'
 
 export const surfaceCardClass =
-  'rounded-lg bg-light-surface-container-lowest/75 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-sm'
+  'rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/70 shadow-sm'
 
 export const memberCardClass = `p-4 ${surfaceCardClass} flex flex-col xl:flex-row xl:items-center justify-between gap-4`
 
 export const currentMemberCardClass =
-  'p-4 rounded-lg bg-light-surface-container-lowest/85 backdrop-blur-xl border border-light-primary/35 shadow-sm flex flex-col xl:flex-row xl:items-center justify-between gap-4'
+  'p-4 rounded-lg bg-light-surface-container-lowest border border-light-primary/35 shadow-sm flex flex-col xl:flex-row xl:items-center justify-between gap-4'
 
 export const pendingCardClass =
-  'p-4 rounded-lg bg-warning-container/25 backdrop-blur-xl border border-warning/40 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4'
+  'p-4 rounded-lg bg-warning-container/25 border border-warning/40 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4'
 
 export const avatarBaseClass =
   'w-11 h-11 rounded-full font-headline text-title-md inline-flex items-center justify-center shrink-0'

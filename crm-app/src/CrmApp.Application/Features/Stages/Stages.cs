@@ -25,10 +25,18 @@ public sealed record UpdateStageCommand : ICommand<StageDto>
     public Optional<int> Total { get; init; }
 }
 
-internal sealed class GetStagesQueryHandler(IReadDbContext db) : IQueryHandler<GetStagesQuery, IReadOnlyList<StageDto>>
+/// <summary>Etapas com o total real de leads em cada uma, contando só os leads que quem pede pode ver.</summary>
+internal sealed class GetStagesQueryHandler(IReadDbContext db, ICurrentAccess currentAccess)
+    : IQueryHandler<GetStagesQuery, IReadOnlyList<StageDto>>
 {
-    public async Task<IReadOnlyList<StageDto>> Handle(GetStagesQuery query, CancellationToken cancellationToken) =>
-        (await db.Query<Stage>().OrderBy(s => s.Order).ToListAsync(cancellationToken)).Select(s => s.ToDto()).ToList();
+    public async Task<IReadOnlyList<StageDto>> Handle(GetStagesQuery query, CancellationToken cancellationToken)
+    {
+        var access = await currentAccess.GetAsync(cancellationToken);
+        var totals = await db.Query<Lead>().VisibleTo(access).GroupBy(l => l.StageId)
+            .Select(g => new { g.Key, Count = g.Count() }).ToDictionaryAsync(g => g.Key, g => g.Count, cancellationToken);
+        return (await db.Query<Stage>().OrderBy(s => s.Order).ToListAsync(cancellationToken))
+            .Select(s => s.ToDto() with { Total = totals.GetValueOrDefault(s.Id) }).ToList();
+    }
 }
 
 internal sealed class GetStageByIdQueryHandler(IReadDbContext db) : IQueryHandler<GetStageByIdQuery, StageDto>

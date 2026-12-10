@@ -2,7 +2,9 @@
 @plugin '@tailwindcss/forms';
 
 @theme {
-  --color-accent: #d97706;
+  /* Marca MVP BH: azul-marinho (estrutura), branco (superfícies de trabalho), vermelho (sinal: ativo, urgente, criar). */
+  --color-ink: #0c1a36;
+  --color-accent: #d21f3c;
   --color-success: #15803d;
   --color-on-success: #ffffff;
   --color-success-container: #dcfce7;
@@ -12,73 +14,75 @@
   --color-warning-container: #fef3c7;
   --color-on-warning-container: #78350f;
 
-  --color-light-primary: #004335;
+  --color-light-primary: #152b57;
   --color-light-on-primary: #ffffff;
-  --color-light-primary-container: #0d5c4b;
-  --color-light-on-primary-container: #8dd2bc;
-  --color-light-secondary: #904d00;
+  --color-light-primary-container: #24407a;
+  --color-light-on-primary-container: #c9d8ff;
+  --color-light-secondary: #b3122e;
   --color-light-on-secondary: #ffffff;
-  --color-light-secondary-container: #fe932c;
-  --color-light-on-secondary-container: #663500;
-  --color-light-tertiary: #602a1f;
+  --color-light-secondary-container: #ffd9dc;
+  --color-light-on-secondary-container: #7a0019;
+  --color-light-tertiary: #8e1027;
   --color-light-on-tertiary: #ffffff;
-  --color-light-tertiary-container: #7c4034;
-  --color-light-on-tertiary-container: #ffb1a1;
+  --color-light-tertiary-container: #b0203b;
+  --color-light-on-tertiary-container: #ffd9dc;
   --color-light-error: #ba1a1a;
   --color-light-on-error: #ffffff;
   --color-light-error-container: #ffdad6;
   --color-light-on-error-container: #93000a;
-  --color-light-background: #f4f7f6;
-  --color-light-on-background: #181c1c;
-  --color-light-surface: #f7faf9;
-  --color-light-surface-dim: #d7dbda;
+  --color-light-background: #f4f6fb;
+  --color-light-on-background: #171b24;
+  --color-light-surface: #f8f9fd;
+  --color-light-surface-dim: #d7dbe4;
   --color-light-surface-bright: #ffffff;
   --color-light-surface-container-lowest: #ffffff;
-  --color-light-surface-container-low: #f1f4f3;
-  --color-light-surface-container: #ebeeed;
-  --color-light-surface-container-high: #e6e9e8;
-  --color-light-surface-container-highest: #e0e3e2;
-  --color-light-on-surface: #181c1c;
-  --color-light-surface-variant: #dbe5df;
-  --color-light-on-surface-variant: #3f4945;
-  --color-light-outline: #6f7975;
-  --color-light-outline-variant: #bfc9c4;
-  --color-light-inverse-surface: #2d3131;
-  --color-light-inverse-on-surface: #eef1f0;
-  --color-light-inverse-primary: #8fd4be;
+  --color-light-surface-container-low: #f0f3f9;
+  --color-light-surface-container: #eaedf5;
+  --color-light-surface-container-high: #e4e8f1;
+  --color-light-surface-container-highest: #dee2ec;
+  --color-light-on-surface: #171b24;
+  --color-light-surface-variant: #dce3f1;
+  --color-light-on-surface-variant: #424a5a;
+  --color-light-outline: #707789;
+  --color-light-outline-variant: #c1c7d5;
+  --color-light-inverse-surface: #2c303a;
+  --color-light-inverse-on-surface: #eef0f7;
+  --color-light-inverse-primary: #afc6ff;
 
   /* Superfícies escuras (blocos de destaque, ex.: "Meta da Equipe" em Geração de Demanda;
      sobreposição da capa dos cartões de Lançamentos). */
-  --color-dark-primary: #8fd4be;
-  --color-dark-surface: #101414;
-  --color-dark-secondary: #ffb77d;
-  --color-dark-surface-container-low: #181c1c;
-  --color-dark-surface-container: #1c2020;
-  --color-dark-surface-container-high: #272b2a;
-  --color-dark-on-surface: #e0e3e2;
-  --color-dark-on-surface-variant: #bfc9c4;
-  --color-dark-outline-variant: #3f4945;
+  --color-dark-primary: #afc6ff;
+  --color-dark-surface: #0d1320;
+  --color-dark-secondary: #ffb3b9;
+  --color-dark-surface-container-low: #151b29;
+  --color-dark-surface-container: #1a2130;
+  --color-dark-surface-container-high: #252c3c;
+  --color-dark-on-surface: #e1e4ee;
+  --color-dark-on-surface-variant: #c1c7d5;
+  --color-dark-outline-variant: #424a5a;
 
-  --radius-sm: 6px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 20px;
+  /* Raios menores e escalonados: controles 4px, cartões 8px, painéis 12px. */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
 
-  --font-display: 'Space Grotesk', sans-serif;
-  --font-headline: 'Space Grotesk', sans-serif;
-  --font-title: 'Inter', sans-serif;
-  --font-body: 'Inter', sans-serif;
-  --font-label: 'Inter', sans-serif;
-  --font-mono: 'Space Mono', monospace;
+  /* Uma família só (Archivo, fonte variável com eixo de largura): títulos estreitos, texto em largura normal. */
+  --font-display: 'Archivo', system-ui, sans-serif;
+  --font-headline: 'Archivo', system-ui, sans-serif;
+  --font-title: 'Archivo', system-ui, sans-serif;
+  --font-body: 'Archivo', system-ui, sans-serif;
+  --font-label: 'Archivo', system-ui, sans-serif;
+  --font-mono: 'Archivo', system-ui, sans-serif;
 
   --text-display-lg: 36px;
   --text-display-lg--line-height: 42px;
   --text-display-lg--letter-spacing: -0.5px;
-  --text-display-lg--font-weight: 700;
+  --text-display-lg--font-weight: 750;
   --text-headline-lg: 24px;
   --text-headline-lg--line-height: 30px;
   --text-headline-lg--letter-spacing: -0.25px;
-  --text-headline-lg--font-weight: 600;
+  --text-headline-lg--font-weight: 700;
   --text-headline-md: 20px;
   --text-headline-md--line-height: 26px;
   --text-headline-md--letter-spacing: -0.15px;
@@ -109,6 +113,55 @@
   --text-mono-sm: 12px;
   --text-mono-sm--line-height: 16px;
   --text-mono-sm--font-weight: 400;
+
+  /* Skeleton de carregamento (components/ui/skeleton.tsx). */
+  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+
+  @keyframes shimmer {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: -100% 0;
+    }
+  }
+}
+
+@utility skeleton {
+  background-image: linear-gradient(
+    90deg,
+    var(--color-light-surface-container-high) 25%,
+    var(--color-light-surface-container-low) 50%,
+    var(--color-light-surface-container-high) 75%
+  );
+  background-size: 200% 100%;
+  animation: var(--animate-shimmer);
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/*
+ * Cartões do pipeline: ao mudar de coluna, o cartão desliza da posição antiga para a nova (View Transitions; cada cartão
+ * tem um `view-transition-name` próprio). Navegadores sem suporte trocam sem animação.
+ */
+::view-transition-group(*) {
+  animation-duration: 320ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }
 
 @utility icon-filled {
@@ -122,6 +175,23 @@
 
   body {
     @apply bg-light-background font-body text-light-on-background antialiased;
+  }
+
+  /* Títulos em Archivo estreita (largura 80%): leitura de letreiro, mais conteúdo por linha. */
+  .font-display,
+  .font-headline {
+    font-stretch: 80%;
+  }
+
+  /* Valores, códigos e horários: algarismos tabulares alinham colunas sem precisar de fonte mono. */
+  .font-mono {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-light-primary);
+    outline-offset: 2px;
   }
 
   ::selection {
@@ -173,5 +243,47 @@
     overflow: visible !important;
     background: none !important;
     backdrop-filter: none !important;
+  }
+}
+
+/* Entrada do alerta de lead novo (components/lead/new-lead-alert.tsx): sobe e ganha opacidade uma vez. */
+@keyframes lead-alert-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Temperatura solta no lead: a cor da borda varre o cartão e volta; o selo novo "salta". */
+@keyframes temperature-sweep {
+  0% {
+    width: 0.25rem;
+    opacity: 1;
+  }
+  45% {
+    width: 100%;
+    opacity: 0.22;
+  }
+  100% {
+    width: 0.25rem;
+    opacity: 1;
+  }
+}
+
+@keyframes attribute-pop {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
   }
 }

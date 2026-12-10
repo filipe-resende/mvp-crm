@@ -122,7 +122,7 @@ function PasswordCard({ userId, isBrokerView = false }: PasswordCardProps) {
         <button
           type="submit"
           disabled={isSaving}
-          className="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-md bg-accent text-light-on-surface font-body text-label-md font-semibold shadow-sm hover:opacity-90 transition-opacity disabled:opacity-60 disabled:cursor-not-allowed"
+          className="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-md bg-accent text-white font-body text-label-md font-semibold shadow-sm hover:opacity-90 transition-opacity disabled:opacity-60 disabled:cursor-not-allowed"
         >
           <span className="material-symbols-outlined text-body-md" aria-hidden="true">
             {isSaving ? 'progress_activity' : 'key'}

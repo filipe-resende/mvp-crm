@@ -16,6 +16,8 @@ internal sealed class LeadImportConfiguration : IEntityTypeConfiguration<LeadImp
         b.Property(i => i.Content).HasMaxLength(-1); // nvarchar(max): texto colado do WhatsApp
         b.HasIndex(i => i.RequestedAt);
         b.Property(i => i.ManagerId).HasMaxLength(Keys.IdLength);
+        b.Property(i => i.BrokerId).HasMaxLength(Keys.IdLength);
+        b.HasOne<Broker>().WithMany().HasForeignKey(i => i.BrokerId).OnDelete(DeleteBehavior.SetNull);
 
         b.OwnsOne(i => i.Summary, s =>
         {

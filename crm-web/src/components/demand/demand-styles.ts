@@ -1,7 +1,7 @@
 // Classes do modelo pages_models/gerencia/gera_o_de_demanda_calculadora_de_metas_jpaiva_imob_gerencia.
 
 export const panelClass =
-  'p-5 rounded-xl bg-light-surface-container-lowest/85 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-sm'
+  'p-5 rounded-xl bg-light-surface-container-lowest border border-light-outline-variant/70 shadow-sm'
 
 export const lightFieldCardClass =
   'p-3.5 rounded-lg bg-light-surface-container-low border border-light-outline-variant/50 flex flex-col justify-between gap-2'

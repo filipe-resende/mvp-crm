@@ -61,15 +61,23 @@ dotnet run --project src/CrmApp.Api --launch-profile http
 connection strings. A senha padrão serve só para desenvolvimento local.
 
 - Parar: `docker compose down`
-- Apagar também os dados: `docker compose down -v` (na próxima execução a API recria o banco e refaz o seed)
+- Apagar também os dados: `docker compose down -v` (na próxima execução a API recria o banco; rode com `--seed` para ter os dados de exemplo)
 
-Em `Development`, ao iniciar, a API aplica as migrations e, **se o banco estiver vazio**, importa o
-`../crm-web/db.json` (`Seed:DbJsonPath` em `appsettings.Development.json`). Módulos adicionados depois têm
-seed próprio: os exemplos da agenda (`stands` e `appointments`) entram quando a tabela `Stands` está vazia, as metas (`goals`) quando `Goals` está vazia e os lançamentos (`launches` e `launchUnits`) quando `Launches` está vazia e as propostas (`proposals`) quando `Proposals` está vazia,
-mesmo num banco que já tinha dados. Para recomeçar do zero:
+Em `Development`, ao iniciar, a API aplica as migrations. O seed com os dados de exemplo do `../crm-web/db.json`
+(`Seed:DbJsonPath` em `appsettings.Development.json`) **só roda quando pedido**:
+
+```powershell
+dotnet run --project src/CrmApp.Api -- --seed
+```
+
+No Visual Studio, escolha o perfil **"http (com seed)"**; também vale a variável `Seed__Enabled=true`. Mesmo com o
+parâmetro, cada parte só é importada se a tabela dela estiver vazia (principal: `Stages`; agenda: `Stands`; metas:
+`Goals`; lançamentos: `Launches`; propostas: `Proposals`, só as de leads existentes). Sem o parâmetro, nenhum dado de
+exemplo é criado: o banco limpo continua limpo. Para recomeçar do zero com os exemplos:
 
 ```powershell
 dotnet ef database drop -f -p src/CrmApp.Infrastructure -s src/CrmApp.Api
+dotnet run --project src/CrmApp.Api -- --seed
 ```
 
 - API: `http://localhost:5217/api`
@@ -114,7 +122,9 @@ por equipe respondem 403. O login devolve `access: { accountId, role, teamId, br
 | `corretor` | Só os próprios dados (leads com `brokerId` dele, a própria conta) | — |
 
 - A equipe é a conta do gerente: `accounts.managerId` (corretor), `leads.managerId`, `rouletteDays.managerId` (uma
-  roleta por data **e equipe**), `leadImports.managerId` e `teamSheets.id`.
+  roleta por data **e equipe**; sem `managerId` é a **Roleta Geral**, uma por data, montada por quem vê todas as
+  equipes com corretores de qualquer equipe), `leadImports.managerId` e `teamSheets.id`. Para quem vê todas,
+  `GET /rouletteDays` sem `managerId` devolve a Roleta Geral.
 - Já aplicam a regra: `/leads`, `/accounts`, `/rouletteDays`, `/metaAdsSettings` (+ `/test`) e `/leadImports`. Lead
   ou conta de outra equipe responde 404; pedir outra equipe (`managerId`) sem ver todas responde 403. **Ainda não
   aplicam** (mostram tudo): dashboard, relatórios, agenda, propostas, metas, fila do dia.
@@ -125,10 +135,21 @@ por equipe respondem 403. O login devolve `access: { accountId, role, teamId, br
   (400 fora da equipe; 403 para devolver à fila). O lead guarda `forwardedByBrokerId`: o corretor continua vendo-o
   em `GET /leads` (aba "Encaminhados por mim"), mas editar volta 404. `GET /brokers` traz o `managerId` de cada
   corretor.
+- **Importação e planilha do corretor**: `GET /metaAdsSettings` também responde ao corretor (planilha da equipe dele,
+  só leitura; `PATCH` e `/test` seguem 403). `POST /leadImports` aceita do corretor `meta-ads` (sincroniza a planilha
+  da equipe) e `texto`, mas não `planilha` (403); o pedido grava `brokerId` (os leads do texto ficam com ele) e
+  `GET /leadImports` devolve ao corretor só os pedidos dele.
+- **Sincronização da conta agregadora**: regional, diretor e superadmin podem pedir `POST /leadImports`
+  `{ source: "meta-ads" }` sem `managerId`: o ciclo lê as planilhas de todas as equipes (cada lead vai para a equipe
+  dona da planilha) e conclui o pedido com o total; falha só se nenhuma planilha puder ser lida.
+- **Leads do corretor**: o corretor pode excluir os leads que estão com ele (`DELETE /leads/{id}`; os que encaminhou → 403).
 - **Agenda do corretor**: `GET /appointments` devolve só os compromissos dele; ver, editar ou excluir o de outro
   volta 404; agendar lead que não é dele volta 400; o compromisso é sempre dele (`brokerId` enviado é ignorado na
   criação e passar para outro corretor volta 403). Para os demais cargos a agenda segue sem filtro.
-- **Relatórios do corretor**: `GET /leadHistory` e `GET /dailyQueue` devolvem só os registros do corretor logado.
+- **Relatórios do corretor**: `GET /leadHistory` devolve só os registros do corretor logado.
+- **Performance do Dia do corretor**: `GET /dailyQueue`, `GET /interactions` e `GET /sales` devolvem os da equipe dele
+  (corretores da conta do gerente); concluir tarefa (`PATCH /dailyQueue/{id}`) ou registrar contato
+  (`POST /interactions`) num item de outro corretor → 403.
 - **Metas do corretor**: `GET /goals` devolve a meta da equipe e a individual dele; `PUT /goals/team/{mês}` é da
   gerência (403); `GET /demandMetrics` calcula realizado e taxas só com os leads dele.
 - **Perfil do corretor**: `PATCH /users/{id}` não troca o e-mail de acesso do corretor (403; quem troca é a gerência). Conta ativa com e-mail ganha login (senha informada ou `Skip@Pass`) e, se corretor ou gerente, o
@@ -337,10 +358,12 @@ de uma não bloqueia as outras:
    (12 h) sem ação volta para a fila (sem corretor, `returnedToPoolAt`), com uma nota no histórico. Contam como ação
    mudar a etapa e criar um agendamento depois do encaminhamento. Leads sem `assignedAt` (anteriores à regra) não
    são afetados.
-3. **Distribuição** (`DistributePoolLeadsCommand`): para cada equipe cuja Roleta de hoje está em funcionamento, os leads da fila da equipe que
-   entraram **hoje** (criados ou devolvidos), de Meta ADS / Lead MVP / Site, recebem o próximo corretor, na ordem de
-   chegada. Um devolvido não volta para o mesmo corretor se houver outro. Leads de dias anteriores ficam para a
-   distribuição manual.
+3. **Distribuição** (`DistributePoolLeadsCommand`): os leads da fila que entraram **hoje** (criados ou devolvidos), de
+   Meta ADS / Lead MVP / Site, recebem o próximo corretor, na ordem de chegada: pela Roleta de hoje da equipe do lead
+   e, se ela não estiver em funcionamento (ou o lead não tiver equipe), pela **Roleta Geral**. Pela Roleta Geral o lead
+   passa para a equipe do corretor que o recebe (o mesmo vale ao encaminhar pelo `PATCH /leads/{id}` feito por quem vê
+   todas as equipes). Um devolvido não volta para o mesmo corretor se houver outro. Leads de dias anteriores ficam
+   para a distribuição manual.
 
 Configuração (`LeadAutomation`): `Enabled` (padrão `true`; deixe ligado em **uma** instância só),
 `StartupDelaySeconds` (15) e `ReturnAfterHours` (12). `assignedAt`, `returnedToPoolAt` e `externalId` saem no JSON do

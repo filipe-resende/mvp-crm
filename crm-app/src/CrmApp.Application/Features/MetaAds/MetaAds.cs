@@ -75,8 +75,9 @@ internal sealed class GetMetaAdsSettingsQueryHandler(IReadDbContext db, ICurrent
 {
     public async Task<MetaAdsSettingsDto> Handle(GetMetaAdsSettingsQuery query, CancellationToken cancellationToken)
     {
+        // O corretor também lê (planilha da equipe dele e a última sincronização), para pedir a sincronização;
+        // alterar a configuração e testar a conexão continuam exclusivos da gerência.
         var access = await currentAccess.GetAsync(cancellationToken);
-        access.EnsureManagement();
         var team = access.ResolveTeam(query.ManagerId);
         var settings = await db.Query<MetaAdsSettings>().FirstOrDefaultAsync(s => s.Id == MetaAdsSettings.SingletonId, cancellationToken)
                        ?? throw new NotFoundException(nameof(MetaAdsSettings), MetaAdsSettings.SingletonId);

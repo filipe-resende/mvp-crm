@@ -62,7 +62,7 @@ function FunnelVelocityPanel({ velocity, stalled, stages, brokers }: FunnelVeloc
             key={card.title}
             className="p-4 rounded-md bg-light-surface-container-low/70 border border-light-outline-variant/35 flex flex-col gap-1"
           >
-            <span className="font-body text-label-sm uppercase tracking-wider text-light-on-surface-variant">
+            <span className="font-body text-label-smr text-light-on-surface-variant">
               {card.title}
             </span>
             <span className={`font-headline text-headline-lg tabular-nums ${card.valueClass}`}>
@@ -91,13 +91,13 @@ function FunnelVelocityPanel({ velocity, stalled, stages, brokers }: FunnelVeloc
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-light-outline-variant/40 text-light-on-surface-variant">
-                <th scope="col" className="py-2 px-2 font-body text-label-sm uppercase tracking-wider">Lead</th>
-                <th scope="col" className="py-2 px-2 font-body text-label-sm uppercase tracking-wider">Etapa Atual</th>
-                <th scope="col" className="py-2 px-2 font-body text-label-sm uppercase tracking-wider">Temperatura</th>
-                <th scope="col" className="py-2 px-2 font-body text-label-sm uppercase tracking-wider text-right">
+                <th scope="col" className="py-2 px-2 font-body text-label-smr">Lead</th>
+                <th scope="col" className="py-2 px-2 font-body text-label-smr">Etapa Atual</th>
+                <th scope="col" className="py-2 px-2 font-body text-label-smr">Temperatura</th>
+                <th scope="col" className="py-2 px-2 font-body text-label-smr text-right">
                   Dias Sem Contato
                 </th>
-                <th scope="col" className="py-2 px-2 font-body text-label-sm uppercase tracking-wider">
+                <th scope="col" className="py-2 px-2 font-body text-label-smr">
                   Corretor Responsável
                 </th>
               </tr>

@@ -27,7 +27,7 @@ const STYLES: Record<
   { article: string; circle: string; title: string; count: string; share: string; pill: string; button: string; track: string }
 > = {
   default: {
-    article: 'bg-light-surface-container-lowest/85 border-light-outline-variant/50',
+    article: 'bg-light-surface-container-lowest border-light-outline-variant/50',
     circle: 'bg-light-surface-container text-light-on-surface-variant border border-light-outline-variant/40',
     title: 'text-light-on-surface',
     count: 'text-light-on-surface',
@@ -42,9 +42,9 @@ const STYLES: Record<
     title: 'text-light-on-surface',
     count: 'text-light-on-surface',
     share: 'text-light-on-surface-variant',
-    pill: 'bg-light-surface-container-lowest/90 border-light-outline-variant/50 text-light-on-surface-variant',
+    pill: 'bg-light-surface-container-lowest border-light-outline-variant/50 text-light-on-surface-variant',
     button: 'text-light-primary hover:bg-light-surface-container-lowest font-semibold',
-    track: 'bg-light-surface-container-lowest/80',
+    track: 'bg-light-surface-container-lowest',
   },
   sale: {
     article: 'bg-success-container/25 border-success/40',
@@ -52,7 +52,7 @@ const STYLES: Record<
     title: 'text-on-success-container',
     count: 'text-on-success-container',
     share: 'opacity-80',
-    pill: 'bg-light-surface-container-lowest/90 border-success/30 text-on-success-container',
+    pill: 'bg-light-surface-container-lowest border-success/30 text-on-success-container',
     button: 'text-success hover:bg-success-container/50 font-semibold',
     track: 'bg-success/20',
   },
@@ -62,7 +62,7 @@ const STYLES: Record<
     title: 'text-light-on-error-container',
     count: 'text-light-error',
     share: 'text-light-on-error-container',
-    pill: 'bg-light-surface-container-lowest/90 border-light-error/30 text-light-on-error-container',
+    pill: 'bg-light-surface-container-lowest border-light-error/30 text-light-on-error-container',
     button: 'text-light-error hover:bg-light-error-container/50 font-semibold',
     track: 'bg-light-error-container/50',
   },

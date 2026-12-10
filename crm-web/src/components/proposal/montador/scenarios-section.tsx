@@ -35,7 +35,7 @@ function ScenariosSection({ scenarios, error, onChange, fromSimulation }: Scenar
   }
 
   return (
-    <section aria-labelledby="sec3-title" className="p-5 rounded-xl bg-light-surface-container-lowest/85 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-sm flex flex-col gap-5">
+    <section aria-labelledby="sec3-title" className="p-5 rounded-xl bg-light-surface-container-lowest border border-light-outline-variant/70 shadow-sm flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-light-outline-variant/40">
         <div className="flex items-center gap-2.5">
           <span className="w-7 h-7 rounded-md bg-light-primary text-light-on-primary font-headline text-label-md font-bold inline-flex items-center justify-center">3</span>

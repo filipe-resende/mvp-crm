@@ -17,7 +17,10 @@ internal static class RouletteMapping
         new(r.Id, r.Date, r.BrokerIds, r.NextIndex, r.DistributedCount, r.UpdatedAt, r.IsActive, r.ManagerId);
 }
 
-/// <summary>Roletas da equipe do usuário (quem vê todas filtra com <c>ManagerId</c>).</summary>
+/// <summary>
+/// Roletas da equipe do usuário. Quem vê todas as equipes recebe a Roleta Geral (sem equipe) ou, com <c>ManagerId</c>,
+/// a roleta daquela equipe.
+/// </summary>
 public sealed record GetRouletteDaysQuery(DateOnly? Date, string? ManagerId = null) : IQuery<IReadOnlyList<RouletteDayDto>>;
 
 public sealed record GetRouletteDayByIdQuery(string Id) : IQuery<RouletteDayDto>;
@@ -44,7 +47,8 @@ internal sealed class RouletteQueryHandlers(IReadDbContext db, ICurrentAccess cu
     {
         var access = await currentAccess.GetAsync(cancellationToken);
         var days = db.Query<RouletteDay>();
-        if (access.ResolveTeam(q.ManagerId) is { } team) days = days.Where(d => d.ManagerId == team);
+        var team = access.ResolveTeam(q.ManagerId);
+        days = days.Where(d => d.ManagerId == team);
         if (q.Date is { } date) days = days.Where(d => d.Date == date);
         return (await days.OrderByDescending(d => d.Date).ToListAsync(cancellationToken)).Select(d => d.ToDto()).ToList();
     }
@@ -75,9 +79,12 @@ internal sealed class CreateRouletteDayCommandHandler(IUnitOfWork unitOfWork, Ti
     {
         var access = await currentAccess.GetAsync(cancellationToken);
         access.EnsureManagement();
-        var team = access.RequireTeam(c.ManagerId);
+        // Gerente regional, diretor e superadmin montam a Roleta Geral (sem equipe), com corretores de qualquer equipe.
+        var team = access.SeesAllTeams ? access.ResolveTeam(c.ManagerId) : access.RequireTeam(c.ManagerId);
         if (await unitOfWork.Repository<RouletteDay>().AnyAsync(d => d.Date == c.Date && d.ManagerId == team, cancellationToken))
-            throw new ConflictException($"Já existe uma roleta desta equipe para {c.Date:yyyy-MM-dd}.");
+            throw new ConflictException(team is null
+                ? $"Já existe uma Roleta Geral para {c.Date:yyyy-MM-dd}."
+                : $"Já existe uma roleta desta equipe para {c.Date:yyyy-MM-dd}.");
         await RouletteRules.EnsureBrokersAsync(unitOfWork, team, c.BrokerIds, cancellationToken);
 
         var day = new RouletteDay(Entity.NewId(), c.Date, c.BrokerIds, c.NextIndex ?? 0, c.DistributedCount ?? 0,

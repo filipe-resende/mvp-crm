@@ -53,7 +53,7 @@ function ManagementSection({
               {stalledByBroker.map((row) => (
                 <div
                   key={row.brokerId ?? 'sem-corretor'}
-                  className="flex items-center justify-between px-3 py-2 rounded-sm bg-light-surface-container-lowest/80 border border-light-outline-variant/40 text-body-sm"
+                  className="flex items-center justify-between px-3 py-2 rounded-sm bg-light-surface-container-lowest border border-light-outline-variant/40 text-body-sm"
                 >
                   <span className="truncate text-light-on-surface">{row.name}</span>
                   <span className="font-semibold text-light-error tabular-nums shrink-0 ml-2">

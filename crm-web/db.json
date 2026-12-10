@@ -49,6 +49,16 @@
       "phone": null,
       "creci": null,
       "whatsappConnected": false
+    },
+    {
+      "id": "6",
+      "name": "Vitor de Jesus gomes oliveira",
+      "email": "corretor2@mvpcrm.dev",
+      "password": "demo1234",
+      "role": "Corretor",
+      "phone": null,
+      "creci": null,
+      "whatsappConnected": false
     }
   ],
   "stages": [
@@ -51148,7 +51158,7 @@
       "creci": null,
       "createdAt": "2026-09-08T09:00:00-03:00",
       "brokerId": "vitor-oliveira",
-      "userId": null,
+      "userId": "6",
       "passwordResetRequestedAt": null,
       "managerId": "15"
     },

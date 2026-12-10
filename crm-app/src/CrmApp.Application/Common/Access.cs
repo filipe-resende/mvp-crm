@@ -81,6 +81,12 @@ internal sealed class CurrentAccess(ICurrentUser currentUser, IReadDbContext db)
 
 public static class AccessQueryExtensions
 {
+    /// <summary>Corretores da equipe (os da conta do gerente e o próprio gerente, se tiver cadastro de corretor).</summary>
+    public static IQueryable<string> TeamBrokerIds(this IReadDbContext db, string? teamId) =>
+        db.Query<Account>()
+            .Where(a => a.BrokerId != null && teamId != null && (a.ManagerId == teamId || a.Id == teamId))
+            .Select(a => a.BrokerId!);
+
     /// <summary>Leads visíveis: todos, os da equipe ou os do corretor.</summary>
     public static IQueryable<Lead> VisibleTo(this IQueryable<Lead> leads, AccessContext access) =>
         access.SeesAllTeams ? leads

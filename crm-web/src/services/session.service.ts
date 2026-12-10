@@ -112,8 +112,8 @@ export function clearSession(): void {
 
 // ---------- Equipe em foco (gerente regional, diretor, superadmin) ----------
 
+/** Chave antiga do seletor "Equipe" do menu (removido): só é limpa ao sair. */
 const TEAM_FOCUS_KEY = 'mvp-crm:team-focus'
-const TEAM_FOCUS_EVENT = 'mvp-crm:team-focus-change'
 
 export function getAccess(): SessionAccess | null {
   return getSession()?.access ?? null
@@ -127,26 +127,4 @@ export function seesAllTeams(): boolean {
 /** Corretor logado: telas na visão "Meu ..." (só os próprios leads, sem ações da gerência). */
 export function isBrokerUser(): boolean {
   return getAccess()?.role === 'corretor'
-}
-
-/**
- * Equipe em que as telas operam: a escolhida no topo (quem vê todas; null = todas as equipes) ou a do próprio
- * usuário (gerente e corretor).
- */
-export function getTeamFocus(): string | null {
-  const access = getAccess()
-  if (!access) return null
-  if (!access.seesAllTeams) return access.teamId
-  return sessionStorage.getItem(TEAM_FOCUS_KEY)
-}
-
-export function setTeamFocus(managerId: string | null): void {
-  if (managerId) sessionStorage.setItem(TEAM_FOCUS_KEY, managerId)
-  else sessionStorage.removeItem(TEAM_FOCUS_KEY)
-  window.dispatchEvent(new Event(TEAM_FOCUS_EVENT))
-}
-
-export function subscribeTeamFocus(listener: () => void): () => void {
-  window.addEventListener(TEAM_FOCUS_EVENT, listener)
-  return () => window.removeEventListener(TEAM_FOCUS_EVENT, listener)
 }

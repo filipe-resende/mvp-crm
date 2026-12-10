@@ -13,6 +13,7 @@ public sealed class CrmDbContext(DbContextOptions<CrmDbContext> options) : DbCon
     public DbSet<IncomeRange> IncomeRanges => Set<IncomeRange>();
     public DbSet<Typology> Typologies => Set<Typology>();
     public DbSet<Lead> Leads => Set<Lead>();
+    public DbSet<LeadEvent> LeadEvents => Set<LeadEvent>();
     public DbSet<DashboardDailyMetric> DashboardDaily => Set<DashboardDailyMetric>();
     public DbSet<BrokerDailyMetric> BrokerDaily => Set<BrokerDailyMetric>();
     public DbSet<QueueItem> DailyQueue => Set<QueueItem>();

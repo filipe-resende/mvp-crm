@@ -39,7 +39,7 @@ function CalculatorBaseSection({ plan, source, ticketDraft, ticket, onTicketChan
             <span className="font-mono text-body-md font-bold text-light-on-surface tabular-nums">
               {formatCurrency(plan.targetVgv)}
             </span>
-            <span className="px-2 py-0.5 rounded bg-light-surface-container text-light-on-surface-variant font-body text-label-sm uppercase tracking-wider">
+            <span className="px-2 py-0.5 rounded bg-light-surface-container text-light-on-surface-variant font-body text-label-smr">
               {SOURCE_LABEL[source]}
             </span>
           </div>
@@ -68,7 +68,7 @@ function CalculatorBaseSection({ plan, source, ticketDraft, ticket, onTicketChan
                 className="w-full border-0 bg-transparent p-0 font-mono text-body-md font-bold text-light-on-surface focus:ring-0 tabular-nums"
               />
             </div>
-            <span className="px-2 py-0.5 rounded bg-light-surface-container text-light-on-surface-variant font-body text-label-sm uppercase tracking-wider shrink-0">
+            <span className="px-2 py-0.5 rounded bg-light-surface-container text-light-on-surface-variant font-body text-label-smr shrink-0">
               Fixo
             </span>
           </div>

@@ -16,8 +16,12 @@ internal sealed class GetSalesQueryHandler(IReadDbContext db, ICurrentAccess cur
     {
         var access = await currentAccess.GetAsync(cancellationToken);
         var sales = db.Query<Sale>();
-        // Corretor: só as vendas dele.
-        if (access.IsBroker) sales = sales.Where(s => s.BrokerId == access.BrokerId);
+        // Corretor: as vendas da equipe dele (Performance do Dia mostra todos).
+        if (access.IsBroker)
+        {
+            var team = db.TeamBrokerIds(access.TeamId);
+            sales = sales.Where(s => team.Contains(s.BrokerId));
+        }
         if (q.BrokerId is not null) sales = sales.Where(s => s.BrokerId == q.BrokerId);
         if (q.From is { } from) sales = sales.Where(s => s.ClosedAt >= from);
         if (q.To is { } to) sales = sales.Where(s => s.ClosedAt <= to);

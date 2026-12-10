@@ -42,7 +42,7 @@ function ImportHistory({ imports, isLoading, error }: ImportHistoryProps) {
   return (
     <section
       aria-labelledby="import-history-title"
-      className="p-5 rounded-lg bg-light-surface-container-lowest/75 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-sm flex flex-col gap-4"
+      className="p-5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/70 shadow-sm flex flex-col gap-4"
     >
       <div className="flex items-center gap-2">
         <span className="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">
@@ -53,9 +53,7 @@ function ImportHistory({ imports, isLoading, error }: ImportHistoryProps) {
         </h2>
       </div>
 
-      {isLoading && (
-        <p className="font-body text-body-sm text-light-on-surface-variant">Carregando histórico...</p>
-      )}
+      {isLoading && <p className="font-body text-body-sm text-light-on-surface-variant">Carregando histórico...</p>}
       {error && (
         <p role="alert" className="font-body text-body-sm text-light-error">
           {error}
@@ -89,11 +87,12 @@ function ImportHistory({ imports, isLoading, error }: ImportHistoryProps) {
                       {item.summary &&
                         ` · ${item.summary.created} criados, ${item.summary.duplicated} duplicados, ${item.summary.invalid} inválidos`}
                     </span>
+                    {item.source === 'planilha' && item.content && (
+                      <span className="font-body text-body-sm text-light-on-surface-variant">{item.content}</span>
+                    )}
                   </div>
                 </div>
-                <span
-                  className={`px-2.5 py-0.5 rounded-full font-body text-label-sm shrink-0 ${status.className}`}
-                >
+                <span className={`px-2.5 py-0.5 rounded-full font-body text-label-sm shrink-0 ${status.className}`}>
                   {status.label}
                 </span>
               </li>

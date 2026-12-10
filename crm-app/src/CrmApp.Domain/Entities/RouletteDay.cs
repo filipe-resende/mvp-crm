@@ -56,4 +56,24 @@ public sealed class RouletteDay : Entity
         UpdatedAt = now;
         return brokerId;
     }
+
+    /// <summary>
+    /// Próximo corretor da vez que esteja livre (<paramref name="isAvailable"/>): os ocupados são pulados e a vez segue
+    /// adiante. Null se ninguém estiver livre; nesse caso a vez não muda.
+    /// </summary>
+    public string? TakeNextAvailable(DateTimeOffset now, Func<string, bool> isAvailable)
+    {
+        if (!IsRunning) return null;
+        var brokerIds = BrokerIds;
+        for (var step = 0; step < brokerIds.Count; step++)
+        {
+            var index = (NextIndex + step) % brokerIds.Count;
+            if (!isAvailable(brokerIds[index])) continue;
+            NextIndex = (index + 1) % brokerIds.Count;
+            DistributedCount++;
+            UpdatedAt = now;
+            return brokerIds[index];
+        }
+        return null;
+    }
 }

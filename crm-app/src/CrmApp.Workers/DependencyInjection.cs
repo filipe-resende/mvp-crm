@@ -1,3 +1,4 @@
+using CrmApp.Application.Abstractions.Services;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -13,6 +14,9 @@ public static class DependencyInjection
             .Validate(o => o.ReturnAfterHours > 0, "LeadAutomation:ReturnAfterHours deve ser maior que zero.")
             .ValidateOnStart();
         services.AddHostedService<LeadAutomationWorker>();
+        // "Distribuir/Redistribuir leads" da Roleta do Dia: a tela pede e o serviço distribui em segundo plano.
+        services.AddSingleton<IRouletteJobQueue, RouletteJobQueue>();
+        services.AddHostedService<RouletteJobWorker>();
         return services;
     }
 }

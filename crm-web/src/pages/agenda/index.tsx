@@ -4,7 +4,7 @@ import AppointmentDialog from '@/components/agenda/appointment-dialog'
 import { filterSelectClass, KIND_DOT_CLASS } from '@/components/agenda/agenda-styles'
 import MonthlyList from '@/components/agenda/monthly-list'
 import WeeklyGrid from '@/components/agenda/weekly-grid'
-import { LoadErrorBanner, LoadingState } from '@/components/settings/load-state'
+import { LoadErrorBanner } from '@/components/settings/load-state'
 import StatusMessage, { type StatusFeedback } from '@/components/settings/status-message'
 import { fetchAgendaLookups, fetchAppointments, type AgendaLookups } from '@/services/agenda.service'
 import { getAccess, isBrokerUser } from '@/services/session.service'
@@ -21,6 +21,7 @@ import {
   todayIsoDate,
   weekDays,
 } from '@/utils/agenda'
+import { AgendaSkeleton } from '@/components/ui/skeleton'
 
 const ALL = 'all'
 
@@ -207,7 +208,7 @@ function AgendaPage() {
 
       <section
         aria-label="Controles da agenda"
-        className="px-4 py-3 rounded-lg bg-light-surface-container-lowest/80 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-sm flex flex-wrap items-center justify-between gap-3"
+        className="px-4 py-3 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/70 shadow-sm flex flex-wrap items-center justify-between gap-3"
       >
         <div className="flex items-center gap-2.5">
           <div className="inline-flex items-center gap-1.5">
@@ -274,7 +275,7 @@ function AgendaPage() {
       {loadError ? (
         <LoadErrorBanner message="Não foi possível carregar a agenda." onRetry={reload} />
       ) : isLoading ? (
-        <LoadingState label="Carregando agenda..." />
+        <AgendaSkeleton />
       ) : view === 'semanal' ? (
         <WeeklyGrid
           days={days}

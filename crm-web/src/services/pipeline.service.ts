@@ -1,30 +1,40 @@
-import type {
-  Broker,
-  IncomeRange,
-  Lead,
-  Origin,
-  PipelineData,
-  SourcePage,
-  Stage,
-  Typology,
-} from '@/types/pipeline'
+import type { Broker, IncomeRange, Lead, Origin, PipelineData, SourcePage, Stage, Typology } from '@/types/pipeline'
 import { apiDelete, apiGet, apiPatch } from './api'
 
-export async function fetchPipelineData(): Promise<PipelineData> {
-  const [stages, leads, brokers, origins, sourcePages, incomeRanges, typologies] =
-    await Promise.all([
-      apiGet<Stage[]>('/stages'),
-      apiGet<Lead[]>('/leads'),
-      apiGet<Broker[]>('/brokers'),
-      apiGet<Origin[]>('/origins'),
-      apiGet<SourcePage[]>('/sourcePages'),
-      apiGet<IncomeRange[]>('/incomeRanges'),
-      apiGet<Typology[]>('/typologies'),
-    ])
+/** Leads por coluna em cada página do quadro (rolagem infinita). */
+export const BOARD_PAGE_SIZE = 10
+
+/** Filtros do quadro já no formato da API (`GET /leads/board`). */
+export type BoardQuery = Record<string, string | undefined>
+
+/** Uma coluna do quadro: total filtrado da etapa e a página de leads (mais recentes primeiro). */
+export interface BoardColumn {
+  stageId: string
+  total: number
+  leads: Lead[]
+}
+
+/**
+ * Cadastros do pipeline e a primeira página de cada coluna. `stage.total` passa a ser o total da coluna com os filtros
+ * e o escopo pedidos (o número no topo da coluna), e `leads` traz só os leads já carregados.
+ */
+export async function fetchPipelineData(query: BoardQuery = {}): Promise<PipelineData> {
+  const [stages, columns, brokers, origins, sourcePages, incomeRanges, typologies] = await Promise.all([
+    apiGet<Stage[]>('/stages'),
+    apiGet<BoardColumn[]>('/leads/board', { ...query, take: BOARD_PAGE_SIZE }),
+    apiGet<Broker[]>('/brokers'),
+    apiGet<Origin[]>('/origins'),
+    apiGet<SourcePage[]>('/sourcePages'),
+    apiGet<IncomeRange[]>('/incomeRanges'),
+    apiGet<Typology[]>('/typologies'),
+  ])
+  const totals = new Map(columns.map((column) => [column.stageId, column.total]))
 
   return {
-    stages: [...stages].sort((a, b) => a.order - b.order),
-    leads,
+    stages: [...stages]
+      .sort((a, b) => a.order - b.order)
+      .map((stage) => ({ ...stage, total: totals.get(stage.id) ?? 0 })),
+    leads: columns.flatMap((column) => column.leads),
     brokers,
     origins,
     sourcePages,
@@ -33,55 +43,113 @@ export async function fetchPipelineData(): Promise<PipelineData> {
   }
 }
 
-export async function moveLead(
-  lead: Lead,
-  fromStage: Stage,
-  toStage: Stage,
-): Promise<void> {
-  await apiPatch<Lead>(`/leads/${lead.id}`, { stageId: toStage.id })
-  await Promise.all([
-    apiPatch<Stage>(`/stages/${fromStage.id}`, {
-      total: Math.max(0, fromStage.total - 1),
-    }),
-    apiPatch<Stage>(`/stages/${toStage.id}`, { total: toStage.total + 1 }),
-  ])
+/** Próxima página de uma coluna (`skip` = leads da coluna já carregados). */
+export async function fetchBoardPage(stageId: string, skip: number, query: BoardQuery = {}): Promise<BoardColumn> {
+  const [column] = await apiGet<BoardColumn[]>('/leads/board', {
+    ...query,
+    stageId,
+    skip,
+    take: BOARD_PAGE_SIZE,
+  })
+  return column ?? { stageId, total: 0, leads: [] }
+}
+
+/** Todos os leads da coluna Encaminhar (a roleta distribui a fila inteira, não só a página carregada). */
+export function fetchPoolStageLeads(): Promise<Lead[]> {
+  return apiGet<Lead[]>('/leads', { stageId: 'encaminhar' })
+}
+
+/** Troca a temperatura ou o nível de consciência do lead. */
+export function updateLeadAttribute(lead: Lead, attribute: { kind: 'temperature' | 'awareness'; value: string }) {
+  return apiPatch<Lead>(`/leads/${lead.id}`, { [attribute.kind]: attribute.value })
+}
+
+/** Move o lead de etapa. Com `notes`, grava também as observações (já com o registro da mudança, ver `appendMoveNote`). */
+export async function moveLead(lead: Lead, fromStage: Stage, toStage: Stage, notes?: string | null): Promise<void> {
+  // A API atualiza os totais das etapas (o total na tela pode ser o filtrado, não o da etapa).
+  void fromStage
+  await apiPatch<Lead>(
+    `/leads/${lead.id}`,
+    notes === undefined ? { stageId: toStage.id } : { stageId: toStage.id, notes },
+  )
 }
 
 export async function deleteLead(lead: Lead, stage: Stage): Promise<void> {
+  // A API tira o lead do total da etapa.
+  void stage
   await apiDelete<Lead>(`/leads/${lead.id}`)
-  await apiPatch<Stage>(`/stages/${stage.id}`, {
-    total: Math.max(0, stage.total - 1),
-  })
 }
 
 const forwardDateFormatter = new Intl.DateTimeFormat('pt-BR', {
   timeZone: 'America/Sao_Paulo',
 })
 
+const noteTimeFormatter = new Intl.DateTimeFormat('pt-BR', {
+  timeZone: 'America/Sao_Paulo',
+  hour: '2-digit',
+  minute: '2-digit',
+})
+
 /**
  * Observações do lead com o registro do encaminhamento no fim (como o `Origem anterior: X` da unificação de
  * origens). Sem observação, as notas ficam como estão.
  */
-export function appendForwardNote(
+export function appendForwardNote(notes: string | null | undefined, brokerName: string, note: string): string | null {
+  return appendNote(notes, `Encaminhado para ${brokerName}`, note)
+}
+
+/** Observações do lead com o registro da mudança de etapa no fim; sem observação, as notas ficam como estão. */
+export function appendMoveNote(
   notes: string | null | undefined,
-  brokerName: string,
+  fromStageName: string,
+  toStageName: string,
   note: string,
 ): string | null {
-  const trimmedNote = note.trim()
-  if (!trimmedNote) return notes ?? null
-  const entry = `Encaminhado para ${brokerName} em ${forwardDateFormatter.format(new Date())}: ${trimmedNote}`
-  return notes?.trim() ? `${notes.trim()}\n${entry}` : entry
+  // Toda mudança de etapa fica registrada, mesmo sem observação (o cartão mostra "Movido para: etapa data").
+  return appendNote(notes, `Movido de ${fromStageName} para ${toStageName}`, note, true)
+}
+
+function appendNote(
+  notes: string | null | undefined,
+  action: string,
+  note: string,
+  recordWithoutNote = false,
+): string | null {
+  // Uma linha por registro (o cartão lê as observações linha a linha).
+  const trimmedNote = note.trim().replace(/\s*\n\s*/g, ' ')
+  if (!trimmedNote && !recordWithoutNote) return notes ?? null
+  // "em 09/12/2026 14:35: texto" (o cartão mostra a etapa, a data e a hora da mudança); sem texto, só a data e a hora.
+  const now = new Date()
+  const stamp = `${action} em ${forwardDateFormatter.format(now)} ${noteTimeFormatter.format(now)}`
+  const entry = trimmedNote ? `${stamp}: ${trimmedNote}` : stamp
+  return fitNotes(notes?.trim() ? `${notes.trim()}\n${entry}` : entry)
+}
+
+/** Limite das observações na API (Lead.MaxNotesLength). */
+const MAX_NOTES_LENGTH = 4000
+/** Registro de mudança de etapa sem observação ("Movido de X para Y em 09/12/2026 14:35"). */
+const BARE_MOVE_LINE = /^Movido de .+ em \d{2}\/\d{2}\/\d{4}(?: \d{2}:\d{2})?$/
+
+/**
+ * Mantém as observações no limite da API: descarta primeiro os registros de mudança de etapa sem observação mais
+ * antigos e, se ainda passar, as linhas mais antigas.
+ */
+function fitNotes(notes: string): string {
+  const lines = notes.split('\n')
+  const length = () => lines.join('\n').length
+  for (let index = 0; length() > MAX_NOTES_LENGTH && index < lines.length - 1; ) {
+    if (BARE_MOVE_LINE.test(lines[index] ?? '')) lines.splice(index, 1)
+    else index++
+  }
+  while (length() > MAX_NOTES_LENGTH && lines.length > 1) lines.shift()
+  return lines.join('\n').slice(-MAX_NOTES_LENGTH)
 }
 
 /**
  * Encaminha o lead para outro corretor (PATCH parcial em `brokerId`). Com `notes`, grava também as observações
  * (já com o registro do encaminhamento, ver `appendForwardNote`).
  */
-export function forwardLead(
-  lead: Lead,
-  toBrokerId: string,
-  notes?: string | null,
-): Promise<Lead> {
+export function forwardLead(lead: Lead, toBrokerId: string, notes?: string | null): Promise<Lead> {
   return apiPatch<Lead>(
     `/leads/${lead.id}`,
     notes === undefined ? { brokerId: toBrokerId } : { brokerId: toBrokerId, notes },

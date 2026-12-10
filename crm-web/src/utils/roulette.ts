@@ -11,6 +11,7 @@ export function isPoolLead(lead: Lead): boolean {
   return (
     lead.stageId === POOL_STAGE_ID &&
     lead.brokerId === null &&
+    !lead.offeredToBrokerId &&
     ROULETTE_ORIGIN_IDS.includes(lead.originId)
   )
 }
@@ -52,24 +53,12 @@ export function moveItem<T>(items: readonly T[], index: number, offset: -1 | 1):
   return next
 }
 
-export interface RouletteAssignment {
-  lead: Lead
-  brokerId: string
-}
-
-/** Distribui os leads em rodízio contínuo a partir da posição atual da fila. */
-export function planDistribution(
-  leads: readonly Lead[],
-  brokerIds: readonly string[],
-  nextIndex: number,
-): { assignments: RouletteAssignment[]; nextIndex: number } {
-  if (brokerIds.length === 0) return { assignments: [], nextIndex: 0 }
-  let cursor = nextIndex % brokerIds.length
-  const ordered = [...leads].sort((a, b) => a.createdAt.localeCompare(b.createdAt))
-  const assignments = ordered.map((lead) => {
-    const brokerId = brokerIds[cursor] ?? ''
-    cursor = (cursor + 1) % brokerIds.length
-    return { lead, brokerId }
-  })
-  return { assignments, nextIndex: cursor }
+/** Texto do resultado da distribuição em segundo plano. */
+export function distributionMessage(distributed: number, waiting: number): string {
+  const done =
+    distributed === 0
+      ? 'Nenhum lead oferecido.'
+      : `${distributed} ${distributed === 1 ? 'lead oferecido' : 'leads oferecidos'} aos corretores livres.`
+  if (waiting <= 0) return done
+  return `${done} ${waiting} ${waiting === 1 ? 'continua' : 'continuam'} na fila: os demais corretores já têm uma oferta aberta. Cada um recebe a próxima ao iniciar o atendimento, recusar ou deixar vencer (1 min).`
 }

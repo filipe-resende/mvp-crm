@@ -43,7 +43,7 @@ function SettingsLayout() {
           <button
             type="button"
             onClick={() => setReloadKey((key) => key + 1)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-light-surface-container-lowest/85 border border-light-outline-variant/60 text-light-on-surface hover:bg-light-surface-container-low font-body text-label-md shadow-sm transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-light-surface-container-lowest border border-light-outline-variant/60 text-light-on-surface hover:bg-light-surface-container-low font-body text-label-md shadow-sm transition-colors"
           >
             <span className="material-symbols-outlined text-body-md" aria-hidden="true">refresh</span>
             <span>Atualizar Dados</span>
@@ -60,7 +60,7 @@ function SettingsLayout() {
 
       <nav
         aria-label="Abas de Configurações"
-        className="inline-flex self-start flex-wrap items-center gap-1 p-1 rounded-md bg-light-surface-container-lowest/80 backdrop-blur-xl border border-light-outline-variant/50 shadow-sm"
+        className="inline-flex self-start flex-wrap items-center gap-1 p-1 rounded-md bg-light-surface-container-lowest border border-light-outline-variant/50 shadow-sm"
       >
         {SETTINGS_TABS.map((tab) => (
           <NavLink

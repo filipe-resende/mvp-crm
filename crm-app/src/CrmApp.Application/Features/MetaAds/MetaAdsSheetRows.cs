@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 
 namespace CrmApp.Application.Features.MetaAds;
 
-/// <summary>Uma linha da planilha do Meta Ads já interpretada (sem regras de banco).</summary>
+/// <summary>Uma linha de planilha (Meta Ads ou enviada no upload) ou de texto já interpretada (sem regras de banco).</summary>
 internal sealed record MetaAdsSheetRow(
     int RowNumber,
     string? ExternalId,
@@ -14,7 +14,8 @@ internal sealed record MetaAdsSheetRow(
     string? CampaignName,
     string? CampaignId,
     string? Objective,
-    string? Income);
+    string? Income,
+    string? Notes = null);
 
 /// <summary>
 /// Lê as linhas de uma aba pelo <b>nome</b> das colunas do cabeçalho (sem depender da posição), aceitando variações
@@ -87,6 +88,8 @@ internal sealed partial class MetaAdsSheetReader
         if (value is null) return null;
         var digits = new string(value.Where(char.IsDigit).ToArray());
         if (digits.Length > 11 && digits.StartsWith("55")) digits = digits[2..];
+        // Prefixo de operadora antigo: "031991769199" → "31991769199".
+        if (digits.Length is 11 or 12 && digits[0] == '0') digits = digits[1..];
         return digits.Length == 10 || (digits.Length == 11 && digits[2] == '9') ? digits : null;
     }
 
@@ -98,7 +101,7 @@ internal sealed partial class MetaAdsSheetReader
         return $"({digits[..2]}) {number[..split]}-{number[split..]}";
     }
 
-    private static string? NormalizeEmail(string? value)
+    internal static string? NormalizeEmail(string? value)
     {
         if (value is null) return null;
         var email = value.Trim().ToLowerInvariant();
@@ -106,7 +109,7 @@ internal sealed partial class MetaAdsSheetReader
     }
 
     /// <summary>Aceita ISO 8601 com ou sem ":" no fuso (o Meta grava "2026-12-05T13:15:01+0000").</summary>
-    private static DateTimeOffset? ParseDate(string? value)
+    internal static DateTimeOffset? ParseDate(string? value)
     {
         if (value is null) return null;
         var iso = OffsetWithoutColon().Replace(value, "$1:$2");

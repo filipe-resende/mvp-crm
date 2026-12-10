@@ -10,7 +10,7 @@ import {
   searchInputClass,
   secondaryButtonClass,
 } from '@/components/proposal/proposal-styles'
-import { LoadErrorBanner, LoadingState } from '@/components/settings/load-state'
+import { LoadErrorBanner } from '@/components/settings/load-state'
 import StatusMessage, { type StatusFeedback } from '@/components/settings/status-message'
 import {
   deleteProposal,
@@ -21,6 +21,7 @@ import {
 import { isBrokerUser } from '@/services/session.service'
 import type { Proposal, ProposalTable } from '@/types/proposal'
 import { brokerDisplayName, matchesSearch, TABLE_LABEL, TABLE_OPTIONS } from '@/utils/proposal'
+import { CardGridSkeleton } from '@/components/ui/skeleton'
 
 const ALL = 'all'
 const NEW_PROPOSAL_PATH = '/propostas-comerciais/nova'
@@ -205,13 +206,13 @@ function PropostasComerciaisPage() {
       <StatusMessage feedback={feedback} />
 
       {loadError && <LoadErrorBanner message="Não foi possível carregar as propostas." onRetry={reload} />}
-      {isLoading && !loadError && <LoadingState label="Carregando propostas..." />}
+      {isLoading && !loadError && <CardGridSkeleton label="Carregando propostas..." />}
 
       {!isLoading && filtered.length === 0 && (
         // Estado vazio do modelo corretores/propostas_comerciais_jpaiva_imob_corretor.
         <section
           aria-label="Lista de Propostas"
-          className="flex-1 min-h-[340px] p-8 rounded-xl bg-light-surface-container-lowest/75 backdrop-blur-xl border-2 border-dashed border-light-outline-variant/60 flex flex-col items-center justify-center text-center gap-4"
+          className="flex-1 min-h-[340px] p-8 rounded-xl bg-light-surface-container-lowest border-2 border-dashed border-light-outline-variant/60 flex flex-col items-center justify-center text-center gap-4"
         >
           <div className="w-12 h-12 rounded-xl bg-light-surface-variant text-light-primary flex items-center justify-center">
             <span className="material-symbols-outlined text-headline-md" aria-hidden="true">description</span>

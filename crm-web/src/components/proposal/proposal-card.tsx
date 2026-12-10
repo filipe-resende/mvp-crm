@@ -35,7 +35,7 @@ function ProposalCard({ proposal, brokerName, isBusy, onView, onEdit, onDelete }
       <div className="flex flex-col gap-3">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0 flex flex-col gap-0.5">
-            <span className="font-mono text-label-sm uppercase tracking-wider text-light-on-surface-variant">
+            <span className="font-mono text-label-smr text-light-on-surface-variant">
               {TABLE_CARD_LABEL[proposal.table]}
             </span>
             <h2 className="font-headline text-title-md font-bold text-light-on-surface truncate">{proposal.developmentName}</h2>

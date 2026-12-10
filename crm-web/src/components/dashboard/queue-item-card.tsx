@@ -15,16 +15,18 @@ interface QueueItemCardProps {
   isBusy: boolean
   onToggleDone: (entry: QueueEntry) => void
   onRegisterContact: (entry: QueueEntry) => void
+  /** Item de outro corretor (corretor vendo a equipe): mostra de quem é e não tem ações. */
+  ownerName?: string
 }
 
-function QueueItemCard({ entry, isBusy, onToggleDone, onRegisterContact }: QueueItemCardProps) {
+function QueueItemCard({ entry, isBusy, onToggleDone, onRegisterContact, ownerName }: QueueItemCardProps) {
   const isTask = entry.item.kind === 'tarefa'
   const borderClass =
     entry.isDone
       ? 'bg-light-surface-container-low/90 border-light-outline-variant/40'
       : entry.badgeTone === 'overdue'
-        ? 'bg-light-surface-container-lowest/90 border-light-error/30'
-        : 'bg-light-surface-container-lowest/90 border-light-outline-variant/40'
+        ? 'bg-light-surface-container-lowest border-light-error/30'
+        : 'bg-light-surface-container-lowest border-light-outline-variant/40'
 
   return (
     <article
@@ -44,50 +46,53 @@ function QueueItemCard({ entry, isBusy, onToggleDone, onRegisterContact }: Queue
           </span>
           <span className="font-body text-body-sm text-light-on-surface-variant">
             {entry.description}
+            {ownerName && ` · Corretor: ${ownerName}`}
           </span>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 shrink-0">
-        {isTask &&
-          (entry.isDone ? (
-            <button
-              type="button"
-              disabled={isBusy}
-              onClick={() => onToggleDone(entry)}
-              className={`${actionBase} bg-light-surface-variant text-light-on-surface hover:bg-light-surface-container-high transition-colors`}
-            >
-              <span>Reabrir</span>
-            </button>
-          ) : (
-            <button
-              type="button"
-              disabled={isBusy}
-              onClick={() => onToggleDone(entry)}
-              className={`${actionBase} bg-success text-on-success hover:opacity-90 transition-opacity`}
-            >
-              <span className="material-symbols-outlined text-body-md" aria-hidden="true">
-                check
-              </span>
-              <span>Concluir</span>
-            </button>
-          ))}
-        <button
-          type="button"
-          disabled={isBusy}
-          onClick={() => onRegisterContact(entry)}
-          className={`${actionBase} bg-light-primary text-light-on-primary hover:opacity-90 transition-opacity`}
-        >
-          <span>Registrar Contato</span>
-        </button>
-        <button
-          type="button"
-          title="Em breve"
-          className={`${actionBase} bg-light-surface-container text-light-on-surface hover:bg-light-surface-container-high transition-colors`}
-        >
-          <span>Abrir Lead</span>
-        </button>
-      </div>
+      {!ownerName && (
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {isTask &&
+            (entry.isDone ? (
+              <button
+                type="button"
+                disabled={isBusy}
+                onClick={() => onToggleDone(entry)}
+                className={`${actionBase} bg-light-surface-variant text-light-on-surface hover:bg-light-surface-container-high transition-colors`}
+              >
+                <span>Reabrir</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                disabled={isBusy}
+                onClick={() => onToggleDone(entry)}
+                className={`${actionBase} bg-success text-on-success hover:opacity-90 transition-opacity`}
+              >
+                <span className="material-symbols-outlined text-body-md" aria-hidden="true">
+                  check
+                </span>
+                <span>Concluir</span>
+              </button>
+            ))}
+          <button
+            type="button"
+            disabled={isBusy}
+            onClick={() => onRegisterContact(entry)}
+            className={`${actionBase} bg-light-primary text-light-on-primary hover:opacity-90 transition-opacity`}
+          >
+            <span>Registrar Contato</span>
+          </button>
+          <button
+            type="button"
+            title="Em breve"
+            className={`${actionBase} bg-light-surface-container text-light-on-surface hover:bg-light-surface-container-high transition-colors`}
+          >
+            <span>Abrir Lead</span>
+          </button>
+        </div>
+      )}
     </article>
   )
 }

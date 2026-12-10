@@ -1,12 +1,7 @@
-import type { Lead, NewLead, Origin, Stage } from '@/types/pipeline'
-import { apiPatch, apiPost } from './api'
+import type { Lead, NewLead } from '@/types/pipeline'
+import { apiPost } from './api'
 
-/** Cria o lead e atualiza os contadores mantidos pelo front (total da etapa e leads por origem). */
-export async function createLead(lead: NewLead, stage: Stage, origin: Origin): Promise<Lead> {
-  const created = await apiPost<Lead>('/leads', lead)
-  await Promise.all([
-    apiPatch<Stage>(`/stages/${stage.id}`, { total: stage.total + 1 }),
-    apiPatch<Origin>(`/origins/${origin.id}`, { leadCount: origin.leadCount + 1 }),
-  ])
-  return created
+/** Cria o lead. A API soma o lead no total da etapa e da origem. */
+export function createLead(lead: NewLead): Promise<Lead> {
+  return apiPost<Lead>('/leads', lead)
 }

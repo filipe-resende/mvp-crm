@@ -50,7 +50,7 @@ function BrokerRankingTable({ rows }: { rows: BrokerRankingRow[] }) {
               <th
                 key={header.label}
                 scope="col"
-                className={`py-2.5 px-2 font-body text-label-sm uppercase tracking-wider ${header.numeric ? 'text-right' : ''}`}
+                className={`py-2.5 px-2 font-body text-label-md font-semibold ${header.numeric ? 'text-right' : ''}`}
               >
                 {header.label}
               </th>

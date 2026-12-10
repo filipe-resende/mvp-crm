@@ -1,5 +1,5 @@
 export const cardClass =
-  'p-5 rounded-lg bg-light-surface-container-lowest/75 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-sm'
+  'p-5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/70 shadow-sm'
 
 export const boxClass = 'rounded-md bg-light-surface-container-low/80 border border-light-outline-variant/50'
 

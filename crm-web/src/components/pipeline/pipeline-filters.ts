@@ -71,10 +71,7 @@ function matchesSourcePage(lead: Lead, sourcePageId: string): boolean {
 function matchesPeriod(lead: Lead, period: DateRange | null): boolean {
   if (!period) return true
   const dateKey = toLocalDateKey(lead.createdAt)
-  return (
-    (!period.from || dateKey >= period.from) &&
-    (!period.to || dateKey <= period.to)
-  )
+  return (!period.from || dateKey >= period.from) && (!period.to || dateKey <= period.to)
 }
 
 export function filterLeads(leads: Lead[], filters: PipelineFilters): Lead[] {
@@ -83,19 +80,30 @@ export function filterLeads(leads: Lead[], filters: PipelineFilters): Lead[] {
       matchesBroker(lead, filters.brokerId) &&
       (filters.originId === ALL || lead.originId === filters.originId) &&
       matchesSourcePage(lead, filters.sourcePageId) &&
-      (filters.incomeRangeId === ALL ||
-        lead.incomeRangeId === filters.incomeRangeId) &&
+      (filters.incomeRangeId === ALL || lead.incomeRangeId === filters.incomeRangeId) &&
       (filters.typologyId === ALL || lead.typologyId === filters.typologyId) &&
-      (filters.temperatures.length === 0 ||
-        filters.temperatures.includes(lead.temperature)) &&
-      (filters.awareness.length === 0 ||
-        filters.awareness.includes(lead.awareness)) &&
+      (filters.temperatures.length === 0 || filters.temperatures.includes(lead.temperature)) &&
+      (filters.awareness.length === 0 || filters.awareness.includes(lead.awareness)) &&
       matchesPeriod(lead, filters.period),
   )
 }
 
 export function toggleItem<T>(items: T[], item: T): T[] {
-  return items.includes(item)
-    ? items.filter((current) => current !== item)
-    : [...items, item]
+  return items.includes(item) ? items.filter((current) => current !== item) : [...items, item]
+}
+
+/** Filtros do quadro no formato de `GET /leads/board` (os mesmos de `filterLeads`, aplicados no servidor). */
+export function toBoardQuery(filters: PipelineFilters): Record<string, string | undefined> {
+  const value = (id: string) => (id === ALL ? undefined : id)
+  return {
+    brokerId: value(filters.brokerId),
+    originId: value(filters.originId),
+    sourcePageId: value(filters.sourcePageId),
+    incomeRangeId: value(filters.incomeRangeId),
+    typologyId: value(filters.typologyId),
+    temperatures: filters.temperatures.length > 0 ? filters.temperatures.join(',') : undefined,
+    awareness: filters.awareness.length > 0 ? filters.awareness.join(',') : undefined,
+    createdFrom: filters.period?.from || undefined,
+    createdTo: filters.period?.to || undefined,
+  }
 }

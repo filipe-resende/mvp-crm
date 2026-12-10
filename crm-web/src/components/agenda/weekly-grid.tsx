@@ -42,7 +42,7 @@ function WeeklyGrid({
     <section aria-label="Grade horária semanal" className={`${surfacePanelClass} overflow-x-auto`}>
       <div className="min-w-[920px] grid grid-cols-8">
         <div className="px-3 py-3.5 bg-light-surface-container-low border-b border-r border-light-outline-variant/40 flex items-center justify-center">
-          <span className="font-mono text-label-sm uppercase tracking-wider text-light-on-surface-variant">
+          <span className="font-mono text-label-smr text-light-on-surface-variant">
             HORA
           </span>
         </div>
@@ -56,7 +56,7 @@ function WeeklyGrid({
               }`}
             >
               <span
-                className={`font-body text-label-sm uppercase tracking-wider ${
+                className={`font-body text-label-md font-semibold ${
                   isToday ? 'text-light-primary' : 'text-light-on-surface-variant'
                 }`}
               >

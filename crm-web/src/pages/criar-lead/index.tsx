@@ -137,7 +137,7 @@ function CreateLeadPage() {
     setIsSubmitting(true)
     setSubmitError(null)
     try {
-      await createLead(buildNewLead(values, new Date()), stage, origin)
+      await createLead(buildNewLead(values, new Date()))
       navigate('/pipeline')
     } catch {
       setSubmitError('Não foi possível cadastrar o lead. Tente novamente.')
@@ -462,7 +462,7 @@ function CreateLeadPage() {
             type="button"
             onClick={handleCancel}
             disabled={isSubmitting}
-            className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-md bg-light-surface-container-lowest/85 border border-light-outline-variant/60 text-light-on-surface font-body text-label-lg hover:bg-light-surface-container-low transition-colors disabled:opacity-60"
+            className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-md bg-light-surface-container-lowest border border-light-outline-variant/60 text-light-on-surface font-body text-label-lg hover:bg-light-surface-container-low transition-colors disabled:opacity-60"
           >
             <span>Cancelar</span>
           </button>

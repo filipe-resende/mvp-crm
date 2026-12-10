@@ -4,6 +4,7 @@ import type { DashboardContextValue } from '@/components/dashboard/dashboard-con
 import { fetchDashboardData, type DashboardData } from '@/services/dashboard.service'
 import { isBrokerUser } from '@/services/session.service'
 import type { DateRange } from '@/types/date-range'
+import { DashboardSkeleton } from '@/components/ui/skeleton'
 
 const DEFAULT_PERIOD: DateRange = { from: '2026-12-01', to: '2026-12-31' }
 
@@ -91,7 +92,7 @@ function DashboardLayout() {
       <header className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
         <nav
           aria-label="Visões do Dashboard"
-          className="inline-flex self-start flex-wrap items-center gap-1 p-1 rounded-md bg-light-surface-container-lowest/80 backdrop-blur-xl border border-light-outline-variant/50 shadow-sm"
+          className="inline-flex self-start flex-wrap items-center gap-1 p-1 rounded-md bg-light-surface-container-lowest border border-light-outline-variant/50 shadow-sm"
         >
           {DASHBOARD_TABS.filter((tab) => !tab.managementOnly || !isBrokerView).map((tab) =>
             tab.to ? (
@@ -114,12 +115,6 @@ function DashboardLayout() {
             ),
           )}
         </nav>
-        {isBrokerView && (
-          <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-md bg-light-surface-container-lowest/85 border border-light-outline-variant/50 shadow-sm self-start xl:self-auto">
-            <span className="material-symbols-outlined text-body-md text-light-primary" aria-hidden="true">payments</span>
-            <span className="font-body text-label-md font-semibold text-light-on-surface">Previsão de Receita</span>
-          </div>
-        )}
       </header>
 
       {loadError && (
@@ -144,12 +139,7 @@ function DashboardLayout() {
       )}
 
       {isLoading && !data && (
-        <div className="flex items-center justify-center gap-2 py-16 text-light-on-surface-variant font-body text-body-md">
-          <span className="material-symbols-outlined text-title-lg animate-spin" aria-hidden="true">
-            progress_activity
-          </span>
-          Carregando dashboard...
-        </div>
+        <DashboardSkeleton label="Carregando dashboard..." />
       )}
 
       {context && <Outlet context={context} />}

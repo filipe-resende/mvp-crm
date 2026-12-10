@@ -67,3 +67,51 @@ public interface ICurrentUser
     string? Id { get; }
     bool IsAuthenticated { get; }
 }
+
+/// <summary>Uma aba de planilha enviada pelo usuário: nome e linhas (células como texto, na ordem das colunas).</summary>
+public sealed record SpreadsheetTab(string Name, IReadOnlyList<IReadOnlyList<string>> Rows);
+
+/// <summary>Arquivo que não é uma planilha .xlsx/.csv legível.</summary>
+public sealed class SpreadsheetFormatException(string message) : Exception(message);
+
+/// <summary>Leitura de planilhas enviadas no upload de "Importar Leads" (.xlsx com todas as abas, ou .csv).</summary>
+public interface ISpreadsheetFileReader
+{
+    /// <exception cref="SpreadsheetFormatException">Arquivo corrompido ou de outro formato.</exception>
+    IReadOnlyList<SpreadsheetTab> Read(string fileName, Stream content);
+}
+
+/// <summary>Tipos de tarefa da Roleta do Dia pedidos na tela.</summary>
+public static class RouletteJobKinds
+{
+    public const string Distribute = "distribuir";
+    public const string Redistribute = "redistribuir";
+}
+
+/// <summary>Resultado de uma tarefa da roleta: leads entregues e os que ficaram na fila (sem corretor livre).</summary>
+public sealed record RouletteJobResult(int Distributed, int Waiting);
+
+/// <summary>Tarefa da roleta em segundo plano (em memória: some ao reiniciar a API). Status: pendente, processando,
+/// concluido ou erro.</summary>
+public sealed class RouletteJob(string id, string dayId, string kind, string? managerId, DateTimeOffset requestedAt)
+{
+    public string Id { get; } = id;
+    public string DayId { get; } = dayId;
+    public string Kind { get; } = kind;
+    public string? ManagerId { get; } = managerId;
+    public DateTimeOffset RequestedAt { get; } = requestedAt;
+    public string Status { get; set; } = "pendente";
+    public RouletteJobResult? Result { get; set; }
+    public string? Message { get; set; }
+}
+
+/// <summary>
+/// Fila das tarefas da roleta: o pedido entra aqui e responde na hora; o serviço em segundo plano processa uma por vez,
+/// sem prender a navegação.
+/// </summary>
+public interface IRouletteJobQueue
+{
+    RouletteJob Enqueue(string dayId, string kind, string? managerId);
+    RouletteJob? Get(string id);
+    ValueTask<RouletteJob> DequeueAsync(CancellationToken cancellationToken);
+}

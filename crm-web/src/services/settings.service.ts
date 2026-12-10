@@ -99,19 +99,21 @@ export async function fetchInviteCodes(): Promise<InviteCode[]> {
   return [...codes].sort((a, b) => b.createdAt.localeCompare(a.createdAt))
 }
 
-export function fetchMetaAdsSettings(): Promise<MetaAdsSettings> {
-  return apiGet<MetaAdsSettings>('/metaAdsSettings')
+/** `managerId`: equipe da planilha, para quem vê todas as equipes (gerente e corretor usam a própria). */
+export function fetchMetaAdsSettings(managerId?: string): Promise<MetaAdsSettings> {
+  return apiGet<MetaAdsSettings>('/metaAdsSettings', managerId ? { managerId } : undefined)
 }
 
 export function updateMetaAdsSettings(
   changes: Partial<Pick<MetaAdsSettings, 'extraTabs' | 'campaignRegions' | 'sheetId'>>,
+  managerId?: string,
 ): Promise<MetaAdsSettings> {
-  return apiPatch<MetaAdsSettings>('/metaAdsSettings', changes)
+  return apiPatch<MetaAdsSettings>('/metaAdsSettings', managerId ? { ...changes, managerId } : changes)
 }
 
 /** Abre a planilha com a chave do servidor e confere abas e cabeçalho; o resultado vem em `success`/`message`. */
-export function testMetaAdsConnection(): Promise<MetaAdsConnectionTest> {
-  return apiPost<MetaAdsConnectionTest>('/metaAdsSettings/test', {})
+export function testMetaAdsConnection(managerId?: string): Promise<MetaAdsConnectionTest> {
+  return apiPost<MetaAdsConnectionTest>('/metaAdsSettings/test', managerId ? { managerId } : {})
 }
 
 export async function fetchPoolLeads(): Promise<Lead[]> {

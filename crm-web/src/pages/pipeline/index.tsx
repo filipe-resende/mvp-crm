@@ -6,28 +6,39 @@ import SyncSheetDialog from '@/components/import/sync-sheet-dialog'
 import DeleteLeadDialog from '@/components/pipeline/delete-lead-dialog'
 import FilterPanel from '@/components/pipeline/filter-panel'
 import ForwardLeadsDialog from '@/components/pipeline/forward-leads-dialog'
+import MoveLeadDialog from '@/components/pipeline/move-lead-dialog'
+import { BROKER_STAGE_VIEW } from '@/components/pipeline/broker-stages'
 import {
   INITIAL_FILTERS,
   filterLeads,
-  hasActiveFilters,
+  toBoardQuery,
   type PipelineFilters,
 } from '@/components/pipeline/pipeline-filters'
 import RouletteDialog from '@/components/pipeline/roulette-dialog'
 import StageColumn from '@/components/pipeline/stage-column'
+import type { LeadAttribute } from '@/components/pipeline/lead-attribute-drag'
+import LeadDetailsDialog from '@/components/storage/lead-details-dialog'
 import { fetchStands } from '@/services/agenda.service'
 import { getAccess, isBrokerUser } from '@/services/session.service'
 import {
   appendForwardNote,
+  appendMoveNote,
   deleteLead,
+  fetchBoardPage,
   fetchPipelineData,
+  fetchPoolStageLeads,
   forwardLead,
   moveLead,
+  updateLeadAttribute,
 } from '@/services/pipeline.service'
 import type { Appointment, Stand } from '@/types/agenda'
 import type { Lead, PipelineData } from '@/types/pipeline'
 import { formatDateTime } from '@/utils/format'
+import { animateLeadMove } from '@/utils/view-transition'
 import { brokerDisplayName } from '@/utils/proposal'
-import { isPoolLead, type RouletteAssignment } from '@/utils/roulette'
+import { isPoolLead, POOL_STAGE_ID } from '@/utils/roulette'
+import type { StorageLookups } from '@/utils/lead-storage'
+import { KanbanSkeleton } from '@/components/ui/skeleton'
 
 type PipelineTab = 'geral' | 'follow-up' | 'encaminhados'
 
@@ -84,7 +95,11 @@ function PipelinePage() {
   const [stands, setStands] = useState<Stand[] | null>(null)
   const [schedulingLead, setSchedulingLead] = useState<Lead | null>(null)
   const [deletingLead, setDeletingLead] = useState<Lead | null>(null)
+  /** Lead aberto na ficha completa (botão "Lead" do card). */
+  const [detailsLead, setDetailsLead] = useState<Lead | null>(null)
   const [forwardingLead, setForwardingLead] = useState<Lead | null>(null)
+  // Mudança de coluna aguardando a observação do modal "Mover Lead".
+  const [pendingMove, setPendingMove] = useState<{ lead: Lead; toStageId: string } | null>(null)
   const [isRouletteOpen, setIsRouletteOpen] = useState(false)
   const [isSyncOpen, setIsSyncOpen] = useState(false)
   const [reloadKey, setReloadKey] = useState(0)
@@ -96,10 +111,19 @@ function PipelinePage() {
   const [scrollProgress, setScrollProgress] = useState(0)
   const boardRef = useRef<HTMLElement>(null)
 
+  // Filtros e aba vão para a API: cada coluna traz o total filtrado e só a primeira página de leads.
+  const boardQueryKey = JSON.stringify({
+    ...toBoardQuery(filters),
+    scope: isBrokerView ? (activeTab === 'encaminhados' ? 'forwarded' : 'mine') : undefined,
+  })
+  const boardQuery = useMemo(() => JSON.parse(boardQueryKey) as Record<string, string | undefined>, [boardQueryKey])
+  const [loadingStageIds, setLoadingStageIds] = useState<ReadonlySet<string>>(() => new Set())
+  const [poolLeads, setPoolLeads] = useState<Lead[]>([])
+
   useEffect(() => {
     let isCancelled = false
 
-    fetchPipelineData()
+    fetchPipelineData(boardQuery)
       .then((pipelineData) => {
         if (isCancelled) return
         setData(pipelineData)
@@ -118,7 +142,7 @@ function PipelinePage() {
     return () => {
       isCancelled = true
     }
-  }, [reloadKey])
+  }, [reloadKey, boardQuery])
 
   // Lead novo (alerta da roleta) ou atendimento iniciado pelo alerta: recarrega o quadro.
   useEffect(() => {
@@ -134,12 +158,29 @@ function PipelinePage() {
       incomeRangesById: new Map(
         data?.incomeRanges.map((item) => [item.id, item]),
       ),
+      typologiesById: new Map(data?.typologies.map((item) => [item.id, item])),
     }),
     [data],
   )
 
-  const isFiltering = hasActiveFilters(filters)
-  const poolLeads = useMemo(() => (data?.leads ?? []).filter(isPoolLead), [data])
+  // Nomes já resolvidos para a ficha completa do lead (mesma ficha do Armazenamento).
+  const detailsLookups = useMemo<StorageLookups | null>(
+    () =>
+      data && {
+        stageNames: new Map(
+          data.stages.map((stage) => [
+            stage.id,
+            (isBrokerView && BROKER_STAGE_VIEW[stage.id]?.name) || stage.name,
+          ]),
+        ),
+        originNames: new Map(data.origins.map((origin) => [origin.id, origin.name])),
+        typologyNames: new Map(data.typologies.map((typology) => [typology.id, typology.name])),
+        brokerNames: new Map(data.brokers.map((broker) => [broker.id, broker.name])),
+        incomeRangeLabels: new Map(data.incomeRanges.map((range) => [range.id, range.label])),
+        sourcePageNames: new Map(data.sourcePages.map((page) => [page.id, page.name])),
+      },
+    [data, isBrokerView],
+  )
 
   // Corretor: os leads dele no quadro; os que ele passou a outro corretor ficam na aba "Encaminhados por mim".
   const myLeads = useMemo(
@@ -176,21 +217,16 @@ function PipelinePage() {
 
   const stages = data?.stages ?? []
   // Os totais das etapas vêm da API para a equipe; o corretor conta só os leads dele.
-  const totalLeads = isBrokerView
-    ? myLeads.length
-    : stages.reduce((sum, stage) => sum + stage.total, 0)
-  const followUpTotal = isBrokerView
-    ? myLeads.filter((lead) => lead.stageId === FOLLOW_UP_STAGE_ID).length
-    : (stages.find((stage) => stage.id === FOLLOW_UP_STAGE_ID)?.total ?? 0)
+  // Totais vindos da API já com filtros e escopo (o corretor só recebe os leads dele).
+  const totalLeads = stages.reduce((sum, stage) => sum + stage.total, 0)
+  const followUpTotal = stages.find((stage) => stage.id === FOLLOW_UP_STAGE_ID)?.total ?? 0
   const visibleStages =
     activeTab === 'follow-up'
       ? stages.filter((stage) => stage.id === FOLLOW_UP_STAGE_ID)
       : activeTab === 'encaminhados'
         ? stages.filter((stage) => leadsByStage.has(stage.id))
         : stages
-  const visibleLeadCount =
-    activeTab === 'follow-up' ? (leadsByStage.get(FOLLOW_UP_STAGE_ID)?.length ?? 0) : filteredLeads.length
-  // Corretor encaminha (leads perdidos) só para colegas da equipe dele.
+  // Corretor encaminha só para colegas da equipe dele.
   const forwardTargets = useMemo(
     () =>
       isBrokerView
@@ -210,28 +246,72 @@ function PipelinePage() {
     })
   }, [])
 
-  async function handleMove(lead: Lead, toStageId: string) {
-    if (!data || lead.stageId === toStageId || busyLeadIds.has(lead.id)) return
+  function stageDisplayName(stageId: string): string {
+    const stage = data?.stages.find((item) => item.id === stageId)
+    const name = (isBrokerView ? BROKER_STAGE_VIEW[stageId]?.name : undefined) ?? stage?.name ?? stageId
+    return stage ? `${stage.order}. ${name}` : name
+  }
 
+  // Arrastar ou "Mover": abre o modal de observação. Na visão do gerente, entrar ou sair da coluna Encaminhar
+  // continua direto (o encaminhamento tem o próprio modal).
+  function handleMove(lead: Lead, toStageId: string) {
+    if (!data || lead.stageId === toStageId || busyLeadIds.has(lead.id)) return
+    // Lead só sai da coluna Encaminhar com corretor associado (a API também recusa).
+    if (lead.stageId === POOL_STAGE_ID && !lead.brokerId) {
+      setActionError(`Associe um corretor ao lead ${lead.name} (Encaminhar) antes de tirá-lo da coluna Encaminhar.`)
+      return
+    }
+    const touchesPool = lead.stageId === POOL_STAGE_ID || toStageId === POOL_STAGE_ID
+    if (!isBrokerView && touchesPool) {
+      void performMove(lead, toStageId, '')
+      return
+    }
+    setPendingMove({ lead, toStageId })
+  }
+
+  /** Move o lead (otimista, com o cartão deslizando para a coluna nova). `beforeMove` roda na mesma animação. */
+  async function performMove(
+    lead: Lead,
+    toStageId: string,
+    note: string,
+    beforeMove?: () => void,
+  ): Promise<boolean> {
+    if (!data) return false
     const fromStage = data.stages.find((stage) => stage.id === lead.stageId)
     const toStage = data.stages.find((stage) => stage.id === toStageId)
-    if (!fromStage || !toStage) return
+    if (!fromStage || !toStage) return false
+
+    // A mudança de etapa sempre fica registrada no lead, com ou sem observação.
+    const nextNotes = appendMoveNote(lead.notes, stageDisplayName(fromStage.id), stageDisplayName(toStage.id), note)
 
     setActionError(null)
-    setLeadBusy(lead.id, true)
-    setData((current) =>
-      current ? applyMove(current, lead.id, fromStage.id, toStage.id) : current,
-    )
+    animateLeadMove(lead.id, () => {
+      beforeMove?.()
+      setLeadBusy(lead.id, true)
+      setData((current) => {
+        if (!current) return current
+        const moved = applyMove(current, lead.id, fromStage.id, toStage.id)
+        return { ...moved, leads: moved.leads.map((item) => (item.id === lead.id ? { ...item, notes: nextNotes } : item)) }
+      })
+    })
 
     try {
-      await moveLead(lead, fromStage, toStage)
+      await moveLead(lead, fromStage, toStage, nextNotes)
+      return true
     } catch {
-      setData((current) =>
-        current
-          ? applyMove(current, lead.id, toStage.id, fromStage.id)
-          : current,
+      // O cartão volta deslizando para a coluna de origem.
+      animateLeadMove(lead.id, () =>
+        setData((current) => {
+          if (!current) return current
+          const reverted = applyMove(current, lead.id, toStage.id, fromStage.id)
+          return {
+            ...reverted,
+            leads: reverted.leads.map((item) => (item.id === lead.id ? { ...item, notes: lead.notes } : item)),
+          }
+        }),
       )
       setActionError(`Não foi possível mover o lead ${lead.name}.`)
+      return false
     } finally {
       setLeadBusy(lead.id, false)
     }
@@ -240,7 +320,7 @@ function PipelinePage() {
   function handleDropLead(leadId: string, toStageId: string) {
     const lead = data?.leads.find((item) => item.id === leadId)
     if (lead) {
-      void handleMove(lead, toStageId)
+      handleMove(lead, toStageId)
     }
   }
 
@@ -376,19 +456,22 @@ function PipelinePage() {
     return failed.length === 0
   }
 
-  function handleRouletteDistributed(assignments: RouletteAssignment[]) {
-    const brokerByLead = new Map(assignments.map((item) => [item.lead.id, item.brokerId]))
-    setData((current) =>
-      current
-        ? {
-            ...current,
-            leads: current.leads.map((lead) => {
-              const brokerId = brokerByLead.get(lead.id)
-              return brokerId ? { ...lead, brokerId } : lead
-            }),
-          }
-        : current,
-    )
+  /** Temperatura ou consciência trocada no cartão (otimista: volta ao valor anterior se a API recusar). */
+  async function handleChangeAttribute(lead: Lead, attribute: LeadAttribute) {
+    const patchLead = (value: Partial<Lead>) =>
+      setData((current) =>
+        current
+          ? { ...current, leads: current.leads.map((item) => (item.id === lead.id ? { ...item, ...value } : item)) }
+          : current,
+      )
+    setActionError(null)
+    patchLead({ [attribute.kind]: attribute.value })
+    try {
+      await updateLeadAttribute(lead, attribute)
+    } catch {
+      patchLead({ temperature: lead.temperature, awareness: lead.awareness })
+      setActionError(`Não foi possível atualizar o lead ${lead.name}.`)
+    }
   }
 
   async function handleSchedule(lead: Lead) {
@@ -410,6 +493,48 @@ function PipelinePage() {
     setActionSuccess(
       `Agendamento criado para ${appointment.leadName} em ${formatDateTime(appointment.scheduledAt)}.`,
     )
+  }
+
+  /** Rolagem infinita: próxima página da coluna (leads já carregados não se repetem). */
+  async function handleLoadMore(stageId: string) {
+    if (!data || loadingStageIds.has(stageId)) return
+    const loaded = data.leads.filter((lead) => lead.stageId === stageId).length
+    setLoadingStageIds((current) => new Set(current).add(stageId))
+    try {
+      const page = await fetchBoardPage(stageId, loaded, boardQuery)
+      setData((current) => {
+        if (!current) return current
+        const known = new Set(current.leads.map((lead) => lead.id))
+        return {
+          ...current,
+          leads: [...current.leads, ...page.leads.filter((lead) => !known.has(lead.id))],
+          stages: current.stages.map((stage) => (stage.id === stageId ? { ...stage, total: page.total } : stage)),
+        }
+      })
+    } catch {
+      setActionError('Não foi possível carregar mais leads desta coluna. Role de novo para tentar.')
+    } finally {
+      setLoadingStageIds((current) => {
+        const next = new Set(current)
+        next.delete(stageId)
+        return next
+      })
+    }
+  }
+
+  /** A roleta distribui a fila inteira de Encaminhar, não só a página carregada no quadro. */
+  const loadRoulettePool = useCallback(async () => {
+    try {
+      setPoolLeads((await fetchPoolStageLeads()).filter(isPoolLead))
+    } catch {
+      setActionError('Não foi possível carregar a fila de Encaminhar para a roleta.')
+    }
+  }, [])
+
+  function openRoulette() {
+    setPoolLeads([])
+    setIsRouletteOpen(true)
+    void loadRoulettePool()
   }
 
   function handleRetry() {
@@ -435,6 +560,10 @@ function PipelinePage() {
     if (maxScroll > 0) {
       board.scrollLeft = (value / SLIDER_MAX) * maxScroll
     }
+  }
+
+  function scrollBoardBy(offset: number) {
+    boardRef.current?.scrollBy({ left: offset, behavior: 'smooth' })
   }
 
   function renderTab(tab: PipelineTab, label: string, count: number) {
@@ -466,8 +595,14 @@ function PipelinePage() {
   }
 
   return (
-    <main className="relative z-10 flex-1 min-w-0 p-5 lg:p-6 flex flex-col gap-4">
-      <header className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+    <main className={`relative z-10 flex-1 min-w-0 p-5 lg:p-6 flex flex-col ${isBrokerView ? 'gap-5' : 'gap-4'}`}>
+      <header
+        className={
+          isBrokerView
+            ? 'flex flex-col sm:flex-row sm:items-center justify-between gap-4'
+            : 'flex flex-col xl:flex-row xl:items-center justify-between gap-3'
+        }
+      >
         <div className="flex items-center gap-3">
           <h1 className="font-headline text-headline-lg text-light-on-surface">
             {isBrokerView ? 'Meu Pipeline' : 'Pipeline'}
@@ -478,7 +613,7 @@ function PipelinePage() {
           </span>
         </div>
 
-        <div className="inline-flex flex-wrap items-center p-1 rounded-md bg-light-surface-container-lowest/80 backdrop-blur-xl border border-light-outline-variant/50 shadow-sm gap-1 shrink-0">
+        <div className="inline-flex flex-wrap items-center p-1 rounded-md bg-light-surface-container-lowest border border-light-outline-variant/50 shadow-sm gap-1 shrink-0">
           {!isBrokerView && (
             <>
               <button
@@ -486,7 +621,7 @@ function PipelinePage() {
                 className={headerActionClass}
                 aria-haspopup="dialog"
                 disabled={!data}
-                onClick={() => setIsRouletteOpen(true)}
+                onClick={openRoulette}
               >
                 <span className="material-symbols-outlined text-title-md text-accent" aria-hidden="true">
                   casino
@@ -494,32 +629,30 @@ function PipelinePage() {
                 <span className="font-body text-label-md">Roleta do Dia</span>
               </button>
               <span aria-hidden="true" className="h-5 w-px bg-light-outline-variant/40" />
-              <button
-                type="button"
-                className={headerActionClass}
-                aria-haspopup="dialog"
-                onClick={() => setIsSyncOpen(true)}
-              >
-                <span className="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">
-                  sync
-                </span>
-                <span className="font-body text-label-md">Sincronizar Meta</span>
-              </button>
-              <span aria-hidden="true" className="h-5 w-px bg-light-outline-variant/40" />
-              <Link to="/importar?aba=texto" className={headerActionClass}>
-                <span
-                  className="material-symbols-outlined text-title-md text-light-on-surface-variant"
-                  aria-hidden="true"
-                >
-                  auto_awesome
-                </span>
-                <span className="font-body text-label-md">Texto Inteligente</span>
-              </Link>
             </>
           )}
+          {/* O corretor também sincroniza a planilha da equipe (sem configurá-la) e cola texto (os leads ficam com ele). */}
+          <button
+            type="button"
+            className={headerActionClass}
+            aria-haspopup="dialog"
+            onClick={() => setIsSyncOpen(true)}
+          >
+            <span className="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">
+              sync
+            </span>
+            <span className="font-body text-label-md">Sincronizar Meta</span>
+          </button>
+          <span aria-hidden="true" className="h-5 w-px bg-light-outline-variant/40" />
+          <Link to="/importar?aba=texto" className={headerActionClass}>
+            <span className="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">
+              auto_awesome
+            </span>
+            <span className="font-body text-label-md">Texto Inteligente</span>
+          </Link>
           <Link
             to="/leads/novo"
-            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-sm bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-150 ease-out shadow-sm ${isBrokerView ? '' : 'ml-1'}`}
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 ml-1 rounded-sm bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-150 ease-out shadow-sm"
           >
             <span className="material-symbols-outlined text-title-md" aria-hidden="true">
               add
@@ -533,20 +666,12 @@ function PipelinePage() {
         <div
           role="tablist"
           aria-label="Visões do pipeline"
-          className="inline-flex self-start items-center gap-1 p-1 rounded-md bg-light-surface-container-lowest/75 backdrop-blur-xl border border-light-outline-variant/40"
+          className="inline-flex self-start items-center gap-1 p-1 rounded-md bg-light-surface-container-lowest border border-light-outline-variant/40"
         >
           {renderTab('geral', isBrokerView ? 'Meu Pipeline' : 'Pipeline Geral', totalLeads)}
           {renderTab('follow-up', 'Follow-Up', followUpTotal)}
           {isBrokerView && renderTab('encaminhados', 'Encaminhados por mim', forwardedLeads.length)}
         </div>
-        {isBrokerView && data && (
-          <span className="inline-flex items-center gap-1.5 font-body text-label-md text-light-on-surface-variant">
-            <span className="material-symbols-outlined text-title-md" aria-hidden="true">
-              group
-            </span>
-            {visibleLeadCount} {visibleLeadCount === 1 ? 'lead encontrado' : 'leads encontrados'}
-          </span>
-        )}
       </div>
 
       {data && (
@@ -621,20 +746,33 @@ function PipelinePage() {
       )}
 
       {isLoading && !data ? (
-        <div className="flex items-center justify-center gap-2 py-16 text-light-on-surface-variant font-body text-body-md">
-          <span className="material-symbols-outlined text-title-lg animate-spin" aria-hidden="true">
-            progress_activity
-          </span>
-          Carregando pipeline...
-        </div>
+        <KanbanSkeleton />
       ) : (
         data && (
           <>
             <div className="flex flex-col gap-2">
-              <p className="font-body text-body-sm text-light-on-surface-variant px-1">
-                Arraste os cards entre as {stages.length} etapas ou use a barra para navegar.
-              </p>
-              <div className="flex items-center p-2.5 rounded-lg bg-light-surface-container-lowest/75 backdrop-blur-xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+                <span className="font-body text-body-sm text-light-on-surface-variant">
+                  Barra de Rolagem do Pipeline ({stages.length} Etapas)
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => scrollBoardBy(-340)}
+                    className="inline-flex items-center gap-1 px-3 py-1 rounded-md bg-light-surface-container-lowest border border-light-outline-variant/50 text-light-on-surface font-body text-label-md hover:bg-light-surface-variant transition-colors"
+                  >
+                    <span>← Rolar Esquerda</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => scrollBoardBy(340)}
+                    className="inline-flex items-center gap-1 px-3 py-1 rounded-md bg-light-surface-container-lowest border border-light-outline-variant/50 text-light-on-surface font-body text-label-md hover:bg-light-surface-variant transition-colors"
+                  >
+                    <span>Rolar Direita →</span>
+                  </button>
+                </div>
+              </div>
+              <div className="flex items-center p-2.5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/70 shadow-sm">
                 <input
                   type="range"
                   min={0}
@@ -661,15 +799,21 @@ function PipelinePage() {
                     stage={stage}
                     stages={stages}
                     leads={stageLeads}
-                    count={isFiltering || isBrokerView ? stageLeads.length : stage.total}
+                    count={stage.total}
+                    hasMore={stageLeads.length < stage.total}
+                    isLoadingMore={loadingStageIds.has(stage.id)}
+                    onLoadMore={() => void handleLoadMore(stage.id)}
                     busyLeadIds={busyLeadIds}
                     brokers={data.brokers}
                     brokersById={lookups.brokersById}
                     originsById={lookups.originsById}
                     incomeRangesById={lookups.incomeRangesById}
-                    onMove={(lead, toStageId) => void handleMove(lead, toStageId)}
+                    typologiesById={lookups.typologiesById}
+                    onMove={handleMove}
                     onDelete={setDeletingLead}
                     onSchedule={(lead) => void handleSchedule(lead)}
+                    onOpenDetails={setDetailsLead}
+                    onChangeAttribute={(lead, attribute) => void handleChangeAttribute(lead, attribute)}
                     onForward={setForwardingLead}
                     onBulkForward={handleForwardLeads}
                     onDropLead={handleDropLead}
@@ -694,6 +838,7 @@ function PipelinePage() {
           brokers={data.brokers}
           leads={data.leads}
           initialLeadId={schedulingLead.id}
+          isBrokerView={isBrokerView}
           onClose={() => setSchedulingLead(null)}
           onCreated={handleScheduled}
         />
@@ -712,6 +857,19 @@ function PipelinePage() {
         />
       )}
 
+      {pendingMove && (
+        <MoveLeadDialog
+          lead={pendingMove.lead}
+          fromStageName={stageDisplayName(pendingMove.lead.stageId)}
+          toStageName={stageDisplayName(pendingMove.toStageId)}
+          onClose={() => setPendingMove(null)}
+          onConfirm={(note) =>
+            // O modal fecha na mesma animação em que o cartão desliza; uma falha aparece no aviso da página.
+            performMove(pendingMove.lead, pendingMove.toStageId, note, () => setPendingMove(null))
+          }
+        />
+      )}
+
       {isSyncOpen && (
         <SyncSheetDialog
           onClose={() => {
@@ -719,10 +877,14 @@ function PipelinePage() {
             setIsSyncOpen(false)
             handleRetry()
           }}
-          onManageRoulette={() => {
-            setIsSyncOpen(false)
-            setIsRouletteOpen(true)
-          }}
+          onManageRoulette={
+            isBrokerView
+              ? undefined
+              : () => {
+                  setIsSyncOpen(false)
+                  openRoulette()
+                }
+          }
         />
       )}
 
@@ -730,8 +892,19 @@ function PipelinePage() {
         <RouletteDialog
           poolLeads={poolLeads}
           onClose={() => setIsRouletteOpen(false)}
-          onDistributed={handleRouletteDistributed}
-          onRefreshPool={handleRetry}
+          onRefreshPool={() => {
+            handleRetry()
+            void loadRoulettePool()
+          }}
+        />
+      )}
+
+      {detailsLead && detailsLookups && (
+        <LeadDetailsDialog
+          lead={detailsLead}
+          lookups={detailsLookups}
+          showPipelineLink={false}
+          onClose={() => setDetailsLead(null)}
         />
       )}
 

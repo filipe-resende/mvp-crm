@@ -33,6 +33,71 @@ as **Propostas Comerciais** (com o montador) e o **Armazenamento** (2026-12-08):
   dele, sem coluna/filtro de corretor e sem "Sincronizar Planilha Meta". **Configurações**: `pages/configuracoes/
   corretor.tsx` (perfil com e-mail só leitura, senha, alerta com "Testar Som", segurança); o alerta de lead novo toca
   som (`utils/alert-sound.ts`). Faltam: Dashboard, Propostas (lista e montador), Criar Lead, Novo Agendamento. Regras de visão nas demais telas: o usuário decide depois.
+  **Meu Pipeline, ajustes (2026-12-09)**: filtros iguais aos da gerência (sem o seletor de corretor); cartão com os
+  mesmos botões da gerência (Encaminhar só para a equipe, Agendar, Excluir só os próprios leads); sem o contador
+  "leads encontrados". "Sincronizar Meta" (modal só leitura: pede a sincronização, sem configurar/testar/roleta) e
+  "Texto Inteligente" (`/importar` só com a aba Texto) liberados ao corretor. `LeadImport.BrokerId` (migration
+  `LeadImportBroker`) guarda o corretor que pediu: quando o processamento de texto existir, os leads ficam com ele.
+  **Dashboard do corretor (2026-12-09)**: Visão Geral com o mesmo filtro de período da gerência (o de mês/ano foi
+  removido) e sem o selo "Previsão de Receita". Performance do Dia: o corretor vê a equipe toda (decisão do usuário),
+  com o seletor "Visualizar" (abre em Toda a Equipe; "Minha Performance" = ele; lista só a equipe); itens de outro
+  corretor aparecem sem ações e com o nome dele.
+  **Sem seletor de equipe no menu (2026-12-09)**: o usuário não queria o seletor "Equipe" do menu lateral (foi
+  removido); quem vê todas as equipes vê sempre tudo. Decidido com ele: a Roleta do Dia dessas contas é a **Roleta
+  Geral** (corretores de qualquer equipe, fallback das equipes sem roleta ativa; o lead vai para a equipe do corretor);
+  planilha do Meta e cadastro de corretor ganharam um campo "Equipe" (`components/team/team-select.tsx`).
+  **Conta agregadora (2026-12-09, decisão do usuário)**: gerente regional, diretor e superadmin são agregadores e têm
+  todos os leads importados de todas as equipes. Sincronizar o Meta sem equipe lê as planilhas de **todas** as equipes
+  (cada lead entra na equipe dona da planilha; o pedido em `leadImports` fica com `managerId` nulo e é concluído com o
+  total). Importar Leads e o modal "Sincronizar Meta" não têm seletor de equipe (pedido do usuário): o modal da conta
+  agregadora só mostra "Sincronizar todas as equipes"; configurar a planilha é com o gerente de cada equipe.
+  **Importação real de planilha e texto (2026-12-09)**: `POST /api/leadImports/spreadsheet` (multipart, campo `file`,
+  até 10 MB) lê o .xlsx sem pacote externo (`SpreadsheetFileReader`, OpenXML via zip) ou o .csv e cria os leads na hora;
+  a importação já volta `concluido` com o resumo. Todas as abas, com cabeçalho (Meta e apelidos em português) ou sem
+  (pelo conteúdo: `p:+55...`, `r$...`, moradia/investimento, nome antes do telefone, empreendimento → Region, sufixo
+  "— Cópia" removido). Abas de vagas de emprego são ignoradas (anotado em `Content`). Leads: Encaminhar, Meta ADS,
+  quente, NC1; gerente → equipe dele; agregador → sem equipe (Roleta Geral). Texto colado (`source: "texto"` no
+  POST /leadImports) também é processado na hora: origem Lead MVP; se for corretor, os leads ficam com ele.
+  Anti-duplicidade e contadores compartilhados com a sincronização do Meta (`ImportedLeads.cs`: `LeadImportSession`,
+  `KnownContacts`; o agregador sem equipe checa duplicidade em todas as equipes). Testado com BALA MVP.xlsx: 3.851
+  leads, reenvio = 0 novos.
+  **Roleta só para corretor livre (2026-12-09, decisão do usuário)**: corretor com lead em "Lead Recebido" (Encaminhar,
+  com ele, sem iniciar o atendimento) é pulado pela roleta até iniciar/mover esse lead; se todos estão ocupados, o
+  lead espera na fila. API: `RouletteDay.TakeNextAvailable` + `LeadDistributionRules.BusyBrokersAsync`.
+  **Oferta de lead (2026-12-09, decisão do usuário: "só associe quando ele realmente iniciar atendimento")**: a roleta
+  (automática e tarefas) só **oferece** (`Lead.OfferedToBrokerId/OfferedAt`, migration `LeadOffers`); o lead fica em
+  Encaminhar sem corretor (card da gerência: "Oferecido a Fulano, até HH:MM"). O corretor vê só no alerta
+  (`GET /api/leads/offers`, que também traz os encaminhados à mão em Lead Recebido, prazo 12 h). "Iniciar atendimento"
+  (`POST /leads/{id}/accept`, idempotente; ligar/WhatsApp no alerta também aceitam) → BrokerId, equipe do corretor,
+  Tentativa de Contato. "Passar para o próximo" (`/decline`) ou 15 min sem iniciar (`ExpireLeadOffersCommand` no ciclo
+  do worker) → volta à fila com `ReturnedFromBrokerId` e `ReturnedToPoolAt`=agora. Ocupado = oferta aberta ou lead
+  recebido à mão sem atendimento.
+  **Distribuir/Redistribuir em segundo plano (2026-12-09)**: `POST /api/rouletteDays/{id}/jobs?kind=distribuir|redistribuir`
+  (202) enfileira em `RouletteJobQueue`; `RouletteJobWorker` (CrmApp.Workers) roda `RunRouletteJobCommand`; a tela
+  acompanha `GET /api/rouletteDays/jobs/{jobId}` (`runRouletteJob`) e dispara `LEADS_CHANGED_EVENT` ao concluir.
+  Redistribuir = depois de incluir corretor na roleta já iniciada; só mexe em leads de Encaminhar sem corretor e sem
+  oferta. Botões no modal Roleta do Dia e em Configurações › Geral.
+  **Dashboard/Relatórios com dados reais (2026-12-09)**: tabela `LeadEvents` (entrada, etapa, recebido) gravada
+  automaticamente no `UnitOfWork.SaveChangesAsync` (ChangeTracker de Lead) e preenchida na inicialização para leads
+  sem evento (`BackfillLeadEventsAsync`). `/dashboardDaily`, `/brokerDaily`, `/brokerStats` e `/leadHistory` são
+  calculados de Leads + LeadEvents (+ Appointments), no dia de Brasília e com `VisibleTo(access)`; `/stages` e
+  `/origins` devolvem o total real de leads visíveis. As tabelas DashboardDaily/BrokerDaily/LeadHistory/BrokerStats do
+  seed não são mais lidas. Sem valor de venda no histórico (Sale não tem LeadId). Oferta da roleta grava evento `oferecido` e conta como lead recebido pelo corretor (`/brokerDaily` conta leads distintos entre recebido/oferecido; `/leadHistory` atribui o lead sem corretor a quem foi oferecido), embora o lead só passe a ser dele ao iniciar.
+  **Contadores na API (2026-12-09)**: criar/mover/excluir lead atualiza `Stage.Total` e `Origin.LeadCount` no backend
+  (`LeadCounters`); o front não faz mais PATCH de totais (o total da tela é o filtrado da paginação).
+  **Pipeline paginado (2026-12-09)**: `GET /api/leads/board` devolve por coluna o total filtrado e 10 leads (com
+  `stageId`+`skip`, a próxima página); filtros do quadro e o escopo do corretor (`scope=mine|forwarded`) vão para a
+  API (`toBoardQuery`). Cada coluna rola sozinha com rolagem infinita (IntersectionObserver + "Carregar mais"). A
+  roleta carrega a fila inteira de Encaminhar ao abrir (`fetchPoolStageLeads`).
+  **Alerta de lead novo do corretor (2026-12-09)**: um por vez com 45 s de intervalo; "Ocultar" (botão, Esc ou
+  fundo) recolhe num aviso no canto que não bloqueia a navegação. Redesenho com a skill frontend-design: o destaque
+  é a barra do prazo de 12 h ("Responda até HH:MM"), ações em ordem: Ligar/WhatsApp, Iniciar atendimento, links.
+  **Mover lead com observação (2026-12-09)**: no pipeline, arrastar ou "Mover" abre `components/pipeline/
+  move-lead-dialog.tsx` com observação opcional, gravada no fim das `notes` (`Movido de X para Y em dd/mm/aaaa: ...`,
+  `appendMoveNote`). Exceção pedida pelo usuário ("tirando o encaminhar dos gerentes"): na visão do gerente, entrar ou
+  sair da coluna Encaminhar continua direto, sem modal.
+  **Bloqueio do Encaminhar (2026-12-09)**: lead sem corretor não sai da coluna Encaminhar (pipeline avisa; opções do
+  "Mover" desabilitadas; API `UpdateLead` responde 400).
 
 - **Automação de leads (2026-12-08)**: novo projeto `CrmApp.Workers` (pedido do usuário: hosted service separado em
   class library) com `LeadAutomationWorker`: sincroniza a planilha do Meta Ads, devolve à fila os leads sem ação em
