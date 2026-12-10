@@ -99,6 +99,11 @@ as **Propostas Comerciais** (com o montador) e o **Armazenamento** (2026-12-08):
   **Bloqueio do Encaminhar (2026-12-09)**: lead sem corretor não sai da coluna Encaminhar (pipeline avisa; opções do
   "Mover" desabilitadas; API `UpdateLead` responde 400).
 
+- **Projeto todo em Docker (2026-12-10)**: `docker-compose.yml` na raiz (SQL Server + API + front em nginx). Pedido do
+  usuário: banco **sem seed de exemplo**. Como um banco limpo quebra (sem etapas, sem `MetaAdsSettings`/`CaixaSettings`
+  `default`, sem nenhum login), a API ganhou a carga base (`Seed:Base`) e os logins de teste (`Seed:DevUsers`), ligados
+  no compose. Os dados continuam vindo do `db.json`.
+
 - **Automação de leads (2026-12-08)**: novo projeto `CrmApp.Workers` (pedido do usuário: hosted service separado em
   class library) com `LeadAutomationWorker`: sincroniza a planilha do Meta Ads, devolve à fila os leads sem ação em
   12 h e distribui pela Roleta do Dia. Intervalo escolhido de 1 min (`syncIntervalMinutes` = 1 no seed). Regras

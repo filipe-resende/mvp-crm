@@ -61,6 +61,130 @@ public sealed class DbJsonSeeder(CrmDbContext db, IPasswordHasher hasher, ILogge
             dbJsonPath, rows, seedCore, seedAgenda, seedGoals, seedLaunches, seedProposals, seedCaixa);
     }
 
+    /// <summary>
+    /// Carga base, sem dados de exemplo: os cadastros sem os quais o sistema não funciona (etapas, origens, páginas de
+    /// captação, faixas de renda, tipologias e stands, com os contadores zerados) e as configurações únicas (Meta Ads e
+    /// Parâmetros Caixa). Com <paramref name="devUsers"/>, também os logins de teste (<c>@mvpcrm.dev</c>, os da tela de
+    /// login em <c>pnpm dev</c>) com as contas da Equipe e os corretores ligados a eles. Como nos seeds por módulo, cada
+    /// grupo só é criado com a tabela vazia (ou o registro único ausente): nada apagado depois volta sozinho.
+    /// </summary>
+    public async Task SeedBaseAsync(string dbJsonPath, bool catalogs, bool devUsers, CancellationToken cancellationToken = default)
+    {
+        if (!File.Exists(dbJsonPath))
+        {
+            logger.LogWarning("Carga base ignorada: arquivo {Path} não encontrado.", dbJsonPath);
+            return;
+        }
+
+        SeedData data;
+        await using (var stream = File.OpenRead(dbJsonPath))
+            data = await JsonSerializer.DeserializeAsync<SeedData>(stream, JsonOptions, cancellationToken)
+                   ?? throw new InvalidOperationException("db.json vazio ou inválido.");
+
+        var created = new List<string>();
+        if (catalogs)
+        {
+            if (!await db.Stages.AnyAsync(cancellationToken))
+            {
+                db.Stages.AddRange(data.Stages.Select(s => new Stage(s.Id, s.Order, s.Name, 0, s.Tone, s.AllowsBulkForward)));
+                created.Add("etapas");
+            }
+            if (!await db.Origins.AnyAsync(cancellationToken))
+            {
+                db.Origins.AddRange(data.Origins.Select(o => new Origin(o.Id, o.Name, 0)));
+                created.Add("origens");
+            }
+            if (!await db.SourcePages.AnyAsync(cancellationToken))
+            {
+                db.SourcePages.AddRange(data.SourcePages.Select(s => new SourcePage(s.Id, s.Name)));
+                created.Add("páginas de captação");
+            }
+            if (!await db.IncomeRanges.AnyAsync(cancellationToken))
+            {
+                db.IncomeRanges.AddRange(data.IncomeRanges.Select(i => new IncomeRange(i.Id, i.Label, i.ShortLabel, i.Tone, 0)));
+                created.Add("faixas de renda");
+            }
+            if (!await db.Typologies.AnyAsync(cancellationToken))
+            {
+                db.Typologies.AddRange(data.Typologies.Select(t => new Typology(t.Id, t.Name)));
+                created.Add("tipologias");
+            }
+            if (!await db.Stands.AnyAsync(cancellationToken))
+            {
+                db.Stands.AddRange((data.Stands ?? []).Select(s => new Stand(s.Id, s.Name)));
+                created.Add("stands");
+            }
+            if (data.MetaAdsSettings is not null && !await db.MetaAdsSettings.AnyAsync(cancellationToken))
+            {
+                SeedMetaAdsSettings(data);
+                created.Add("configuração do Meta Ads");
+            }
+            if (data.CaixaSettings is not null && !await db.CaixaSettings.AnyAsync(cancellationToken))
+            {
+                SeedCaixaSettings(data);
+                created.Add("Parâmetros Caixa");
+            }
+            await db.SaveChangesAsync(cancellationToken);
+        }
+
+        if (devUsers && !await db.Users.AnyAsync(cancellationToken))
+        {
+            await SeedDevUsersAsync(data, cancellationToken);
+            created.Add("logins de teste");
+        }
+
+        if (created.Count == 0)
+            logger.LogInformation("Carga base: nada a criar.");
+        else
+            logger.LogInformation("Carga base concluída a partir de {Path}: {Created}.", dbJsonPath, string.Join(", ", created));
+    }
+
+    /// <summary>
+    /// Logins de teste (<c>@mvpcrm.dev</c>, senha do db.json), a conta da Equipe de cada um (cargo e equipe) e o
+    /// cadastro de corretor ligado à conta. As contas dos gerentes vão antes das dos corretores (FK <c>ManagerId</c>).
+    /// </summary>
+    private async Task SeedDevUsersAsync(SeedData data, CancellationToken cancellationToken)
+    {
+        var users = data.Users.Where(u => u.Email.EndsWith(DevLoginDomain, StringComparison.OrdinalIgnoreCase)).ToList();
+        var userIds = users.Select(u => u.Id).ToHashSet();
+        var accounts = data.Accounts.Where(a => a.UserId is not null && userIds.Contains(a.UserId)).ToList();
+        var accountIds = accounts.Select(a => a.Id).ToHashSet();
+
+        var brokerIds = accounts.Select(a => a.BrokerId).OfType<string>().ToHashSet();
+        var existingBrokers = (await db.Brokers.Select(b => b.Id).ToListAsync(cancellationToken)).ToHashSet();
+        db.Brokers.AddRange(data.Brokers.Where(b => brokerIds.Contains(b.Id) && !existingBrokers.Contains(b.Id))
+            .Select(b => new Broker(b.Id, b.Name, b.ShortName)));
+
+        db.Users.AddRange(users.Select(u => new User(u.Id, u.Name, u.Email, hasher.Hash(u.Password), u.Role, u.Phone,
+            u.Creci, u.WhatsappConnected)));
+        await db.SaveChangesAsync(cancellationToken);
+
+        var existingAccounts = (await db.Accounts.Select(a => a.Id).ToListAsync(cancellationToken)).ToHashSet();
+        foreach (var group in accounts.Where(a => !existingAccounts.Contains(a.Id)).GroupBy(a => a.ManagerId is null).OrderByDescending(g => g.Key))
+        {
+            db.Accounts.AddRange(group.Select(a =>
+            {
+                var account = new Account(a.Id, a.Name, a.Email, a.Role, a.Status, a.Phone, a.Creci, a.CreatedAt,
+                    a.BrokerId, a.UserId, a.PasswordResetRequestedAt);
+                // Gerente fora dos logins de teste não existe neste banco: a conta fica sem equipe.
+                account.AssignManager(a.ManagerId is not null && accountIds.Contains(a.ManagerId) ? a.ManagerId : null);
+                return account;
+            }));
+            await db.SaveChangesAsync(cancellationToken);
+        }
+    }
+
+    private const string DevLoginDomain = "@mvpcrm.dev";
+
+    /// <summary>Configuração única do Meta Ads (app, intervalo de leitura, regiões das campanhas).</summary>
+    private void SeedMetaAdsSettings(SeedData data)
+    {
+        if (data.MetaAdsSettings is not { } m) return;
+        db.MetaAdsSettings.Add(new MetaAdsSettings(m.AppId, m.ApiVersion, m.SyncIntervalMinutes,
+            m.CampaignRegions.Select(r => new CampaignRegion(r.Code, r.Region)), m.FacebookPageConnected,
+            m.WebhookCallbackUrl, m.OauthRedirectPath, m.VerifyTokenName, m.AppSecretConfigured));
+    }
+
     /// <summary>Parâmetros Caixa (configuração única do montador de propostas).</summary>
     private void SeedCaixaSettings(SeedData data)
     {
@@ -157,12 +281,7 @@ public sealed class DbJsonSeeder(CrmDbContext db, IPasswordHasher hasher, ILogge
         db.RouletteDays.AddRange(data.RouletteDays.Select(r => new RouletteDay(r.Id, r.Date, r.BrokerIds, r.NextIndex,
             r.DistributedCount, r.UpdatedAt, managerId: r.ManagerId)));
 
-        if (data.MetaAdsSettings is { } m)
-        {
-            db.MetaAdsSettings.Add(new MetaAdsSettings(m.AppId, m.ApiVersion, m.SyncIntervalMinutes,
-                m.CampaignRegions.Select(r => new CampaignRegion(r.Code, r.Region)), m.FacebookPageConnected,
-                m.WebhookCallbackUrl, m.OauthRedirectPath, m.VerifyTokenName, m.AppSecretConfigured));
-        }
+        SeedMetaAdsSettings(data);
 
         // Planilha de cada equipe (Id = conta do gerente).
         db.TeamSheets.AddRange((data.TeamSheets ?? []).Select(t => new TeamSheet(t.Id, t.SheetId, t.MainTab,

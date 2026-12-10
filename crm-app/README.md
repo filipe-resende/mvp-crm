@@ -80,6 +80,19 @@ dotnet ef database drop -f -p src/CrmApp.Infrastructure -s src/CrmApp.Api
 dotnet run --project src/CrmApp.Api -- --seed
 ```
 
+**Carga base, sem dados de exemplo** (`DbJsonSeeder.SeedBaseAsync`, também lida do `Seed:DbJsonPath`):
+
+- `Seed:Base=true`: os cadastros sem os quais o sistema não funciona (etapas, origens, páginas de captação, faixas de
+  renda, tipologias, stands, com os contadores zerados) e as configurações únicas `default` (Meta Ads e Parâmetros
+  Caixa). Sem ela, um banco limpo responde "Stage 'encaminhar' não encontrado" / "MetaAdsSettings 'default' não
+  encontrado".
+- `Seed:DevUsers=true`: os logins de teste `*@mvpcrm.dev` (senha do `db.json`), com as contas da Equipe e os corretores.
+- Cada grupo só é criado com a tabela vazia (ou o registro único ausente), então um banco com dados não é alterado e
+  nada apagado volta sozinho. Roda depois do seed completo; como ele preenche `Stages`, o seed completo (`--seed`) só
+  funciona antes, num banco vazio.
+- O `docker-compose.yml` da raiz liga as duas (variáveis `Seed__Base` e `Seed__DevUsers`); a imagem leva o `db.json`
+  em `/app/seed/db.json`.
+
 - API: `http://localhost:5217/api`
 - Documentação interativa (Scalar): `http://localhost:5217/scalar/v1`
 - Swagger UI: `http://localhost:5217/swagger` (mesmo documento OpenAPI)

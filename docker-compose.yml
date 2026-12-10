@@ -1,0 +1,61 @@
+# Sobe o projeto inteiro em Docker: SQL Server, API .NET e front (nginx).
+# Uso:  docker compose up -d --build
+# Sem dados de exemplo: o banco começa só com as migrations, a carga base e os logins de teste (ver o serviço api).
+name: mvp-crm
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: mvp-crm-sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:-CrmApp@Dev2026}
+      TZ: America/Sao_Paulo
+    ports:
+      - "${MSSQL_PORT:-1433}:1433"
+    volumes:
+      - sqlserver-data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q 'SELECT 1' -b -o /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ./crm-app
+      additional_contexts:
+        seed: ./crm-web
+    container_name: mvp-crm-api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      Database__ApplyMigrationsOnStartup: "true"
+      # Carga base do db.json, sem dados de exemplo: etapas, origens, tipologias, faixas de renda, stands,
+      # configurações do Meta Ads e Parâmetros Caixa. Cada grupo só é criado com a tabela vazia.
+      Seed__Base: "true"
+      # Logins de teste (*@mvpcrm.dev, senha demo1234), só com a tabela de usuários vazia.
+      Seed__DevUsers: "true"
+      # Dados de exemplo completos (leads, dashboard, agenda...): desligado.
+      Seed__Enabled: "false"
+      ConnectionStrings__CrmDatabase: "Server=sqlserver,1433;Database=CrmApp;User Id=sa;Password=${MSSQL_SA_PASSWORD:-CrmApp@Dev2026};TrustServerCertificate=True;Encrypt=True"
+    ports:
+      - "${API_PORT:-5217}:8080"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    build: ./crm-web
+    container_name: mvp-crm-web
+    ports:
+      - "${WEB_PORT:-5173}:80"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  sqlserver-data:

@@ -112,6 +112,11 @@ Mensagens em português, voltadas ao usuário final.
 - **Módulos novos têm seed próprio**, disparado quando a tabela do módulo está vazia (ex.: `SeedAgenda` quando
   `Stands` está vazio). Assim um banco já existente também recebe os exemplos sem precisar ser recriado.
 - As coleções novas no `SeedData` são opcionais (`List<X>? Nome`) para não quebrar um `db.json` antigo.
+- **Carga base** (`SeedBaseAsync`, 2026-12-10): `Seed:Base` cria só o que o sistema exige para funcionar (etapas,
+  origens, páginas de captação, faixas de renda, tipologias, stands, contadores zerados, e os registros únicos
+  `default` de `MetaAdsSettings` e `CaixaSettings`); `Seed:DevUsers` cria os logins `*@mvpcrm.dev` com contas e
+  corretores. Mesma regra de tabela vazia. Cadastro novo obrigatório (tabela que o sistema lê sem ter tela para
+  criar) ou registro único novo: incluir também na carga base.
 
 ## Segurança
 

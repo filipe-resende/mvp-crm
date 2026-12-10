@@ -11,6 +11,23 @@ local usando `json-server`.
 - [`crm-app`](crm-app/README.md): diretório reservado para uma aplicação complementar.
 - [`memory-bank`](memory-bank/README.md): base de conhecimento do projeto (produto, padrões, progresso).
 
+## Executar tudo no Docker
+
+Requisito: Docker Desktop. Na raiz do repositório:
+
+```powershell
+docker compose up -d --build
+```
+
+Sobe o SQL Server, a API (.NET) e o front (nginx). Front em http://localhost:5173, API em http://localhost:5217/api
+(Swagger em `/swagger`), banco em `localhost,1433`. Portas e senha do `sa` podem ser trocadas num `.env` na raiz
+(`WEB_PORT`, `API_PORT`, `MSSQL_PORT`, `MSSQL_SA_PASSWORD`).
+
+O banco começa **sem dados de exemplo**: a API aplica as migrations e a carga base (etapas, origens, tipologias,
+faixas de renda, stands, configurações do Meta Ads e Parâmetros Caixa) e cria os logins de teste
+(`regional@`, `gerente@`, `gerente2@`, `corretor@` e `corretor2@mvpcrm.dev`, senha `demo1234`). Para recomeçar do
+zero: `docker compose down -v`.
+
 ## Executar a aplicação web
 
 Requisitos: Node.js e pnpm. Na pasta `crm-web`, instale as dependências e inicie

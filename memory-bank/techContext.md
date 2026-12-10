@@ -37,6 +37,16 @@ pnpm start                       # só o Vite; não sobe a API
 | Docs da API (Swagger UI) | http://localhost:5217/swagger |
 | SQL Server | `localhost,1433` |
 
+### Tudo no Docker (desde 2026-12-10)
+
+`docker compose up -d --build` na **raiz** (`docker-compose.yml` da raiz, projeto `mvp-crm`; o de `crm-app/` continua
+sendo só o SQL Server para rodar a API fora do Docker). Serviços: `sqlserver`, `api` (`crm-app/Dockerfile`, porta
+interna 8080, Development) e `web` (`crm-web/Dockerfile`: build do Vite servido por nginx, que encaminha `/api` para a
+API; `crm-web/nginx.conf`). Mesmas portas do desenvolvimento (5173, 5217, 1433): não suba junto com o compose de
+`crm-app` nem com a API local. O build da API usa o contexto adicional `seed` = `crm-web/` só para copiar o `db.json`.
+Banco sem dados de exemplo: carga base + logins de teste (`Seed__Base`, `Seed__DevUsers`; ver `systemPatterns.md`).
+O build de produção do front não mostra a lista de logins de teste na tela de login (só `pnpm dev`).
+
 ## Credenciais de desenvolvimento
 
 Não copie senhas para este documento; veja onde elas ficam:

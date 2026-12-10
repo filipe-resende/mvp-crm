@@ -72,14 +72,23 @@ public static class DependencyInjection
         services.AddSingleton<IMetaAdsSyncSignal, MetaAdsSyncSignal>();
     }
 
-    /// <summary>Aplica as migrations pendentes e, se informado, importa o db.json (somente com o banco vazio).</summary>
-    public static async Task InitializeDatabaseAsync(this IServiceProvider services, string? dbJsonSeedPath)
+    /// <summary>
+    /// Aplica as migrations pendentes e as cargas pedidas a partir do db.json: a completa, com os dados de exemplo
+    /// (<paramref name="fullSeed"/>, só com o banco vazio), e depois a base (<paramref name="baseSeed"/>: cadastros e
+    /// configurações únicas; <paramref name="devUsers"/>: logins de teste), que só preenche o que estiver vazio.
+    /// </summary>
+    public static async Task InitializeDatabaseAsync(this IServiceProvider services, string? dbJsonSeedPath,
+        bool fullSeed, bool baseSeed, bool devUsers)
     {
         await using var scope = services.CreateAsyncScope();
         await scope.ServiceProvider.GetRequiredService<CrmDbContext>().Database.MigrateAsync();
 
         if (!string.IsNullOrWhiteSpace(dbJsonSeedPath))
-            await scope.ServiceProvider.GetRequiredService<DbJsonSeeder>().SeedAsync(dbJsonSeedPath);
+        {
+            var seeder = scope.ServiceProvider.GetRequiredService<DbJsonSeeder>();
+            if (fullSeed) await seeder.SeedAsync(dbJsonSeedPath);
+            if (baseSeed || devUsers) await seeder.SeedBaseAsync(dbJsonSeedPath, baseSeed, devUsers);
+        }
 
         await BackfillLeadEventsAsync(scope.ServiceProvider.GetRequiredService<CrmDbContext>());
     }

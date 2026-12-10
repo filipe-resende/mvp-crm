@@ -87,11 +87,14 @@ app.MapControllers();
 
 if (app.Configuration.GetValue("Database:ApplyMigrationsOnStartup", false))
 {
-    var seedPath = seedRequested || app.Configuration.GetValue("Seed:Enabled", false)
-        ? app.Configuration["Seed:DbJsonPath"]
-        : null;
+    // Seed:Enabled (ou --seed) = dados de exemplo completos; Seed:Base = cadastros e configurações únicas, sem exemplos;
+    // Seed:DevUsers = logins de teste (@mvpcrm.dev). Todos leem o Seed:DbJsonPath.
+    var seedPath = app.Configuration["Seed:DbJsonPath"];
     await app.Services.InitializeDatabaseAsync(
-        string.IsNullOrWhiteSpace(seedPath) ? null : Path.GetFullPath(seedPath, app.Environment.ContentRootPath));
+        string.IsNullOrWhiteSpace(seedPath) ? null : Path.GetFullPath(seedPath, app.Environment.ContentRootPath),
+        fullSeed: seedRequested || app.Configuration.GetValue("Seed:Enabled", false),
+        baseSeed: app.Configuration.GetValue("Seed:Base", false),
+        devUsers: app.Configuration.GetValue("Seed:DevUsers", false));
 }
 
 app.Run();
