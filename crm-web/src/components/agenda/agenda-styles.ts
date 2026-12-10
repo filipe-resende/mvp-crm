@@ -1,4 +1,4 @@
-import type { AppointmentKind, AppointmentStatus } from '@/types/agenda'
+import type { AppointmentKind, AppointmentStatus, ScheduleShiftKind } from '@/types/agenda'
 
 export const surfacePanelClass =
   'rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/50 shadow-sm'
@@ -38,3 +38,16 @@ export const STATUS_ICON: Record<AppointmentStatus, string | null> = {
 }
 
 export const badgeClass = 'inline-flex items-center px-2 py-0.5 rounded-full font-body text-label-sm'
+
+/** Faixa do turno de escala na grade: fundo claro com o fio colorido do tipo à esquerda. */
+export const SHIFT_BAR_CLASS: Record<ScheduleShiftKind, string> = {
+  'plantao-stand': 'border-l-success bg-success-container/60 text-on-success-container',
+  'plantao-online': 'border-l-light-primary bg-light-surface-variant/70 text-light-primary',
+  'acao-externa': 'border-l-warning bg-warning-container/70 text-on-warning-container',
+}
+
+export const SHIFT_ICON: Record<ScheduleShiftKind, string> = {
+  'plantao-stand': 'storefront',
+  'plantao-online': 'support_agent',
+  'acao-externa': 'campaign',
+}

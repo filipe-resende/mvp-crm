@@ -1,4 +1,4 @@
-import type { AlertMinutes, Appointment, AppointmentKind, AppointmentStatus } from '@/types/agenda'
+import type { AlertMinutes, Appointment, AppointmentKind, AppointmentStatus, ScheduleShift, ScheduleShiftKind } from '@/types/agenda'
 import { toSaoPauloIsoString } from './format'
 
 // Datas da agenda são strings aaaa-mm-dd no horário de Brasília. As contas usam UTC para não
@@ -180,4 +180,21 @@ export function validateStartValue(localValue: string): string | null {
 /** Agendamentos cancelados não ocupam espaço na grade semanal. */
 export function isActiveAppointment(appointment: Appointment): boolean {
   return appointment.status !== 'cancelada'
+}
+
+export const SHIFT_KIND_LABEL: Record<ScheduleShiftKind, string> = {
+  'plantao-stand': 'Plantão no Stand',
+  'plantao-online': 'Plantão Online',
+  'acao-externa': 'Ação Externa',
+}
+
+/** "08:00:00" → "08:00". */
+export function shiftTime(value: string): string {
+  return value.slice(0, 5)
+}
+
+/** Faixa curta do turno: "08h–17h", ou "08:30–17h" quando não é hora cheia. */
+export function formatShiftRange(shift: ScheduleShift): string {
+  const short = (value: string) => (value.endsWith(':00') ? `${value.slice(0, 2)}h` : value)
+  return `${short(shiftTime(shift.startsAt))}–${short(shiftTime(shift.endsAt))}`
 }

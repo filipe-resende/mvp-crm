@@ -34,6 +34,8 @@ public static class Catalogs
 
     public static readonly IReadOnlyCollection<string> IncomeTones = ["neutral", "primary", "warning", "accent"];
     public static readonly IReadOnlyCollection<string> AppointmentKinds = ["visita", "proposta", "stand", "retorno"];
+    /// <summary>Tipos de turno de escala: plantão no stand, plantão online e ação externa.</summary>
+    public static readonly IReadOnlyCollection<string> ScheduleShiftKinds = ["plantao-stand", "plantao-online", "acao-externa"];
     public static readonly IReadOnlyCollection<string> AppointmentStatuses = ["agendada", "confirmada", "realizada", "nao-compareceu", "cancelada"];
 
     public static readonly IReadOnlyCollection<string> GoalScopes = ["equipe", "individual"];

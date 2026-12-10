@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
     <ProjectReference Include="..\CrmApp.Application\CrmApp.Application.csproj" />
@@ -16,5 +16,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Os testes de unidade usam os handlers e o UnitOfWork, que são internos. -->
+    <InternalsVisibleTo Include="CrmApp.UnitTests" />
+  </ItemGroup>
 
 </Project>

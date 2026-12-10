@@ -161,7 +161,7 @@ internal sealed class LeadConfiguration : IEntityTypeConfiguration<Lead>
         b.Property(l => l.ManagerId).HasMaxLength(Keys.IdLength);
         b.HasOne<Account>().WithMany().HasForeignKey(l => l.ManagerId).OnDelete(DeleteBehavior.NoAction);
         b.HasIndex(l => new { l.ManagerId, l.StageId });
-        // Fila do Encaminhar e regra das 12 horas.
+        // Fila do Encaminhar e prazo para agendar (6 dias).
         b.HasIndex(l => new { l.StageId, l.BrokerId, l.AssignedAt });
         // Ofertas abertas da roleta (alerta do corretor e expiração a cada ciclo).
         b.HasIndex(l => l.OfferedToBrokerId).HasFilter("[OfferedToBrokerId] IS NOT NULL");

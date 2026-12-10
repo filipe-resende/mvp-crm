@@ -1266,6 +1266,47 @@ namespace CrmApp.Infrastructure.Persistence.Migrations
                     b.ToTable("Sales", (string)null);
                 });
 
+            modelBuilder.Entity("CrmApp.Domain.Entities.ScheduleShift", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("BrokerId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<TimeOnly>("EndsAt")
+                        .HasColumnType("time");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<TimeOnly>("StartsAt")
+                        .HasColumnType("time");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Date");
+
+                    b.HasIndex("BrokerId", "Date");
+
+                    b.ToTable("ScheduleShifts", (string)null);
+                });
+
             modelBuilder.Entity("CrmApp.Domain.Entities.SourcePage", b =>
                 {
                     b.Property<string>("Id")
@@ -1871,6 +1912,15 @@ namespace CrmApp.Infrastructure.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("BrokerId")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("CrmApp.Domain.Entities.ScheduleShift", b =>
+                {
+                    b.HasOne("CrmApp.Domain.Entities.Broker", null)
+                        .WithMany()
+                        .HasForeignKey("BrokerId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 

@@ -15,15 +15,18 @@ public sealed record BrokerDailyDto(string Id, DateOnly Date, string BrokerId, i
 
 public sealed record BrokerStatsDto(string Id, int ActiveLeads, int HotLeads, int Closings);
 
-public sealed record GetDashboardDailyQuery(DateOnly? From, DateOnly? To) : IQuery<IReadOnlyList<DashboardDailyDto>>;
+/// <summary>Filtros opcionais: equipe (<c>ManagerId</c>) e corretor do lead.</summary>
+public sealed record GetDashboardDailyQuery(DateOnly? From, DateOnly? To, string? ManagerId = null, string? BrokerId = null)
+    : IQuery<IReadOnlyList<DashboardDailyDto>>;
 
 public sealed record GetBrokerDailyQuery(DateOnly? From, DateOnly? To, string? BrokerId) : IQuery<IReadOnlyList<BrokerDailyDto>>;
 
 public sealed record GetBrokerStatsQuery : IQuery<IReadOnlyList<BrokerStatsDto>>;
 
 /// <summary>
-/// Dashboard calculado dos leads e dos eventos reais (<see cref="LeadEvent"/>), sempre no dia de Brasília e só com os
-/// leads que quem pede pode ver (todas as equipes, a equipe ou o corretor).
+/// Dashboard calculado dos leads e dos eventos reais (<see cref="LeadEvent"/>), sempre no dia de Brasília. Os números são
+/// abertos: qualquer conta ativa vê todas as equipes e todos os corretores (competitividade), filtrando por equipe e
+/// corretor. A consulta do acesso só garante que o login está ligado a uma conta ativa.
 /// </summary>
 internal sealed class DashboardQueryHandlers(IReadDbContext db, ICurrentAccess currentAccess) :
     IQueryHandler<GetDashboardDailyQuery, IReadOnlyList<DashboardDailyDto>>,
@@ -44,8 +47,10 @@ internal sealed class DashboardQueryHandlers(IReadDbContext db, ICurrentAccess c
 
     public async Task<IReadOnlyList<DashboardDailyDto>> Handle(GetDashboardDailyQuery query, CancellationToken cancellationToken)
     {
-        var access = await currentAccess.GetAsync(cancellationToken);
-        var leads = db.Query<Lead>().VisibleTo(access);
+        await currentAccess.GetAsync(cancellationToken);
+        var leads = db.Query<Lead>();
+        if (!string.IsNullOrWhiteSpace(query.ManagerId)) leads = leads.Where(l => l.ManagerId == query.ManagerId);
+        if (!string.IsNullOrWhiteSpace(query.BrokerId)) leads = leads.Where(l => l.BrokerId == query.BrokerId);
         var created = (await leads.Select(l => new { l.CreatedAt, l.Temperature, l.OriginId }).ToListAsync(cancellationToken))
             .Select(l => (Day: Day(l.CreatedAt), l.Temperature, l.OriginId))
             .Where(l => InRange(l.Day, query.From, query.To))
@@ -72,14 +77,9 @@ internal sealed class DashboardQueryHandlers(IReadDbContext db, ICurrentAccess c
 
     public async Task<IReadOnlyList<BrokerDailyDto>> Handle(GetBrokerDailyQuery query, CancellationToken cancellationToken)
     {
-        var access = await currentAccess.GetAsync(cancellationToken);
-        var leads = db.Query<Lead>().VisibleTo(access);
-        // Leads oferecidos pela roleta contam para o corretor mesmo sem estarem com ele (o lead ainda não é visível
-        // para ele): por isso, para o corretor, os eventos dele valem mesmo fora dos leads visíveis.
-        var events = db.Query<LeadEvent>().Where(e => e.BrokerId != null &&
-            (leads.Any(l => l.Id == e.LeadId) || (access.IsBroker && e.BrokerId == access.BrokerId)));
-        // Corretor: só os eventos dele.
-        if (access.IsBroker) events = events.Where(e => e.BrokerId == access.BrokerId);
+        await currentAccess.GetAsync(cancellationToken);
+        // Leads oferecidos pela roleta contam para o corretor da oferta mesmo antes de ele iniciar o atendimento.
+        var events = db.Query<LeadEvent>().Where(e => e.BrokerId != null);
         if (query.BrokerId is not null) events = events.Where(e => e.BrokerId == query.BrokerId);
         var rows = (await events.Select(e => new { e.LeadId, e.At, e.Kind, e.ToStageId, e.BrokerId })
                 .ToListAsync(cancellationToken))
@@ -98,8 +98,8 @@ internal sealed class DashboardQueryHandlers(IReadDbContext db, ICurrentAccess c
     /// <summary>Indicadores atuais por corretor: leads ativos, quentes entre os ativos e vendas concluídas.</summary>
     public async Task<IReadOnlyList<BrokerStatsDto>> Handle(GetBrokerStatsQuery query, CancellationToken cancellationToken)
     {
-        var access = await currentAccess.GetAsync(cancellationToken);
-        var leads = await db.Query<Lead>().VisibleTo(access).Where(l => l.BrokerId != null)
+        await currentAccess.GetAsync(cancellationToken);
+        var leads = await db.Query<Lead>().Where(l => l.BrokerId != null)
             .Select(l => new { BrokerId = l.BrokerId!, l.StageId, l.Temperature }).ToListAsync(cancellationToken);
         return leads.GroupBy(l => l.BrokerId).OrderBy(g => g.Key)
             .Select(g =>

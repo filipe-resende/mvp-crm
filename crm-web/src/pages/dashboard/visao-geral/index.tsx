@@ -17,12 +17,13 @@ import {
 import ExportButton from '@/components/dashboard/export-button'
 import KpiCard from '@/components/dashboard/kpi-card'
 import PeriodFilter from '@/components/dashboard/period-filter'
+import TeamBrokerFilter from '@/components/dashboard/team-broker-filter'
 import { downloadCsv } from '@/utils/download'
 import { formatLongDateRange, formatShortDate } from '@/utils/format'
 
 function DashboardOverviewPage() {
-  const { data, period, setPeriod } = useDashboardContext()
-  // Corretor: mesmo filtro de período da gerência, com os números só dele (o diário vem montado com os dados dele).
+  const { data, period, setPeriod, filter, setFilter } = useDashboardContext()
+  // Equipe e corretor ao lado do período, para todo mundo; o diário já vem filtrado pela API.
 
   const summary = useMemo(
     () => summarizeDashboard(data.daily, data.stages, data.origins, period),
@@ -46,6 +47,7 @@ function DashboardOverviewPage() {
         period={period}
         onApply={setPeriod}
       >
+        <TeamBrokerFilter idPrefix="dashboard" value={filter} onChange={setFilter} brokers={data.brokers} />
         <ExportButton onClick={handleExport} />
       </PeriodFilter>
 

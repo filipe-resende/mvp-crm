@@ -10,11 +10,12 @@ public sealed record LeadHistoryDto(
     string Id, string Name, string Phone, string? BrokerId, string OriginId, string Temperature, string Awareness,
     string StageId, DateTimeOffset CreatedAt, DateTimeOffset? FirstContactAt, DateTimeOffset? LastContactAt,
     DateTimeOffset? ScheduledAt, DateTimeOffset? VisitScheduledFor, DateTimeOffset? VisitedAt,
-    DateTimeOffset? NegotiationAt, DateTimeOffset? ClosedAt, decimal? SaleValue, string? Region, bool Redistributed);
+    DateTimeOffset? NegotiationAt, DateTimeOffset? ClosedAt, decimal? SaleValue, string? Region, bool Redistributed, string? ManagerId);
 
 /// <summary>
-/// Histórico dos leads calculado dos leads reais e dos eventos deles (mudanças de etapa, corretor) e da agenda. Filtros
-/// opcionais por corretor, origem, etapa atual e data de entrada.
+/// Histórico dos leads calculado dos leads reais e dos eventos deles (mudanças de etapa, corretor) e da agenda. Base dos
+/// Relatórios e do Painel do Gerente: aberta a qualquer conta ativa, com todas as equipes (competitividade). Filtros
+/// opcionais por corretor (inclui o lead oferecido a ele pela roleta), origem, etapa atual e data de entrada.
 /// </summary>
 public sealed record GetLeadHistoryQuery(string? BrokerId, string? OriginId, string? StageId,
     DateTimeOffset? CreatedFrom, DateTimeOffset? CreatedTo) : IQuery<IReadOnlyList<LeadHistoryDto>>;
@@ -30,12 +31,8 @@ internal sealed class GetLeadHistoryQueryHandler(IReadDbContext db, ICurrentAcce
 
     public async Task<IReadOnlyList<LeadHistoryDto>> Handle(GetLeadHistoryQuery q, CancellationToken cancellationToken)
     {
-        var access = await currentAccess.GetAsync(cancellationToken);
-        // Corretor: os leads que estão com ele e os que a roleta ofereceu a ele (contam como recebidos).
-        var leads = access.IsBroker
-            ? db.Query<Lead>().Where(l => l.BrokerId == access.BrokerId ||
-                                          (l.BrokerId == null && l.OfferedToBrokerId == access.BrokerId))
-            : db.Query<Lead>().VisibleTo(access);
+        await currentAccess.GetAsync(cancellationToken);
+        var leads = db.Query<Lead>();
         if (q.BrokerId is not null)
             leads = leads.Where(l => l.BrokerId == q.BrokerId || (l.BrokerId == null && l.OfferedToBrokerId == q.BrokerId));
         if (q.OriginId is not null) leads = leads.Where(l => l.OriginId == q.OriginId);
@@ -80,7 +77,8 @@ internal sealed class GetLeadHistoryQueryHandler(IReadDbContext db, ICurrentAcce
                 Region: l.Region,
                 // Lead que trocou de corretor, voltou para a fila ou foi encaminhado.
                 Redistributed: l.ReturnedFromBrokerId is not null || l.ForwardedByBrokerId is not null ||
-                               receivedCount.GetValueOrDefault(l.Id) > 1);
+                               receivedCount.GetValueOrDefault(l.Id) > 1,
+                ManagerId: l.ManagerId);
         }).ToList();
     }
 }

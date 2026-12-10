@@ -148,7 +148,7 @@ internal sealed class UpdateLeadCommandHandler(IUnitOfWork unitOfWork, TimeProvi
             if (teams.GetValueOrDefault(newBroker) is { } brokerTeam) lead.AssignTeam(brokerTeam);
         }
 
-        // Trocar o corretor (encaminhar) reinicia o prazo de 12 h para a ação do corretor.
+        // Trocar o corretor (encaminhar) reinicia o prazo de 6 dias para o corretor agendar com o lead.
         lead.Update(data, clock.GetLocalNow());
         await LeadCounters.MoveAsync(unitOfWork, d.StageId, data.StageId, d.OriginId, data.OriginId, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);

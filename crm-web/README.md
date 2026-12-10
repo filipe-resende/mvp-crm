@@ -10,6 +10,30 @@ todo o código da aplicação.
 - `pnpm lint`: executar o ESLint.
 - `pnpm typecheck`: verificar os tipos TypeScript.
 - `pnpm build`: verificar os tipos e gerar a build de produção.
+- `pnpm test`: rodar os testes (Vitest); `pnpm test:watch` deixa rodando enquanto edita.
+
+## Dashboard e Relatórios abertos
+
+Todo mundo vê os números e os leads de todas as equipes (competitividade). Os filtros "Equipe" (lista de `/teams`) e
+"Corretor" (`TeamBrokerFilter`) aparecem para todos os cargos; o corretor começa filtrado nele mesmo ("Meu Funil",
+"Minha Performance", relatório clássico dele) e pode trocar para um colega, outra equipe ou todos. O Painel do Gerente
+e os Relatórios Gerenciais continuam só da gerência.
+
+## Testes
+
+Vitest + Testing Library num navegador simulado (jsdom), com a configuração em `vitest.config.ts` (mesmos plugins e
+alias `@/` do Vite) e o preparo em `src/test/setup.ts`. Os testes ficam ao lado do código (`*.test.ts(x)`);
+`src/test/factories.ts` tem dados de exemplo (corretores de duas equipes, lead do histórico, turno).
+
+- Funções puras: `utils/team-filter`, `utils/agenda` (datas e turnos), `utils/reports` (todos os cálculos e CSVs dos
+  Relatórios) e os cálculos das abas do Dashboard (`dashboard-metrics`, `funnel-metrics`, `manager-metrics`,
+  `performance-metrics`, `dashboard-format`).
+- Componentes: `TeamBrokerFilter` e o modal `ScheduleShiftDialog` (campos, envio, validação, erro 409 da API).
+- Telas do Dashboard (`pages/dashboard/dashboard-pages.test.tsx`: abas por cargo, erro e nova tentativa, período,
+  filtros de equipe e corretor nas 4 abas, inclusive o corretor vendo as outras equipes) e dos Relatórios (`pages/relatorios/reports-pages.test.tsx`: períodos,
+  personalizado, filtros de equipe, corretor e origem, visão do corretor, seções, lista de leads e exportação CSV).
+- Tela: `pages/agenda` de ponta a ponta no navegador simulado (botão → modal → turno na grade → detalhes), com só a
+  camada de serviços (`@/services/...`) simulada por `vi.mock`.
 
 ## API e login
 
@@ -95,7 +119,9 @@ O `db.json` deixou de ser servido pelo json-server: agora ele é a carga inicial
   saem da grade e aparecem riscados na lista. "Novo Agendamento" exige lead vinculado e grava
   os alertas escolhidos (1h, 30min, 5min, na hora); clicar num compromisso abre os detalhes,
   com troca de status e exclusão. A API recusa horário fora de 07h–22h (400) e corretor com
-  dois compromissos sobrepostos (409).
+  dois compromissos sobrepostos (409). "Novo Turno de Escala" (só gerência) abre o modal do turno
+  (corretor, tipo, observações, dia, início e fim, `scheduleShifts`); os turnos aparecem na faixa
+  "Escala" no topo da grade semanal, e clicar num turno mostra os detalhes e "Remover turno".
 - Ícone de calendário no topo do menu (perfil): abre o painel "Retornos Pendentes", com os
   agendamentos do tipo `retorno` ainda em aberto (`/appointments?kind=retorno&pending=true`),
   do mais atrasado ao mais recente. Cada cartão tem ligar, WhatsApp e "Concluir" (status

@@ -1,4 +1,11 @@
-import type { Appointment, AppointmentStatus, NewAppointment, Stand } from '@/types/agenda'
+import type {
+  Appointment,
+  AppointmentStatus,
+  NewAppointment,
+  NewScheduleShift,
+  ScheduleShift,
+  Stand,
+} from '@/types/agenda'
 import type { Broker, Lead } from '@/types/pipeline'
 import { apiDelete, apiGet, apiPatch, apiPost } from './api'
 
@@ -45,4 +52,17 @@ export function updateAppointmentStatus(id: string, status: AppointmentStatus): 
 
 export function deleteAppointment(id: string): Promise<void> {
   return apiDelete<void>(`/appointments/${id}`)
+}
+
+/** Turnos de escala entre `from` e `to` (aaaa-mm-dd, inclusivos), por data e hora. */
+export function fetchScheduleShifts(from: string, to: string): Promise<ScheduleShift[]> {
+  return apiGet<ScheduleShift[]>('/scheduleShifts', { from, to })
+}
+
+export function createScheduleShift(input: NewScheduleShift): Promise<ScheduleShift> {
+  return apiPost<ScheduleShift>('/scheduleShifts', input)
+}
+
+export function deleteScheduleShift(id: string): Promise<void> {
+  return apiDelete<void>(`/scheduleShifts/${id}`)
 }

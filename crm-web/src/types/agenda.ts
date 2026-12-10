@@ -41,3 +41,28 @@ export interface NewAppointment {
   notes: string | null
   alertMinutes: AlertMinutes[]
 }
+
+/** Tipo de turno de escala. */
+export type ScheduleShiftKind = 'plantao-stand' | 'plantao-online' | 'acao-externa'
+
+/** Turno de escala de um corretor num dia (horários "HH:mm:ss", Brasília). */
+export interface ScheduleShift {
+  id: string
+  brokerId: string
+  kind: ScheduleShiftKind
+  description: string | null
+  /** aaaa-mm-dd */
+  date: string
+  startsAt: string
+  endsAt: string
+  createdAt: string
+}
+
+export interface NewScheduleShift {
+  brokerId: string
+  kind: ScheduleShiftKind
+  description: string | null
+  date: string
+  startsAt: string
+  endsAt: string
+}

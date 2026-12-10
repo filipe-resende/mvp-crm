@@ -25,4 +25,6 @@ export interface LeadHistoryEntry {
   region: string | null
   /** Lead transferido entre corretores ou distribuído pela roleta. */
   redistributed: boolean
+  /** Equipe do lead (id da conta do gerente); nulo = sem equipe. */
+  managerId: string | null
 }

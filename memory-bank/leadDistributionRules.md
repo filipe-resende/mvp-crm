@@ -24,7 +24,17 @@ iniciar e recusar), `LeadBoard.cs` (o que aparece em cada coluna), `Lead.cs` (of
 9. **Passar para o próximo corretor** ou deixar o minuto acabar: o lead volta para a fila e vai para o próximo
    corretor livre.
 10. A gerência vê no cartão "Oferecido a Fulano até HH:MM".
-11. Lead encaminhado à mão já é do corretor: aparece no alerta com prazo de 12 h.
+11. Lead encaminhado à mão já é do corretor: aparece no alerta com o prazo para agendar ("Agende até dd/mm às HH:MM").
+
+## Prazo para agendar (6 dias, desde 2026-12-10)
+
+- O corretor tem **6 dias corridos** (desde que recebeu o lead: encaminhamento ou início do atendimento, `assignedAt`)
+  para **agendar** com o lead. Sem agendamento, o lead volta para a fila (Encaminhar, sem corretor), com a nota
+  "Devolvido à fila em ...: Fulano não agendou com o lead em 6 dias." (`ReturnStaleLeadsCommand`,
+  `LeadAutomation:ReturnAfterDays`).
+- **Só agendamento conta**: compromisso da Agenda não cancelado criado depois do recebimento. Mudar de etapa não segura
+  mais o lead (antes, a regra era de 12 h e mudar de etapa contava).
+- Vale nas etapas antes da visita (Encaminhar até Agendar); de Visita Agendada em diante o lead não é devolvido.
 
 ## Corretor ocupado (a roleta pula)
 

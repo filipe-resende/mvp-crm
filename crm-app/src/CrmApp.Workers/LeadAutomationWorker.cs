@@ -14,7 +14,7 @@ namespace CrmApp.Workers;
 /// ou na hora em que alguém pede "Sincronizar Planilha Agora":
 /// <list type="number">
 /// <item>importa as linhas novas da planilha do Meta Ads;</item>
-/// <item>devolve à fila os leads sem ação do corretor no prazo (12 h);</item>
+/// <item>devolve à fila os leads sem agendamento do corretor no prazo (6 dias);</item>
 /// <item>encerra as ofertas da roleta sem atendimento em 1 min (vencidas são checadas a cada ciclo);</item>
 /// <item>oferece pela Roleta do Dia os leads da fila que entraram hoje (o lead só fica com o corretor quando ele inicia o
 /// atendimento).</item>
@@ -39,8 +39,8 @@ internal sealed class LeadAutomationWorker(
         }
 
         logger.LogInformation(
-            "Automação de leads iniciada: planilha do Meta Ads, devolução após {Hours} h sem ação e Roleta do Dia.",
-            settings.ReturnAfterHours);
+            "Automação de leads iniciada: planilha do Meta Ads, devolução após {Days} dias sem agendamento e Roleta do Dia.",
+            settings.ReturnAfterDays);
         // Deixa a API terminar de subir (migrations e seed) antes do primeiro ciclo.
         await Task.Delay(TimeSpan.FromSeconds(Math.Max(0, settings.StartupDelaySeconds)), stoppingToken);
 
@@ -74,12 +74,12 @@ internal sealed class LeadAutomationWorker(
                 logger.LogWarning("Meta Ads: {Message}", sync.Message);
         }
 
-        var returned = await RunStepAsync("devolução de leads sem ação",
-            sender => sender.Send(new ReturnStaleLeadsCommand(TimeSpan.FromHours(settings.ReturnAfterHours)), stoppingToken),
+        var returned = await RunStepAsync("devolução de leads sem agendamento",
+            sender => sender.Send(new ReturnStaleLeadsCommand(TimeSpan.FromDays(settings.ReturnAfterDays)), stoppingToken),
             stoppingToken);
         if (returned > 0)
-            logger.LogInformation("{Count} lead(s) voltaram para a fila após {Hours} h sem ação do corretor.",
-                returned, settings.ReturnAfterHours);
+            logger.LogInformation("{Count} lead(s) voltaram para a fila após {Days} dias sem agendamento do corretor.",
+                returned, settings.ReturnAfterDays);
 
         var expired = await RunStepAsync("ofertas da roleta vencidas",
             sender => sender.Send(new ExpireLeadOffersCommand(), stoppingToken), stoppingToken);

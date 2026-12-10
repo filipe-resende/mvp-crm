@@ -4,12 +4,13 @@ import InsightsPanel from '@/components/reports/insights-panel'
 import OldestLeadsTable from '@/components/reports/oldest-leads-table'
 import ReportKpiCard from '@/components/reports/report-kpi-card'
 import ReportListDialog, { type ReportListContent } from '@/components/reports/report-list-dialog'
-import { filterCardClass, periodPillClass, sectionPillClass } from '@/components/reports/report-styles'
+import { filterCardClass, periodPillClass, sectionPillClass, selectClass } from '@/components/reports/report-styles'
 import ReportsHeader from '@/components/reports/reports-header'
 import StageReportList from '@/components/reports/stage-report-list'
 import TeamPerformanceTable from '@/components/reports/team-performance-table'
 import { useReportsData } from '@/components/reports/use-reports-data'
 import { toSaoPauloDate } from '@/components/dashboard/performance-metrics'
+import TeamBrokerFilter from '@/components/dashboard/team-broker-filter'
 import { LoadErrorBanner } from '@/components/settings/load-state'
 import type { ManagerReportSection, ReportPeriod } from '@/types/reports'
 import { downloadCsv } from '@/utils/download'
@@ -38,6 +39,12 @@ import {
   toLeadRows,
 } from '@/utils/reports'
 import { DashboardSkeleton } from '@/components/ui/skeleton'
+import {
+  brokerIdsInFilter,
+  EMPTY_TEAM_FILTER,
+  matchesTeamFilter,
+  type TeamBrokerFilterValue,
+} from '@/utils/team-filter'
 
 const SECTIONS_WITH_STAGES: ManagerReportSection[] = ['completa', 'etapas']
 const SECTIONS_WITH_BOTTLENECK: ManagerReportSection[] = ['completa', 'etapas', 'gargalos']
@@ -50,6 +57,7 @@ function ManagerReportsPage() {
   const today = toSaoPauloDate(now)
   const [period, setPeriod] = useState<ReportPeriod>('30d')
   const [section, setSection] = useState<ManagerReportSection>('completa')
+  const [filter, setFilter] = useState<TeamBrokerFilterValue>(EMPTY_TEAM_FILTER)
   const [dialog, setDialog] = useState<ReportListContent | null>(null)
   const closeDialog = useCallback(() => setDialog(null), [])
 
@@ -58,26 +66,34 @@ function ManagerReportsPage() {
   const report = useMemo(() => {
     if (!data) return null
     const range = resolvePeriodRange(period, today, { from: today, to: today })
-    const leads = filterLeads(data.history, { range, brokerId: ALL_BROKERS, originFilter: ALL_ORIGINS })
+    // Equipe e corretor: leads pela equipe do lead e pelo corretor; fila e corretores pelos corretores aceitos.
+    const history = data.history.filter((lead) => matchesTeamFilter(lead, filter))
+    const leads = filterLeads(history, { range, brokerId: ALL_BROKERS, originFilter: ALL_ORIGINS })
+    const brokerIds = brokerIdsInFilter(data.brokers, filter)
+    const brokers = brokerIds ? data.brokers.filter((broker) => brokerIds.has(broker.id)) : data.brokers
+    const overdue = filterOverdueQueue(data.queue, today, ALL_BROKERS).filter(
+      (item) => !brokerIds || (item.brokerId !== null && brokerIds.has(item.brokerId)),
+    )
     const stages = buildStageReport(leads, data.stages, now)
     return {
       leads,
+      brokers,
       lookups: buildLookups(data),
-      kpis: summarizeKpis(leads, filterOverdueQueue(data.queue, today, ALL_BROKERS).length, now),
+      kpis: summarizeKpis(leads, overdue.length, now),
       stages,
       bottleneck: findBottleneck(stages),
-      insights: buildInsights(leads, data.brokers, now),
-      team: sortByTeamHealth(buildBrokerRows(leads, data.brokers, now)),
+      insights: buildInsights(leads, brokers, now),
+      team: sortByTeamHealth(buildBrokerRows(leads, brokers, now)),
       oldest: findOldestStalledLeads(leads, now),
     }
-  }, [data, period, today, now])
+  }, [data, period, today, now, filter])
 
   const sectionOptions: { value: ManagerReportSection; label: string }[] = [
     { value: 'completa', label: 'Visão Completa' },
     { value: 'etapas', label: `Etapas do Pipeline (${data?.stages.length ?? 0})` },
     { value: 'gargalos', label: 'Gargalos & Prazos' },
     { value: 'insights', label: `Dicas & Perdas (${report?.insights.length ?? 0})` },
-    { value: 'equipe', label: `Performance da Equipe (${data?.brokers.length ?? 0})` },
+    { value: 'equipe', label: `Performance da Equipe (${report?.brokers.length ?? 0})` },
   ]
 
   function showStageLeads(stageId: string, stageName: string) {
@@ -127,6 +143,18 @@ function ManagerReportsPage() {
                 {option.label}
               </button>
             ))}
+            {data && (
+              <span className="flex flex-wrap items-center gap-3 ml-2">
+                <TeamBrokerFilter
+                  idPrefix="relatorio-gerencial"
+                  value={filter}
+                  onChange={setFilter}
+                  brokers={data.brokers}
+                  labelClassName="font-body text-label-md text-light-on-surface-variant inline-flex items-center gap-1"
+                  selectClassName={selectClass}
+                />
+              </span>
+            )}
           </div>
         </div>
 

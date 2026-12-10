@@ -11,10 +11,11 @@ namespace CrmApp.Api.Controllers;
 [Tags("Dashboard")]
 public sealed class MetricsController(ISender sender) : ControllerBase
 {
-    /// <summary>Consolidado diário da equipe. Filtros: from, to (yyyy-MM-dd).</summary>
+    /// <summary>Consolidado diário da equipe. Filtros: from, to (yyyy-MM-dd), managerId (equipe), brokerId.</summary>
     [HttpGet("dashboardDaily")]
     public Task<IReadOnlyList<DashboardDailyDto>> DashboardDaily([FromQuery] DateOnly? from, [FromQuery] DateOnly? to,
-        CancellationToken ct) => sender.Send(new GetDashboardDailyQuery(from, to), ct);
+        [FromQuery] string? managerId, [FromQuery] string? brokerId, CancellationToken ct) =>
+        sender.Send(new GetDashboardDailyQuery(from, to, managerId, brokerId), ct);
 
     /// <summary>Consolidado diário por corretor. Filtros: from, to, brokerId.</summary>
     [HttpGet("brokerDaily")]

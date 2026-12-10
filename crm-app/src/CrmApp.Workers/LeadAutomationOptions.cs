@@ -14,6 +14,6 @@ public sealed class LeadAutomationOptions
     /// <summary>Espera antes do primeiro ciclo, para a API terminar de subir.</summary>
     public int StartupDelaySeconds { get; set; } = 15;
 
-    /// <summary>Prazo para a ação do corretor; depois dele o lead volta para a fila.</summary>
-    public int ReturnAfterHours { get; set; } = 12;
+    /// <summary>Prazo, em dias corridos, para o corretor agendar com o lead; sem agendamento, o lead volta para a fila.</summary>
+    public int ReturnAfterDays { get; set; } = 6;
 }

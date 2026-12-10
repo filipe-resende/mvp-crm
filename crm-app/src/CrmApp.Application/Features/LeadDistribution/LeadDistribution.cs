@@ -2,6 +2,7 @@ using CrmApp.Application.Abstractions.Messaging;
 using CrmApp.Application.Abstractions.Persistence;
 using CrmApp.Application.Abstractions.Services;
 using CrmApp.Application.Common;
+using CrmApp.Application.Features.Leads;
 using CrmApp.Domain.Common;
 using CrmApp.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
@@ -9,15 +10,16 @@ using Microsoft.EntityFrameworkCore;
 namespace CrmApp.Application.Features.LeadDistribution;
 
 // Distribuição automática (executada pelo serviço em segundo plano a cada ciclo):
-//  1. Leads encaminhados a um corretor sem ação em 12 horas voltam para a fila (sem corretor).
+//  1. Leads com corretor sem agendamento em 6 dias corridos voltam para a fila (sem corretor, em Encaminhar).
 //  2. Leads da fila que entraram hoje (criados ou devolvidos hoje), de Meta ADS / Lead MVP / Site, recebem o próximo
 //     corretor da Roleta do Dia da equipe do lead, se ela estiver ativa e com corretores; sem ela, o da Roleta Geral
 //     (montada pela diretoria, com corretores de qualquer equipe). Os de dias anteriores ficam para o gerente.
 
 /// <summary>
-/// Devolve à fila os leads em Encaminhar que estão com um corretor há mais de <paramref name="Deadline"/> sem ação.
-/// Ação do corretor = tirar o lead de Encaminhar (mudar de etapa) ou criar um agendamento para ele depois do
-/// encaminhamento. Leads sem data de encaminhamento (anteriores a esta regra) são ignorados.
+/// Devolve à fila os leads que estão com um corretor há mais de <paramref name="Deadline"/> sem agendamento.
+/// Só agendamento segura o lead: um compromisso da Agenda (não cancelado) criado depois que o corretor recebeu o lead.
+/// Mudar de etapa não conta. Vale para as etapas antes da visita (<see cref="LeadDistributionRules.BeforeVisitStages"/>);
+/// nas seguintes o atendimento já passou do agendamento. O lead devolvido volta para Encaminhar, sem corretor.
 /// </summary>
 public sealed record ReturnStaleLeadsCommand(TimeSpan Deadline) : ICommand<int>;
 
@@ -28,28 +30,31 @@ internal sealed class ReturnStaleLeadsCommandHandler(IUnitOfWork unitOfWork, IRe
     {
         var now = clock.GetLocalNow().ToOffset(Appointment.BusinessOffset);
         var limit = now - command.Deadline;
+        var stages = LeadDistributionRules.BeforeVisitStages.ToList();
 
         var stale = await unitOfWork.Repository<Lead>().ListAsync(
-            l => l.StageId == Catalogs.PoolStageId && l.BrokerId != null && l.AssignedAt != null && l.AssignedAt <= limit,
+            l => stages.Contains(l.StageId) && l.BrokerId != null && l.AssignedAt != null && l.AssignedAt <= limit,
             cancellationToken);
         if (stale.Count == 0) return 0;
 
-        // Agendamento criado depois do encaminhamento conta como ação (ex.: "Agendar lead" no cartão sem mudar a etapa).
         var staleIds = stale.Select(l => l.Id).ToList();
         var appointments = await db.Query<Appointment>()
-            .Where(a => staleIds.Contains(a.LeadId))
+            .Where(a => staleIds.Contains(a.LeadId) && a.Status != "cancelada")
             .Select(a => new { a.LeadId, a.CreatedAt })
             .ToListAsync(cancellationToken);
         var brokerNames = await db.Query<Broker>().ToDictionaryAsync(b => b.Id, b => b.Name, cancellationToken);
+        var days = (int)command.Deadline.TotalDays;
 
         var returned = 0;
         foreach (var lead in stale)
         {
             if (appointments.Any(a => a.LeadId == lead.Id && a.CreatedAt >= lead.AssignedAt)) continue;
             var brokerName = lead.BrokerId is { } id ? brokerNames.GetValueOrDefault(id, id) : "corretor";
-            var hours = (int)command.Deadline.TotalHours;
+            var fromStage = lead.StageId;
             lead.ReturnToPool(now,
-                $"Devolvido à fila em {now:dd/MM/yyyy HH:mm}: sem ação de {brokerName} em {hours} horas.");
+                $"Devolvido à fila em {now:dd/MM/yyyy HH:mm}: {brokerName} não agendou com o lead em {days} dias.");
+            await LeadCounters.MoveAsync(unitOfWork, fromStage, lead.StageId, lead.OriginId, lead.OriginId,
+                cancellationToken);
             returned++;
         }
 
@@ -121,6 +126,10 @@ internal sealed class DistributePoolLeadsCommandHandler(IUnitOfWork unitOfWork, 
 
 internal static class LeadDistributionRules
 {
+    /// <summary>Etapas antes da visita, em que o lead volta para a fila se o corretor não agendar no prazo.</summary>
+    public static readonly string[] BeforeVisitStages =
+        [Catalogs.PoolStageId, "tentativa-contato", "conversa-iniciada", "retorno", "follow-up", "agendar"];
+
     /// <summary>
     /// Corretores ocupados: com oferta aberta da roleta (ainda sem iniciar o atendimento) ou com lead encaminhado à mão
     /// ainda em Encaminhar ("Lead Recebido"). Só voltam a receber oferta depois de iniciar, recusar ou deixar a oferta

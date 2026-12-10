@@ -17,6 +17,9 @@ crm-app/
    ├─ CrmApp.Infrastructure/  EF Core (DbContext, mapeamentos, migrations), UoW, repositórios, seed, hash de senha
    ├─ CrmApp.Workers/         Serviços em segundo plano (hosted services): automação de leads
    └─ CrmApp.Api/             Controllers, tratamento de erros (ProblemDetails), OpenAPI/Scalar/Swagger UI
+└─ tests/
+   ├─ CrmApp.UnitTests/         Regras do domínio e handlers (EF Core InMemory + relógio falso)
+   └─ CrmApp.IntegrationTests/  API de ponta a ponta: HTTP + JWT + CQRS + EF Core, com banco em memória
 ```
 
 Dependências: `Api → Application + Infrastructure + Workers`, `Workers → Application`, `Infrastructure → Application`,
@@ -104,6 +107,35 @@ Nova migration:
 dotnet ef migrations add <Nome> -p src/CrmApp.Infrastructure -s src/CrmApp.Api -o Persistence/Migrations
 ```
 
+## Testes
+
+```powershell
+dotnet test CrmApp.slnx                    # tudo
+dotnet test tests/CrmApp.UnitTests         # só unidade
+dotnet test tests/CrmApp.IntegrationTests  # só integração
+```
+
+Não precisam de SQL Server nem de Docker: os dois projetos usam o **EF Core InMemory**.
+
+- **Unidade** (`CrmApp.UnitTests`): entidades (`Lead`, `Appointment`, `ScheduleShift`), `AccessContext`, o handler
+  da regra dos 6 dias (`ReturnStaleLeadsCommand`) rodando com o `UnitOfWork` real e as consultas de Dashboard e
+  Relatórios (`dashboardDaily`, `brokerDaily`, `brokerStats`, `leadHistory`, `sales`): dia de Brasília, contagens,
+  marcos do funil, redistribuição, filtros e escopo de cada cargo (`ReportQueryTestBase` grava os eventos à mão).
+  O Application e o Infrastructure liberam os tipos internos para este projeto (`InternalsVisibleTo`).
+- **Integração** (`CrmApp.IntegrationTests`): `CrmApiFactory` (`WebApplicationFactory<Program>`) sobe a API inteira
+  em memória, troca o SQL Server por um banco InMemory próprio de cada classe de teste e faz a carga base do
+  `crm-web/db.json` com os logins de teste. O relógio é um `FakeTimeProvider` fixo em 10/12/2026 10:00 (Brasília);
+  `factory.Clock.Advance(...)` avança o tempo, e o token JWT é validado nesse mesmo relógio. O worker de automação fica
+  desligado; os testes mandam os comandos dele pelo `ISender` (`factory.WithScopeAsync`).
+  Cobertos: login e 401; a jornada do lead (gerência encaminha → corretor recebe o alerta, inicia e agenda → depois de
+  6 dias só o lead sem agendamento volta para a fila, com a nota); as rotas de Dashboard e Relatórios
+  com um cenário montado pela própria API (`ReportsScenario`: números, filtros de equipe, corretor, origem, etapa e
+  período, 401/403 e o escopo de gerente, regional e corretor);
+  turnos de escala (201, 409 de sobreposição, 400, 403 por equipe e cargo, corretor vê só os seus).
+
+O InMemory não roda SQL puro nem migrations e não confere restrições do banco (tamanho de coluna, FK): o que depende
+do SQL Server continua precisando ser testado na API real.
+
 ## Rotas
 
 Todas sob `/api`. Erros seguem ProblemDetails: `400` validação/regra, `401` sem token/token inválido ou
@@ -140,7 +172,11 @@ por equipe respondem 403. O login devolve `access: { accountId, role, teamId, br
   `GET /rouletteDays` sem `managerId` devolve a Roleta Geral.
 - Já aplicam a regra: `/leads`, `/accounts`, `/rouletteDays`, `/metaAdsSettings` (+ `/test`) e `/leadImports`. Lead
   ou conta de outra equipe responde 404; pedir outra equipe (`managerId`) sem ver todas responde 403. **Ainda não
-  aplicam** (mostram tudo): dashboard, relatórios, agenda, propostas, metas, fila do dia.
+  aplicam** (mostram tudo): agenda, propostas, metas.
+- **Dashboard e Relatórios são abertos a todos os cargos** (competitividade): `GET /dashboardDaily`, `/brokerDaily`,
+  `/brokerStats`, `/leadHistory` (com nome e telefone), `/sales` (com o cliente), `/dailyQueue`, `/interactions` e
+  `/teams` devolvem os dados de todas as equipes para qualquer conta ativa; `managerId` e `brokerId` só filtram (nunca
+  403). Agir continua restrito: concluir tarefa ou registrar contato num item de outro corretor → 403.
 - **Quem cadastra quem** (contas, também ao promover): gerente cadastra corretores (sempre na equipe dele); gerente
   regional cadastra gerentes e corretores; diretor e superadmin, todos os cargos. Corretor não cadastra ninguém, nem
   gera ou revoga convites (403). A troca de equipe (`managerId`) é de quem vê todas.
@@ -159,10 +195,8 @@ por equipe respondem 403. O login devolve `access: { accountId, role, teamId, br
 - **Agenda do corretor**: `GET /appointments` devolve só os compromissos dele; ver, editar ou excluir o de outro
   volta 404; agendar lead que não é dele volta 400; o compromisso é sempre dele (`brokerId` enviado é ignorado na
   criação e passar para outro corretor volta 403). Para os demais cargos a agenda segue sem filtro.
-- **Relatórios do corretor**: `GET /leadHistory` devolve só os registros do corretor logado.
-- **Performance do Dia do corretor**: `GET /dailyQueue`, `GET /interactions` e `GET /sales` devolvem os da equipe dele
-  (corretores da conta do gerente); concluir tarefa (`PATCH /dailyQueue/{id}`) ou registrar contato
-  (`POST /interactions`) num item de outro corretor → 403.
+- **Performance do Dia do corretor**: vê a fila, os contatos e as vendas de todos; concluir tarefa
+  (`PATCH /dailyQueue/{id}`) ou registrar contato (`POST /interactions`) num item de outro corretor → 403.
 - **Metas do corretor**: `GET /goals` devolve a meta da equipe e a individual dele; `PUT /goals/team/{mês}` é da
   gerência (403); `GET /demandMetrics` calcula realizado e taxas só com os leads dele.
 - **Perfil do corretor**: `PATCH /users/{id}` não troca o e-mail de acesso do corretor (403; quem troca é a gerência). Conta ativa com e-mail ganha login (senha informada ou `Skip@Pass`) e, se corretor ou gerente, o
@@ -191,7 +225,7 @@ por equipe respondem 403. O login devolve `access: { accountId, role, teamId, br
 | DELETE | `/leads/{id}` | Exclui → 204 |
 | GET | `/stages` | Etapas em ordem |
 | GET / PATCH | `/stages/{id}` | Detalhe / ajusta `total` |
-| GET | `/leadHistory?brokerId=&originId=&stageId=&createdFrom=&createdTo=` | Base histórica (relatórios) |
+| GET | `/leadHistory?brokerId=&originId=&stageId=&createdFrom=&createdTo=` | Base histórica (relatórios), de todas as equipes para todos os cargos; cada registro traz `managerId` (equipe do lead) |
 
 ### Cadastros de apoio
 | Método | Rota | Descrição |
@@ -208,10 +242,11 @@ por equipe respondem 403. O login devolve `access: { accountId, role, teamId, br
 ### Dashboard e relatórios
 | Método | Rota | Descrição |
 |---|---|---|
-| GET | `/dashboardDaily?from=&to=` | Consolidado diário da equipe (`stagePassages`, `originLeads` como mapas) |
+| GET | `/dashboardDaily?from=&to=&managerId=&brokerId=` | Consolidado diário da equipe (`stagePassages`, `originLeads` como mapas); `managerId` filtra a equipe e `brokerId` o corretor do lead (qualquer cargo) |
 | GET | `/brokerDaily?from=&to=&brokerId=` | Consolidado diário por corretor |
 | GET | `/brokerStats` | Indicadores atuais por corretor |
-| GET | `/sales?brokerId=&from=&to=` | Vendas concluídas |
+| GET | `/sales?brokerId=&from=&to=` | Vendas concluídas de todas as equipes |
+| GET | `/teams` | Equipes ativas (`id` e nome do gerente), para o filtro "Equipe" do Dashboard e dos Relatórios |
 | GET | `/dutySchedule?from=&to=` | Escala de plantão (`brokerIds` em ordem) |
 
 ### Performance do dia
@@ -231,7 +266,11 @@ por equipe respondem 403. O login devolve `access: { accountId, role, teamId, br
 | POST | `/appointments` | `{ title, kind, standId, leadId, brokerId?, scheduledAt, durationMinutes?, notes?, alertMinutes?, status? }` → 201 |
 | PATCH | `/appointments/{id}` | Parcial: reagendar, trocar stand/corretor/lead, editar dados ou mudar `status` |
 | DELETE | `/appointments/{id}` | Exclui → 204 |
+| GET | `/scheduleShifts?from=&to=&brokerId=` | Turnos de escala por data e hora (corretor: só os dele; gerente: os da equipe) |
+| POST | `/scheduleShifts` | Gerência: `{ brokerId, kind, description?, date, startsAt, endsAt }` (`"08:00:00"`) → 201; 409 se o corretor já tiver turno sobreposto no dia; 403 para corretor de outra equipe |
+| DELETE | `/scheduleShifts/{id}` | Gerência: remove o turno → 204 |
 
+- Turno de escala `kind`: `plantao-stand`, `plantao-online`, `acao-externa`.
 - `kind`: `visita`, `proposta`, `stand`, `retorno`. `status`: `agendada` (padrão), `confirmada`, `realizada`,
   `nao-compareceu`, `cancelada`. `alertMinutes`: subconjunto de `[60, 30, 5, 0]` (padrão: todos).
 - O lead é obrigatório; sem `brokerId`, o agendamento fica com o corretor do lead.
@@ -367,10 +406,11 @@ de uma não bloqueia as outras:
    e-mail de um lead **da equipe**; um duplicado nunca altera o lead existente. A falha de uma equipe não para as outras.
    Grava `lastSync` (com `message` em falha ou aviso) e conclui os pedidos manuais pendentes (`erro` se falhou).
    Sem planilha ou chave configurada, só registra falha quando há pedido manual.
-2. **Devolução** (`ReturnStaleLeadsCommand`): lead em Encaminhar com corretor há mais de `LeadAutomation:ReturnAfterHours`
-   (12 h) sem ação volta para a fila (sem corretor, `returnedToPoolAt`), com uma nota no histórico. Contam como ação
-   mudar a etapa e criar um agendamento depois do encaminhamento. Leads sem `assignedAt` (anteriores à regra) não
-   são afetados.
+2. **Devolução** (`ReturnStaleLeadsCommand`): lead com corretor numa etapa antes da visita (Encaminhar até Agendar) há
+   mais de `LeadAutomation:ReturnAfterDays` (6 dias corridos, contados do `assignedAt`) sem agendamento volta para a
+   fila (Encaminhar, sem corretor, `returnedToPoolAt`), com uma nota no histórico. **Só agendamento segura o lead**: um
+   compromisso da Agenda não cancelado criado depois que o corretor recebeu o lead. Mudar de etapa não conta. Leads
+   sem `assignedAt` não são afetados.
 3. **Distribuição** (`DistributePoolLeadsCommand`): os leads da fila que entraram **hoje** (criados ou devolvidos), de
    Meta ADS / Lead MVP / Site, recebem o próximo corretor, na ordem de chegada: pela Roleta de hoje da equipe do lead
    e, se ela não estiver em funcionamento (ou o lead não tiver equipe), pela **Roleta Geral**. Pela Roleta Geral o lead
@@ -379,7 +419,7 @@ de uma não bloqueia as outras:
    para a distribuição manual.
 
 Configuração (`LeadAutomation`): `Enabled` (padrão `true`; deixe ligado em **uma** instância só),
-`StartupDelaySeconds` (15) e `ReturnAfterHours` (12). `assignedAt`, `returnedToPoolAt` e `externalId` saem no JSON do
+`StartupDelaySeconds` (15) e `ReturnAfterDays` (6). `assignedAt`, `returnedToPoolAt` e `externalId` saem no JSON do
 lead e são preenchidos pela API (encaminhar pelo `PATCH /leads/{id}` com `brokerId` também grava `assignedAt`).
 
 ## Integração com o crm-web

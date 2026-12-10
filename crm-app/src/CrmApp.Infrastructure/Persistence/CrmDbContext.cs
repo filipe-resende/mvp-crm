@@ -37,6 +37,7 @@ public sealed class CrmDbContext(DbContextOptions<CrmDbContext> options) : DbCon
     public DbSet<Proposal> Proposals => Set<Proposal>();
     public DbSet<ProposalImage> ProposalImages => Set<ProposalImage>();
     public DbSet<CaixaSettings> CaixaSettings => Set<CaixaSettings>();
+    public DbSet<ScheduleShift> ScheduleShifts => Set<ScheduleShift>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder) =>
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(CrmDbContext).Assembly);

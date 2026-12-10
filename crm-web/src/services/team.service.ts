@@ -20,6 +20,17 @@ export async function fetchTeamData(): Promise<TeamData> {
   return { accounts, inviteCodes, statsByBroker: new Map(stats.map((item) => [item.id, item])) }
 }
 
+/** Equipe (o gerente dono dela), para o filtro "Equipe" do Dashboard e dos Relatórios. */
+export interface Team {
+  id: string
+  name: string
+}
+
+/** Equipes ativas: a lista é aberta a todos os cargos (todo mundo filtra por qualquer equipe). */
+export function fetchTeams(): Promise<Team[]> {
+  return apiGet<Team[]>('/teams')
+}
+
 export async function deleteAccount(id: string): Promise<void> {
   await apiDelete(`/accounts/${id}`)
 }

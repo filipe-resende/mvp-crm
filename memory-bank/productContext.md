@@ -35,8 +35,11 @@ e as regras de negócio que atravessam módulos.
   todos; corretor → ninguém. Não há "times": a equipe é o gerente e os corretores dele.
 - **Distribuição automática** (API, a cada ciclo de 1 min): só os leads da fila que entraram **hoje** (criados ou
   devolvidos); se a roleta estiver pausada, distribui quando voltar. Os de dias anteriores esperam o gerente.
-- **Prazo de 12 h**: lead encaminhado sem ação do corretor (mudar etapa ou agendar) em 12 h volta para a fila, com nota
-  no histórico, e é redistribuído para outro corretor da roleta.
+- **Prazo para agendar (6 dias, 2026-12-10)**: lead com corretor, numa etapa antes da visita, sem agendamento em 6
+  dias corridos volta para a fila (Encaminhar), com nota no histórico, e é redistribuído. Mudar de etapa não conta
+  (ver `leadDistributionRules.md`).
+- **Filtros Equipe e Corretor (2026-12-10)**: nas 4 abas do Dashboard e nos 2 relatórios, ao lado do período. Equipe
+  só para quem vê todas as equipes; o corretor não vê os filtros.
 - **Planilha Meta Ads**: lida a cada 1 min; duplicado = mesmo id do Meta, telefone ou e-mail, e nunca altera o lead
   existente.
 - **Equipe**: "Adicionar Membro Manual" cria conta já ativa (senha inicial padrão `Skip@Pass`); convites

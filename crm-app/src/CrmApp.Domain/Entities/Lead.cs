@@ -56,10 +56,13 @@ public sealed class Lead : Entity
     /// <summary>Equipe dona do lead (id da conta do gerente). Null = sem equipe (só os cargos que veem tudo enxergam).</summary>
     public string? ManagerId { get; private set; }
 
-    /// <summary>Quando o corretor atual recebeu o lead (encaminhamento manual ou roleta); null sem corretor.</summary>
+    /// <summary>
+    /// Quando o corretor atual recebeu o lead (encaminhamento manual ou início do atendimento); null sem corretor. Conta
+    /// o prazo para agendar com o lead.
+    /// </summary>
     public DateTimeOffset? AssignedAt { get; private set; }
 
-    /// <summary>Quando o lead voltou para a fila por falta de ação do corretor (regra das 12 horas).</summary>
+    /// <summary>Quando o lead voltou para a fila (oferta recusada/vencida ou sem agendamento no prazo de 6 dias).</summary>
     public DateTimeOffset? ReturnedToPoolAt { get; private set; }
 
     /// <summary>Corretor de quem o lead voltou, para a roleta não devolvê-lo ao mesmo corretor.</summary>
@@ -172,10 +175,12 @@ public sealed class Lead : Entity
     public void MarkForwardedBy(string brokerId) => ForwardedByBrokerId = Guard.Required(brokerId, nameof(brokerId));
 
     /// <summary>
-    /// Devolve o lead à fila (sem corretor) porque o corretor não agiu no prazo; registra o motivo nas observações.
+    /// Devolve o lead à fila (Encaminhar, sem corretor) porque o corretor não agendou no prazo; registra o motivo nas
+    /// observações.
     /// </summary>
     public void ReturnToPool(DateTimeOffset now, string note)
     {
+        StageId = Catalogs.PoolStageId;
         ReturnedFromBrokerId = BrokerId;
         BrokerId = null;
         AssignedAt = null;

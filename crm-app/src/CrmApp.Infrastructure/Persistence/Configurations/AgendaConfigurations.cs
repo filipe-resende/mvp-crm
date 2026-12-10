@@ -40,3 +40,21 @@ internal sealed class AppointmentConfiguration : IEntityTypeConfiguration<Appoin
         b.HasIndex(a => new { a.BrokerId, a.ScheduledAt });
     }
 }
+
+internal sealed class ScheduleShiftConfiguration : IEntityTypeConfiguration<ScheduleShift>
+{
+    public void Configure(EntityTypeBuilder<ScheduleShift> b)
+    {
+        b.ToTable("ScheduleShifts");
+        b.HasStringKey();
+        b.Property(s => s.BrokerId).HasMaxLength(Keys.IdLength);
+        b.Property(s => s.Kind).HasMaxLength(20);
+        b.Property(s => s.Description).HasMaxLength(ScheduleShift.MaxDescriptionLength);
+
+        // Excluir o corretor exclui a escala dele.
+        b.HasOne<Broker>().WithMany().HasForeignKey(s => s.BrokerId).OnDelete(DeleteBehavior.Cascade);
+
+        b.HasIndex(s => s.Date);
+        b.HasIndex(s => new { s.BrokerId, s.Date });
+    }
+}

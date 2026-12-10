@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react'
 import { NavLink, Outlet } from 'react-router'
 import type { DashboardContextValue } from '@/components/dashboard/dashboard-context'
 import { fetchDashboardData, type DashboardData } from '@/services/dashboard.service'
-import { isBrokerUser } from '@/services/session.service'
+import { getAccess, isBrokerUser } from '@/services/session.service'
 import type { DateRange } from '@/types/date-range'
 import { DashboardSkeleton } from '@/components/ui/skeleton'
+import { EMPTY_TEAM_FILTER, type TeamBrokerFilterValue } from '@/utils/team-filter'
 
 const DEFAULT_PERIOD: DateRange = { from: '2026-12-01', to: '2026-12-31' }
 
@@ -54,11 +55,17 @@ function DashboardLayout() {
   const [reloadKey, setReloadKey] = useState(0)
   const [period, setPeriod] = useState<DateRange>(DEFAULT_PERIOD)
   const isBrokerView = isBrokerUser()
+  // Equipe e corretor valem para todas as abas, como o período. Todo mundo vê todas as equipes; o corretor começa
+  // filtrado nele mesmo e pode trocar para ver os colegas e as outras equipes.
+  const [filter, setFilter] = useState<TeamBrokerFilterValue>(() => {
+    const ownBrokerId = isBrokerView ? getAccess()?.brokerId : null
+    return ownBrokerId ? { teamId: '', brokerId: ownBrokerId } : EMPTY_TEAM_FILTER
+  })
 
   useEffect(() => {
     let isCancelled = false
 
-    fetchDashboardData()
+    fetchDashboardData(filter)
       .then((dashboardData) => {
         if (isCancelled) return
         setData(dashboardData)
@@ -77,7 +84,7 @@ function DashboardLayout() {
     return () => {
       isCancelled = true
     }
-  }, [reloadKey])
+  }, [reloadKey, filter])
 
   function handleRetry() {
     setIsLoading(true)
@@ -85,7 +92,7 @@ function DashboardLayout() {
     setReloadKey((key) => key + 1)
   }
 
-  const context: DashboardContextValue | null = data ? { data, period, setPeriod } : null
+  const context: DashboardContextValue | null = data ? { data, period, setPeriod, filter, setFilter } : null
 
   return (
     <main className="relative z-10 flex-1 min-w-0 p-5 lg:p-6 flex flex-col gap-5">

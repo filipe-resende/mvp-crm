@@ -12,6 +12,7 @@ import {
   type QueueEntry,
 } from '@/components/dashboard/performance-metrics'
 import QueueItemCard from '@/components/dashboard/queue-item-card'
+import TeamBrokerFilter from '@/components/dashboard/team-broker-filter'
 import {
   fetchPerformanceData,
   registerContact,
@@ -20,6 +21,7 @@ import {
 } from '@/services/performance.service'
 import { getAccess, getSession, isBrokerUser } from '@/services/session.service'
 import { ListSkeleton } from '@/components/ui/skeleton'
+import { brokerIdsInFilter } from '@/utils/team-filter'
 
 const QUEUE_FILTERS: { id: QueueCategory | 'all'; label: string }[] = [
   { id: 'all', label: 'Todas' },
@@ -42,7 +44,7 @@ interface KpiTile {
 }
 
 function DashboardPerformancePage() {
-  const { data: dashboardData } = useDashboardContext()
+  const { data: dashboardData, filter, setFilter } = useDashboardContext()
   const [data, setData] = useState<PerformanceData | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -53,9 +55,14 @@ function DashboardPerformancePage() {
   // corretor dele. Ele só conclui tarefas e registra contatos nos próprios itens.
   const isBrokerView = isBrokerUser()
   const myBrokerId = getAccess()?.brokerId ?? null
-  const myTeamId = getAccess()?.teamId ?? null
-  const [scope, setScope] = useState<PerformanceScope>(() =>
+  const [localScope, setScope] = useState<PerformanceScope>(() =>
     isBrokerView ? { kind: 'team' } : { kind: 'me' },
+  )
+  // O corretor escolhido no filtro de equipe/corretor (compartilhado com as outras abas) define o escopo. Todo mundo vê
+  // todas as equipes; o corretor começa filtrado nele mesmo ("Minha Performance").
+  const scope = useMemo<PerformanceScope>(
+    () => (filter.brokerId ? { kind: 'broker', brokerId: filter.brokerId } : localScope),
+    [filter.brokerId, localScope],
   )
   const [queueFilter, setQueueFilter] = useState<QueueCategory | 'all'>('all')
   const [now] = useState(() => new Date())
@@ -96,9 +103,22 @@ function DashboardPerformancePage() {
     [dashboardData.stages],
   )
 
+  // Equipe escolhida: só os itens dos corretores dela (e a fila sem corretor, de "Minha Performance" do gestor).
+  const teamData = useMemo(() => {
+    const teamBrokerIds = brokerIdsInFilter(dashboardData.brokers, { ...filter, brokerId: '' })
+    if (!data || !teamBrokerIds) return data
+    const inTeam = (brokerId: string | null) => brokerId === null || teamBrokerIds.has(brokerId)
+    return {
+      ...data,
+      queue: data.queue.filter((item) => inTeam(item.brokerId)),
+      interactions: data.interactions.filter((interaction) => inTeam(interaction.brokerId)),
+      sales: data.sales.filter((sale) => teamBrokerIds.has(sale.brokerId)),
+    }
+  }, [data, dashboardData.brokers, filter])
+
   const scopedItems = useMemo(
-    () => (data ? data.queue.filter((item) => isInScope(item.brokerId, scope)) : []),
-    [data, scope],
+    () => (teamData ? teamData.queue.filter((item) => isInScope(item.brokerId, scope)) : []),
+    [teamData, scope],
   )
   const queue = useMemo(
     () => buildQueue(scopedItems, today, stageNames),
@@ -106,10 +126,10 @@ function DashboardPerformancePage() {
   )
   const summary = useMemo(
     () =>
-      data
-        ? summarizePerformance(scopedItems, data.interactions, data.sales, today, scope)
+      teamData
+        ? summarizePerformance(scopedItems, teamData.interactions, teamData.sales, today, scope)
         : null,
-    [data, scopedItems, today, scope],
+    [teamData, scopedItems, today, scope],
   )
 
   const visibleQueue =
@@ -131,10 +151,6 @@ function DashboardPerformancePage() {
       : scope.kind === 'broker'
         ? (brokerNames[scope.brokerId] ?? 'Corretor')
         : 'Corretor'
-  // Corretor escolhe só entre os colegas da equipe dele.
-  const scopeBrokers = isBrokerView
-    ? dashboardData.brokers.filter((broker) => broker.managerId && broker.managerId === myTeamId)
-    : dashboardData.brokers
 
   function setBusy(itemId: string, isBusy: boolean) {
     setBusyIds((current) => {
@@ -283,9 +299,15 @@ function DashboardPerformancePage() {
             <button
               type="button"
               aria-pressed={isMyScope}
-              onClick={() =>
-                setScope(isBrokerView && myBrokerId ? { kind: 'broker', brokerId: myBrokerId } : { kind: 'me' })
-              }
+              onClick={() => {
+                // Corretor: ele mesmo no filtro; gestor: a fila sem corretor.
+                if (isBrokerView && myBrokerId) {
+                  setFilter({ ...filter, brokerId: myBrokerId })
+                } else {
+                  setScope({ kind: 'me' })
+                  setFilter({ ...filter, brokerId: '' })
+                }
+              }}
               className={modeButton(isMyScope)}
             >
               Minha Performance
@@ -293,32 +315,26 @@ function DashboardPerformancePage() {
             <button
               type="button"
               aria-pressed={scope.kind === 'team'}
-              onClick={() => setScope({ kind: 'team' })}
+              onClick={() => {
+                setScope({ kind: 'team' })
+                setFilter({ ...filter, brokerId: '' })
+              }}
               className={modeButton(scope.kind === 'team')}
             >
               Toda a Equipe
             </button>
           </div>
 
-          <select
-            aria-label="Selecionar Corretor"
-            value={scope.kind === 'broker' && !isMyScope ? scope.brokerId : ''}
-            onChange={(event) =>
-              setScope(
-                event.target.value
-                  ? { kind: 'broker', brokerId: event.target.value }
-                  : { kind: 'team' },
-              )
-            }
-            className="w-64 pl-3 pr-8 py-1.5 rounded-md bg-light-surface-container-lowest border border-light-outline-variant/60 font-body text-label-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"
-          >
-            <option value="">Selecione um Corretor...</option>
-            {scopeBrokers.map((broker) => (
-              <option key={broker.id} value={broker.id}>
-                {broker.name}
-              </option>
-            ))}
-          </select>
+          <TeamBrokerFilter
+              idPrefix="performance"
+              value={filter}
+              onChange={(next) => {
+                // Sem corretor escolhido, volta para "Toda a Equipe".
+                if (!next.brokerId) setScope({ kind: 'team' })
+                setFilter(next)
+              }}
+            brokers={dashboardData.brokers}
+          />
         </div>
       </section>
 

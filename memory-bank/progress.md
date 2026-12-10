@@ -42,7 +42,7 @@ relatórios, configurações, criar lead. Antes disso é preciso **separar menu 
 
 Pronta para todas as telas acima. Falta backend para: montador de propostas (cálculos Caixa/Direta/Especial, parâmetros Caixa),
 processamento de importação por arquivo/texto, integração WhatsApp, disparo dos alertas da agenda.
-Feito: sincronização da planilha do Meta Ads, distribuição automática pela roleta e devolução em 12 h
+Feito: sincronização da planilha do Meta Ads, distribuição automática pela roleta e devolução em 6 dias sem agendamento
 (`CrmApp.Workers`).
 
 ## Pendências conhecidas
@@ -52,7 +52,9 @@ Feito: sincronização da planilha do Meta Ads, distribuição automática pela 
 - Pacote `concurrently` ficou sem uso no `crm-web/package.json`.
 - Só existe um usuário de login no seed; não há cadastro de `users` pela API.
 - Erros da API chegam ao front só com o status (sem a mensagem do ProblemDetails).
-- Não há testes automatizados (nem na API nem no front).
+- Testes (desde 2026-12-10): `crm-app/tests` (unidade + integração de ponta a ponta com a API em memória) e Vitest no
+  `crm-web`. Ainda não rodam em CI (não há pipeline) e cobrem só os fluxos novos (6 dias, filtros, escala); o resto
+  das telas e features segue sem teste.
 - Duas instâncias da API sincronizam ao mesmo tempo (o índice único de `externalId` evita duplicar, mas uma falha):
   usar `LeadAutomation:Enabled=false` nas extras. A distribuição manual do front concorre com a automática no
   `nextIndex` da roleta.

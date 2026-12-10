@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { useDashboardContext } from '@/components/dashboard/dashboard-context'
 import {
   formatInteger,
@@ -10,32 +10,31 @@ import FunnelChart from '@/components/dashboard/funnel-chart'
 import { buildFunnelCsv, summarizeFunnel } from '@/components/dashboard/funnel-metrics'
 import { DEFAULT_LAYER_STYLE, funnelLayerStyles } from '@/components/dashboard/funnel-styles'
 import PeriodFilter from '@/components/dashboard/period-filter'
+import TeamBrokerFilter from '@/components/dashboard/team-broker-filter'
 import { getAccess, isBrokerUser } from '@/services/session.service'
 import { downloadCsv } from '@/utils/download'
 import { formatLongDateRange, formatPeriodLabel, formatShortDate } from '@/utils/format'
 
-const ALL_TEAM = 'equipe'
 const ALL_TEAM_LABEL = 'Toda a equipe (Funil de Gestor)'
 
 const cardClass =
   'p-4 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/70 shadow-sm'
 
 function DashboardFunnelPage() {
-  const { data, period, setPeriod } = useDashboardContext()
-  // Corretor: o funil é sempre o dele (sem o seletor de corretor).
-  const isBrokerView = isBrokerUser()
-  const [brokerId, setBrokerId] = useState(() => (isBrokerView ? (getAccess()?.brokerId ?? ALL_TEAM) : ALL_TEAM))
+  const { data, period, setPeriod, filter, setFilter } = useDashboardContext()
+  // Todo mundo filtra por equipe e corretor; o corretor começa filtrado nele mesmo ("Meu Funil").
+  const brokerId = filter.brokerId
+  const isOwnFunnel = isBrokerUser() && brokerId !== '' && brokerId === getAccess()?.brokerId
 
   const broker = data.brokers.find((item) => item.id === brokerId)
   const brokerLabel = broker?.name ?? ALL_TEAM_LABEL
-  const chartTitle = isBrokerView ? 'Meu Funil' : broker ? `Funil de ${broker.name}` : 'Funil de Gestor (Toda a equipe)'
+  const chartTitle = isOwnFunnel ? 'Meu Funil' : broker ? `Funil de ${broker.name}` : 'Funil de Gestor (Toda a equipe)'
 
+  // Toda a equipe: o diário consolidado (a API já aplica a equipe escolhida); um corretor: o diário dele.
   const summary = useMemo(
     () =>
       summarizeFunnel(
-        brokerId === ALL_TEAM
-          ? data.daily
-          : data.brokerDaily.filter((metric) => metric.brokerId === brokerId),
+        brokerId ? data.brokerDaily.filter((metric) => metric.brokerId === brokerId) : data.daily,
         period,
       ),
     [data, brokerId, period],
@@ -52,32 +51,7 @@ function DashboardFunnelPage() {
   return (
     <>
       <PeriodFilter idPrefix="funil" label="Filtros do funil" period={period} onApply={setPeriod}>
-        {!isBrokerView && (
-          <>
-            <label
-              htmlFor="filtro-corretor"
-              className="font-body text-label-smr text-light-on-surface-variant inline-flex items-center gap-1"
-            >
-              <span className="material-symbols-outlined text-body-md" aria-hidden="true">
-                person
-              </span>
-              <span>Corretor</span>
-            </label>
-            <select
-              id="filtro-corretor"
-              value={brokerId}
-              onChange={(event) => setBrokerId(event.target.value)}
-              className="w-56 pl-2.5 pr-8 py-1.5 rounded-md bg-light-surface-container-lowest border border-light-outline-variant/60 font-body text-label-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"
-            >
-              <option value={ALL_TEAM}>{ALL_TEAM_LABEL}</option>
-              {data.brokers.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name}
-                </option>
-              ))}
-            </select>
-          </>
-        )}
+        <TeamBrokerFilter idPrefix="funil" value={filter} onChange={setFilter} brokers={data.brokers} />
         <ExportButton onClick={handleExport} />
       </PeriodFilter>
 

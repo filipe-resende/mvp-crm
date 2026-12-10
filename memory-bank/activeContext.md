@@ -28,7 +28,7 @@ as **Propostas Comerciais** (com o montador) e o **Armazenamento** (2026-12-08):
   Lançamentos, Equipe e Importar (`managementOnly` no `app-layout`). Usuário disse "a agenda é única por usuário":
   falta confirmar se gerente/regional/diretor também passam a ver só a própria agenda.
   **Relatórios** do corretor: a tela "Clássicos" com corretor fixo "(Você)", sem abas gerenciais; `/relatorios` e
-  `/relatorios/gerenciais` levam o corretor para `/relatorios/classicos`; API filtra `leadHistory` e `dailyQueue`.
+  `/relatorios/gerenciais` levam o corretor para `/relatorios/classicos`; desde 2026-12-10 a leitura é aberta a todos (ver "Dashboard e Relatórios abertos").
   **Geração de Demanda**: meta da equipe só leitura (cadeado), realizado/taxas dele. **Armazenamento**: só os leads
   dele, sem coluna/filtro de corretor e sem "Sincronizar Planilha Meta". **Configurações**: `pages/configuracoes/
   corretor.tsx` (perfil com e-mail só leitura, senha, alerta com "Testar Som", segurança); o alerta de lead novo toca
@@ -98,6 +98,22 @@ as **Propostas Comerciais** (com o montador) e o **Armazenamento** (2026-12-08):
   sair da coluna Encaminhar continua direto, sem modal.
   **Bloqueio do Encaminhar (2026-12-09)**: lead sem corretor não sai da coluna Encaminhar (pipeline avisa; opções do
   "Mover" desabilitadas; API `UpdateLead` responde 400).
+
+- **Turnos de escala na Agenda (2026-12-10)**: botão "Novo Turno de Escala" (gerência) abre o modal do modelo
+  `Desktop/escala.PNG` (`components/agenda/schedule-shift-dialog.tsx`). Tabela nova `ScheduleShifts` (migration
+  `ScheduleShifts`, rota `/scheduleShifts`): corretor, tipo (`plantao-stand|plantao-online|acao-externa`), descrição,
+  dia, início e fim. Os turnos aparecem numa faixa "Escala" no topo da grade semanal (fio colorido pelo tipo); clicar
+  abre os detalhes com "Remover turno". Não substitui a `dutySchedule` antiga (o "plantão hoje" da Performance do Dia
+  ainda lê ela). Os tipos de escala foram escolhidos por mim (o modelo só mostrava "Ação Externa"): confirmar.
+
+- **Filtros Equipe/Corretor e prazo de 6 dias (2026-12-10)**: `components/dashboard/team-broker-filter.tsx` +
+  `utils/team-filter.ts` nas 4 abas do Dashboard (estado no layout, compartilhado entre as abas como o período) e nos
+  2 relatórios (estado por página). A API filtra `/dashboardDaily?managerId=&brokerId=`; o resto é filtrado no front
+  (`/leadHistory` passou a devolver `managerId`; corretores, fila e diário por corretor pelo `broker.managerId`). Em
+  Performance do Dia o corretor do filtro vira o escopo; "Minha Performance"/"Toda a Equipe" limpam o corretor.
+  Prazo do Lead Recebido: 12 h → 6 dias corridos para **agendar**; mudar de etapa não segura mais o lead; o devolvido
+  volta para Encaminhar. Decisão minha, a confirmar: a regra vale só nas etapas antes da visita (Encaminhar → Agendar)
+  e agendamento cancelado não conta.
 
 - **Projeto todo em Docker (2026-12-10)**: `docker-compose.yml` na raiz (SQL Server + API + front em nginx). Pedido do
   usuário: banco **sem seed de exemplo**. Como um banco limpo quebra (sem etapas, sem `MetaAdsSettings`/`CaixaSettings`
@@ -264,3 +280,10 @@ as **Propostas Comerciais** (com o montador) e o **Armazenamento** (2026-12-08):
 6. Aplicar a regra de equipe nas demais telas (dashboard, relatórios, agenda, propostas, metas, fila do dia) e
    esconder do corretor o menu da gerência.
 4. Corrigir as pendências de documentação listadas em `progress.md`.
+
+- **Dashboard e Relatórios abertos (2026-12-10)**: decisão do usuário: todo mundo vê tudo de todas as equipes, inclusive
+  nome/telefone dos leads e o cliente das vendas, para gerar competitividade. A API deixou de limitar a leitura de
+  `/dashboardDaily`, `/brokerDaily`, `/brokerStats`, `/leadHistory`, `/sales`, `/dailyQueue` e `/interactions`
+  (`managerId`/`brokerId` só filtram) e ganhou `GET /teams`. No front, Equipe e Corretor aparecem para todos; o
+  corretor começa filtrado nele mesmo. Escrita segue restrita (403 em item de outro corretor). Painel do Gerente e
+  Relatórios Gerenciais seguem só da gerência.

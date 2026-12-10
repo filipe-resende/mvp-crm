@@ -69,7 +69,10 @@ Não copie senhas para este documento; veja onde elas ficam:
 
 ```powershell
 # Front
-pnpm typecheck; pnpm lint; pnpm build
+pnpm typecheck; pnpm lint; pnpm test; pnpm build
+
+# Testes da API (em crm-app; sem SQL Server: EF Core InMemory)
+dotnet test CrmApp.slnx
 
 # Nova migration (em crm-app)
 dotnet ef migrations add <Nome> -p src/CrmApp.Infrastructure -s src/CrmApp.Api -o Persistence/Migrations

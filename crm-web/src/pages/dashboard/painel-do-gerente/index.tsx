@@ -27,10 +27,12 @@ import {
 } from '@/components/dashboard/manager-metrics'
 import ManagerSection from '@/components/dashboard/manager-section'
 import PeriodFilter from '@/components/dashboard/period-filter'
+import TeamBrokerFilter from '@/components/dashboard/team-broker-filter'
 import { fetchLeadHistory } from '@/services/manager.service'
 import type { LeadHistoryEntry } from '@/types/manager'
 import { downloadCsv } from '@/utils/download'
 import { formatPeriodLabel, formatShortDate } from '@/utils/format'
+import { brokerIdsInFilter, brokersInTeam, matchesTeamFilter } from '@/utils/team-filter'
 import { DashboardSkeleton } from '@/components/ui/skeleton'
 
 interface OverviewCard {
@@ -44,8 +46,8 @@ interface OverviewCard {
 }
 
 function DashboardManagerPage() {
-  const { data, period, setPeriod } = useDashboardContext()
-  const [history, setHistory] = useState<LeadHistoryEntry[] | null>(null)
+  const { data, period, setPeriod, filter, setFilter } = useDashboardContext()
+  const [allHistory, setHistory] = useState<LeadHistoryEntry[] | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
@@ -77,16 +79,35 @@ function DashboardManagerPage() {
     }
   }, [reloadKey])
 
+  // Filtro de equipe/corretor: o diário consolidado já vem filtrado pela API; a base de leads, o diário por corretor e
+  // os corretores são filtrados aqui.
+  const history = useMemo(
+    () => allHistory?.filter((lead) => matchesTeamFilter(lead, filter)) ?? null,
+    [allHistory, filter],
+  )
+  const teamBrokers = useMemo(() => brokersInTeam(data.brokers, filter.teamId), [data.brokers, filter.teamId])
+  const rankingBrokers = useMemo(
+    () => (filter.brokerId ? teamBrokers.filter((broker) => broker.id === filter.brokerId) : teamBrokers),
+    [teamBrokers, filter.brokerId],
+  )
+  const brokerDaily = useMemo(() => {
+    const brokerIds = brokerIdsInFilter(data.brokers, filter)
+    return brokerIds ? data.brokerDaily.filter((metric) => brokerIds.has(metric.brokerId)) : data.brokerDaily
+  }, [data.brokerDaily, data.brokers, filter])
+
   const overview = useMemo(() => summarizeBusiness(data.daily, period), [data.daily, period])
   const ranking = useMemo(
-    () => buildBrokerRanking(data.brokerDaily, data.brokers, history ?? [], period),
-    [data.brokerDaily, data.brokers, history, period],
+    () => buildBrokerRanking(brokerDaily, rankingBrokers, history ?? [], period),
+    [brokerDaily, rankingBrokers, history, period],
   )
 
+  // Comparativo: começa pelo corretor filtrado (ou os dois primeiros do ranking), entre os corretores da equipe.
   const brokerA =
-    data.brokers.find((broker) => broker.id === brokerAId) ?? ranking[0]?.broker ?? data.brokers[0]
+    teamBrokers.find((broker) => broker.id === (brokerAId ?? filter.brokerId)) ?? ranking[0]?.broker ?? teamBrokers[0]
   const brokerB =
-    data.brokers.find((broker) => broker.id === brokerBId) ?? ranking[1]?.broker ?? data.brokers[1]
+    teamBrokers.find((broker) => broker.id === brokerBId) ??
+    ranking.find((row) => row.broker.id !== brokerA?.id)?.broker ??
+    teamBrokers.find((broker) => broker.id !== brokerA?.id)
 
   const comparison = useMemo(
     () =>
@@ -171,6 +192,7 @@ function DashboardManagerPage() {
         period={period}
         onApply={setPeriod}
       >
+        <TeamBrokerFilter idPrefix="painel-gerente" value={filter} onChange={setFilter} brokers={data.brokers} />
         <ExportButton onClick={handleExport} />
       </PeriodFilter>
 
@@ -244,7 +266,7 @@ function DashboardManagerPage() {
 
       <FunnelComparison
         stages={comparison}
-        brokers={data.brokers}
+        brokers={teamBrokers}
         brokerA={brokerA}
         brokerB={brokerB}
         onBrokerAChange={setBrokerAId}

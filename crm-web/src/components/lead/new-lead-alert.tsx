@@ -25,16 +25,24 @@ function formatClock(date: Date): string {
   return date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
 }
 
-/** Prazo do lead encaminhado à mão (regra das 12 h): sem ação nesse tempo, volta para a fila. */
-const FORWARD_TIMEOUT_MS = 12 * 60 * 60 * 1000
+/** Data e hora curtas do prazo de agendamento ("15/12 às 14:30"). */
+function formatDeadline(date: Date): string {
+  const day = date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })
+  return `${day} às ${formatClock(date)}`
+}
+
+/** Prazo do lead encaminhado ao corretor: 6 dias corridos para agendar; sem agendamento, volta para a fila. */
+const FORWARD_TIMEOUT_MS = 6 * 24 * 60 * 60 * 1000
 
 function formatRemaining(ms: number): string {
   if (ms <= 0) return 'prazo encerrado'
   // Oferta da roleta (1 min): contagem em segundos.
   if (ms < 2 * 60_000) return `faltam ${Math.ceil(ms / 1000)} s`
   const totalMinutes = Math.ceil(ms / 60_000)
-  const hours = Math.floor(totalMinutes / 60)
+  const days = Math.floor(totalMinutes / (24 * 60))
+  const hours = Math.floor(totalMinutes / 60) % 24
   const minutes = totalMinutes % 60
+  if (days > 0) return `faltam ${days} d ${hours} h`
   if (hours > 0) return `faltam ${hours} h ${String(minutes).padStart(2, '0')} min`
   return minutes === 1 ? 'falta 1 min' : `faltam ${minutes} min`
 }
@@ -60,7 +68,7 @@ function NewLeadAlert({ lead, queued, onStart, onDecline, onExpire, onMinimize }
   const startRef = useRef<HTMLButtonElement>(null)
   const now = useNow()
 
-  // Oferta da roleta (1 min, pode passar adiante) ou lead encaminhado à mão (já é do corretor; 12 h).
+  // Oferta da roleta (1 min, pode passar adiante) ou lead encaminhado à mão (já é do corretor; 6 dias para agendar).
   const isOffer = Boolean(lead.offeredToBrokerId)
   const timeout = isOffer ? OFFER_TIMEOUT_MS : FORWARD_TIMEOUT_MS
   const receivedAt = new Date((isOffer ? lead.offeredAt : lead.assignedAt) ?? lead.createdAt)
@@ -144,7 +152,7 @@ function NewLeadAlert({ lead, queued, onStart, onDecline, onExpire, onMinimize }
           <div className="mt-5" id="novo-lead-prazo">
             <div className="flex items-baseline justify-between gap-3 font-body text-body-sm">
               <span className="text-white">
-                {isOffer ? 'Inicie em até 1 minuto' : `Inicie até ${formatClock(deadline)}`}
+                {isOffer ? 'Inicie em até 1 minuto' : `Agende até ${formatDeadline(deadline)}`}
               </span>
               <span className={remaining <= timeout / 3 ? 'text-accent font-semibold' : 'text-white/70'}>
                 {formatRemaining(remaining)}
@@ -153,7 +161,7 @@ function NewLeadAlert({ lead, queued, onStart, onDecline, onExpire, onMinimize }
             <div
               className="mt-2 h-1.5 rounded-full bg-white/15 overflow-hidden"
               role="progressbar"
-              aria-label={isOffer ? 'Tempo restante da oferta de 1 minuto' : 'Tempo restante do prazo de 12 horas'}
+              aria-label={isOffer ? 'Tempo restante da oferta de 1 minuto' : 'Tempo restante do prazo de 6 dias para agendar'}
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={Math.round(remainingShare * 100)}
@@ -165,7 +173,7 @@ function NewLeadAlert({ lead, queued, onStart, onDecline, onExpire, onMinimize }
             </div>
             <p className="mt-2 font-body text-body-sm text-white/55">
               {!isOffer
-                ? 'Sem atendimento até lá, o lead volta para a fila.'
+                ? 'Sem agendamento até lá, o lead volta para a fila.'
                 : isExpired
                   ? 'O prazo acabou: o lead passou para o próximo corretor.'
                   : 'Sem iniciar até lá, o lead passa para o próximo corretor.'}

@@ -41,14 +41,10 @@ internal sealed class QueueQueryHandlers(IReadDbContext db, ICurrentAccess curre
 {
     public async Task<IReadOnlyList<QueueItemDto>> Handle(GetQueueItemsQuery q, CancellationToken cancellationToken)
     {
-        var access = await currentAccess.GetAsync(cancellationToken);
+        // Leitura aberta a qualquer conta ativa (Performance do Dia e Relatórios mostram todas as equipes); agir continua
+        // só nos itens do próprio corretor.
+        await currentAccess.GetAsync(cancellationToken);
         var items = db.Query<QueueItem>();
-        // Corretor: a fila da equipe dele (Performance do Dia mostra todos); agir só nos itens dele.
-        if (access.IsBroker)
-        {
-            var team = db.TeamBrokerIds(access.TeamId);
-            items = items.Where(i => i.BrokerId != null && team.Contains(i.BrokerId));
-        }
         if (q.BrokerId is not null) items = items.Where(i => i.BrokerId == q.BrokerId);
         if (q.Kind is not null) items = items.Where(i => i.Kind == q.Kind);
         if (q.Pending is true) items = items.Where(i => i.CompletedAt == null);
@@ -89,14 +85,9 @@ internal sealed class GetInteractionsQueryHandler(IReadDbContext db, ICurrentAcc
 {
     public async Task<IReadOnlyList<InteractionDto>> Handle(GetInteractionsQuery q, CancellationToken cancellationToken)
     {
-        var access = await currentAccess.GetAsync(cancellationToken);
+        // Leitura aberta a qualquer conta ativa, de todas as equipes (Performance do Dia).
+        await currentAccess.GetAsync(cancellationToken);
         var rows = db.Query<Interaction>();
-        // Corretor: as interações da equipe dele.
-        if (access.IsBroker)
-        {
-            var team = db.TeamBrokerIds(access.TeamId);
-            rows = rows.Where(i => i.BrokerId != null && team.Contains(i.BrokerId));
-        }
         if (q.QueueItemId is not null) rows = rows.Where(i => i.QueueItemId == q.QueueItemId);
         if (q.BrokerId is not null) rows = rows.Where(i => i.BrokerId == q.BrokerId);
         var list = await rows.OrderByDescending(i => i.CreatedAt).ToListAsync(cancellationToken);

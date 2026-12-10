@@ -84,7 +84,7 @@ export interface Lead {
   timeframe?: LeadTimeframe | null
   paymentMethod?: PaymentMethod | null
   notes?: string | null
-  /** Quando o corretor atual recebeu o lead; sem ação em 12 h, o lead volta para a fila. */
+  /** Quando o corretor atual recebeu o lead; sem agendamento em 6 dias, o lead volta para a fila. */
   assignedAt?: string | null
   /** Quando o lead voltou para a fila por falta de ação do corretor. */
   returnedToPoolAt?: string | null

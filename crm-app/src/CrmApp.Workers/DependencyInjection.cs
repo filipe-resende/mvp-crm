@@ -11,7 +11,7 @@ public static class DependencyInjection
     {
         services.AddOptions<LeadAutomationOptions>()
             .Bind(configuration.GetSection(LeadAutomationOptions.SectionName))
-            .Validate(o => o.ReturnAfterHours > 0, "LeadAutomation:ReturnAfterHours deve ser maior que zero.")
+            .Validate(o => o.ReturnAfterDays > 0, "LeadAutomation:ReturnAfterDays deve ser maior que zero.")
             .ValidateOnStart();
         services.AddHostedService<LeadAutomationWorker>();
         // "Distribuir/Redistribuir leads" da Roleta do Dia: a tela pede e o serviço distribui em segundo plano.

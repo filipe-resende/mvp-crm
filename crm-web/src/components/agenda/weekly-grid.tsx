@@ -1,5 +1,5 @@
 import { Fragment } from 'react'
-import type { Appointment } from '@/types/agenda'
+import type { Appointment, ScheduleShift } from '@/types/agenda'
 import {
   AGENDA_HOURS,
   appointmentDate,
@@ -7,9 +7,11 @@ import {
   appointmentTime,
   dayOfMonth,
   formatHour,
+  formatShiftRange,
+  SHIFT_KIND_LABEL,
   weekdayLabel,
 } from '@/utils/agenda'
-import { KIND_CARD_CLASS, STATUS_ICON, surfacePanelClass } from './agenda-styles'
+import { KIND_CARD_CLASS, SHIFT_BAR_CLASS, SHIFT_ICON, STATUS_ICON, surfacePanelClass } from './agenda-styles'
 
 interface WeeklyGridProps {
   days: string[]
@@ -18,6 +20,9 @@ interface WeeklyGridProps {
   standNames: Map<string, string>
   brokerShortNames: Map<string, string>
   onSelect: (appointment: Appointment) => void
+  /** Turnos de escala da semana: aparecem numa faixa logo abaixo dos dias. */
+  shifts?: ScheduleShift[]
+  onSelectShift?: (shift: ScheduleShift) => void
   /** Visão do corretor: a agenda é só dele, então o nome do corretor não aparece no compromisso. */
   hideBroker?: boolean
 }
@@ -29,6 +34,8 @@ function WeeklyGrid({
   standNames,
   brokerShortNames,
   onSelect,
+  shifts = [],
+  onSelectShift,
   hideBroker = false,
 }: WeeklyGridProps) {
   // Índice "data|hora" → compromissos daquele horário (um horário pode ter vários corretores).
@@ -72,6 +79,52 @@ function WeeklyGrid({
             </div>
           )
         })}
+
+        {shifts.length > 0 && (
+          <>
+            <div className="px-3 py-2 bg-light-surface-container-low border-b border-r border-light-outline-variant/40 flex items-center justify-center gap-1 text-light-on-surface-variant">
+              <span className="material-symbols-outlined text-body-md" aria-hidden="true">
+                event_upcoming
+              </span>
+              <span className="font-body text-label-md font-semibold">Escala</span>
+            </div>
+            {days.map((day, index) => (
+              <ul
+                key={day}
+                aria-label={`Escala de ${weekdayLabel(day)} ${dayOfMonth(day)}`}
+                className={`p-1.5 flex flex-col gap-1 border-b ${index < 6 ? 'border-r' : ''} border-light-outline-variant/40 ${
+                  day === today ? 'bg-light-surface-variant/25' : 'bg-light-surface-container-lowest'
+                }`}
+              >
+                {shifts
+                  .filter((shift) => shift.date === day)
+                  .map((shift) => {
+                    const label = hideBroker
+                      ? SHIFT_KIND_LABEL[shift.kind]
+                      : (brokerShortNames.get(shift.brokerId) ?? shift.brokerId)
+                    return (
+                      <li key={shift.id}>
+                        <button
+                          type="button"
+                          onClick={() => onSelectShift?.(shift)}
+                          title={`${SHIFT_KIND_LABEL[shift.kind]} · ${formatShiftRange(shift)}${shift.description ? ` · ${shift.description}` : ''}`}
+                          className={`w-full text-left pl-1.5 pr-2 py-1 rounded-r-md border-l-[3px] ${SHIFT_BAR_CLASS[shift.kind]} flex items-center gap-1.5 hover:brightness-95 focus-visible:outline-2 focus-visible:outline-light-primary`}
+                        >
+                          <span className="material-symbols-outlined text-body-md shrink-0" aria-hidden="true">
+                            {SHIFT_ICON[shift.kind]}
+                          </span>
+                          <span className="font-body text-label-sm font-semibold tabular-nums shrink-0">
+                            {formatShiftRange(shift)}
+                          </span>
+                          <span className="font-body text-label-sm truncate">{label}</span>
+                        </button>
+                      </li>
+                    )
+                  })}
+              </ul>
+            ))}
+          </>
+        )}
 
         {AGENDA_HOURS.map((hour) => (
           <Fragment key={hour}>

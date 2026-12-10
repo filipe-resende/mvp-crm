@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { toSaoPauloDate } from '@/components/dashboard/performance-metrics'
+import TeamBrokerFilter from '@/components/dashboard/team-broker-filter'
 import BrokerRankingTable from '@/components/reports/broker-ranking-table'
 import DailyVolumeChart from '@/components/reports/daily-volume-chart'
 import DistributionList from '@/components/reports/distribution-list'
@@ -13,7 +14,7 @@ import { filterCardClass, periodPillClass, selectClass } from '@/components/repo
 import ReportsHeader from '@/components/reports/reports-header'
 import { useReportsData } from '@/components/reports/use-reports-data'
 import { LoadErrorBanner } from '@/components/settings/load-state'
-import { getAccess, getSession, isBrokerUser } from '@/services/session.service'
+import { getAccess, isBrokerUser } from '@/services/session.service'
 import type { DateRange } from '@/types/date-range'
 import type { ReportPeriod } from '@/types/reports'
 import { downloadCsv, toCsv } from '@/utils/download'
@@ -51,16 +52,19 @@ import {
   toQueueRows,
 } from '@/utils/reports'
 import { DashboardSkeleton } from '@/components/ui/skeleton'
+import { brokerIdsInFilter, matchesTeamFilter } from '@/utils/team-filter'
 
 function ClassicReportsPage() {
   const { data, hasError, now, reload } = useReportsData()
   const today = toSaoPauloDate(now)
   const [period, setPeriod] = useState<ReportPeriod>('30d')
   const [customRange, setCustomRange] = useState<DateRange>(() => ({ from: shiftIsoDate(today, -29), to: today }))
-  // Corretor: o relatório é só dele (a API também filtra); o seletor fica fixo em "Nome (Você)".
+  // Todo mundo vê todas as equipes e corretores; o corretor começa filtrado nele mesmo.
   const isBrokerView = isBrokerUser()
   const myBrokerId = getAccess()?.brokerId ?? null
   const [brokerId, setBrokerId] = useState(() => (isBrokerView && myBrokerId ? myBrokerId : ALL_BROKERS))
+  // Equipe escolhida; vazia = todas.
+  const [teamId, setTeamId] = useState('')
   const [originFilter, setOriginFilter] = useState(ALL_ORIGINS)
   const [dialog, setDialog] = useState<ReportListContent | null>(null)
   const closeDialog = useCallback(() => setDialog(null), [])
@@ -70,10 +74,18 @@ function ClassicReportsPage() {
 
   const report = useMemo(() => {
     if (!data) return null
-    const leads = filterLeads(data.history, { range, brokerId, originFilter })
+    const teamFilter = { teamId, brokerId: '' }
+    const leads = filterLeads(
+      data.history.filter((lead) => matchesTeamFilter(lead, teamFilter)),
+      { range, brokerId, originFilter },
+    )
+    const teamBrokerIds = brokerIdsInFilter(data.brokers, teamFilter)
+    const teamBrokers = teamBrokerIds ? data.brokers.filter((broker) => teamBrokerIds.has(broker.id)) : data.brokers
     const brokers =
-      brokerId === ALL_BROKERS ? data.brokers : data.brokers.filter((broker) => broker.id === brokerId)
-    const overdue = filterOverdueQueue(data.queue, today, brokerId)
+      brokerId === ALL_BROKERS ? teamBrokers : data.brokers.filter((broker) => broker.id === brokerId)
+    const overdue = filterOverdueQueue(data.queue, today, brokerId).filter(
+      (item) => !teamBrokerIds || (item.brokerId !== null && teamBrokerIds.has(item.brokerId)),
+    )
     const stalledLeads = leads.filter((lead) => isStalled(lead, now))
     return {
       leads,
@@ -89,7 +101,7 @@ function ClassicReportsPage() {
       stalledByBroker: groupStalledByBroker(leads, data.brokers, now),
       kpis: summarizeKpis(leads, overdue.length, now),
     }
-  }, [data, range, brokerId, originFilter, today, now])
+  }, [data, range, brokerId, teamId, originFilter, today, now])
 
   function handlePrintBroker(id: string) {
     flushSync(() => setBrokerId(id))
@@ -159,28 +171,19 @@ function ClassicReportsPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <label className="flex items-center gap-2">
-            <span className="font-body text-label-md text-light-on-surface-variant shrink-0">Corretor</span>
-            <select
-              aria-label="Filtrar por Corretor"
-              value={brokerId}
-              onChange={(event) => setBrokerId(event.target.value)}
-              className={selectClass}
-            >
-              {isBrokerView ? (
-                <option value={brokerId}>{getSession()?.name ?? 'Você'} (Você)</option>
-              ) : (
-                <>
-                  <option value={ALL_BROKERS}>Toda a Equipe</option>
-                  {data?.brokers.map((broker) => (
-                    <option key={broker.id} value={broker.id}>
-                      {report?.lookups.brokerNames.get(broker.id) ?? broker.name}
-                    </option>
-                  ))}
-                </>
-              )}
-            </select>
-          </label>
+          {data && (
+            <TeamBrokerFilter
+              idPrefix="relatorio-classico"
+              value={{ teamId, brokerId: brokerId === ALL_BROKERS ? '' : brokerId }}
+              onChange={(next) => {
+                setTeamId(next.teamId)
+                setBrokerId(next.brokerId || ALL_BROKERS)
+              }}
+              brokers={data.brokers}
+              labelClassName="font-body text-label-md text-light-on-surface-variant inline-flex items-center gap-1 shrink-0"
+              selectClassName={selectClass}
+            />
+          )}
           <label className="flex items-center gap-2">
             <span className="font-body text-label-md text-light-on-surface-variant shrink-0">Origem do Lead</span>
             <select
