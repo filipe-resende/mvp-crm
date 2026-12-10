@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import PendingReturnsPopover, { PENDING_RETURNS_ID } from '@/components/agenda/pending-returns-popover'
 import { fetchPendingReturns } from '@/services/agenda.service'
-import NewLeadWatcher from '@/components/lead/new-lead-watcher'
+import NewLeadWatcher, { LEADS_CHANGED_EVENT } from '@/components/lead/new-lead-watcher'
+import { fetchPipelineLeadCount } from '@/services/pipeline.service'
 import { clearSession, getAccess, getSession, isBrokerUser } from '@/services/session.service'
 import { getInitials } from '@/utils/format'
 import MvpLogo from '@/components/brand/mvp-logo'
@@ -17,7 +18,7 @@ interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { label: 'Pipeline', icon: 'view_kanban', to: '/pipeline', badge: 42 },
+  { label: 'Pipeline', icon: 'view_kanban', to: '/pipeline' },
   { label: 'Dashboard', icon: 'dashboard', to: '/dashboard' },
   { label: 'Relatórios', icon: 'assessment', to: '/relatorios' },
   // Itens sem `to` ainda não têm tela: aparecem no menu como "Em breve".
@@ -120,6 +121,30 @@ function AppLayout() {
   const closeReturns = useCallback(() => setIsReturnsOpen(false), [])
   const location = useLocation()
   const [pendingReturns, setPendingReturns] = useState<number | null>(null)
+  /** Leads no pipeline de quem está logado (contador do item "Pipeline" do menu). */
+  const [pipelineCount, setPipelineCount] = useState<number | undefined>(undefined)
+
+  // Recarregado ao trocar de tela, quando os leads mudam (alerta, roleta) e a cada minuto (roleta, importação).
+  useEffect(() => {
+    let isCancelled = false
+    function load() {
+      fetchPipelineLeadCount(isBrokerUser())
+        .then((count) => {
+          if (!isCancelled) setPipelineCount(count)
+        })
+        .catch(() => {
+          // Sem a API: o menu fica sem o contador até a próxima tentativa.
+        })
+    }
+    load()
+    const timer = window.setInterval(load, 60_000)
+    window.addEventListener(LEADS_CHANGED_EVENT, load)
+    return () => {
+      isCancelled = true
+      window.clearInterval(timer)
+      window.removeEventListener(LEADS_CHANGED_EVENT, load)
+    }
+  }, [location.pathname])
 
   // Contador do ícone de calendário: recarregado ao trocar de tela e ao fechar o painel (a Agenda pode ter criado
   // ou concluído retornos). Com o painel aberto, quem atualiza é o próprio painel (`onRemainingChange`).
@@ -269,30 +294,32 @@ function AppLayout() {
               </NavLink>
 
               <nav aria-label="Menu principal" className="flex flex-col gap-0.5">
-                {NAV_ITEMS.filter((item) => !item.managementOnly || !isBrokerUser()).map((item) =>
-                  item.to ? (
-                    <NavLink
-                      key={item.label}
-                      to={item.to}
-                      onClick={() => setIsSidebarOpen(false)}
-                      title={isCollapsed ? item.label : undefined}
-                      className={({ isActive }) =>
-                        `${navItemBase} ${isActive ? navItemActive : navItemIdle}${isCollapsed ? ' lg:justify-center lg:px-0' : ''}`
-                      }
-                    >
-                      {({ isActive }) => <NavItemContent item={item} isActive={isActive} isCollapsed={isCollapsed} />}
-                    </NavLink>
-                  ) : (
-                    <button
-                      key={item.label}
-                      type="button"
-                      title="Em breve"
-                      className={`${navItemBase} ${navItemIdle}${isCollapsed ? ' lg:justify-center lg:px-0' : ''}`}
-                    >
-                      <NavItemContent item={item} isActive={false} isCollapsed={isCollapsed} />
-                    </button>
-                  ),
-                )}
+                {NAV_ITEMS.filter((item) => !item.managementOnly || !isBrokerUser())
+                  .map((item) => (item.to === '/pipeline' ? { ...item, badge: pipelineCount } : item))
+                  .map((item) =>
+                    item.to ? (
+                      <NavLink
+                        key={item.label}
+                        to={item.to}
+                        onClick={() => setIsSidebarOpen(false)}
+                        title={isCollapsed ? item.label : undefined}
+                        className={({ isActive }) =>
+                          `${navItemBase} ${isActive ? navItemActive : navItemIdle}${isCollapsed ? ' lg:justify-center lg:px-0' : ''}`
+                        }
+                      >
+                        {({ isActive }) => <NavItemContent item={item} isActive={isActive} isCollapsed={isCollapsed} />}
+                      </NavLink>
+                    ) : (
+                      <button
+                        key={item.label}
+                        type="button"
+                        title="Em breve"
+                        className={`${navItemBase} ${navItemIdle}${isCollapsed ? ' lg:justify-center lg:px-0' : ''}`}
+                      >
+                        <NavItemContent item={item} isActive={false} isCollapsed={isCollapsed} />
+                      </button>
+                    ),
+                  )}
               </nav>
             </div>
           </div>

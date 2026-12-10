@@ -1,6 +1,7 @@
 using CrmApp.Application.Abstractions.Messaging;
 using CrmApp.Application.Abstractions.Persistence;
 using CrmApp.Application.Common;
+using CrmApp.Domain.Common;
 using CrmApp.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -44,7 +45,7 @@ internal sealed class GetLeadBoardQueryHandler(IReadDbContext db, ICurrentAccess
     public async Task<IReadOnlyList<LeadBoardColumnDto>> Handle(GetLeadBoardQuery q, CancellationToken cancellationToken)
     {
         var access = await currentAccess.GetAsync(cancellationToken);
-        var leads = Filter(db.Query<Lead>().VisibleTo(access), q, access);
+        var leads = Filter(BaseLeads(access, q), q, access);
         var skip = Math.Max(0, q.Skip);
         var take = Math.Clamp(q.Take, 1, GetLeadBoardQuery.MaxTake);
 
@@ -72,16 +73,28 @@ internal sealed class GetLeadBoardQueryHandler(IReadDbContext db, ICurrentAccess
         return columns;
     }
 
+    /// <summary>
+    /// Leads do quadro. Corretor ("Meu Pipeline"): os dele e, em Encaminhar ("Lead Recebido"), também os que a roleta
+    /// ofereceu a ele e seguem sem corretor: ficam como histórico do que ele recebeu, sem serem dele (ele pode iniciar o
+    /// atendimento). O lead fica só com o último corretor a quem foi oferecido: oferecido ao próximo, sai do histórico
+    /// do anterior.
+    /// "Encaminhados por mim": os que ele passou a outro corretor.
+    /// </summary>
+    private IQueryable<Lead> BaseLeads(AccessContext access, GetLeadBoardQuery q)
+    {
+        if (!access.IsBroker) return db.Query<Lead>().VisibleTo(access);
+        var me = access.BrokerId;
+        if (q.Scope == "forwarded")
+            return db.Query<Lead>().Where(l => l.ForwardedByBrokerId == me && l.BrokerId != me);
+        var offers = db.Query<LeadEvent>().Where(e => e.Kind == LeadEvent.Offered);
+        return db.Query<Lead>().Where(l => l.BrokerId == me ||
+            (l.BrokerId == null && l.StageId == Catalogs.PoolStageId &&
+             offers.Where(e => e.LeadId == l.Id).OrderByDescending(e => e.At).Select(e => e.BrokerId).FirstOrDefault() == me));
+    }
+
     private static IQueryable<Lead> Filter(IQueryable<Lead> leads, GetLeadBoardQuery q, AccessContext access)
     {
-        if (access.ResolveTeam(q.ManagerId) is { } team) leads = leads.Where(l => l.ManagerId == team);
-        if (access.IsBroker)
-        {
-            var me = access.BrokerId;
-            leads = q.Scope == "forwarded"
-                ? leads.Where(l => l.ForwardedByBrokerId == me && l.BrokerId != me)
-                : leads.Where(l => l.BrokerId == me);
-        }
+        if (access.ResolveTeam(q.ManagerId) is { } team && !access.IsBroker) leads = leads.Where(l => l.ManagerId == team);
 
         if (q.BrokerId == "unassigned") leads = leads.Where(l => l.BrokerId == null);
         else if (!string.IsNullOrEmpty(q.BrokerId)) leads = leads.Where(l => l.BrokerId == q.BrokerId);

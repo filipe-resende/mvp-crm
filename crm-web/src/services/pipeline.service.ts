@@ -44,6 +44,15 @@ export async function fetchPipelineData(query: BoardQuery = {}): Promise<Pipelin
 }
 
 /** Próxima página de uma coluna (`skip` = leads da coluna já carregados). */
+/**
+ * Quantos leads há no pipeline de quem está logado (menu lateral): a soma das colunas do quadro, no mesmo escopo do
+ * Pipeline (corretor: só os leads dele).
+ */
+export async function fetchPipelineLeadCount(isBroker: boolean): Promise<number> {
+  const columns = await apiGet<BoardColumn[]>('/leads/board', isBroker ? { scope: 'mine', take: 1 } : { take: 1 })
+  return columns.reduce((sum, column) => sum + column.total, 0)
+}
+
 export async function fetchBoardPage(stageId: string, skip: number, query: BoardQuery = {}): Promise<BoardColumn> {
   const [column] = await apiGet<BoardColumn[]>('/leads/board', {
     ...query,

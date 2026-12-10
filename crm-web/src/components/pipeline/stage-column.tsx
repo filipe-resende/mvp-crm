@@ -26,6 +26,8 @@ interface StageColumnProps {
   onDelete: (lead: Lead) => void
   onSchedule: (lead: Lead) => void
   onOpenDetails: (lead: Lead) => void
+  /** Corretor: puxa um lead do histórico de "Lead Recebido" (oferecido a ele, ainda sem corretor). */
+  onStartAttendance?: (lead: Lead) => void
   onChangeAttribute: (lead: Lead, attribute: LeadAttribute) => void
   onForward: (lead: Lead) => void
   /** Encaminha os leads; devolve `true` se todos foram gravados. */
@@ -55,6 +57,7 @@ function StageColumn({
   onDelete,
   onSchedule,
   onOpenDetails,
+  onStartAttendance,
   onChangeAttribute,
   onForward,
   onBulkForward,
@@ -210,10 +213,12 @@ function StageColumn({
               onDelete={onDelete}
               onSchedule={onSchedule}
               onOpenDetails={onOpenDetails}
+              onStartAttendance={isBrokerView && !lead.brokerId ? onStartAttendance : undefined}
               onChangeAttribute={onChangeAttribute}
               onForward={onForward}
               isBrokerView={isBrokerView}
-              isReadOnly={isReadOnly}
+              // Corretor: lead que a roleta ofereceu e segue sem corretor fica como histórico (não é dele).
+              isReadOnly={isReadOnly || (isBrokerView && !lead.brokerId)}
             />
           ))}
           {canLoadMore && (

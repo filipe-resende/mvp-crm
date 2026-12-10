@@ -3,6 +3,7 @@ import { useMemo, useState, type DragEvent } from 'react'
 import type { Broker, IncomeRange, Lead, Origin, Stage, Typology } from '@/types/pipeline'
 import { buildWhatsAppUrl, formatDateTime } from '@/utils/format'
 import { OFFER_TIMEOUT_MS } from '@/services/new-leads.service'
+import { getAccess } from '@/services/session.service'
 import { toTelHref } from '@/utils/phone'
 import { brokerDisplayName } from '@/utils/proposal'
 import { parseMoveNotes, type MoveNote } from '@/utils/lead-notes'
@@ -52,6 +53,8 @@ interface LeadCardProps {
   onChangeAttribute: (lead: Lead, attribute: LeadAttribute) => void
   /** "Lead": abre a ficha com todos os dados do lead. */
   onOpenDetails: (lead: Lead) => void
+  /** Lead do histórico de "Lead Recebido": "Iniciar" o torna do corretor. */
+  onStartAttendance?: (lead: Lead) => void
   /** Abre o modal de encaminhamento (na página). */
   onForward: (lead: Lead) => void
   /**
@@ -137,6 +140,7 @@ function LeadCard({
   onDelete,
   onSchedule,
   onOpenDetails,
+  onStartAttendance,
   onChangeAttribute,
   onForward,
   isBrokerView = false,
@@ -196,37 +200,52 @@ function LeadCard({
 
   // Quem está com o lead (gerência): corretor, oferta aberta da roleta ou ninguém.
   const isOffered = !broker && Boolean(lead.offeredToBrokerId)
-  const owner = isReadOnly ? (
-    <span className="inline-flex items-center gap-1 min-w-0" title={broker?.name}>
-      <span className="material-symbols-outlined text-body-md icon-filled shrink-0" aria-hidden="true">
-        person
+  // Visão do corretor: oferta aberta é dele, ou já venceu (talvez oferecida a outro).
+  const isOfferedToMe = Boolean(lead.offeredToBrokerId) && lead.offeredToBrokerId === getAccess()?.brokerId
+  const owner =
+    isReadOnly && !broker ? (
+      <span
+        title="A roleta ofereceu este lead a você. Ele só passa a ser seu quando você inicia o atendimento."
+        className="inline-flex items-center gap-1 min-w-0 text-on-warning-container font-semibold"
+      >
+        <span className="material-symbols-outlined text-body-md icon-filled shrink-0 text-warning" aria-hidden="true">
+          {isOfferedToMe ? 'hourglass_top' : 'history'}
+        </span>
+        <span className="truncate">
+          {isOfferedToMe && lead.offeredAt ? `Oferecido até ${offerDeadline(lead.offeredAt)}` : 'Recebido pela roleta'}
+        </span>
       </span>
-      <span className="truncate">Com {brokerLabel}</span>
-    </span>
-  ) : isBrokerView ? null : isOffered ? (
-    <span
-      title="A roleta ofereceu o lead: ele passa a ser do corretor quando o atendimento começa. Sem início em 1 min, vai para o próximo."
-      className="inline-flex items-center gap-1 min-w-0 text-on-warning-container font-semibold"
-    >
-      <span className="material-symbols-outlined text-body-md icon-filled shrink-0 text-warning" aria-hidden="true">
-        hourglass_top
+    ) : isReadOnly ? (
+      <span className="inline-flex items-center gap-1 min-w-0" title={broker?.name}>
+        <span className="material-symbols-outlined text-body-md icon-filled shrink-0" aria-hidden="true">
+          person
+        </span>
+        <span className="truncate">Com {brokerLabel}</span>
       </span>
-      <span className="truncate">
-        Oferecido a {offeredTo?.shortName ?? 'corretor'}
-        {lead.offeredAt && ` até ${offerDeadline(lead.offeredAt)}`}
+    ) : isBrokerView ? null : isOffered ? (
+      <span
+        title="A roleta ofereceu o lead: ele passa a ser do corretor quando o atendimento começa. Sem início em 1 min, vai para o próximo."
+        className="inline-flex items-center gap-1 min-w-0 text-on-warning-container font-semibold"
+      >
+        <span className="material-symbols-outlined text-body-md icon-filled shrink-0 text-warning" aria-hidden="true">
+          hourglass_top
+        </span>
+        <span className="truncate">
+          Oferecido a {offeredTo?.shortName ?? 'corretor'}
+          {lead.offeredAt && ` até ${offerDeadline(lead.offeredAt)}`}
+        </span>
       </span>
-    </span>
-  ) : (
-    <span
-      title={broker ? brokerFullName : 'Lead ainda sem corretor'}
-      className={`inline-flex items-center gap-1 min-w-0 ${broker ? 'text-light-on-surface font-semibold' : ''}`}
-    >
-      <span className="material-symbols-outlined text-body-md icon-filled shrink-0" aria-hidden="true">
-        {broker ? 'person' : 'person_off'}
+    ) : (
+      <span
+        title={broker ? brokerFullName : 'Lead ainda sem corretor'}
+        className={`inline-flex items-center gap-1 min-w-0 ${broker ? 'text-light-on-surface font-semibold' : ''}`}
+      >
+        <span className="material-symbols-outlined text-body-md icon-filled shrink-0" aria-hidden="true">
+          {broker ? 'person' : 'person_off'}
+        </span>
+        <span className="truncate">{broker ? brokerLabel : 'Sem corretor'}</span>
       </span>
-      <span className="truncate">{broker ? brokerLabel : 'Sem corretor'}</span>
-    </span>
-  )
+    )
 
   return (
     <article
@@ -379,7 +398,19 @@ function LeadCard({
             </span>
             WhatsApp
           </a>
-          {isReadOnly ? (
+          {onStartAttendance ? (
+            <button
+              type="button"
+              disabled={isBusy}
+              onClick={() => onStartAttendance(lead)}
+              className={`${primaryActionClass} bg-light-primary text-light-on-primary hover:opacity-90 disabled:opacity-60`}
+            >
+              <span className="material-symbols-outlined text-title-md icon-filled shrink-0" aria-hidden="true">
+                play_arrow
+              </span>
+              {isBusy ? 'Iniciando…' : 'Iniciar'}
+            </button>
+          ) : isReadOnly ? (
             <button
               type="button"
               onClick={() => onOpenDetails(lead)}
@@ -409,6 +440,20 @@ function LeadCard({
             </button>
           )}
         </div>
+
+        {onStartAttendance && (
+          <button
+            type="button"
+            onClick={() => onOpenDetails(lead)}
+            aria-haspopup="dialog"
+            className="self-center inline-flex items-center gap-1 px-2 py-1 rounded-md font-body text-label-sm text-light-primary hover:bg-light-surface-container"
+          >
+            <span className="material-symbols-outlined text-body-md icon-filled" aria-hidden="true">
+              visibility
+            </span>
+            Ver lead
+          </button>
+        )}
 
         {!isReadOnly && (
           <div className="grid grid-cols-5">

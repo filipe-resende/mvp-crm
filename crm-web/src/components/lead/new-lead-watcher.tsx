@@ -41,6 +41,8 @@ function NewLeadWatcher({ brokerId }: { brokerId: string }) {
   const [queue, setQueue] = useState<Lead[]>([])
   /** Leads já postos na fila nesta tela (o som e o aviso de mudança tocam uma vez por lead). */
   const queuedIds = useRef(new Set<string>())
+  /** Ofertas da última checagem: quando mudam (chegou, venceu, recusou), o pipeline recarrega. */
+  const lastOfferKey = useRef<string | null>(null)
   const [isMinimized, setIsMinimized] = useState(readMinimized)
   /** Até quando o próximo alerta espera (ms desde a época); 0 = pode mostrar já. */
   const [pausedUntil, setPausedUntil] = useState(0)
@@ -52,6 +54,14 @@ function NewLeadWatcher({ brokerId }: { brokerId: string }) {
         // A API é a fonte: oferta vencida ou passada a outro corretor some do alerta.
         const offers = await fetchMyLeadOffers()
         if (isCancelled) return
+        const offerKey = offers
+          .map((lead) => `${lead.id}:${lead.offeredToBrokerId ?? ''}`)
+          .sort()
+          .join(',')
+        if (lastOfferKey.current !== null && lastOfferKey.current !== offerKey) {
+          window.dispatchEvent(new Event(LEADS_CHANGED_EVENT))
+        }
+        lastOfferKey.current = offerKey
         const fresh = offers.filter((lead) => !queuedIds.current.has(lead.id))
         fresh.forEach((lead) => queuedIds.current.add(lead.id))
         // Ofertas da roleta primeiro (vencem em 1 min); depois os encaminhados à mão.

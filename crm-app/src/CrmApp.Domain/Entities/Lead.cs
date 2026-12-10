@@ -132,6 +132,22 @@ public sealed class Lead : Entity
     }
 
     /// <summary>
+    /// Corretor puxa da fila um lead que a roleta já lhe ofereceu (histórico em "Lead Recebido"): passa a ser dele, como
+    /// no aceite. Não vale se o lead está agora oferecido a outro corretor dentro do prazo.
+    /// </summary>
+    public void PullFromPool(string brokerId, string firstContactStageId, DateTimeOffset now)
+    {
+        if (BrokerId is not null || StageId != Catalogs.PoolStageId)
+            throw new DomainException("Este lead já está em atendimento com outro corretor.");
+        if (OfferedToBrokerId is not null && OfferedToBrokerId != brokerId && !IsOfferExpired(now))
+            throw new DomainException("Este lead está oferecido a outro corretor agora. Tente de novo em 1 minuto.");
+        BrokerId = Guard.Required(brokerId, nameof(brokerId));
+        AssignedAt = now;
+        StageId = Guard.Required(firstContactStageId, nameof(firstContactStageId));
+        ClearOffer();
+    }
+
+    /// <summary>
     /// Oferta recusada ("passar para o próximo") ou vencida: o lead volta à fila e a roleta prefere outro corretor na
     /// próxima oferta.
     /// </summary>

@@ -9,6 +9,7 @@ os padrões **antes** de mexer no código, sem precisar redescobrir tudo.
 |---|---|---|
 | [projectbrief.md](projectbrief.md) | O que é o produto, objetivos, módulos do repositório, perfis de usuário | Primeiro contato |
 | [productContext.md](productContext.md) | Telas, fluxos e regras de negócio (pipeline, roleta, agenda...) | Antes de mexer em uma funcionalidade |
+| [leadDistributionRules.md](leadDistributionRules.md) | Regras da roleta, ofertas, corretor ocupado e histórico de "Lead Recebido" | Antes de mexer em distribuição de leads |
 | [techContext.md](techContext.md) | Stack, versões, como rodar, portas, banco, credenciais de dev | Para subir o ambiente |
 | [systemPatterns.md](systemPatterns.md) | Arquitetura e padrões da API .NET (Clean Architecture, CQRS, UoW, EF, seed) | Antes de criar/alterar rotas |
 | [frontendPatterns.md](frontendPatterns.md) | Padrões do React (pastas, serviços, estilos, componentes, estados) | Antes de criar/alterar telas |

@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import AppointmentDialog from '@/components/agenda/appointment-dialog'
 import { LEADS_CHANGED_EVENT } from '@/components/lead/new-lead-watcher'
+import { startLeadAttendance } from '@/services/new-leads.service'
+import { ApiError } from '@/services/api'
 import SyncSheetDialog from '@/components/import/sync-sheet-dialog'
 import DeleteLeadDialog from '@/components/pipeline/delete-lead-dialog'
 import FilterPanel from '@/components/pipeline/filter-panel'
@@ -44,21 +46,16 @@ type PipelineTab = 'geral' | 'follow-up' | 'encaminhados'
 
 const FOLLOW_UP_STAGE_ID = 'follow-up'
 const SLIDER_MAX = 1000
+/** Atualização automática do quadro do corretor (além dos avisos do vigia de ofertas). */
+const BOARD_REFRESH_MS = 30_000
 
 const headerActionClass =
   'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-150 ease-out'
 
-function applyMove(
-  data: PipelineData,
-  leadId: string,
-  fromStageId: string,
-  toStageId: string,
-): PipelineData {
+function applyMove(data: PipelineData, leadId: string, fromStageId: string, toStageId: string): PipelineData {
   return {
     ...data,
-    leads: data.leads.map((lead) =>
-      lead.id === leadId ? { ...lead, stageId: toStageId } : lead,
-    ),
+    leads: data.leads.map((lead) => (lead.id === leadId ? { ...lead, stageId: toStageId } : lead)),
     stages: data.stages.map((stage) => {
       if (stage.id === fromStageId) {
         return { ...stage, total: Math.max(0, stage.total - 1) }
@@ -71,15 +68,9 @@ function applyMove(
   }
 }
 
-function applyStageTotalDelta(
-  data: PipelineData,
-  stageId: string,
-  delta: number,
-): PipelineData['stages'] {
+function applyStageTotalDelta(data: PipelineData, stageId: string, delta: number): PipelineData['stages'] {
   return data.stages.map((stage) =>
-    stage.id === stageId
-      ? { ...stage, total: Math.max(0, stage.total + delta) }
-      : stage,
+    stage.id === stageId ? { ...stage, total: Math.max(0, stage.total + delta) } : stage,
   )
 }
 
@@ -105,9 +96,7 @@ function PipelinePage() {
   const [reloadKey, setReloadKey] = useState(0)
   const [activeTab, setActiveTab] = useState<PipelineTab>('geral')
   const [filters, setFilters] = useState<PipelineFilters>(INITIAL_FILTERS)
-  const [busyLeadIds, setBusyLeadIds] = useState<ReadonlySet<string>>(
-    () => new Set(),
-  )
+  const [busyLeadIds, setBusyLeadIds] = useState<ReadonlySet<string>>(() => new Set())
   const [scrollProgress, setScrollProgress] = useState(0)
   const boardRef = useRef<HTMLElement>(null)
 
@@ -131,9 +120,7 @@ function PipelinePage() {
       })
       .catch(() => {
         if (isCancelled) return
-        setLoadError(
-          'Não foi possível carregar o pipeline. Confirme se a API do CRM (crm-app) está em execução.',
-        )
+        setLoadError('Não foi possível carregar o pipeline. Confirme se a API do CRM (crm-app) está em execução.')
       })
       .finally(() => {
         if (!isCancelled) setIsLoading(false)
@@ -144,20 +131,36 @@ function PipelinePage() {
     }
   }, [reloadKey, boardQuery])
 
-  // Lead novo (alerta da roleta) ou atendimento iniciado pelo alerta: recarrega o quadro.
+  // Lead novo, oferta vencida ou recusada (vigia do alerta) ou atendimento iniciado: recarrega o quadro.
   useEffect(() => {
     const reload = () => setReloadKey((key) => key + 1)
     window.addEventListener(LEADS_CHANGED_EVENT, reload)
     return () => window.removeEventListener(LEADS_CHANGED_EVENT, reload)
   }, [])
 
+  // Corretor: o quadro também se atualiza sozinho (mudanças feitas por outros, como um lead do histórico oferecido a
+  // outro corretor) a cada 30 s e ao voltar para a aba; nunca no meio de uma ação dele.
+  const busyLeadIdsRef = useRef(busyLeadIds)
+  busyLeadIdsRef.current = busyLeadIds
+  useEffect(() => {
+    if (!isBrokerView) return
+    const refresh = () => {
+      if (document.visibilityState !== 'visible' || busyLeadIdsRef.current.size > 0) return
+      setReloadKey((key) => key + 1)
+    }
+    const timer = window.setInterval(refresh, BOARD_REFRESH_MS)
+    document.addEventListener('visibilitychange', refresh)
+    return () => {
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', refresh)
+    }
+  }, [isBrokerView])
+
   const lookups = useMemo(
     () => ({
       brokersById: new Map(data?.brokers.map((item) => [item.id, item])),
       originsById: new Map(data?.origins.map((item) => [item.id, item])),
-      incomeRangesById: new Map(
-        data?.incomeRanges.map((item) => [item.id, item]),
-      ),
+      incomeRangesById: new Map(data?.incomeRanges.map((item) => [item.id, item])),
       typologiesById: new Map(data?.typologies.map((item) => [item.id, item])),
     }),
     [data],
@@ -168,10 +171,7 @@ function PipelinePage() {
     () =>
       data && {
         stageNames: new Map(
-          data.stages.map((stage) => [
-            stage.id,
-            (isBrokerView && BROKER_STAGE_VIEW[stage.id]?.name) || stage.name,
-          ]),
+          data.stages.map((stage) => [stage.id, (isBrokerView && BROKER_STAGE_VIEW[stage.id]?.name) || stage.name]),
         ),
         originNames: new Map(data.origins.map((origin) => [origin.id, origin.name])),
         typologyNames: new Map(data.typologies.map((typology) => [typology.id, typology.name])),
@@ -182,20 +182,21 @@ function PipelinePage() {
     [data, isBrokerView],
   )
 
-  // Corretor: os leads dele no quadro; os que ele passou a outro corretor ficam na aba "Encaminhados por mim".
+  // Corretor: os leads dele no quadro e, em "Lead Recebido", os que a roleta ofereceu a ele e seguem sem corretor
+  // (histórico: a API só manda esses); os que ele passou a outro corretor ficam em "Encaminhados por mim".
   const myLeads = useMemo(
     () =>
       isBrokerView
-        ? (data?.leads ?? []).filter((lead) => lead.brokerId === myBrokerId)
+        ? (data?.leads ?? []).filter(
+            (lead) => lead.brokerId === myBrokerId || (!lead.brokerId && lead.stageId === POOL_STAGE_ID),
+          )
         : (data?.leads ?? []),
     [data, isBrokerView, myBrokerId],
   )
   const forwardedLeads = useMemo(
     () =>
       isBrokerView
-        ? (data?.leads ?? []).filter(
-            (lead) => lead.forwardedByBrokerId === myBrokerId && lead.brokerId !== myBrokerId,
-          )
+        ? (data?.leads ?? []).filter((lead) => lead.forwardedByBrokerId === myBrokerId && lead.brokerId !== myBrokerId)
         : [],
     [data, isBrokerView, myBrokerId],
   )
@@ -270,12 +271,7 @@ function PipelinePage() {
   }
 
   /** Move o lead (otimista, com o cartão deslizando para a coluna nova). `beforeMove` roda na mesma animação. */
-  async function performMove(
-    lead: Lead,
-    toStageId: string,
-    note: string,
-    beforeMove?: () => void,
-  ): Promise<boolean> {
+  async function performMove(lead: Lead, toStageId: string, note: string, beforeMove?: () => void): Promise<boolean> {
     if (!data) return false
     const fromStage = data.stages.find((stage) => stage.id === lead.stageId)
     const toStage = data.stages.find((stage) => stage.id === toStageId)
@@ -291,7 +287,10 @@ function PipelinePage() {
       setData((current) => {
         if (!current) return current
         const moved = applyMove(current, lead.id, fromStage.id, toStage.id)
-        return { ...moved, leads: moved.leads.map((item) => (item.id === lead.id ? { ...item, notes: nextNotes } : item)) }
+        return {
+          ...moved,
+          leads: moved.leads.map((item) => (item.id === lead.id ? { ...item, notes: nextNotes } : item)),
+        }
       })
     })
 
@@ -321,6 +320,25 @@ function PipelinePage() {
     const lead = data?.leads.find((item) => item.id === leadId)
     if (lead) {
       handleMove(lead, toStageId)
+    }
+  }
+
+  /** Corretor puxa um lead do histórico de "Lead Recebido": passa a ser dele e vai para Tentativa de Contato. */
+  async function handleStartAttendance(lead: Lead) {
+    if (busyLeadIds.has(lead.id)) return
+    setActionError(null)
+    setLeadBusy(lead.id, true)
+    try {
+      await startLeadAttendance(lead)
+      window.dispatchEvent(new Event(LEADS_CHANGED_EVENT))
+    } catch (caught) {
+      setActionError(
+        caught instanceof ApiError && caught.detail
+          ? caught.detail
+          : `Não foi possível iniciar o atendimento do lead ${lead.name}.`,
+      )
+    } finally {
+      setLeadBusy(lead.id, false)
     }
   }
 
@@ -360,19 +378,13 @@ function PipelinePage() {
     }
   }
 
-  function setLeadBroker(
-    leadId: string,
-    brokerId: string | null,
-    notes?: string | null,
-  ) {
+  function setLeadBroker(leadId: string, brokerId: string | null, notes?: string | null) {
     setData((current) =>
       current
         ? {
             ...current,
             leads: current.leads.map((item) =>
-              item.id === leadId
-                ? { ...item, brokerId, ...(notes === undefined ? {} : { notes }) }
-                : item,
+              item.id === leadId ? { ...item, brokerId, ...(notes === undefined ? {} : { notes }) } : item,
             ),
           }
         : current,
@@ -382,18 +394,12 @@ function PipelinePage() {
   /**
    * Encaminha um ou vários leads (cartão ou "Encaminhar em massa"); devolve `true` se todos foram gravados.
    */
-  async function handleForwardLeads(
-    leads: Lead[],
-    toBrokerId: string,
-    note: string,
-  ): Promise<boolean> {
+  async function handleForwardLeads(leads: Lead[], toBrokerId: string, note: string): Promise<boolean> {
     const toBroker = lookups.brokersById.get(toBrokerId)
     if (!toBroker) return false
 
     const brokerName = brokerDisplayName(toBroker.name)
-    const targets = leads.filter(
-      (lead) => lead.brokerId !== toBrokerId && !busyLeadIds.has(lead.id),
-    )
+    const targets = leads.filter((lead) => lead.brokerId !== toBrokerId && !busyLeadIds.has(lead.id))
     setActionError(null)
     setActionSuccess(null)
     if (targets.length === 0) {
@@ -404,10 +410,7 @@ function PipelinePage() {
     // Com observação, cada lead recebe o registro no fim das suas próprias notas.
     const hasNote = note.trim() !== ''
     const nextNotes = new Map(
-      targets.map((lead) => [
-        lead.id,
-        hasNote ? appendForwardNote(lead.notes, brokerName, note) : undefined,
-      ]),
+      targets.map((lead) => [lead.id, hasNote ? appendForwardNote(lead.notes, brokerName, note) : undefined]),
     )
 
     for (const lead of targets) {
@@ -433,13 +436,14 @@ function PipelinePage() {
       if (isBrokerView && myBrokerId) {
         // O lead sai do quadro do corretor e passa para "Encaminhados por mim".
         const savedIds = new Set(saved.map((lead) => lead.id))
-        setData((current) =>
-          current && {
-            ...current,
-            leads: current.leads.map((lead) =>
-              savedIds.has(lead.id) ? { ...lead, forwardedByBrokerId: myBrokerId } : lead,
-            ),
-          },
+        setData(
+          (current) =>
+            current && {
+              ...current,
+              leads: current.leads.map((lead) =>
+                savedIds.has(lead.id) ? { ...lead, forwardedByBrokerId: myBrokerId } : lead,
+              ),
+            },
         )
       }
       setActionSuccess(
@@ -490,9 +494,7 @@ function PipelinePage() {
 
   function handleScheduled(appointment: Appointment) {
     setSchedulingLead(null)
-    setActionSuccess(
-      `Agendamento criado para ${appointment.leadName} em ${formatDateTime(appointment.scheduledAt)}.`,
-    )
+    setActionSuccess(`Agendamento criado para ${appointment.leadName} em ${formatDateTime(appointment.scheduledAt)}.`)
   }
 
   /** Rolagem infinita: próxima página da coluna (leads já carregados não se repetem). */
@@ -547,9 +549,7 @@ function PipelinePage() {
     const board = boardRef.current
     if (!board) return
     const maxScroll = board.scrollWidth - board.clientWidth
-    setScrollProgress(
-      maxScroll > 0 ? Math.round((board.scrollLeft / maxScroll) * SLIDER_MAX) : 0,
-    )
+    setScrollProgress(maxScroll > 0 ? Math.round((board.scrollLeft / maxScroll) * SLIDER_MAX) : 0)
   }
 
   function handleSliderChange(value: number) {
@@ -813,6 +813,7 @@ function PipelinePage() {
                     onDelete={setDeletingLead}
                     onSchedule={(lead) => void handleSchedule(lead)}
                     onOpenDetails={setDetailsLead}
+                    onStartAttendance={(lead) => void handleStartAttendance(lead)}
                     onChangeAttribute={(lead, attribute) => void handleChangeAttribute(lead, attribute)}
                     onForward={setForwardingLead}
                     onBulkForward={handleForwardLeads}

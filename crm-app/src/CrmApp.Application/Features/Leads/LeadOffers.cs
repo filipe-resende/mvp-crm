@@ -31,8 +31,8 @@ internal sealed class GetMyLeadOffersQueryHandler(IReadDbContext db, ICurrentAcc
 }
 
 /// <summary>
-/// "Iniciar atendimento" de um lead oferecido: o lead passa a ser do corretor, entra na equipe dele e vai para
-/// Tentativa de Contato.
+/// "Iniciar atendimento" de um lead oferecido (ou já oferecido antes e ainda sem corretor, no histórico de "Lead
+/// Recebido"): o lead passa a ser do corretor, entra na equipe dele e vai para Tentativa de Contato.
 /// </summary>
 public sealed record AcceptLeadOfferCommand(string Id) : ICommand<LeadDto>;
 
@@ -50,14 +50,18 @@ internal sealed class AcceptLeadOfferCommandHandler(IUnitOfWork unitOfWork, Time
         // Clique repetido (ou em duas abas): o atendimento já começou.
         if (lead.BrokerId == me && lead.StageId != Catalogs.PoolStageId) return lead.ToDto();
         var now = clock.GetLocalNow();
-        if (lead.OfferedToBrokerId == me && lead.IsOfferExpired(now))
-            throw new DomainException("O prazo de 1 minuto para iniciar este lead acabou; ele passou para o próximo corretor.");
 
         var fromStage = lead.StageId;
         if (lead.BrokerId == me && lead.StageId == Catalogs.PoolStageId)
             lead.Update(lead.ToData() with { StageId = FirstContactStageId }, now); // encaminhado à mão: só inicia
-        else
+        else if (lead.OfferedToBrokerId == me && !lead.IsOfferExpired(now))
             lead.AcceptOffer(me, FirstContactStageId, now);
+        else if ((await unitOfWork.Repository<LeadEvent>()
+                     .ListAsync(e => e.LeadId == lead.Id && e.Kind == LeadEvent.Offered, cancellationToken))
+                 .MaxBy(e => e.At)?.BrokerId == me)
+            lead.PullFromPool(me, FirstContactStageId, now); // histórico: foi oferecido por último a ele
+        else
+            lead.AcceptOffer(me, FirstContactStageId, now); // nunca foi dele: explica que não está oferecido
         // Pela Roleta Geral o lead pode estar sem equipe (ou em outra): passa para a equipe de quem o atende.
         var teams = await LeadDistributionRules.BrokerTeamsAsync(unitOfWork, [me], cancellationToken);
         if (teams.GetValueOrDefault(me) is { } team) lead.AssignTeam(team);

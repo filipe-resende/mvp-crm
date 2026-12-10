@@ -126,11 +126,38 @@ internal static class LeadDistributionRules
     /// ainda em Encaminhar ("Lead Recebido"). Só voltam a receber oferta depois de iniciar, recusar ou deixar a oferta
     /// vencer.
     /// </summary>
-    public static async Task<HashSet<string>> BusyBrokersAsync(IUnitOfWork uow, CancellationToken ct) =>
-        (await uow.Repository<Lead>().ListAsync(
-            l => l.OfferedToBrokerId != null || (l.StageId == Catalogs.PoolStageId && l.BrokerId != null), ct))
-        .Select(l => l.OfferedToBrokerId ?? l.BrokerId!)
-        .ToHashSet();
+    /// <summary>Leads pendentes em "Lead Recebido" a partir dos quais o corretor não recebe mais da roleta.</summary>
+    public const int MaxPendingReceived = 10;
+
+    /// <summary>
+    /// Corretores que a roleta pula: com oferta aberta (uma por vez) ou com <see cref="MaxPendingReceived"/> leads ou
+    /// mais pendentes em "Lead Recebido" (encaminhados a ele e ainda não iniciados + sem corretor oferecidos por último
+    /// a ele). Voltam a receber quando puxam (iniciam) esses leads.
+    /// </summary>
+    public static async Task<HashSet<string>> BusyBrokersAsync(IUnitOfWork uow, CancellationToken ct)
+    {
+        var leads = await uow.Repository<Lead>().ListAsync(
+            l => l.OfferedToBrokerId != null || l.StageId == Catalogs.PoolStageId, ct);
+        var busy = leads.Where(l => l.OfferedToBrokerId != null).Select(l => l.OfferedToBrokerId!).ToHashSet();
+
+        var unassigned = leads.Where(l => l.BrokerId == null && l.StageId == Catalogs.PoolStageId)
+            .Select(l => l.Id).ToList();
+        var offered = unassigned.Count == 0
+            ? []
+            : await uow.Repository<LeadEvent>().ListAsync(
+                e => e.Kind == LeadEvent.Offered && e.BrokerId != null && unassigned.Contains(e.LeadId), ct);
+        // O lead fica só no histórico do último corretor a quem foi oferecido.
+        var pending = offered.GroupBy(e => e.LeadId)
+            .Select(g => g.MaxBy(e => e.At)!)
+            .Select(e => (BrokerId: e.BrokerId!, e.LeadId))
+            .Concat(leads.Where(l => l.BrokerId != null && l.StageId == Catalogs.PoolStageId)
+                .Select(l => (BrokerId: l.BrokerId!, LeadId: l.Id)))
+            .Distinct()
+            .GroupBy(p => p.BrokerId);
+        foreach (var broker in pending)
+            if (broker.Count() >= MaxPendingReceived) busy.Add(broker.Key);
+        return busy;
+    }
 
     /// <summary>Equipe (id da conta do gerente) de cada corretor: a do gerente dele ou a própria, se for gerente.</summary>
     public static async Task<Dictionary<string, string?>> BrokerTeamsAsync(IUnitOfWork uow,
@@ -149,7 +176,7 @@ internal static class LeadDistributionRules
 /// Entrega os leads de Encaminhar ainda sem corretor (origens da roleta, do escopo da roleta) aos corretores livres
 /// da roleta atual, do mais antigo para o mais novo. <c>redistribuir</c> faz o mesmo depois de a roleta mudar (ex.:
 /// corretor incluído depois do início); leads já entregues a um corretor não mudam de dono. Só recebe quem está livre
-/// (sem lead em "Lead Recebido" aguardando o primeiro atendimento); o restante fica na fila.
+/// (ver <see cref="LeadDistributionRules.BusyBrokersAsync"/>); o restante fica na fila.
 /// </summary>
 public sealed record RunRouletteJobCommand(string DayId, string Kind) : ICommand<RouletteJobResult>;
 
