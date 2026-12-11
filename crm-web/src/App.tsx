@@ -7,6 +7,7 @@ import LancamentosPage from './pages/lancamentos'
 import PropostasComerciaisPage from './pages/propostas-comerciais'
 import MontadorPropostaPage from './pages/propostas-comerciais/montador'
 import RequireAuth from './components/require-auth'
+import ChangePasswordPage from './pages/trocar-senha'
 import RequireManagement from './components/require-management'
 import SettingsLayout from './pages/configuracoes'
 import GeneralSettingsPage from './pages/configuracoes/geral'
@@ -36,6 +37,14 @@ function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/login" element={<LoginPage />} />
+        <Route
+          path="/trocar-senha"
+          element={
+            <RequireAuth>
+              <ChangePasswordPage />
+            </RequireAuth>
+          }
+        />
         <Route
           element={
             <RequireAuth>

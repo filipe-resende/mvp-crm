@@ -8,12 +8,17 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CrmApp.Application.Features.Users;
 
-/// <summary>Usuário sem a senha: o hash nunca sai da API.</summary>
-public sealed record UserDto(string Id, string Name, string Email, string Role, string? Phone, string? Creci, bool WhatsappConnected);
+/// <summary>
+/// Usuário sem a senha: o hash nunca sai da API. <c>MustChangePassword</c>: a senha foi definida por outra pessoa e
+/// precisa ser trocada antes de usar o sistema (as demais rotas respondem 403 até lá).
+/// </summary>
+public sealed record UserDto(string Id, string Name, string Email, string Role, string? Phone, string? Creci,
+    bool WhatsappConnected, bool MustChangePassword);
 
 internal static class UserMapping
 {
-    public static UserDto ToDto(this User u) => new(u.Id, u.Name, u.Email, u.Role, u.Phone, u.Creci, u.WhatsappConnected);
+    public static UserDto ToDto(this User u) =>
+        new(u.Id, u.Name, u.Email, u.Role, u.Phone, u.Creci, u.WhatsappConnected, u.MustChangePassword);
 }
 
 // ---------- Login ----------
@@ -40,29 +45,43 @@ internal sealed class LoginQueryValidator : AbstractValidator<LoginQuery>
     }
 }
 
-internal sealed class LoginQueryHandler(IReadDbContext db, IPasswordHasher hasher, ITokenService tokens)
+internal sealed class LoginQueryHandler(IReadDbContext db, IPasswordHasher hasher, ITokenService tokens, LoginThrottle throttle)
     : IQueryHandler<LoginQuery, LoginResponse>
 {
     public async Task<LoginResponse> Handle(LoginQuery query, CancellationToken cancellationToken)
     {
         var email = query.Email.Trim().ToLowerInvariant();
+        throttle.EnsureAllowed(email);
         var user = await db.Query<User>().FirstOrDefaultAsync(u => u.Email == email, cancellationToken);
 
         // Sem usuário, verifica contra um hash fictício para o tempo de resposta não revelar se o e-mail existe.
         var valid = hasher.Verify(query.Password, user?.PasswordHash ?? DummyHash);
-        if (user is null || !valid) throw new UnauthorizedException("E-mail ou senha inválidos.");
+        if (user is null || !valid)
+        {
+            throttle.RegisterFailure(email);
+            throw new UnauthorizedException("E-mail ou senha inválidos.");
+        }
+        throttle.RegisterSuccess(email);
 
         var account = await db.Query<Account>().FirstOrDefaultAsync(a => a.UserId == user.Id, cancellationToken);
         if (account is not null && account.Status != "ativo")
             throw new UnauthorizedException("Sua conta não está ativa. Fale com o seu gerente.");
 
-        var token = tokens.CreateAccessToken(user);
-        return new LoginResponse(token.Token, "Bearer", token.ExpiresAt, user.ToDto(),
-            account is null ? null : new AccessDto(account.Id, account.Role, account.TeamId, account.BrokerId, account.SeesAllTeams));
+        return LoginResponses.Create(tokens, user, account);
     }
 
     // Hash PBKDF2 válido no formato, que não corresponde a nenhuma senha real.
     private const string DummyHash = "PBKDF2$100000$AAAAAAAAAAAAAAAAAAAAAA==$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+}
+
+internal static class LoginResponses
+{
+    public static LoginResponse Create(ITokenService tokens, User user, Account? account)
+    {
+        var token = tokens.CreateAccessToken(user);
+        return new LoginResponse(token.Token, "Bearer", token.ExpiresAt, user.ToDto(),
+            account is null ? null : new AccessDto(account.Id, account.Role, account.TeamId, account.BrokerId, account.SeesAllTeams));
+    }
 }
 
 // ---------- Usuário autenticado ----------
@@ -136,7 +155,11 @@ internal sealed class UpdateUserCommandHandler(IUnitOfWork unitOfWork, ICurrentU
 
 // ---------- Troca de senha ----------
 
-public sealed record ChangePasswordCommand(string CurrentPassword, string NewPassword) : ICommand
+/// <summary>
+/// Troca a senha do próprio usuário. Gera um novo carimbo de segurança (os tokens anteriores deixam de valer) e devolve
+/// um login novo, para a sessão continuar.
+/// </summary>
+public sealed record ChangePasswordCommand(string CurrentPassword, string NewPassword) : ICommand<LoginResponse>
 {
     public string Id { get; init; } = string.Empty;
 }
@@ -146,24 +169,29 @@ internal sealed class ChangePasswordCommandValidator : AbstractValidator<ChangeP
     public ChangePasswordCommandValidator()
     {
         RuleFor(x => x.CurrentPassword).NotEmpty();
-        RuleFor(x => x.NewPassword).NotEmpty().MinimumLength(8)
+        RuleFor(x => x.NewPassword).NotEmpty().MinimumLength(8).MaximumLength(128)
             .NotEqual(x => x.CurrentPassword).WithMessage("A nova senha deve ser diferente da atual.");
     }
 }
 
-internal sealed class ChangePasswordCommandHandler(IUnitOfWork unitOfWork, IPasswordHasher hasher, ICurrentUser currentUser)
-    : ICommandHandler<ChangePasswordCommand, Unit>
+internal sealed class ChangePasswordCommandHandler(IUnitOfWork unitOfWork, IPasswordHasher hasher, ICurrentUser currentUser,
+    ITokenService tokens) : ICommandHandler<ChangePasswordCommand, LoginResponse>
 {
-    public async Task<Unit> Handle(ChangePasswordCommand c, CancellationToken cancellationToken)
+    public async Task<LoginResponse> Handle(ChangePasswordCommand c, CancellationToken cancellationToken)
     {
         UserAccess.EnsureSelf(currentUser, c.Id);
         var user = await unitOfWork.GetRequiredAsync<User>(c.Id, cancellationToken);
         if (!hasher.Verify(c.CurrentPassword, user.PasswordHash))
             throw new ValidationException([new FluentValidation.Results.ValidationFailure("currentPassword", "A senha atual informada não confere.")]);
 
-        user.ChangePasswordHash(hasher.Hash(c.NewPassword));
+        // A senha padrão de cadastro não pode virar a senha definitiva.
+        if (c.NewPassword == Accounts.AccountRules.DefaultPassword)
+            throw new ValidationException([new FluentValidation.Results.ValidationFailure("newPassword", "Escolha uma senha diferente da senha padrão.")]);
+
+        user.ChangePassword(hasher.Hash(c.NewPassword));
+        var account = (await unitOfWork.Repository<Account>().ListAsync(a => a.UserId == user.Id, cancellationToken)).FirstOrDefault();
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        return Unit.Value;
+        return LoginResponses.Create(tokens, user, account);
     }
 }
 

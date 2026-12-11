@@ -1,0 +1,4 @@
+# Scripts e configs que rodam na VM Linux: sempre com LF, mesmo com checkout no Windows.
+*.sh text eol=lf
+deploy/Caddyfile text eol=lf
+deploy/.env.example text eol=lf

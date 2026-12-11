@@ -1,0 +1,8 @@
+# Variáveis do docker compose da raiz (na VM: senhas, chave JWT e domínio). Modelo em deploy/.env.example.
+.env
+
+# Certificado de origem da Cloudflare (chave privada).
+deploy/certs/
+
+# Chave da service account do Google (planilha do Meta Ads).
+deploy/secrets/

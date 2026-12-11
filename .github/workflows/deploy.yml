@@ -1,0 +1,51 @@
+# Publica uma versão na VM: entra por SSH com uma chave que só consegue rodar o deploy (deploy/ci-deploy.sh), e a VM
+# baixa a versão do GitHub, reconstrói as imagens e sobe os containers. Passo a passo em deploy/README.md.
+#   Por tag:   git tag v1.2.0 && git push origin v1.2.0
+#   À mão:     Actions → Deploy → Run workflow (tag ou branch, padrão main)
+name: Deploy
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Tag ou branch a publicar
+        required: true
+        default: main
+
+# Um deploy por vez; um novo espera o anterior terminar.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Preparar a chave SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Publicar na VM
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          REF: ${{ github.event_name == 'push' && github.ref_name || inputs.ref }}
+        run: |
+          echo "Publicando $REF"
+          ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o StrictHostKeyChecking=yes -o ServerAliveInterval=30 \
+            "root@$DEPLOY_HOST" "$REF"
+
+      - name: Apagar a chave
+        if: always()
+        run: rm -f ~/.ssh/deploy_key

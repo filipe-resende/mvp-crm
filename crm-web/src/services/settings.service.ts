@@ -11,6 +11,7 @@ import type {
 } from '@/types/settings'
 import { toSaoPauloIsoString } from '@/utils/format'
 import { getTodayDate, isPoolLead, POOL_STAGE_ID } from '@/utils/roulette'
+import { startSession } from './auth.service'
 import { ApiError, apiGet, apiPatch, apiPost, apiPut } from './api'
 import { fetchRouletteDay } from './roulette.service'
 import { updateSession } from './session.service'
@@ -61,21 +62,27 @@ export async function updateManagerProfile(
   return toManagerProfile(updated)
 }
 
+/** Senha padrão de cadastro de membro: a API não aceita como senha nova. */
+export const DEFAULT_MEMBER_PASSWORD = 'Skip@Pass'
+
 /**
  * Troca a senha (PUT /api/users/{id}/password). A API confere a senha atual comparando o hash
- * e responde 400 quando ela não confere; a senha nunca é gravada em texto.
+ * e responde 400 quando ela não confere; a senha nunca é gravada em texto. A troca encerra as outras sessões e a
+ * API devolve um login novo, que substitui o token da sessão atual.
  */
 export async function changePassword(
   userId: string,
   currentPassword: string,
   newPassword: string,
 ): Promise<void> {
+  let body: unknown
   try {
-    await apiPut<void>(`/users/${userId}/password`, { currentPassword, newPassword })
+    body = await apiPut<unknown>(`/users/${userId}/password`, { currentPassword, newPassword })
   } catch (error) {
     if (error instanceof ApiError && error.status === 400) throw new InvalidCurrentPasswordError()
     throw error
   }
+  startSession(body)
 }
 
 export async function fetchAccounts(): Promise<UserAccount[]> {

@@ -26,6 +26,7 @@ internal sealed class GlobalExceptionHandler(IProblemDetailsService problemDetai
             ConflictException c => Problem(StatusCodes.Status409Conflict, "Conflito.", c.Message),
             ForbiddenException f => Problem(StatusCodes.Status403Forbidden, "Acesso negado.", f.Message),
             UnauthorizedException u => Problem(StatusCodes.Status401Unauthorized, "Não autorizado.", u.Message),
+            TooManyRequestsException t => Problem(StatusCodes.Status429TooManyRequests, "Muitas tentativas.", t.Message),
             BadHttpRequestException b => Problem(StatusCodes.Status400BadRequest, "Requisição inválida.", b.Message),
             _ => Problem(StatusCodes.Status500InternalServerError, "Erro interno.", "Ocorreu um erro inesperado."),
         };
@@ -34,6 +35,8 @@ internal sealed class GlobalExceptionHandler(IProblemDetailsService problemDetai
             logger.LogError(exception, "Erro não tratado em {Method} {Path}", httpContext.Request.Method, httpContext.Request.Path);
 
         httpContext.Response.StatusCode = problem.Status!.Value;
+        if (exception is TooManyRequestsException tooMany)
+            httpContext.Response.Headers.RetryAfter = ((int)Math.Ceiling(tooMany.RetryAfter.TotalSeconds)).ToString();
         return await problemDetails.TryWriteAsync(new ProblemDetailsContext
         {
             HttpContext = httpContext,

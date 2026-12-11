@@ -76,9 +76,10 @@ public static class DependencyInjection
     /// Aplica as migrations pendentes e as cargas pedidas a partir do db.json: a completa, com os dados de exemplo
     /// (<paramref name="fullSeed"/>, só com o banco vazio), e depois a base (<paramref name="baseSeed"/>: cadastros e
     /// configurações únicas; <paramref name="devUsers"/>: logins de teste), que só preenche o que estiver vazio.
+    /// <paramref name="devUsersMustChangePassword"/>: os logins de teste trocam a senha no primeiro acesso.
     /// </summary>
     public static async Task InitializeDatabaseAsync(this IServiceProvider services, string? dbJsonSeedPath,
-        bool fullSeed, bool baseSeed, bool devUsers)
+        bool fullSeed, bool baseSeed, bool devUsers, bool devUsersMustChangePassword = false)
     {
         await using var scope = services.CreateAsyncScope();
         await scope.ServiceProvider.GetRequiredService<CrmDbContext>().Database.MigrateAsync();
@@ -87,7 +88,8 @@ public static class DependencyInjection
         {
             var seeder = scope.ServiceProvider.GetRequiredService<DbJsonSeeder>();
             if (fullSeed) await seeder.SeedAsync(dbJsonSeedPath);
-            if (baseSeed || devUsers) await seeder.SeedBaseAsync(dbJsonSeedPath, baseSeed, devUsers);
+            if (baseSeed || devUsers)
+                await seeder.SeedBaseAsync(dbJsonSeedPath, baseSeed, devUsers, devUsersMustChangePassword: devUsersMustChangePassword);
         }
 
         await BackfillLeadEventsAsync(scope.ServiceProvider.GetRequiredService<CrmDbContext>());

@@ -22,6 +22,9 @@ public sealed class JwtOptions
     public int ExpirationMinutes { get; set; } = 480;
 
     public SymmetricSecurityKey GetSecurityKey() => new(Encoding.UTF8.GetBytes(SigningKey));
+
+    /// <summary>Claim com o carimbo de segurança do usuário (muda a cada troca de senha).</summary>
+    public const string SecurityStampClaim = "sstamp";
 }
 
 internal sealed class JwtTokenService(IOptions<JwtOptions> options, TimeProvider clock) : ITokenService
@@ -49,6 +52,7 @@ internal sealed class JwtTokenService(IOptions<JwtOptions> options, TimeProvider
                 new Claim(JwtRegisteredClaimNames.Name, user.Name),
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString("N")),
                 new Claim("role", user.Role),
+                new Claim(JwtOptions.SecurityStampClaim, user.SecurityStamp),
             ]),
         });
 

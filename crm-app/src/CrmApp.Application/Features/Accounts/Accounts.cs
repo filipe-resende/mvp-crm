@@ -244,6 +244,8 @@ internal static class AccountRules
         var user = new User(Entity.NewId(), account.Name, account.Email,
             hasher.Hash(string.IsNullOrEmpty(password) ? DefaultPassword : password), RoleLabel(account.Role),
             account.Phone, account.Creci, false);
+        // Senha escolhida por quem cadastrou (ou a padrão): o membro troca no primeiro acesso.
+        user.RequirePasswordChange();
         uow.Repository<User>().Add(user);
         account.LinkUser(user.Id);
     }

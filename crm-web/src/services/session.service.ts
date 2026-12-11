@@ -6,6 +6,8 @@ export interface SessionUser {
   name: string
   email: string
   role: string
+  /** Senha definida por outra pessoa: a API só libera a troca de senha até o usuário trocá-la. */
+  mustChangePassword?: boolean
 }
 
 /**
@@ -68,6 +70,7 @@ export function saveSession(
     name: user.name,
     email: user.email,
     role: user.role,
+    mustChangePassword: user.mustChangePassword ?? false,
     accessToken,
     expiresAt,
     access,
@@ -93,6 +96,11 @@ export function getSession(): Session | null {
   } catch {
     return null
   }
+}
+
+/** A senha precisa ser trocada antes de usar o sistema (tela /trocar-senha). */
+export function mustChangePassword(): boolean {
+  return getSession()?.mustChangePassword ?? false
 }
 
 export function getAccessToken(): string | null {

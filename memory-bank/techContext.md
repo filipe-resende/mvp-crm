@@ -47,6 +47,24 @@ API; `crm-web/nginx.conf`). Mesmas portas do desenvolvimento (5173, 5217, 1433):
 Banco sem dados de exemplo: carga base + logins de teste (`Seed__Base`, `Seed__DevUsers`; ver `systemPatterns.md`).
 O build de produção do front não mostra a lista de logins de teste na tela de login (só `pnpm dev`).
 
+### Publicação (desde 2026-12-10)
+
+VM Linux (Hetzner CX22/CX32, Ubuntu 24.04) com `docker-compose.prod.yml` na raiz: SQL Server **Express** (o Developer
+não vale para produção), API em `Production`, front no nginx e **Caddy** no 443 com o certificado de origem da
+Cloudflare (SSL "Full (strict)"; `auto_https off`). A Cloudflare (plano Free, nuvem laranja) fica na frente; só o 443
+fica publicado, restrito aos IPs da Cloudflare pelo Firewall da Hetzner (porta publicada pelo Docker ignora o `ufw`).
+Segredos no `.env` da raiz da VM (`deploy/.env.example`); certificado em `deploy/certs/`, chave do Google em
+`deploy/secrets/` (ambos no `.gitignore`). Scripts: `deploy/setup-vm.sh` (uma vez), `deploy/deploy.sh` (git pull +
+build), `deploy/backup.sh` (cron 03:00, 7 dias em `/opt/mvp-crm-backups`). Código chega à VM por deploy key do GitHub.
+**Releases (2026-12-10, opção escolhida pelo usuário)**: tag `v*` (ou Run workflow) → `.github/workflows/deploy.yml` →
+SSH com chave restrita (`command="bash .../deploy/ci-deploy.sh",restrict`, criada por `deploy/setup-ci-key.sh`) →
+`deploy.sh <ref>` faz checkout desanexado da tag/branch, build e up. Secrets: `DEPLOY_HOST`, `DEPLOY_KNOWN_HOSTS`,
+`DEPLOY_SSH_KEY`. Scripts sempre via `bash` (commits do Windows perdem o +x).
+- **Armadilha**: Python no Windows grava CRLF ao editar texto; os arquivos do repositório são LF (use
+  `newline=''`/binário). Scripts `.sh` com CRLF quebram no Linux (`.gitattributes` força LF neles).
+
+- O SDK/runtime .NET local deve estar em 10.0.16 ou mais (CVE-2026-128145); as imagens Docker já vêm atualizadas.
+
 ## Credenciais de desenvolvimento
 
 Não copie senhas para este documento; veja onde elas ficam:

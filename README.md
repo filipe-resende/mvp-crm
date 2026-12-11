@@ -28,6 +28,12 @@ faixas de renda, stands, configurações do Meta Ads e Parâmetros Caixa) e cria
 (`regional@`, `gerente@`, `gerente2@`, `corretor@` e `corretor2@mvpcrm.dev`, senha `demo1234`). Para recomeçar do
 zero: `docker compose down -v`.
 
+## Publicar numa VM
+
+`docker-compose.prod.yml` + pasta [`deploy`](deploy/README.md): VM Linux (ex.: Hetzner) com SQL Server Express, API,
+front e Caddy, atrás do proxy gratuito da Cloudflare. Passo a passo, backup e comandos no
+[`deploy/README.md`](deploy/README.md).
+
 ## Executar a aplicação web
 
 Requisitos: Node.js e pnpm. Na pasta `crm-web`, instale as dependências e inicie

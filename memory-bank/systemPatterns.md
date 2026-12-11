@@ -123,3 +123,10 @@ Mensagens em português, voltadas ao usuário final.
 - Senhas só como hash PBKDF2-HMAC-SHA256 (600 mil iterações); login compara em tempo constante.
 - JWT HS256 com `sub`, `email`, `name`, `role`, `jti`; validade `Jwt:ExpirationMinutes` (480).
 - `/users/{id}` só pode ser alterado pelo próprio usuário do token (`ICurrentUser`).
+- **Proteções do login e da sessão (2026-12-10)**, em `Api/Infrastructure/SessionSecurity.cs` e
+  `Application/Features/Users/LoginThrottle.cs`: rate limiter nativo por IP no login (`CF-Connecting-IP`, política
+  `login`), bloqueio por e-mail depois de senhas erradas (`LoginThrottle`, singleton em memória, usa `TimeProvider`),
+  carimbo de segurança (`User.SecurityStamp`, claim `sstamp`, conferido no `OnTokenValidated` do JwtBearer) e troca de
+  senha obrigatória (`User.MustChangePassword`; middleware `UsePasswordChangeGate` libera só as ações com
+  `[AllowWhilePasswordChangePending]`). Login criado por outra pessoa sempre nasce com `RequirePasswordChange()`.
+  `TooManyRequestsException` → 429 com `Retry-After`. Nos testes de integração o limite por IP fica em 10000.

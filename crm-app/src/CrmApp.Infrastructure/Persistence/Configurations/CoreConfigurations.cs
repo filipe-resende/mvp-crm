@@ -50,6 +50,7 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
         b.Property(u => u.Role).HasMaxLength(60);
         b.Property(u => u.Phone).HasMaxLength(30);
         b.Property(u => u.Creci).HasMaxLength(40);
+        b.Property(u => u.SecurityStamp).HasMaxLength(64).IsRequired();
     }
 }
 

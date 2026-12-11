@@ -2,6 +2,8 @@ import axios, { AxiosHeaders, isAxiosError } from 'axios'
 import { clearSession, getAccessToken } from './session.service'
 
 const LOGIN_PATH = '/auth/login'
+/** Tela da troca de senha obrigatória (senha definida por outra pessoa). */
+export const CHANGE_PASSWORD_ROUTE = '/trocar-senha'
 
 export class ApiError extends Error {
   readonly status: number
@@ -19,6 +21,12 @@ export class ApiError extends Error {
 function problemDetail(data: unknown): string | null {
   if (typeof data !== 'object' || data === null || !('detail' in data)) return null
   return typeof data.detail === 'string' ? data.detail : null
+}
+
+/** Código do ProblemDetails (extensão `code`), ex.: `password-change-required`. */
+function problemCode(data: unknown): string | null {
+  if (typeof data !== 'object' || data === null || !('code' in data)) return null
+  return typeof data.code === 'string' ? data.code : null
 }
 
 /** Parâmetros de query string; valores undefined/null são omitidos. */
@@ -58,11 +66,18 @@ http.interceptors.response.use(
       }
     }
 
+    if (status === 403 && problemCode(error.response.data) === 'password-change-required') {
+      // A senha ainda não foi trocada (a sessão no navegador pode estar desatualizada): vai para a troca obrigatória.
+      if (window.location.pathname !== CHANGE_PASSWORD_ROUTE) {
+        window.location.assign(CHANGE_PASSWORD_ROUTE)
+      }
+    }
+
     return Promise.reject(new ApiError(status, path, problemDetail(error.response.data)))
   },
 )
 
-// DELETE e PUT de senha respondem 204: o axios entrega data = '' e os helpers devolvem undefined.
+// DELETE responde 204: o axios entrega data = '' e os helpers devolvem undefined.
 function unwrap<T>(data: T | ''): T {
   return (data === '' ? undefined : data) as T
 }

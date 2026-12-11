@@ -42,6 +42,8 @@ public sealed class CrmApiFactory : WebApplicationFactory<Program>, IAsyncLifeti
         builder.UseSetting("Database:ApplyMigrationsOnStartup", "false");
         builder.UseSetting("LeadAutomation:Enabled", "false");
         builder.UseSetting("Jwt:SigningKey", "chave-dos-testes-de-integracao-com-mais-de-32-bytes");
+        // Os testes fazem muitos logins seguidos do mesmo "IP": o limite por IP é testado à parte (SecurityTests).
+        builder.UseSetting("Security:LoginRateLimit:PermitPerMinute", "10000");
 
         builder.ConfigureTestServices(services =>
         {

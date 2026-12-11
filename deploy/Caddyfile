@@ -1,0 +1,29 @@
+# Proxy HTTPS da VM. A Cloudflare (nuvem laranja, SSL "Full (strict)") conecta aqui na porta 443 com o certificado de
+# origem dela; o Caddy repassa tudo para o nginx do front, que serve o React e encaminha /api para a API.
+{
+	# Certificado manual: sem Let's Encrypt e sem o redirecionamento da porta 80 (a Cloudflare já força HTTPS).
+	auto_https off
+}
+
+{$DOMAIN}:443 {
+	tls /etc/caddy/certs/origin.pem /etc/caddy/certs/origin.key
+	encode zstd gzip
+
+	# Cabeçalhos de segurança (front e API).
+	# CSP: scripts só do próprio site (o build do Vite não tem script inline); fontes do Google Fonts (index.html);
+	# imagens do site, data:/blob: (imagens das propostas) e https: (capas dos lançamentos são URLs livres);
+	# chamadas só para a própria API; o CRM não pode ser aberto dentro de outro site.
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+		-Server
+	}
+	reverse_proxy web:80 {
+		# IP real do visitante para os logs do nginx/API.
+		header_up X-Forwarded-For {http.request.header.CF-Connecting-IP}
+	}
+}

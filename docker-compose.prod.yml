@@ -1,0 +1,87 @@
+# Publicação numa VM (ex.: Hetzner) com a Cloudflare na frente. Passo a passo em deploy/README.md.
+#   docker compose -f docker-compose.prod.yml up -d --build
+# Lê o .env da raiz (modelo em deploy/.env.example). Só o Caddy publica porta (443); banco, API e front ficam na rede
+# interna do compose.
+name: mvp-crm
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      # Express: gratuito também em produção (o Developer é só para desenvolvimento). Limite de 10 GB por banco.
+      MSSQL_PID: Express
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?defina MSSQL_SA_PASSWORD no .env}
+      MSSQL_MEMORY_LIMIT_MB: ${MSSQL_MEMORY_LIMIT_MB:-2048}
+      TZ: America/Sao_Paulo
+    volumes:
+      - sqlserver-data:/var/opt/mssql
+      - ${BACKUP_DIR:-/opt/mvp-crm-backups}:/var/opt/mssql/backup
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q 'SELECT 1' -b -o /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+    logging: *logging
+
+  api:
+    build:
+      context: ./crm-app
+      additional_contexts:
+        seed: ./crm-web
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      Jwt__SigningKey: ${JWT_SIGNING_KEY:?defina JWT_SIGNING_KEY no .env}
+      Database__ApplyMigrationsOnStartup: "true"
+      # Carga base (etapas, origens, tipologias, stands, configurações únicas) e logins de teste, só com as tabelas
+      # vazias. Sem dados de exemplo.
+      Seed__Base: "true"
+      Seed__DevUsers: "true"
+      # Servidor aberto na internet: os logins de teste trocam a senha (demo1234) no primeiro acesso.
+      Seed__DevUsersMustChangePassword: "true"
+      Seed__Enabled: "false"
+      ConnectionStrings__CrmDatabase: "Server=sqlserver,1433;Database=CrmApp;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True;Encrypt=True"
+      # Chave da service account do Google (planilha do Meta Ads), opcional: coloque o JSON em deploy/secrets/.
+      GoogleSheets__CredentialsPath: ${GOOGLE_CREDENTIALS_PATH:-}
+    volumes:
+      - ./deploy/secrets:/app/secrets:ro
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    restart: unless-stopped
+    logging: *logging
+
+  web:
+    build: ./crm-web
+    depends_on:
+      - api
+    restart: unless-stopped
+    logging: *logging
+
+  # HTTPS com o certificado de origem da Cloudflare (deploy/certs/origin.pem e origin.key).
+  caddy:
+    image: caddy:2-alpine
+    environment:
+      DOMAIN: ${DOMAIN:?defina DOMAIN no .env}
+    ports:
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./deploy/certs:/etc/caddy/certs:ro
+      - caddy-data:/data
+    depends_on:
+      - web
+    restart: unless-stopped
+    logging: *logging
+
+volumes:
+  sqlserver-data:
+  caddy-data:

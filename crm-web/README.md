@@ -45,6 +45,10 @@ chamadas `/api` para a API em `http://localhost:5217`.
 - O login (`POST /api/auth/login`) devolve um token JWT, guardado na sessão (`sessionStorage`)
   e enviado como `Authorization: Bearer` em todas as chamadas. As requests usam **axios** (instância `http` com interceptors em `src/services/api.ts`).
 - Token expirado ou inválido (HTTP 401) encerra a sessão e volta para `/login`.
+- Login com senha definida por outra pessoa (`user.mustChangePassword`) só abre `/trocar-senha` até a troca; a API
+  também bloqueia as outras rotas (403 `password-change-required`, que o cliente HTTP redireciona para lá). A troca
+  devolve um token novo, que substitui o da sessão (o antigo deixa de valer), inclusive em Configurações.
+- Tentativas de login demais (HTTP 429) mostram a mensagem da API na tela de login.
 - A senha nunca é armazenada: a API guarda só o hash (PBKDF2) e compara o hash no login.
 
 Credenciais de demonstração (senha `demo1234`): `corretor@jpaivaimob.com.br` (João Paiva, diretor),

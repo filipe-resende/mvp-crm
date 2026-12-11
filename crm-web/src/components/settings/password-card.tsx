@@ -1,5 +1,9 @@
 import { useState, type FormEvent } from 'react'
-import { changePassword, InvalidCurrentPasswordError } from '@/services/settings.service'
+import {
+  changePassword,
+  DEFAULT_MEMBER_PASSWORD,
+  InvalidCurrentPasswordError,
+} from '@/services/settings.service'
 import { cardClass, inputClass, inputErrorClass } from './settings-styles'
 import StatusMessage, { type StatusFeedback } from './status-message'
 
@@ -22,6 +26,8 @@ function validatePassword(form: PasswordForm): PasswordErrors {
     errors.next = `A nova senha deve ter no mínimo ${MIN_PASSWORD_LENGTH} caracteres.`
   } else if (form.next === form.current) {
     errors.next = 'A nova senha deve ser diferente da atual.'
+  } else if (form.next === DEFAULT_MEMBER_PASSWORD) {
+    errors.next = 'Escolha uma senha diferente da senha padrão de cadastro.'
   }
   if (form.confirmation !== form.next) errors.confirmation = 'As senhas não conferem.'
   return errors
@@ -31,6 +37,9 @@ interface PasswordCardProps {
   userId: string
   /** Visão do corretor: textos do modelo `corretores/configuracoes`. */
   isBrokerView?: boolean
+  /** Troca obrigatória (/trocar-senha): textos próprios e o que fazer depois de trocar. */
+  onChanged?: () => void
+  className?: string
 }
 
 const FIELDS: { key: keyof PasswordForm; label: string; placeholder: string; autoComplete: string }[] = [
@@ -39,7 +48,7 @@ const FIELDS: { key: keyof PasswordForm; label: string; placeholder: string; aut
   { key: 'confirmation', label: 'Confirmar Nova Senha', placeholder: 'Repita a nova senha', autoComplete: 'new-password' },
 ]
 
-function PasswordCard({ userId, isBrokerView = false }: PasswordCardProps) {
+function PasswordCard({ userId, isBrokerView = false, onChanged, className = 'xl:col-span-5' }: PasswordCardProps) {
   const [form, setForm] = useState<PasswordForm>(EMPTY_FORM)
   const [errors, setErrors] = useState<PasswordErrors>({})
   const [isSaving, setIsSaving] = useState(false)
@@ -62,6 +71,7 @@ function PasswordCard({ userId, isBrokerView = false }: PasswordCardProps) {
       await changePassword(userId, form.current, form.next)
       setForm(EMPTY_FORM)
       setFeedback({ tone: 'success', text: 'Senha alterada com sucesso.' })
+      onChanged?.()
     } catch (error) {
       if (error instanceof InvalidCurrentPasswordError) {
         setErrors({ current: error.message })
@@ -77,13 +87,15 @@ function PasswordCard({ userId, isBrokerView = false }: PasswordCardProps) {
     <form
       noValidate
       onSubmit={handleSubmit}
-      className={`xl:col-span-5 ${cardClass} flex flex-col justify-between gap-4`}
+      className={`${className} ${cardClass} flex flex-col justify-between gap-4`}
     >
       <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-0.5">
           <h3 className="font-headline text-title-lg text-light-on-surface">Alterar Minha Senha de Acesso</h3>
           <p className="font-body text-body-sm text-light-on-surface-variant">
-            {isBrokerView
+            {onChanged
+              ? 'Por segurança, troque a senha que foi definida no seu cadastro (mínimo de 8 caracteres).'
+              : isBrokerView
               ? 'Atualize sua senha de acesso à plataforma MVP CRM (mínimo de 8 caracteres). A alteração tem efeito imediato.'
               : 'Atualize sua senha de gerente diretamente no banco de dados. A alteração tem efeito imediato.'}
           </p>

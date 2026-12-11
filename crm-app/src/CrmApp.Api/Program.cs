@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using CrmApp.Api.Infrastructure;
 using CrmApp.Application;
 using CrmApp.Application.Abstractions.Services;
+using CrmApp.Application.Features.Users;
 using CrmApp.Infrastructure;
 using CrmApp.Infrastructure.Security;
 using CrmApp.Workers;
@@ -38,10 +39,14 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             NameClaimType = "name",
             RoleClaimType = "role",
         };
+        // Carimbo de segurança (troca de senha encerra as outras sessões) e troca de senha pendente.
+        o.Events = new JwtBearerEvents { OnTokenValidated = SessionSecurity.ValidateTokenAsync };
     });
 builder.Services.AddAuthorizationBuilder()
     .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
 builder.Services.AddHttpContextAccessor();
+builder.Services.Configure<LoginLockoutOptions>(builder.Configuration.GetSection(LoginLockoutOptions.SectionName));
+builder.Services.AddLoginRateLimit(builder.Configuration);
 builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 
 builder.Services.AddControllers()
@@ -81,8 +86,10 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseCors(WebCorsPolicy);
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UsePasswordChangeGate();
 app.MapControllers();
 
 if (app.Configuration.GetValue("Database:ApplyMigrationsOnStartup", false))
@@ -94,7 +101,8 @@ if (app.Configuration.GetValue("Database:ApplyMigrationsOnStartup", false))
         string.IsNullOrWhiteSpace(seedPath) ? null : Path.GetFullPath(seedPath, app.Environment.ContentRootPath),
         fullSeed: seedRequested || app.Configuration.GetValue("Seed:Enabled", false),
         baseSeed: app.Configuration.GetValue("Seed:Base", false),
-        devUsers: app.Configuration.GetValue("Seed:DevUsers", false));
+        devUsers: app.Configuration.GetValue("Seed:DevUsers", false),
+        devUsersMustChangePassword: app.Configuration.GetValue("Seed:DevUsersMustChangePassword", false));
 }
 
 app.Run();

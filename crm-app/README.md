@@ -131,7 +131,8 @@ Não precisam de SQL Server nem de Docker: os dois projetos usam o **EF Core InM
   6 dias só o lead sem agendamento volta para a fila, com a nota); as rotas de Dashboard e Relatórios
   com um cenário montado pela própria API (`ReportsScenario`: números, filtros de equipe, corretor, origem, etapa e
   período, 401/403 e o escopo de gerente, regional e corretor);
-  turnos de escala (201, 409 de sobreposição, 400, 403 por equipe e cargo, corretor vê só os seus).
+  turnos de escala (201, 409 de sobreposição, 400, 403 por equipe e cargo, corretor vê só os seus); segurança do login
+  (bloqueio por e-mail, limite por IP, troca de senha obrigatória, fim do token antigo ao trocar a senha).
 
 O InMemory não roda SQL puro nem migrations e não confere restrições do banco (tamanho de coluna, FK): o que depende
 do SQL Server continua precisando ser testado na API real.
@@ -151,6 +152,16 @@ credenciais erradas no login, `403` sem permissão, `404` não encontrado, `409`
   aleatório e 600 mil iterações. O login recalcula o hash da senha informada e compara em tempo constante; e-mail
   inexistente também passa por uma verificação de hash, para o tempo de resposta não revelar quais e-mails existem.
 - Perfil e senha (`/users/{id}`) só podem ser alterados pelo próprio usuário do token (senão `403`).
+- **Limites do login** (`429` com `Retry-After`): até `Security:LoginRateLimit:PermitPerMinute` (10) tentativas por
+  minuto por IP (o IP vem de `CF-Connecting-IP`, atrás da Cloudflare) e, por e-mail, `Security:LoginLockout:MaxFailures`
+  (5) senhas erradas seguidas bloqueiam o e-mail por `LockoutMinutes` (15), inclusive e-mail inexistente. As contagens
+  ficam em memória (reiniciar a API zera).
+- **Carimbo de segurança**: o token leva a claim `sstamp`; a cada requisição a API confere se é o carimbo atual do
+  usuário. Trocar a senha gera outro carimbo, o que encerra as outras sessões (token antigo → `401`).
+- **Troca de senha obrigatória** (`mustChangePassword` no `user` do login): login criado pela gerência (senha informada
+  ou `Skip@Pass`) e, com `Seed:DevUsersMustChangePassword=true` (produção), os logins de teste. Até trocar, só
+  `GET /auth/me` e `PUT /users/{id}/password` respondem; as demais rotas devolvem `403` com `code =
+  password-change-required`. A senha nova não pode ser `Skip@Pass`.
 - Chave de assinatura: `Jwt:SigningKey` (mínimo 32 bytes; a API não sobe sem ela). Em Development há uma chave
   de desenvolvimento em `appsettings.Development.json`; em produção use a variável de ambiente `Jwt__SigningKey`.
 - No Scalar ou no Swagger, use "Authorize" com o `accessToken` do login (no Swagger ele fica salvo ao recarregar a página).
@@ -209,11 +220,11 @@ por equipe respondem 403. O login devolve `access: { accountId, role, teamId, br
 ### Autenticação e usuários
 | Método | Rota | Descrição |
 |---|---|---|
-| POST | `/auth/login` | Público. `{ email, password }` → `{ accessToken, tokenType, expiresAt, user }` (401 se inválido) |
+| POST | `/auth/login` | Público. `{ email, password }` → `{ accessToken, tokenType, expiresAt, user, access }` (401 se inválido, 429 com tentativas demais) |
 | GET | `/auth/me` | Usuário dono do token |
 | GET | `/users/{id}` | Perfil do usuário |
 | PATCH | `/users/{id}` | Próprio usuário: `name`, `email`, `phone`, `creci`, `whatsappConnected` |
-| PUT | `/users/{id}/password` | Próprio usuário: `{ currentPassword, newPassword }` → 204 (400 se a senha atual não confere) |
+| PUT | `/users/{id}/password` | Próprio usuário: `{ currentPassword, newPassword }` → 200 com um login novo (mesmo formato do `/auth/login`; o token anterior deixa de valer). 400 se a senha atual não confere ou a nova é a padrão |
 
 ### Pipeline e leads
 | Método | Rota | Descrição |

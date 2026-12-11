@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
-import { login, NoTeamAccountError } from '@/services/auth.service'
+import { login, LoginThrottledError, NoTeamAccountError } from '@/services/auth.service'
 import { getSession } from '@/services/session.service'
 import MvpLogo from '@/components/brand/mvp-logo'
 
@@ -101,6 +101,10 @@ function LoginPage() {
 
       navigate(redirectPath, { replace: true })
     } catch (error) {
+      if (error instanceof LoginThrottledError) {
+        setFeedback({ kind: 'error', message: error.message })
+        return
+      }
       if (error instanceof NoTeamAccountError) {
         setFeedback({
           kind: 'error',

@@ -12,3 +12,9 @@ public sealed class UnauthorizedException(string message) : Exception(message);
 
 /// <summary>Usuário autenticado sem permissão para a operação (HTTP 403).</summary>
 public sealed class ForbiddenException(string message) : Exception(message);
+
+/// <summary>Tentativas demais em pouco tempo (HTTP 429). <see cref="RetryAfter"/> vai no cabeçalho Retry-After.</summary>
+public sealed class TooManyRequestsException(string message, TimeSpan retryAfter) : Exception(message)
+{
+    public TimeSpan RetryAfter { get; } = retryAfter;
+}

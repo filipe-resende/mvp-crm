@@ -67,8 +67,11 @@ public sealed class DbJsonSeeder(CrmDbContext db, IPasswordHasher hasher, ILogge
     /// Parâmetros Caixa). Com <paramref name="devUsers"/>, também os logins de teste (<c>@mvpcrm.dev</c>, os da tela de
     /// login em <c>pnpm dev</c>) com as contas da Equipe e os corretores ligados a eles. Como nos seeds por módulo, cada
     /// grupo só é criado com a tabela vazia (ou o registro único ausente): nada apagado depois volta sozinho.
+    /// <paramref name="devUsersMustChangePassword"/>: os logins de teste precisam trocar a senha no primeiro acesso
+    /// (servidor aberto na internet, onde a senha do db.json é conhecida).
     /// </summary>
-    public async Task SeedBaseAsync(string dbJsonPath, bool catalogs, bool devUsers, CancellationToken cancellationToken = default)
+    public async Task SeedBaseAsync(string dbJsonPath, bool catalogs, bool devUsers, CancellationToken cancellationToken = default,
+        bool devUsersMustChangePassword = false)
     {
         if (!File.Exists(dbJsonPath))
         {
@@ -129,7 +132,7 @@ public sealed class DbJsonSeeder(CrmDbContext db, IPasswordHasher hasher, ILogge
 
         if (devUsers && !await db.Users.AnyAsync(cancellationToken))
         {
-            await SeedDevUsersAsync(data, cancellationToken);
+            await SeedDevUsersAsync(data, devUsersMustChangePassword, cancellationToken);
             created.Add("logins de teste");
         }
 
@@ -143,7 +146,7 @@ public sealed class DbJsonSeeder(CrmDbContext db, IPasswordHasher hasher, ILogge
     /// Logins de teste (<c>@mvpcrm.dev</c>, senha do db.json), a conta da Equipe de cada um (cargo e equipe) e o
     /// cadastro de corretor ligado à conta. As contas dos gerentes vão antes das dos corretores (FK <c>ManagerId</c>).
     /// </summary>
-    private async Task SeedDevUsersAsync(SeedData data, CancellationToken cancellationToken)
+    private async Task SeedDevUsersAsync(SeedData data, bool mustChangePassword, CancellationToken cancellationToken)
     {
         var users = data.Users.Where(u => u.Email.EndsWith(DevLoginDomain, StringComparison.OrdinalIgnoreCase)).ToList();
         var userIds = users.Select(u => u.Id).ToHashSet();
@@ -155,8 +158,12 @@ public sealed class DbJsonSeeder(CrmDbContext db, IPasswordHasher hasher, ILogge
         db.Brokers.AddRange(data.Brokers.Where(b => brokerIds.Contains(b.Id) && !existingBrokers.Contains(b.Id))
             .Select(b => new Broker(b.Id, b.Name, b.ShortName)));
 
-        db.Users.AddRange(users.Select(u => new User(u.Id, u.Name, u.Email, hasher.Hash(u.Password), u.Role, u.Phone,
-            u.Creci, u.WhatsappConnected)));
+        foreach (var u in users)
+        {
+            var user = new User(u.Id, u.Name, u.Email, hasher.Hash(u.Password), u.Role, u.Phone, u.Creci, u.WhatsappConnected);
+            if (mustChangePassword) user.RequirePasswordChange();
+            db.Users.Add(user);
+        }
         await db.SaveChangesAsync(cancellationToken);
 
         var existingAccounts = (await db.Accounts.Select(a => a.Id).ToListAsync(cancellationToken)).ToHashSet();

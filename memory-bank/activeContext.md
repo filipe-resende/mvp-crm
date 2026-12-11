@@ -120,6 +120,20 @@ as **Propostas Comerciais** (com o montador) e o **Armazenamento** (2026-12-08):
   `default`, sem nenhum login), a API ganhou a carga base (`Seed:Base`) e os logins de teste (`Seed:DevUsers`), ligados
   no compose. Os dados continuam vindo do `db.json`.
 
+- **Publicação para teste (2026-12-10, decisão do usuário)**: comparado com Azure Container Apps + Azure SQL grátis,
+  o usuário escolheu **uma VM** (Hetzner, ~R$ 30–50/mês) com tudo nela e o **proxy gratuito da Cloudflare** na frente,
+  com domínio próprio (vai comprar). Motivo: o `LeadAutomationWorker` roda a cada 1 min (roleta, ofertas, 6 dias);
+  com escala a zero ele pararia, e sempre ligado esgotaria a cota do SQL serverless. Vercel descartada (Hobby proíbe uso
+  comercial). Arquivos em `deploy/` (ver `techContext.md`). Falta: domínio, VM e a primeira subida.
+
+- **Segurança antes de publicar (2026-12-10, itens 1–5 aprovados pelo usuário)**: limite de login por IP e bloqueio
+  por e-mail (429), troca de senha obrigatória (gerência cadastra com senha conhecida; logins de teste em produção),
+  carimbo de segurança no token (trocar a senha encerra as outras sessões; `PUT /users/{id}/password` passou a devolver
+  um login novo), `Microsoft.Bcl.Cryptography` 10.0.16 (CVE-2026-128145) e cabeçalhos de segurança/CSP no Caddy.
+  Migration `UserSecurityStamp`. Pendentes (sugeridos, não aprovados): senha mais forte (mín. 10, ≠ e-mail), limite de
+  descompactação do .xlsx (zip bomb), log de falhas de login e o captcha **Cloudflare Turnstile** (grátis; o usuário
+  perguntou o custo).
+
 - **Automação de leads (2026-12-08)**: novo projeto `CrmApp.Workers` (pedido do usuário: hosted service separado em
   class library) com `LeadAutomationWorker`: sincroniza a planilha do Meta Ads, devolve à fila os leads sem ação em
   12 h e distribui pela Roleta do Dia. Intervalo escolhido de 1 min (`syncIntervalMinutes` = 1 no seed). Regras
