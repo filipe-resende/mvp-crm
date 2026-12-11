@@ -9,11 +9,13 @@ Navegador ──HTTPS──► Cloudflare ──HTTPS (certificado de origem)─
                                                                                      └─ /api ──► API ──► SQL Server
 ```
 
-Custo de referência: VM Hetzner CX22 (4 GB, ~€ 4,5/mês) ou CX32 (8 GB, ~€ 7–8/mês) + domínio (~R$ 40/ano no
+Custo de referência: VM Hostinger KVM 1/KVM 2 (4/8 GB; preço promocional com contrato longo, a renovação é mais cara)
+ou Hetzner CX22 (4 GB, ~€ 4,5/mês)/CX32 (8 GB, ~€ 7–8/mês) + domínio (~R$ 40/ano no
 registro.br). A Cloudflare é grátis.
 
 Arquivos: `docker-compose.prod.yml` (raiz), `deploy/Caddyfile`, `deploy/.env.example`, `deploy/setup-vm.sh`,
-`deploy/deploy.sh`, `deploy/backup.sh`, `deploy/setup-ci-key.sh`, `deploy/ci-deploy.sh` e
+`deploy/deploy.sh`, `deploy/backup.sh`, `deploy/cloudflare-firewall.sh`, `deploy/setup-ci-key.sh`,
+`deploy/ci-deploy.sh` e
 `.github/workflows/deploy.yml` (publicação pelo GitHub Actions).
 
 ## 1. Domínio e Cloudflare
@@ -27,15 +29,14 @@ Arquivos: `docker-compose.prod.yml` (raiz), `deploy/Caddyfile`, `deploy/.env.exa
    validade 15 anos. Guarde o **Origin Certificate** (vira `origin.pem`) e a **Private Key** (vira `origin.key`): a
    chave só aparece nessa tela.
 
-## 2. VM (Hetzner)
+## 2. VM (qualquer provedor: Hostinger, Hetzner...)
 
-1. Crie um projeto na Hetzner Cloud e um servidor **Ubuntu 24.04**, tipo **CX22** ou **CX32**, com a sua chave SSH.
-2. **Firewalls → Create Firewall** e aplique ao servidor. Regras de entrada:
-   - TCP 22: o seu IP (ou qualquer um, se o seu IP muda).
-   - TCP 443: só os IPs da Cloudflare (lista em https://www.cloudflare.com/ips/, IPv4 e IPv6).
-
-   As portas publicadas pelo Docker não passam pelo `ufw` da VM; quem garante que só a Cloudflare chega ao 443 é este
-   firewall.
+1. Crie uma VM **Ubuntu 24.04** puro (sem painel como CloudPanel/cPanel e sem template "Docker"), **x86** (a imagem do
+   SQL Server não roda em ARM), com 4 GB de RAM ou mais e a sua chave SSH. Exemplos: Hostinger **KVM 1/KVM 2**
+   (tem datacenter em São Paulo), Hetzner **CX22/CX32** (ou os sucessores CX23/CX33).
+2. Firewall do painel do provedor (opcional, camada extra): entrada TCP 22 do seu IP e TCP 443 só dos IPs da
+   Cloudflare (https://www.cloudflare.com/ips/). Não é obrigatório: o `setup-vm.sh` já fecha o 443 para quem não é
+   Cloudflare dentro da VM (ver "Segurança").
 3. Na Cloudflare, **DNS → Records**: registro `A`, nome `crm` (ou `@`), valor = IP da VM, **Proxied** (nuvem laranja).
 
 ## 3. Código na VM
@@ -52,8 +53,8 @@ cd /opt/mvp-crm
 sudo bash deploy/setup-vm.sh
 ```
 
-O `setup-vm.sh` instala o Docker, as atualizações automáticas de segurança, o firewall interno (22 e 443), 2 GB de swap
-e o backup diário às 03:00.
+O `setup-vm.sh` instala o Docker, as atualizações automáticas de segurança, o firewall interno (22 e 443), a restrição
+do 443 aos IPs da Cloudflare, 2 GB de swap e o backup diário às 03:00.
 
 ## 4. Configuração e primeira subida
 
@@ -128,7 +129,7 @@ Os scripts são chamados sempre com `bash deploy/...` (o bit de execução se pe
 ## Backup e restauração
 
 Os backups ficam em `/opt/mvp-crm-backups` (últimos 7 dias). Copie de vez em quando para fora da VM
-(`scp root@IP:/opt/mvp-crm-backups/*.bak .`) ou ligue os backups da Hetzner (+20% do preço da VM).
+(`scp root@IP:/opt/mvp-crm-backups/*.bak .`) ou ligue os backups/snapshots do provedor (na Hetzner, +20% do preço da VM).
 
 Restaurar um `.bak` (para a API antes):
 
@@ -157,6 +158,15 @@ docker compose -f docker-compose.prod.yml start api
 
 - **Aplicação**: limite de 10 logins por minuto por IP e bloqueio de 15 min do e-mail depois de 5 senhas erradas
   (429); troca de senha obrigatória para senha definida por outra pessoa; trocar a senha encerra as outras sessões.
+- **443 só para a Cloudflare** (`deploy/cloudflare-firewall.sh`): as portas publicadas pelo Docker não passam pelo
+  `ufw`, então o script cria a chain `MVP-CF` (um `RETURN` por faixa da Cloudflare e `DROP` no fim) e a liga no
+  `DOCKER-USER` (tráfego publicado pelo Docker) e no `INPUT` (IPv6 pelo docker-proxy), em IPv4 e IPv6. O
+  `setup-vm.sh` instala o script em `/usr/local/sbin/mvp-crm-cloudflare-firewall` e o serviço
+  `mvp-crm-cloudflare-firewall` (na subida da VM e a cada reinício do Docker), mais o timer
+  `mvp-crm-cloudflare-firewall-refresh` (lista de IPs atualizada uma vez por dia; sem rede, usa a última salva em
+  `/etc/mvp-crm/`). Ver as regras: `sudo mvp-crm-cloudflare-firewall --status`. Teste: `curl -k https://IP_DA_VM`
+  de fora deve ficar sem resposta, e o site pelo domínio deve abrir. Mudou o script? Rode `sudo bash
+  deploy/setup-vm.sh` de novo (ele reinstala a cópia em `/usr/local/sbin`).
 - **Caddy** (`deploy/Caddyfile`): HSTS, CSP, `X-Frame-Options`, `nosniff`, `Referrer-Policy` e `Permissions-Policy`.
   Se uma tela nova carregar algo de outro domínio (script, fonte, API), libere-o na CSP; o console do navegador mostra
   o que foi bloqueado.

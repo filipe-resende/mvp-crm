@@ -1,4 +1,4 @@
-# Publicação numa VM (ex.: Hetzner) com a Cloudflare na frente. Passo a passo em deploy/README.md.
+# Publicação numa VM (ex.: Hostinger, Hetzner) com a Cloudflare na frente. Passo a passo em deploy/README.md.
 #   docker compose -f docker-compose.prod.yml up -d --build
 # Lê o .env da raiz (modelo em deploy/.env.example). Só o Caddy publica porta (443); banco, API e front ficam na rede
 # interna do compose.

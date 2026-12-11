@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Prepara uma VM Ubuntu 24.04 nova para rodar o MVP CRM. Rode uma vez, como root:
 #   sudo bash deploy/setup-vm.sh
-# Instala Docker, atualizações automáticas de segurança, firewall (SSH + 443), swap de 2 GB e o backup diário.
+# Instala Docker, atualizações automáticas de segurança, firewall (SSH + 443, e o 443 só para a Cloudflare), swap de
+# 2 GB e o backup diário. Serve para qualquer provedor com Ubuntu 24.04 (Hostinger, Hetzner...).
 set -euo pipefail
 
 if [[ $EUID -ne 0 ]]; then echo "Rode como root (sudo)." >&2; exit 1; fi
@@ -39,13 +40,58 @@ if ! swapon --show | grep -q /swapfile; then
 fi
 
 echo "==> Firewall: só SSH e HTTPS"
-# Observação: portas publicadas pelo Docker não passam pelo ufw. A restrição do 443 aos IPs da Cloudflare fica no
-# Firewall da Hetzner (ver deploy/README.md). O compose de produção só publica o 443.
 ufw default deny incoming
 ufw default allow outgoing
 ufw allow OpenSSH
 ufw allow 443/tcp
 ufw --force enable
+
+echo "==> 443 só para a Cloudflare (iptables: INPUT e DOCKER-USER)"
+# Portas publicadas pelo Docker não passam pelo ufw; o cloudflare-firewall.sh fecha o 443 para quem não é Cloudflare
+# na própria VM, em qualquer provedor. Fica instalado fora do repositório porque o deploy.sh troca a versão do código.
+install -m 755 "$REPO_DIR/deploy/cloudflare-firewall.sh" /usr/local/sbin/mvp-crm-cloudflare-firewall
+cat > /etc/systemd/system/mvp-crm-cloudflare-firewall.service <<'UNIT'
+[Unit]
+Description=MVP CRM: porta 443 só para os IPs da Cloudflare
+Wants=network-online.target
+After=network-online.target docker.service ufw.service
+Requires=docker.service
+# Reaplica quando o Docker reinicia.
+PartOf=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/mvp-crm-cloudflare-firewall
+
+[Install]
+WantedBy=multi-user.target docker.service
+UNIT
+cat > /etc/systemd/system/mvp-crm-cloudflare-firewall-refresh.service <<'UNIT'
+[Unit]
+Description=MVP CRM: atualiza a lista de IPs da Cloudflare
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/mvp-crm-cloudflare-firewall
+UNIT
+cat > /etc/systemd/system/mvp-crm-cloudflare-firewall-refresh.timer <<'UNIT'
+[Unit]
+Description=MVP CRM: atualiza a lista de IPs da Cloudflare uma vez por dia
+
+[Timer]
+OnCalendar=daily
+RandomizedDelaySec=1h
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+UNIT
+systemctl daemon-reload
+systemctl enable mvp-crm-cloudflare-firewall.service mvp-crm-cloudflare-firewall-refresh.timer
+systemctl restart mvp-crm-cloudflare-firewall.service
+systemctl start mvp-crm-cloudflare-firewall-refresh.timer
 
 echo "==> Pastas de backup e segredos"
 mkdir -p "$BACKUP_DIR" "$REPO_DIR/deploy/certs" "$REPO_DIR/deploy/secrets"

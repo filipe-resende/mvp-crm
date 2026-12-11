@@ -125,6 +125,10 @@ as **Propostas Comerciais** (com o montador) e o **Armazenamento** (2026-12-08):
   com domínio próprio (vai comprar). Motivo: o `LeadAutomationWorker` roda a cada 1 min (roleta, ofertas, 6 dias);
   com escala a zero ele pararia, e sempre ligado esgotaria a cota do SQL serverless. Vercel descartada (Hobby proíbe uso
   comercial). Arquivos em `deploy/` (ver `techContext.md`). Falta: domínio, VM e a primeira subida.
+  **2026-12-11**: o usuário passou a considerar a **Hostinger VPS** (KVM 1/2, datacenter em São Paulo). Para o deploy
+  não depender do firewall do painel de nenhum provedor, a restrição do 443 aos IPs da Cloudflare foi para dentro da
+  VM (`deploy/cloudflare-firewall.sh`, chain `MVP-CF` no `DOCKER-USER` e no `INPUT`; testado em Docker-in-Docker:
+  bloqueia quem não é Cloudflare, libera as faixas da lista e não afeta a saída HTTPS dos containers).
 
 - **Segurança antes de publicar (2026-12-10, itens 1–5 aprovados pelo usuário)**: limite de login por IP e bloqueio
   por e-mail (429), troca de senha obrigatória (gerência cadastra com senha conhecida; logins de teste em produção),

@@ -49,10 +49,12 @@ O build de produção do front não mostra a lista de logins de teste na tela de
 
 ### Publicação (desde 2026-12-10)
 
-VM Linux (Hetzner CX22/CX32, Ubuntu 24.04) com `docker-compose.prod.yml` na raiz: SQL Server **Express** (o Developer
+VM Linux Ubuntu 24.04 x86 de qualquer provedor (Hostinger KVM 1/2 ou Hetzner CX22/CX32) com `docker-compose.prod.yml` na raiz: SQL Server **Express** (o Developer
 não vale para produção), API em `Production`, front no nginx e **Caddy** no 443 com o certificado de origem da
 Cloudflare (SSL "Full (strict)"; `auto_https off`). A Cloudflare (plano Free, nuvem laranja) fica na frente; só o 443
-fica publicado, restrito aos IPs da Cloudflare pelo Firewall da Hetzner (porta publicada pelo Docker ignora o `ufw`).
+fica publicado, restrito aos IPs da Cloudflare **dentro da VM** (2026-12-11): porta publicada pelo Docker ignora o `ufw`, então
+`deploy/cloudflare-firewall.sh` cria a chain `MVP-CF` ligada no `DOCKER-USER` e no `INPUT` (IPv4 e IPv6), instalada
+pelo `setup-vm.sh` como serviço systemd + timer diário. O firewall do painel do provedor fica opcional.
 Segredos no `.env` da raiz da VM (`deploy/.env.example`); certificado em `deploy/certs/`, chave do Google em
 `deploy/secrets/` (ambos no `.gitignore`). Scripts: `deploy/setup-vm.sh` (uma vez), `deploy/deploy.sh` (git pull +
 build), `deploy/backup.sh` (cron 03:00, 7 dias em `/opt/mvp-crm-backups`). Código chega à VM por deploy key do GitHub.
