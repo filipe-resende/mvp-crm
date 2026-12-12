@@ -39,6 +39,33 @@ public interface IGoogleSheetsApi
         CancellationToken cancellationToken);
 }
 
+/// <summary>Google Drive API v3, só metadados (base: <c>https://www.googleapis.com/drive/v3</c>).</summary>
+public interface IGoogleDriveApi
+{
+    [Get("/files")]
+    Task<GoogleDriveFileList> ListFilesAsync(
+        [AliasAs("q")] string query,
+        [AliasAs("fields")] string fields,
+        [AliasAs("pageSize")] int pageSize,
+        [AliasAs("pageToken")] string? pageToken,
+        [Authorize("Bearer")] string accessToken,
+        CancellationToken cancellationToken);
+}
+
+public sealed record GoogleDriveFileList(
+    [property: JsonPropertyName("nextPageToken")] string? NextPageToken,
+    [property: JsonPropertyName("files")] List<GoogleDriveFile>? Files);
+
+public sealed record GoogleDriveFile(
+    [property: JsonPropertyName("id")] string? Id,
+    [property: JsonPropertyName("name")] string? Name,
+    [property: JsonPropertyName("sharingUser")] GoogleDriveUser? SharingUser,
+    [property: JsonPropertyName("owners")] List<GoogleDriveUser>? Owners);
+
+public sealed record GoogleDriveUser(
+    [property: JsonPropertyName("emailAddress")] string? EmailAddress,
+    [property: JsonPropertyName("displayName")] string? DisplayName);
+
 public sealed record GoogleBatchValueRanges(
     [property: JsonPropertyName("valueRanges")] List<GoogleValueRange>? ValueRanges);
 
@@ -64,5 +91,6 @@ public sealed record GoogleValueRange([property: JsonPropertyName("values")] Lis
 [JsonSerializable(typeof(GoogleSpreadsheet))]
 [JsonSerializable(typeof(GoogleValueRange))]
 [JsonSerializable(typeof(GoogleBatchValueRanges))]
+[JsonSerializable(typeof(GoogleDriveFileList))]
 [JsonSerializable(typeof(Dictionary<string, string>))]
 internal sealed partial class GoogleJsonContext : JsonSerializerContext;

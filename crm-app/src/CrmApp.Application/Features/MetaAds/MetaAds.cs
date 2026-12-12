@@ -146,3 +146,35 @@ internal sealed class UpdateMetaAdsSettingsCommandHandler(IUnitOfWork unitOfWork
         return s.ToDto(sheet, team, sheets.CredentialEmail);
     }
 }
+
+// ---------- Planilhas das equipes (Armazenamento) ----------
+
+/// <summary>
+/// Planilha do Meta Ads de uma equipe, como aparece acima da tabela do Armazenamento: equipe (nome do gerente), ID da
+/// planilha (para o link) e o nome dela no Google (null até a primeira sincronização ler a planilha).
+/// </summary>
+public sealed record TeamSheetSummaryDto(string ManagerId, string TeamName, string SheetId, string? SheetTitle,
+    DateTimeOffset? LastSyncAt);
+
+/// <summary>Planilhas configuradas que o usuário vê: a da própria equipe (gerente e corretor) ou todas (quem vê todas).</summary>
+public sealed record GetTeamSheetsQuery : IQuery<IReadOnlyList<TeamSheetSummaryDto>>;
+
+internal sealed class GetTeamSheetsQueryHandler(IReadDbContext db, ICurrentAccess currentAccess)
+    : IQueryHandler<GetTeamSheetsQuery, IReadOnlyList<TeamSheetSummaryDto>>
+{
+    public async Task<IReadOnlyList<TeamSheetSummaryDto>> Handle(GetTeamSheetsQuery query, CancellationToken cancellationToken)
+    {
+        var access = await currentAccess.GetAsync(cancellationToken);
+        var sheets = db.Query<TeamSheet>().Where(s => s.SheetId != null);
+        if (!access.SeesAllTeams) sheets = sheets.Where(s => s.Id == access.TeamId);
+
+        var list = await sheets.ToListAsync(cancellationToken);
+        var ids = list.Select(s => s.Id).ToList();
+        var names = await db.Query<Account>().Where(a => ids.Contains(a.Id))
+            .ToDictionaryAsync(a => a.Id, a => a.Name, cancellationToken);
+        return list
+            .Select(s => new TeamSheetSummaryDto(s.Id, names.GetValueOrDefault(s.Id, s.Id), s.SheetId!, s.SheetTitle, s.LastSync?.At))
+            .OrderBy(s => s.TeamName, StringComparer.CurrentCultureIgnoreCase)
+            .ToList();
+    }
+}

@@ -92,7 +92,8 @@ function MetaAdsSection({ settings, onSettingsChange }: MetaAdsSectionProps) {
       setTabsFeedback({ tone: 'error', text: `A aba "${name}" já está cadastrada.` })
       return
     }
-    setTabs((current) => [...current, { name, active: true }])
+    // Todas as abas com colunas de lead já são lidas: cadastrar uma aba aqui serve para ignorá-la (nasce inativa).
+    setTabs((current) => [...current, { name, active: false }])
     setNewTab('')
     setTabsFeedback(null)
   }
@@ -218,32 +219,32 @@ function MetaAdsSection({ settings, onSettingsChange }: MetaAdsSectionProps) {
         <div className={`${panelClass} justify-between`}>
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="font-body text-title-md text-light-on-surface">Abas Extras da Planilha</h3>
+              <h3 className="font-body text-title-md text-light-on-surface">Abas Ignoradas da Planilha</h3>
               <button
                 type="button"
                 disabled={!tabsDirty || busy === 'tabs'}
                 onClick={() => void save('tabs', { extraTabs: tabs }, setTabsFeedback)}
                 className={saveButtonClass}
               >
-                Salvar Abas Extras
+                Salvar Abas
               </button>
             </div>
             <p className="font-body text-body-sm text-light-on-surface-variant">
-              Cadastre outras abas desta mesma planilha para o sync também importar os leads delas (ex: a aba MCMV, da
-              campanha CP - MCMV). Use o nome EXATO da aba como aparece no Google Sheets. A aba principal ({settings.mainTab})
-              já é lida automaticamente.
+              O sync lê todas as abas da planilha que têm as colunas de nome e telefone/e-mail na primeira linha, seja
+              qual for o nome da aba. Abas sem essas colunas (resumos, painéis) são puladas sozinhas. Para o sync ignorar
+              uma aba de leads (ex: uma aba de testes), cadastre o nome dela aqui e deixe Inativa.
             </p>
             <form onSubmit={handleAddTab} className="flex gap-2">
               <input
                 type="text"
                 value={newTab}
                 onChange={(event) => setNewTab(event.target.value)}
-                placeholder="Adicionar Nova Aba (ex: MCMV)"
-                aria-label="Nome da nova aba"
+                placeholder="Nome da aba a ignorar (ex: Testes)"
+                aria-label="Nome da aba a ignorar"
                 className={compactInputClass}
               />
               <button type="submit" disabled={!newTab.trim()} className={addButtonClass}>
-                Adicionar aba
+                Ignorar aba
               </button>
             </form>
             {tabs.map((tab) => (
@@ -281,7 +282,7 @@ function MetaAdsSection({ settings, onSettingsChange }: MetaAdsSectionProps) {
           </div>
           <p className="font-body text-body-sm text-light-on-surface-variant">
             Após salvar, o sync automático ({settings.syncIntervalMinutes} min) e o botão &quot;Sincronizar Planilha
-            Agora&quot; leem as abas extras automaticamente, com a mesma deduplicação por telefone e e-mail.
+            Agora&quot; deixam de ler as abas Inativas. Aba Ativa nesta lista é lida normalmente.
           </p>
         </div>
 

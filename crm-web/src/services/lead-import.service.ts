@@ -23,6 +23,11 @@ export async function fetchLeadImports(): Promise<LeadImport[]> {
   return [...imports].sort((a, b) => b.requestedAt.localeCompare(a.requestedAt))
 }
 
+/** Uma importação, com o status e o registro do processamento (acompanhamento da sincronização). */
+export function fetchLeadImport(id: string): Promise<LeadImport> {
+  return apiGet<LeadImport>(`/leadImports/${encodeURIComponent(id)}`)
+}
+
 function requestImport(
   source: LeadImportSource,
   details: Pick<LeadImport, 'fileName' | 'fileSize' | 'content'>,

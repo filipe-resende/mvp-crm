@@ -151,8 +151,13 @@ docker compose -f docker-compose.prod.yml start api
   disso aparece como erro 524 na tela, embora a API termine o trabalho.
 - **Tamanho de envio**: até 100 MB pela Cloudflare e 50 MB pelo nginx (a planilha aceita até 10 MB).
 - **Planilha do Meta Ads**: copie a chave JSON da service account para `deploy/secrets/google-service-account.json` e
-  descomente `GOOGLE_CREDENTIALS_PATH` no `.env`.
+  descomente `GOOGLE_CREDENTIALS_PATH` no `.env`. No projeto do Google Cloud da chave, ative a **Google Sheets API** e a
+  **Google Drive API** (a segunda é a que acha as planilhas só compartilhadas, sem colar link).
 - Swagger/Scalar não existem em produção (`ASPNETCORE_ENVIRONMENT=Production`).
+- **SQL à mão no banco**: use `sqlcmd` com `-I` (liga `QUOTED_IDENTIFIER`; sem ele, `UPDATE`/`INSERT` em tabelas com
+  índice filtrado, como `Accounts`, falham com o erro 1934) e `-f 65001` (UTF-8, para acentos):
+  `docker compose -f docker-compose.prod.yml exec -T sqlserver bash -c '/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$MSSQL_SA_PASSWORD" -C -I -b -f 65001 -d CrmApp'`.
+  Nome e e-mail de quem entra ficam em `Users` (login) **e** `Accounts` (conta da equipe): altere os dois juntos.
 
 ## Segurança
 

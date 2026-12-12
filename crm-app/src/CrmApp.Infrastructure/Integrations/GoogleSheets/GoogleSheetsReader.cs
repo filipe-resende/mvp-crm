@@ -14,9 +14,17 @@ internal sealed class GoogleSheetsReader(
     GoogleServiceAccount account,
     IGoogleOAuthApi oauthApi,
     IGoogleSheetsApi sheetsApi,
+    IGoogleDriveApi driveApi,
     TimeProvider clock) : IGoogleSheetsReader
 {
-    private const string Scope = "https://www.googleapis.com/auth/spreadsheets.readonly";
+    // Leitura das planilhas + só os metadados do Drive (nome e quem compartilhou), nunca o conteúdo de outros arquivos.
+    private const string Scope =
+        "https://www.googleapis.com/auth/spreadsheets.readonly https://www.googleapis.com/auth/drive.metadata.readonly";
+
+    private const string SpreadsheetQuery = "mimeType = 'application/vnd.google-apps.spreadsheet' and trashed = false";
+    private const string DriveFields = "nextPageToken,files(id,name,sharingUser(emailAddress,displayName),owners(emailAddress,displayName))";
+    private const int DrivePageSize = 100;
+    private const int MaxDrivePages = 10;
 
     public string? CredentialEmail => account.ClientEmail;
 
@@ -55,6 +63,28 @@ internal sealed class GoogleSheetsReader(
             result[tabs[i]] = values?
                 .Select(row => (IReadOnlyList<string>)row.Select(cell => cell.ToString().Trim()).ToList())
                 .ToList() ?? [];
+        }
+        return result;
+    }
+
+    public async Task<IReadOnlyList<SharedSpreadsheet>> ListSharedSpreadsheetsAsync(CancellationToken cancellationToken)
+    {
+        var token = await GetAccessTokenAsync(cancellationToken);
+        var result = new List<SharedSpreadsheet>();
+        string? pageToken = null;
+        for (var page = 0; page < MaxDrivePages; page++)
+        {
+            var current = pageToken;
+            var body = await CallAsync(() => driveApi.ListFilesAsync(SpreadsheetQuery, DriveFields, DrivePageSize, current,
+                token, cancellationToken), cancellationToken);
+            foreach (var file in body.Files ?? [])
+            {
+                if (string.IsNullOrWhiteSpace(file.Id)) continue;
+                var by = file.SharingUser?.EmailAddress is { Length: > 0 } ? file.SharingUser : file.Owners?.FirstOrDefault();
+                result.Add(new SharedSpreadsheet(file.Id, file.Name ?? string.Empty, by?.EmailAddress, by?.DisplayName));
+            }
+            pageToken = body.NextPageToken;
+            if (string.IsNullOrEmpty(pageToken)) break;
         }
         return result;
     }

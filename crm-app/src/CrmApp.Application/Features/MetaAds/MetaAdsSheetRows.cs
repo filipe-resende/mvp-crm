@@ -24,15 +24,15 @@ internal sealed record MetaAdsSheetRow(
 /// </summary>
 internal sealed partial class MetaAdsSheetReader
 {
-    private static readonly string[] IdColumns = ["id", "lead_id"];
-    private static readonly string[] CreatedColumns = ["created_time"];
-    private static readonly string[] NameColumns = ["full_name", "nome_completo", "nome"];
-    private static readonly string[] PhoneColumns = ["número_do_whatsapp", "phone_number", "whatsapp", "telefone"];
-    private static readonly string[] EmailColumns = ["email", "e-mail"];
-    private static readonly string[] CampaignNameColumns = ["campaign_name"];
-    private static readonly string[] CampaignIdColumns = ["campaign_id"];
-    private static readonly string[] ObjectiveColumns = ["qual_o_seu_objetivo_?", "qual_o_seu_objetivo"];
-    private static readonly string[] IncomeColumns = ["para_analise_de_financiamento"];
+    internal static readonly string[] IdColumns = ["id", "lead_id"];
+    internal static readonly string[] CreatedColumns = ["created_time"];
+    internal static readonly string[] NameColumns = ["full_name", "nome_completo", "nome"];
+    internal static readonly string[] PhoneColumns = ["número_do_whatsapp", "phone_number", "whatsapp", "telefone"];
+    internal static readonly string[] EmailColumns = ["email", "e-mail"];
+    internal static readonly string[] CampaignNameColumns = ["campaign_name"];
+    internal static readonly string[] CampaignIdColumns = ["campaign_id"];
+    internal static readonly string[] ObjectiveColumns = ["qual_o_seu_objetivo_?", "qual_o_seu_objetivo"];
+    internal static readonly string[] IncomeColumns = ["para_analise_de_financiamento"];
 
     private readonly int? _id, _created, _name, _phone, _email, _campaignName, _campaignId, _objective, _income;
 
@@ -59,6 +59,9 @@ internal sealed partial class MetaAdsSheetReader
 
     /// <summary>Sem coluna de nome ou sem telefone e e-mail não há como criar o lead.</summary>
     public bool HasRequiredColumns => _name is not null && (_phone is not null || _email is not null);
+
+    /// <summary>A aba tem as colunas de lead? (as abas sem elas, como resumos e painéis, são puladas.)</summary>
+    public static bool IsLeadHeader(IReadOnlyList<string> header) => new MetaAdsSheetReader(header).HasRequiredColumns;
 
     public MetaAdsSheetRow Read(IReadOnlyList<string> cells, int rowNumber)
     {

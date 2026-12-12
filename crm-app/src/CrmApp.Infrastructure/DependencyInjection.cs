@@ -67,6 +67,12 @@ public static class DependencyInjection
                 http.BaseAddress = new Uri(sp.GetRequiredService<IOptions<GoogleSheetsOptions>>().Value.SheetsBaseUrl);
                 http.Timeout = TimeSpan.FromSeconds(20);
             });
+        services.AddRefitGeneratedClient<IGoogleDriveApi>(GoogleJsonContext.Default)
+            .ConfigureHttpClient((sp, http) =>
+            {
+                http.BaseAddress = new Uri(sp.GetRequiredService<IOptions<GoogleSheetsOptions>>().Value.DriveBaseUrl);
+                http.Timeout = TimeSpan.FromSeconds(20);
+            });
 
         services.AddScoped<IGoogleSheetsReader, GoogleSheetsReader>();
         services.AddSingleton<IMetaAdsSyncSignal, MetaAdsSyncSignal>();

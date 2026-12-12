@@ -5,6 +5,7 @@ import { AWARENESS_OPTIONS, TEMPERATURE_OPTIONS } from '@/components/lead/lead-f
 import RouletteDialog from '@/components/pipeline/roulette-dialog'
 import { LoadErrorBanner } from '@/components/settings/load-state'
 import LeadDetailsDialog from '@/components/storage/lead-details-dialog'
+import SheetTitle from '@/components/storage/sheet-title'
 import {
   activePageButtonClass,
   badgeClass,
@@ -20,6 +21,8 @@ import {
   whatsAppButtonClass,
 } from '@/components/storage/storage-styles'
 import { fetchPipelineData } from '@/services/pipeline.service'
+import { fetchTeamSheets } from '@/services/settings.service'
+import type { TeamSheetSummary } from '@/types/settings'
 import type { Lead, PipelineData, Temperature } from '@/types/pipeline'
 import { downloadCsv } from '@/utils/download'
 import { buildWhatsAppUrl } from '@/utils/format'
@@ -45,7 +48,7 @@ import {
 } from '@/utils/lead-storage'
 import { brokerDisplayName } from '@/utils/proposal'
 import { BROKER_STAGE_VIEW } from '@/components/pipeline/broker-stages'
-import { getAccess, isBrokerUser } from '@/services/session.service'
+import { getAccess, isBrokerUser, seesAllTeams } from '@/services/session.service'
 import { toTelHref } from '@/utils/phone'
 import { isPoolLead } from '@/utils/roulette'
 import { TableSkeleton } from '@/components/ui/skeleton'
@@ -66,6 +69,9 @@ function ArmazenamentoPage() {
   const [selected, setSelected] = useState<Lead | null>(null)
   const [isSyncOpen, setIsSyncOpen] = useState(false)
   const [isRouletteOpen, setIsRouletteOpen] = useState(false)
+  // Nome da planilha do Meta Ads de cada equipe, acima da tabela (falha aqui não impede a tela: o título some).
+  const [sheets, setSheets] = useState<TeamSheetSummary[] | null>(null)
+  const [sheetsKey, setSheetsKey] = useState(0)
   const scrollRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -84,6 +90,20 @@ function ArmazenamentoPage() {
     }
   }, [reloadKey])
 
+  useEffect(() => {
+    let isCancelled = false
+    fetchTeamSheets()
+      .then((loaded) => {
+        if (!isCancelled) setSheets(loaded)
+      })
+      .catch(() => {
+        if (!isCancelled) setSheets(null)
+      })
+    return () => {
+      isCancelled = true
+    }
+  }, [reloadKey, sheetsKey])
+
   const reload = useCallback(() => {
     setLoadError(false)
     setData(null)
@@ -91,7 +111,10 @@ function ArmazenamentoPage() {
   }, [])
 
   const closeDetails = useCallback(() => setSelected(null), [])
-  const closeSync = useCallback(() => setIsSyncOpen(false), [])
+  const closeSync = useCallback(() => {
+    setIsSyncOpen(false)
+    setSheetsKey((key) => key + 1) // a sincronização pode ter gravado o nome da planilha
+  }, [])
   const openRouletteFromSync = useCallback(() => {
     setIsSyncOpen(false)
     setIsRouletteOpen(true)
@@ -320,6 +343,7 @@ function ArmazenamentoPage() {
           </section>
 
           <section aria-label="Tabela de Leads" className={`${panelClass} bg-light-surface-container-lowest overflow-hidden flex flex-col`}>
+            <SheetTitle sheets={sheets} showTeam={seesAllTeams()} />
             <div className="px-4 py-3 bg-light-surface-container-low/80 border-b border-light-outline-variant/40 flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-3">
                 <span aria-live="polite" className="font-body text-label-lg font-semibold text-light-on-surface tabular-nums">

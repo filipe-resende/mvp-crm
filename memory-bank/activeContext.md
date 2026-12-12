@@ -130,6 +130,24 @@ as **Propostas Comerciais** (com o montador) e o **Armazenamento** (2026-12-08):
   VM (`deploy/cloudflare-firewall.sh`, chain `MVP-CF` no `DOCKER-USER` e no `INPUT`; testado em Docker-in-Docker:
   bloqueia quem não é Cloudflare, libera as faixas da lista e não afeta a saída HTTPS dos containers).
 
+- **Publicado (2026-12-11)**: VPS Hostinger (Ubuntu 24.04, IP 189.12.124.86, acesso `ssh mvp-crm`), domínio
+  **mvpteam.com.br** na raiz (Cloudflare, Full strict, Origin Certificate). `www` fica para depois (redirecionamento na
+  Cloudflare). Deploy por tag/Run workflow configurado (secrets `DEPLOY_*`). A conta de teste `regional@mvpcrm.dev` virou
+  o Gerente Regional real João Paiva (e-mail trocado no banco, em `Users` e `Accounts`). Chave da service account do
+  Google instalada em `deploy/secrets/`.
+- **Planilha do Meta, ajustes do primeiro uso real (2026-12-11, pedidos do usuário)**: (1) o nome da aba não pode
+  quebrar a importação: o sync lê **todas as abas** e importa as que têm nome + telefone/e-mail na primeira linha; o
+  painel "Abas Extras" virou "Abas Ignoradas" (aba inativa = não lida); `mainTab` ficou só no contrato. (2) Sincronizar
+  mostra o andamento (etapas, consulta `GET /leadImports/{id}` a cada 1,5 s por até 90 s) e um **console** com o
+  `LeadImport.Log` gravado pelo servidor (abas puladas, colunas não encontradas, linhas com erro, totais). (3) O
+  Armazenamento mostra acima da tabela o **nome da planilha** de cada equipe (`TeamSheets.SheetTitle`, gravado a cada
+  sync; rota `GET /metaAdsSettings/sheets`). (4) **Planilha só por compartilhamento**: a cada ciclo o worker lista no
+  Google Drive as planilhas da service account (`DiscoverSharedSheetsCommand`); a do gerente ativo (e-mail de quem
+  compartilhou = login) cuja equipe não tem planilha liga sozinha; as demais ficam em `ReceivedSheets` pendentes para
+  usar/descartar no cartão "Planilhas Recebidas" das Configurações (nunca troca a planilha de uma equipe sozinho).
+  Exige a Google Drive API ativada no projeto (sem ela: aviso no cartão). Sem custo (cota gratuita). Migration única
+  `MetaAdsSyncLogAndReceivedSheets`.
+
 - **Segurança antes de publicar (2026-12-10, itens 1–5 aprovados pelo usuário)**: limite de login por IP e bloqueio
   por e-mail (429), troca de senha obrigatória (gerência cadastra com senha conhecida; logins de teste em produção),
   carimbo de segurança no token (trocar a senha encerra as outras sessões; `PUT /users/{id}/password` passou a devolver

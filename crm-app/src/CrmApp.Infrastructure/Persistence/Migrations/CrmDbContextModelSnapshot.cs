@@ -900,6 +900,11 @@ namespace CrmApp.Infrastructure.Persistence.Migrations
                     b.Property<long?>("FileSize")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("Log")
+                        .IsRequired()
+                        .HasMaxLength(-1)
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("ManagerId")
                         .HasMaxLength(64)
                         .HasColumnType("nvarchar(64)");
@@ -949,6 +954,13 @@ namespace CrmApp.Infrastructure.Persistence.Migrations
 
                     b.Property<bool>("AppSecretConfigured")
                         .HasColumnType("bit");
+
+                    b.Property<string>("DriveCheckMessage")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTimeOffset?>("DriveCheckedAt")
+                        .HasColumnType("datetimeoffset");
 
                     b.Property<bool>("FacebookPageConnected")
                         .HasColumnType("bit");
@@ -1198,6 +1210,54 @@ namespace CrmApp.Infrastructure.Persistence.Migrations
                     b.ToTable("DailyQueue", (string)null);
                 });
 
+            modelBuilder.Entity("CrmApp.Domain.Entities.ReceivedSheet", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<bool>("Automatic")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ManagerId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTimeOffset>("ReceivedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("ResolvedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("SharedByEmail")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("SharedByName")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Status");
+
+                    b.ToTable("ReceivedSheets", (string)null);
+                });
+
             modelBuilder.Entity("CrmApp.Domain.Entities.RouletteDay", b =>
                 {
                     b.Property<string>("Id")
@@ -1389,6 +1449,10 @@ namespace CrmApp.Infrastructure.Persistence.Migrations
                     b.Property<string>("SheetId")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("SheetTitle")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
 
                     b.HasKey("Id");
 

@@ -24,6 +24,12 @@ public interface ITokenService
 /// <summary>Título e abas de uma planilha Google.</summary>
 public sealed record SpreadsheetInfo(string Title, IReadOnlyList<string> Tabs);
 
+/// <summary>
+/// Planilha que a service account enxerga no Google Drive. <c>SharedByEmail</c> é quem compartilhou (ou o dono, quando
+/// o Google não informa quem compartilhou); null quando o Google não informa nenhum dos dois.
+/// </summary>
+public sealed record SharedSpreadsheet(string Id, string Title, string? SharedByEmail, string? SharedByName);
+
 /// <summary>Falha ao acessar o Google Sheets; <see cref="StatusCode"/> é o HTTP devolvido pelo Google (null = sem resposta).</summary>
 public sealed class GoogleSheetsException(string message, int? statusCode = null, Exception? inner = null)
     : Exception(message, inner)
@@ -48,6 +54,12 @@ public interface IGoogleSheetsReader
     /// </summary>
     Task<IReadOnlyDictionary<string, IReadOnlyList<IReadOnlyList<string>>>> GetRowsAsync(
         string sheetId, IReadOnlyList<string> tabs, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Planilhas Google que a service account enxerga (as compartilhadas com o e-mail dela), pela Google Drive API.
+    /// Exige a Drive API ativada no projeto da service account (sem ela, o Google responde 403).
+    /// </summary>
+    Task<IReadOnlyList<SharedSpreadsheet>> ListSharedSpreadsheetsAsync(CancellationToken cancellationToken);
 }
 
 /// <summary>

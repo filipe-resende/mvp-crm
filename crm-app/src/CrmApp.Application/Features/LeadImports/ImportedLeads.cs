@@ -76,6 +76,8 @@ internal sealed class KnownContacts
 /// Uma rodada de importação: carrega uma vez as tabelas de apoio e os contatos conhecidos, cria os leads válidos e não
 /// duplicados e, no fim, atualiza os contadores das etapas e das origens. Quem chama salva o unit of work.
 /// </summary>
+internal enum ImportRowOutcome { Created, Duplicated, Invalid }
+
 internal sealed class LeadImportSession
 {
     private readonly IUnitOfWork _unitOfWork;
@@ -118,18 +120,21 @@ internal sealed class LeadImportSession
             now);
     }
 
-    /// <summary>Linha sem nome, ou sem telefone e sem e-mail, é inválida; contato já conhecido é duplicado.</summary>
-    public void Add(MetaAdsSheetRow row, string sourceNote, ImportedLeadDefaults defaults, string? team)
+    /// <summary>
+    /// Linha sem nome, ou sem telefone e sem e-mail válidos, é inválida; contato já conhecido é duplicado. Devolve o que
+    /// aconteceu com a linha (o registro da sincronização explica as inválidas).
+    /// </summary>
+    public ImportRowOutcome Add(MetaAdsSheetRow row, string sourceNote, ImportedLeadDefaults defaults, string? team)
     {
         if (row.Name is null || (row.PhoneDigits is null && row.Email is null))
         {
             Invalid++;
-            return;
+            return ImportRowOutcome.Invalid;
         }
         if (_known.IsDuplicate(team, row))
         {
             Duplicated++;
-            return;
+            return ImportRowOutcome.Duplicated;
         }
 
         var lead = ImportedLeadFactory.Build(row, sourceNote, defaults, Now, _regionByCode, _incomeRangeIds, _sourcePageIds);
@@ -139,6 +144,7 @@ internal sealed class LeadImportSession
         Created++;
         var key = (defaults.StageId, defaults.OriginId);
         _createdBy[key] = _createdBy.GetValueOrDefault(key) + 1;
+        return ImportRowOutcome.Created;
     }
 
     public void CountInvalid(int rows) => Invalid += rows;

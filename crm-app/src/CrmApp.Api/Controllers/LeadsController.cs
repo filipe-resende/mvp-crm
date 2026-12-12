@@ -93,6 +93,10 @@ public sealed class LeadImportsController(ISender sender) : ControllerBase
     [HttpGet]
     public Task<IReadOnlyList<LeadImportDto>> List(CancellationToken ct) => sender.Send(new GetLeadImportsQuery(), ct);
 
+    /// <summary>Uma importação, com o status e o registro do processamento (a tela acompanha a sincronização por aqui).</summary>
+    [HttpGet("{id}")]
+    public Task<LeadImportDto> GetById(string id, CancellationToken ct) => sender.Send(new GetLeadImportQuery(id), ct);
+
     /// <summary>Registra uma solicitação de importação (status "pendente").</summary>
     [HttpPost]
     [ProducesResponseType<LeadImportDto>(StatusCodes.Status201Created)]

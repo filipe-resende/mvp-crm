@@ -9,13 +9,18 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CrmApp.Application.Features.MetaAds;
 
-/// <summary>Resultado de uma aba no teste: se existe na planilha, o cabeçalho lido e as colunas esperadas ausentes.</summary>
-public sealed record SheetTabCheckDto(string Name, bool Found, IReadOnlyList<string> Headers, IReadOnlyList<string> MissingColumns);
+/// <summary>
+/// Resultado de uma aba no teste: o cabeçalho lido, as colunas esperadas ausentes e se ela será importada (tem as
+/// colunas de nome e telefone/e-mail). <c>Found</c> fica sempre true (as abas vêm da própria planilha); mantido no
+/// contrato.
+/// </summary>
+public sealed record SheetTabCheckDto(string Name, bool Found, IReadOnlyList<string> Headers, IReadOnlyList<string> MissingColumns,
+    bool Imported);
 
 /// <summary>
-/// Resultado do "Testar Conexão". <c>Success</c> = a planilha abriu com a chave do servidor e todas as abas ativas
-/// existem; colunas ausentes aparecem em <c>MissingColumns</c> sem reprovar o teste (o mapeamento ainda é confirmado
-/// com a planilha real).
+/// Resultado do "Testar Conexão". <c>Success</c> = a planilha abriu com a chave do servidor e pelo menos uma aba tem as
+/// colunas de lead. O nome das abas não importa; as inativas na configuração não entram. Colunas opcionais ausentes
+/// aparecem em <c>MissingColumns</c> sem reprovar o teste.
 /// </summary>
 public sealed record MetaAdsConnectionTestDto(bool Success, string Message, string? SpreadsheetTitle,
     IReadOnlyList<SheetTabCheckDto> Tabs);
@@ -38,37 +43,31 @@ internal sealed class TestMetaAdsConnectionCommandHandler(IReadDbContext db, IGo
         if (sheets.CredentialEmail is null)
             return Fail("A chave da service account não está instalada no servidor (GoogleSheets:CredentialsPath).");
 
-        var tabNames = settings.ActiveTabs;
-
         try
         {
             var spreadsheet = await sheets.GetSpreadsheetAsync(settings.SheetId, cancellationToken);
             var tabs = new List<SheetTabCheckDto>();
-            foreach (var name in tabNames)
+            foreach (var name in spreadsheet.Tabs.Where(t => !settings.IsIgnoredTab(t)))
             {
-                // Comparação exata, como o Google: o nome da aba precisa estar igual ao da planilha.
-                if (!spreadsheet.Tabs.Contains(name, StringComparer.Ordinal))
-                {
-                    tabs.Add(new SheetTabCheckDto(name, false, [], []));
-                    continue;
-                }
                 var headers = await sheets.GetHeaderAsync(settings.SheetId, name, cancellationToken);
-                tabs.Add(new SheetTabCheckDto(name, true, headers, MetaAdsSheetColumns.Missing(headers)));
+                tabs.Add(new SheetTabCheckDto(name, true, headers, MetaAdsSheetColumns.Missing(headers),
+                    MetaAdsSheetReader.IsLeadHeader(headers)));
             }
 
-            var missingTabs = tabs.Where(t => !t.Found).Select(t => t.Name).ToList();
-            if (missingTabs.Count > 0)
+            var imported = tabs.Where(t => t.Imported).ToList();
+            if (imported.Count == 0)
             {
                 return new MetaAdsConnectionTestDto(false,
-                    $"Planilha acessível, mas a(s) aba(s) {string.Join(", ", missingTabs)} não existe(m). " +
+                    $"Planilha acessível, mas nenhuma aba tem as colunas de nome e telefone/e-mail na primeira linha. " +
                     $"Abas encontradas: {string.Join(", ", spreadsheet.Tabs)}.",
                     spreadsheet.Title, tabs);
             }
 
-            var withMissingColumns = tabs.Count(t => t.MissingColumns.Count > 0);
+            var importedNames = string.Join(", ", imported.Select(t => t.Name));
+            var withMissingColumns = imported.Count(t => t.MissingColumns.Count > 0);
             var message = withMissingColumns == 0
-                ? $"Conexão OK: \"{spreadsheet.Title}\" com {tabs.Count} aba(s) e todas as colunas esperadas."
-                : $"Conexão OK: \"{spreadsheet.Title}\". Atenção: há colunas esperadas ausentes em {withMissingColumns} aba(s).";
+                ? $"Conexão OK: \"{spreadsheet.Title}\". Abas importadas: {importedNames}, com todas as colunas esperadas."
+                : $"Conexão OK: \"{spreadsheet.Title}\". Abas importadas: {importedNames}. Atenção: há colunas opcionais ausentes em {withMissingColumns} delas.";
             return new MetaAdsConnectionTestDto(true, message, spreadsheet.Title, tabs);
         }
         catch (GoogleSheetsException ex)
@@ -83,15 +82,18 @@ internal sealed class TestMetaAdsConnectionCommandHandler(IReadDbContext db, IGo
 /// <summary>Colunas da planilha do Meta Ads usadas no mapeamento (modelo "Sincronizar Planilha Google").</summary>
 internal static class MetaAdsSheetColumns
 {
-    /// <summary>Cada item lista nomes aceitos para a mesma informação (o primeiro é o exibido).</summary>
+    /// <summary>
+    /// Cada item lista os nomes aceitos para a mesma informação (os mesmos da leitura, <see cref="MetaAdsSheetReader"/>;
+    /// o primeiro é o exibido).
+    /// </summary>
     private static readonly string[][] Expected =
     [
-        ["full_name"],
-        ["número_do_whatsapp", "phone_number"],
-        ["email"],
-        ["campaign_name"],
-        ["qual_o_seu_objetivo_?"],
-        ["para_analise_de_financiamento"],
+        MetaAdsSheetReader.NameColumns,
+        MetaAdsSheetReader.PhoneColumns,
+        MetaAdsSheetReader.EmailColumns,
+        MetaAdsSheetReader.CampaignNameColumns,
+        MetaAdsSheetReader.ObjectiveColumns,
+        MetaAdsSheetReader.IncomeColumns,
     ];
 
     public static IReadOnlyList<string> Missing(IReadOnlyList<string> headers)

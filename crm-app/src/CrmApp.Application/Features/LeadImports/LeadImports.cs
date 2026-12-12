@@ -13,14 +13,17 @@ public sealed record LeadImportSummaryDto(int Created, int Duplicated, int Inval
 
 public sealed record LeadImportDto(string Id, string Source, string Status, string? FileName, long? FileSize,
     string? Content, string RequestedBy, DateTimeOffset RequestedAt, LeadImportSummaryDto? Summary, string? ManagerId,
-    string? BrokerId);
+    string? BrokerId, IReadOnlyList<ImportLogEntryDto> Log);
+
+/// <summary>Linha do registro do processamento: <c>level</c> = info, sucesso, aviso ou erro.</summary>
+public sealed record ImportLogEntryDto(string Level, string Text);
 
 internal static class LeadImportMapping
 {
     public static LeadImportDto ToDto(this LeadImport i) => new(i.Id, i.Source, i.Status, i.FileName, i.FileSize,
         i.Content, i.RequestedBy, i.RequestedAt,
         i.Summary is null ? null : new LeadImportSummaryDto(i.Summary.Created, i.Summary.Duplicated, i.Summary.Invalid),
-        i.ManagerId, i.BrokerId);
+        i.ManagerId, i.BrokerId, i.Log.Select(e => new ImportLogEntryDto(e.Level, e.Text)).ToList());
 }
 
 /// <summary>Importações da equipe do usuário (quem vê todas as equipes recebe todas; o corretor, só as que ele pediu).</summary>
@@ -36,11 +39,29 @@ internal sealed class GetLeadImportsQueryHandler(IReadDbContext db, ICurrentAcce
     public async Task<IReadOnlyList<LeadImportDto>> Handle(GetLeadImportsQuery query, CancellationToken cancellationToken)
     {
         var access = await currentAccess.GetAsync(cancellationToken);
-        var imports = db.Query<LeadImport>();
-        if (access.IsBroker) imports = imports.Where(i => i.BrokerId != null && i.BrokerId == access.BrokerId);
-        else if (!access.SeesAllTeams) imports = imports.Where(i => i.ManagerId == access.TeamId);
-        return (await imports.OrderByDescending(i => i.RequestedAt).ToListAsync(cancellationToken))
+        return (await Visible(db.Query<LeadImport>(), access).OrderByDescending(i => i.RequestedAt).ToListAsync(cancellationToken))
             .Select(i => i.ToDto()).ToList();
+    }
+
+    /// <summary>O corretor vê só as que ele pediu; o gerente, as da equipe; quem vê todas as equipes, todas.</summary>
+    internal static IQueryable<LeadImport> Visible(IQueryable<LeadImport> imports, AccessContext access) =>
+        access.IsBroker
+            ? imports.Where(i => i.BrokerId != null && i.BrokerId == access.BrokerId)
+            : access.SeesAllTeams ? imports : imports.Where(i => i.ManagerId == access.TeamId);
+}
+
+/// <summary>Uma importação (a tela acompanha o andamento e o registro da sincronização por aqui).</summary>
+public sealed record GetLeadImportQuery(string Id) : IQuery<LeadImportDto>;
+
+internal sealed class GetLeadImportQueryHandler(IReadDbContext db, ICurrentAccess currentAccess)
+    : IQueryHandler<GetLeadImportQuery, LeadImportDto>
+{
+    public async Task<LeadImportDto> Handle(GetLeadImportQuery query, CancellationToken cancellationToken)
+    {
+        var access = await currentAccess.GetAsync(cancellationToken);
+        var import = await GetLeadImportsQueryHandler.Visible(db.Query<LeadImport>(), access)
+            .FirstOrDefaultAsync(i => i.Id == query.Id, cancellationToken);
+        return import?.ToDto() ?? throw new NotFoundException(nameof(LeadImport), query.Id);
     }
 }
 

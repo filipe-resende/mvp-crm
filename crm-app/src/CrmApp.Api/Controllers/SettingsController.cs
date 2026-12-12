@@ -129,6 +129,30 @@ public sealed class MetaAdsSettingsController(ISender sender) : ControllerBase
     public Task<MetaAdsSettingsDto> Update(UpdateMetaAdsSettingsCommand body, CancellationToken ct) => sender.Send(body, ct);
 
     /// <summary>
+    /// Planilhas configuradas que o usuário vê (a da equipe dele, ou todas para quem vê todas as equipes), com o nome
+    /// de cada uma no Google: o título acima da tabela do Armazenamento.
+    /// </summary>
+    [HttpGet("sheets")]
+    public Task<IReadOnlyList<TeamSheetSummaryDto>> Sheets(CancellationToken ct) => sender.Send(new GetTeamSheetsQuery(), ct);
+
+    /// <summary>
+    /// Planilhas que chegaram por compartilhamento com a service account (verificadas no Google Drive a cada ciclo):
+    /// as que esperam a equipe e as ligadas nos últimos 7 dias. Gerente vê as da equipe dele e as sem equipe.
+    /// </summary>
+    [HttpGet("receivedSheets")]
+    public Task<ReceivedSheetsDto> ReceivedSheets(CancellationToken ct) => sender.Send(new GetReceivedSheetsQuery(), ct);
+
+    /// <summary>Usa a planilha recebida na equipe (gerente: a dele; quem vê todas informa managerId) e sincroniza na hora.</summary>
+    [HttpPost("receivedSheets/{id}/link")]
+    public Task<ReceivedSheetDto> LinkReceivedSheet(string id, LinkReceivedSheetBody? body, CancellationToken ct) =>
+        sender.Send(new LinkReceivedSheetCommand(id, body?.ManagerId), ct);
+
+    /// <summary>Descarta a planilha recebida (não é de leads).</summary>
+    [HttpPost("receivedSheets/{id}/discard")]
+    public Task<ReceivedSheetDto> DiscardReceivedSheet(string id, CancellationToken ct) =>
+        sender.Send(new DiscardReceivedSheetCommand(id), ct);
+
+    /// <summary>
     /// Testar Conexão: abre a planilha (`sheetId`) com a chave da service account instalada no servidor e confere as
     /// abas ativas e o cabeçalho. Sempre 200; o resultado vem em `success` e `message`.
     /// </summary>
@@ -149,3 +173,6 @@ public sealed class CaixaSettingsController(ISender sender) : ControllerBase
     [HttpPut]
     public Task<CaixaSettingsDto> Update(UpdateCaixaSettingsCommand body, CancellationToken ct) => sender.Send(body, ct);
 }
+
+/// <summary>Equipe escolhida ao usar uma planilha recebida (só para quem vê todas as equipes).</summary>
+public sealed record LinkReceivedSheetBody(string? ManagerId);

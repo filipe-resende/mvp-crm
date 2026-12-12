@@ -6,7 +6,10 @@ import type {
   ManagerProfileInput,
   MetaAdsConnectionTest,
   MetaAdsSettings,
+  ReceivedSheet,
+  ReceivedSheets,
   RouletteDay,
+  TeamSheetSummary,
   UserAccount,
 } from '@/types/settings'
 import { toSaoPauloIsoString } from '@/utils/format'
@@ -109,6 +112,25 @@ export async function fetchInviteCodes(): Promise<InviteCode[]> {
 /** `managerId`: equipe da planilha, para quem vê todas as equipes (gerente e corretor usam a própria). */
 export function fetchMetaAdsSettings(managerId?: string): Promise<MetaAdsSettings> {
   return apiGet<MetaAdsSettings>('/metaAdsSettings', managerId ? { managerId } : undefined)
+}
+
+/** Planilhas do Meta Ads que o usuário vê (a da equipe dele, ou todas para quem vê todas as equipes). */
+export function fetchTeamSheets(): Promise<TeamSheetSummary[]> {
+  return apiGet<TeamSheetSummary[]>('/metaAdsSettings/sheets')
+}
+
+/** Planilhas que chegaram por compartilhamento com a service account (pendentes e ligadas nos últimos 7 dias). */
+export function fetchReceivedSheets(): Promise<ReceivedSheets> {
+  return apiGet<ReceivedSheets>('/metaAdsSettings/receivedSheets')
+}
+
+/** Usa a planilha recebida na equipe (gerente: a dele; quem vê todas informa a equipe). */
+export function linkReceivedSheet(id: string, managerId?: string): Promise<ReceivedSheet> {
+  return apiPost<ReceivedSheet>(`/metaAdsSettings/receivedSheets/${encodeURIComponent(id)}/link`, managerId ? { managerId } : {})
+}
+
+export function discardReceivedSheet(id: string): Promise<ReceivedSheet> {
+  return apiPost<ReceivedSheet>(`/metaAdsSettings/receivedSheets/${encodeURIComponent(id)}/discard`, {})
 }
 
 export function updateMetaAdsSettings(

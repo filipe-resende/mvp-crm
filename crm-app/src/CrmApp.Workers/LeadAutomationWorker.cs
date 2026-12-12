@@ -13,6 +13,8 @@ namespace CrmApp.Workers;
 /// Ciclo de automação dos leads, repetido a cada <c>syncIntervalMinutes</c> da configuração do Meta Ads (padrão 1 min)
 /// ou na hora em que alguém pede "Sincronizar Planilha Agora":
 /// <list type="number">
+/// <item>procura no Google Drive as planilhas compartilhadas com a service account e liga à equipe do gerente que
+/// compartilhou;</item>
 /// <item>importa as linhas novas da planilha do Meta Ads;</item>
 /// <item>devolve à fila os leads sem agendamento do corretor no prazo (6 dias);</item>
 /// <item>encerra as ofertas da roleta sem atendimento em 1 min (vencidas são checadas a cada ciclo);</item>
@@ -61,6 +63,19 @@ internal sealed class LeadAutomationWorker(
     private async Task<TimeSpan> RunCycleAsync(LeadAutomationOptions settings, CancellationToken stoppingToken)
     {
         var interval = FallbackInterval;
+
+        var discovered = await RunStepAsync("verificação das planilhas compartilhadas",
+            sender => sender.Send(new DiscoverSharedSheetsCommand(), stoppingToken), stoppingToken);
+        if (discovered is not null)
+        {
+            if (discovered.Linked > 0)
+                logger.LogInformation("Drive: {Linked} planilha(s) ligada(s) sozinha(s) à equipe do gerente que compartilhou.",
+                    discovered.Linked);
+            if (discovered.Pending > 0)
+                logger.LogInformation("Drive: {Pending} planilha(s) recebida(s) esperando a escolha da equipe.", discovered.Pending);
+            if (discovered.Message is not null)
+                logger.LogWarning("Drive: {Message}", discovered.Message);
+        }
 
         var sync = await RunStepAsync("sincronização da planilha do Meta Ads",
             sender => sender.Send(new SyncMetaAdsSheetCommand(), stoppingToken), stoppingToken);

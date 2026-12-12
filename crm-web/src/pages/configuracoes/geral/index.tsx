@@ -5,10 +5,11 @@ import { LoadErrorBanner } from '@/components/settings/load-state'
 import MetaAdsSection from '@/components/settings/meta-ads-section'
 import PasswordCard from '@/components/settings/password-card'
 import ProfileCard from '@/components/settings/profile-card'
+import ReceivedSheetsCard from '@/components/settings/received-sheets-card'
 import RouletteSection from '@/components/settings/roulette-section'
 import SecurityCard from '@/components/settings/security-card'
 import { useSettingsData } from '@/components/settings/use-settings-data'
-import { getSession } from '@/services/session.service'
+import { getSession, isBrokerUser } from '@/services/session.service'
 import { fetchGeneralSettings } from '@/services/settings.service'
 import type { UserAccount } from '@/types/settings'
 import { FormSkeleton } from '@/components/ui/skeleton'
@@ -88,6 +89,8 @@ function GeneralSettingsPage() {
         settings={data.metaAds}
         onSettingsChange={(metaAds) => setData((current) => ({ ...current, metaAds }))}
       />
+
+      {!isBrokerUser() && <ReceivedSheetsCard accounts={data.accounts} onLinked={retry} />}
     </>
   )
 }

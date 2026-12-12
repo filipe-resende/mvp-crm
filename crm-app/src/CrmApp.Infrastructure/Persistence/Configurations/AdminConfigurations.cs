@@ -18,6 +18,8 @@ internal sealed class LeadImportConfiguration : IEntityTypeConfiguration<LeadImp
         b.Property(i => i.ManagerId).HasMaxLength(Keys.IdLength);
         b.Property(i => i.BrokerId).HasMaxLength(Keys.IdLength);
         b.HasOne<Broker>().WithMany().HasForeignKey(i => i.BrokerId).OnDelete(DeleteBehavior.SetNull);
+        // Registro do processamento (console da sincronização), gravado como JSON.
+        b.Property(i => i.Log).HasJsonConversion().HasMaxLength(-1);
 
         b.OwnsOne(i => i.Summary, s =>
         {
@@ -98,6 +100,7 @@ internal sealed class MetaAdsSettingsConfiguration : IEntityTypeConfiguration<Me
         b.ToTable("MetaAdsSettings");
         b.HasStringKey();
         b.Property(s => s.WebhookCallbackUrl).HasMaxLength(500);
+        b.Property(s => s.DriveCheckMessage).HasMaxLength(500);
 
         b.OwnsMany(s => s.CampaignRegions, r =>
         {
@@ -111,6 +114,23 @@ internal sealed class MetaAdsSettingsConfiguration : IEntityTypeConfiguration<Me
     }
 }
 
+/// <summary>Planilhas compartilhadas com a service account (Id = ID do arquivo no Drive).</summary>
+internal sealed class ReceivedSheetConfiguration : IEntityTypeConfiguration<ReceivedSheet>
+{
+    public void Configure(EntityTypeBuilder<ReceivedSheet> b)
+    {
+        b.ToTable("ReceivedSheets");
+        b.HasStringKey();
+        b.Property(s => s.Title).HasMaxLength(300);
+        b.Property(s => s.SharedByEmail).HasMaxLength(256);
+        b.Property(s => s.SharedByName).HasMaxLength(200);
+        b.Property(s => s.Status).HasMaxLength(20);
+        b.Property(s => s.ManagerId).HasMaxLength(Keys.IdLength);
+        b.Property(s => s.Note).HasMaxLength(500);
+        b.HasIndex(s => s.Status);
+    }
+}
+
 /// <summary>Planilha de cada equipe: Id = id da conta do gerente.</summary>
 internal sealed class TeamSheetConfiguration : IEntityTypeConfiguration<TeamSheet>
 {
@@ -120,7 +140,7 @@ internal sealed class TeamSheetConfiguration : IEntityTypeConfiguration<TeamShee
         b.HasStringKey();
         b.Property(s => s.SheetId).HasMaxLength(100);
         b.Property(s => s.MainTab).HasMaxLength(100);
-        b.Ignore(s => s.ActiveTabs);
+        b.Property(s => s.SheetTitle).HasMaxLength(300);
         b.HasOne<Account>().WithOne().HasForeignKey<TeamSheet>(s => s.Id).OnDelete(DeleteBehavior.Cascade);
 
         b.OwnsOne(s => s.LastSync, l =>

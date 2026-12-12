@@ -60,6 +60,10 @@
   --color-dark-on-surface: #e1e4ee;
   --color-dark-on-surface-variant: #c1c7d5;
   --color-dark-outline-variant: #424a5a;
+  /* Console da sincronização da planilha: sucesso, aviso e erro legíveis sobre dark-surface. */
+  --color-dark-success: #86efac;
+  --color-dark-warning: #fcd34d;
+  --color-dark-error: #ffb4ab;
 
   /* Raios menores e escalonados: controles 4px, cartões 8px, painéis 12px. */
   --radius-sm: 4px;

@@ -19,6 +19,7 @@ public sealed class GoogleSheetsOptions
     public string? CredentialsJson { get; set; }
     public string OAuthBaseUrl { get; set; } = "https://oauth2.googleapis.com";
     public string SheetsBaseUrl { get; set; } = "https://sheets.googleapis.com/v4";
+    public string DriveBaseUrl { get; set; } = "https://www.googleapis.com/drive/v3";
 }
 
 /// <summary>

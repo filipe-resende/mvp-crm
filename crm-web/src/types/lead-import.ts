@@ -8,6 +8,14 @@ export interface LeadImportSummary {
   invalid: number
 }
 
+export type ImportLogLevel = 'info' | 'sucesso' | 'aviso' | 'erro'
+
+/** Uma linha do registro do processamento (o console da sincronização). */
+export interface ImportLogEntry {
+  level: ImportLogLevel
+  text: string
+}
+
 /** Solicitação de importação. O processamento (leitura, normalização e anti-duplicidade) é feito no backend. */
 export interface LeadImport {
   id: string
@@ -23,4 +31,6 @@ export interface LeadImport {
   managerId?: string | null
   /** Corretor que pediu (texto do corretor: os leads ficam com ele). */
   brokerId?: string | null
+  /** O que o processamento fez, passo a passo (abas lidas e puladas, colunas, linhas com erro, totais). */
+  log?: ImportLogEntry[]
 }

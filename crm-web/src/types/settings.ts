@@ -102,6 +102,52 @@ export interface SheetTabCheck {
   found: boolean
   headers: string[]
   missingColumns: string[]
+  /** A aba tem as colunas de nome e telefone/e-mail e será importada (as outras são puladas). */
+  imported: boolean
+}
+
+/** Planilha do Meta Ads de uma equipe (`GET /metaAdsSettings/sheets`): o título acima da tabela do Armazenamento. */
+export interface TeamSheetSummary {
+  managerId: string
+  /** Nome do gerente da equipe. */
+  teamName: string
+  sheetId: string
+  /** Nome da planilha no Google; null até a primeira sincronização ler a planilha. */
+  sheetTitle: string | null
+  lastSyncAt: string | null
+}
+
+export type ReceivedSheetStatus = 'pendente' | 'ligada' | 'descartada'
+
+/** Planilha que chegou por compartilhamento com a service account (achada no Google Drive). */
+export interface ReceivedSheet {
+  /** ID do arquivo no Google (o mesmo da URL da planilha). */
+  id: string
+  title: string
+  /** Quem compartilhou (ou o dono, quando o Google não informa). */
+  sharedByEmail: string | null
+  sharedByName: string | null
+  receivedAt: string
+  status: ReceivedSheetStatus
+  /** Equipe ligada, ou sugerida quando pendente (gerente cuja equipe já tem outra planilha). */
+  managerId: string | null
+  teamName: string | null
+  /** Por que espera a equipe, ou como foi ligada. */
+  note: string | null
+  /** Ligada sozinha (quem compartilhou é o gerente e a equipe não tinha planilha). */
+  automatic: boolean
+  resolvedAt: string | null
+}
+
+/** `GET /metaAdsSettings/receivedSheets`. */
+export interface ReceivedSheets {
+  pending: ReceivedSheet[]
+  /** Ligadas nos últimos 7 dias. */
+  recentlyLinked: ReceivedSheet[]
+  checkedAt: string | null
+  /** Problema da última verificação no Drive (ex.: Drive API desligada); null = sem problema. */
+  checkMessage: string | null
+  serviceAccountEmail: string | null
 }
 
 /** Resultado do "Testar Conexão" (`POST /metaAdsSettings/test`). */

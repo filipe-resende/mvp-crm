@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { createPortal } from 'react-dom'
-import { fetchLeadImports, requestMetaAdsSync } from '@/services/lead-import.service'
+import { fetchLeadImport, fetchLeadImports, requestMetaAdsSync } from '@/services/lead-import.service'
 import { fetchRouletteDay } from '@/services/roulette.service'
 import { fetchMetaAdsSettings, testMetaAdsConnection, updateMetaAdsSettings } from '@/services/settings.service'
 import type { LeadImport } from '@/types/lead-import'
@@ -8,8 +8,17 @@ import type { MetaAdsConnectionTest, MetaAdsSettings, RouletteDay } from '@/type
 import { formatSyncDateTime, parseSheetId } from '@/utils/meta-ads'
 import { isBrokerUser, seesAllTeams } from '@/services/session.service'
 import { getTodayDate, isRouletteRunning } from '@/utils/roulette'
+import SyncProgress, { type SyncWatchState } from './sync-progress'
 
 // Classes copiadas do modelo pages_models/gerencia/sincroniza_planilha.
+
+/** Intervalo da consulta do andamento e o tempo máximo que a tela acompanha o pedido. */
+const POLL_INTERVAL_MS = 1500
+const MAX_WATCH_MS = 90_000
+
+function isRunning(request: LeadImport): boolean {
+  return request.status === 'pendente' || request.status === 'processando'
+}
 
 const outlineButtonClass =
   'inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-light-surface-container-lowest border border-light-outline-variant/60 text-light-on-surface font-body text-label-md font-semibold hover:bg-light-surface-container-low transition-colors disabled:opacity-60'
@@ -92,6 +101,10 @@ function SyncSheetDialog({ onClose, onManageRoulette }: SyncSheetDialogProps) {
 
   const [isSyncing, setIsSyncing] = useState(false)
   const [syncFeedback, setSyncFeedback] = useState<{ tone: 'success' | 'error'; text: string } | null>(null)
+  // Pedido feito agora, acompanhado até terminar (etapas + console com o registro do servidor).
+  const [liveRequest, setLiveRequest] = useState<LeadImport | null>(null)
+  const [watch, setWatch] = useState<SyncWatchState>('acompanhando')
+  const watchStartedAt = useRef(0)
 
   const isBusy = isSavingConfig || isTesting || isSyncing
   const isReadOnly = isBrokerUser()
@@ -100,11 +113,36 @@ function SyncSheetDialog({ onClose, onManageRoulette }: SyncSheetDialogProps) {
   // escolher equipe; configurar a planilha fica com o gerente de cada equipe.
   const isAllTeams = seesAllTeams()
   const [copied, setCopied] = useState(false)
-  const refreshTimer = useRef<number | null>(null)
+  const isWatching = liveRequest !== null && isRunning(liveRequest) && watch === 'acompanhando'
 
-  useEffect(() => () => {
-    if (refreshTimer.current !== null) window.clearTimeout(refreshTimer.current)
-  }, [])
+  // Acompanha o pedido: consulta o andamento até o servidor concluir (ou falhar), ou até o tempo máximo da tela.
+  useEffect(() => {
+    if (!liveRequest || !isRunning(liveRequest) || watch !== 'acompanhando') return
+    let isCancelled = false
+    const timer = window.setTimeout(() => {
+      fetchLeadImport(liveRequest.id)
+        .then((next) => {
+          if (isCancelled) return
+          setLiveRequest(next)
+          if (!isRunning(next)) {
+            setLastRequest(next)
+            setReloadKey((key) => key + 1) // atualiza a "Última sincronização"
+          } else if (Date.now() - watchStartedAt.current > MAX_WATCH_MS) {
+            setWatch('tempo-esgotado')
+          }
+        })
+        .catch(() => {
+          // Falha de rede numa consulta: tenta de novo no próximo intervalo, até o tempo máximo.
+          if (isCancelled) return
+          if (Date.now() - watchStartedAt.current > MAX_WATCH_MS) setWatch('tempo-esgotado')
+          else setLiveRequest((current) => (current ? { ...current } : current))
+        })
+    }, POLL_INTERVAL_MS)
+    return () => {
+      isCancelled = true
+      window.clearTimeout(timer)
+    }
+  }, [liveRequest, watch])
 
   useEffect(() => {
     if (isAllTeams) return
@@ -141,9 +179,8 @@ function SyncSheetDialog({ onClose, onManageRoulette }: SyncSheetDialogProps) {
   const statusTone: StatusTone = !isConfigured ? 'pending' : testResult && !testResult.success ? 'error' : 'ready'
   const status = STATUS_BADGE[statusTone]
   const rouletteRunning = isRouletteRunning(rouletteDay)
-  const tabNames = settings
-    ? [settings.mainTab, ...settings.extraTabs.filter((tab) => tab.active).map((tab) => tab.name)]
-    : []
+  // Todas as abas com as colunas de lead são lidas, seja qual for o nome; só as marcadas como inativas ficam de fora.
+  const ignoredTabs = settings ? settings.extraTabs.filter((tab) => !tab.active).map((tab) => tab.name) : []
 
   // Pedido manual ainda não processado (mais recente que a última sincronização registrada).
   const pendingRequest =
@@ -231,14 +268,12 @@ function SyncSheetDialog({ onClose, onManageRoulette }: SyncSheetDialogProps) {
     setIsSyncing(true)
     setSyncFeedback(null)
     try {
-      setLastRequest(await requestMetaAdsSync())
-      setSyncFeedback({
-        tone: 'success',
-        text: 'Sincronização solicitada: o servidor lê a planilha em instantes. O resultado aparece aqui e em Importar Leads.',
-      })
-      // O serviço em segundo plano é acordado pelo pedido; recarrega o resultado depois de alguns segundos.
-      if (refreshTimer.current !== null) window.clearTimeout(refreshTimer.current)
-      refreshTimer.current = window.setTimeout(() => setReloadKey((key) => key + 1), 6000)
+      const request = await requestMetaAdsSync()
+      // O serviço em segundo plano é acordado pelo pedido; a tela acompanha o andamento até terminar.
+      watchStartedAt.current = Date.now()
+      setWatch('acompanhando')
+      setLiveRequest(request)
+      setLastRequest(request)
     } catch {
       setSyncFeedback({ tone: 'error', text: 'Não foi possível solicitar a sincronização. Tente novamente.' })
     } finally {
@@ -322,6 +357,7 @@ function SyncSheetDialog({ onClose, onManageRoulette }: SyncSheetDialogProps) {
                   {syncFeedback.text}
                 </p>
               )}
+              {liveRequest && <SyncProgress request={liveRequest} isLive watch={watch} />}
             </section>
           )}
           {!isAllTeams && !loadError && !settings && (
@@ -486,11 +522,13 @@ function SyncSheetDialog({ onClose, onManageRoulette }: SyncSheetDialogProps) {
                         <li key={tab.name} className="flex flex-col gap-0.5">
                           <span>
                             <strong className="font-semibold">Aba {tab.name}:</strong>{' '}
-                            {tab.found ? `${tab.headers.length} coluna(s) no cabeçalho.` : 'não encontrada na planilha.'}
+                            {tab.imported
+                              ? `será importada (${tab.headers.length} coluna(s) no cabeçalho).`
+                              : 'será pulada: a primeira linha não tem as colunas de nome e telefone/e-mail.'}
                           </span>
-                          {tab.found && tab.missingColumns.length > 0 && (
+                          {tab.imported && tab.missingColumns.length > 0 && (
                             <span className="text-on-warning-container">
-                              Colunas esperadas ausentes:{' '}
+                              Colunas não encontradas (os campos ficam em branco):{' '}
                               <span className="font-mono text-label-sm">{tab.missingColumns.join(', ')}</span>
                             </span>
                           )}
@@ -522,11 +560,11 @@ function SyncSheetDialog({ onClose, onManageRoulette }: SyncSheetDialogProps) {
                 <p className="pt-1 font-body text-body-sm text-light-on-surface-variant">
                   Origem do lead: <strong className="font-semibold text-on-warning-container">Meta ADS</strong> | Estágio
                   inicial: <strong className="font-semibold text-light-primary">Encaminhar (encaminhar)</strong>
-                  {tabNames.length > 0 && (
-                    <>
-                      {' '}| Abas lidas: <strong className="font-semibold text-light-on-surface">{tabNames.join(', ')}</strong>
-                    </>
-                  )}
+                  {' '}| Abas lidas:{' '}
+                  <strong className="font-semibold text-light-on-surface">
+                    todas as que têm as colunas de nome e telefone/e-mail na primeira linha
+                  </strong>
+                  {ignoredTabs.length > 0 && <> (exceto {ignoredTabs.join(', ')})</>}
                 </p>
               </section>
 
@@ -537,6 +575,14 @@ function SyncSheetDialog({ onClose, onManageRoulette }: SyncSheetDialogProps) {
                 >
                   {syncFeedback.text}
                 </p>
+              )}
+
+              {liveRequest ? (
+                <SyncProgress request={liveRequest} isLive watch={watch} />
+              ) : (
+                lastRequest &&
+                !isRunning(lastRequest) &&
+                (lastRequest.log?.length ?? 0) > 0 && <SyncProgress request={lastRequest} isLive={false} watch={watch} />
               )}
             </>
           )}
@@ -567,13 +613,21 @@ function SyncSheetDialog({ onClose, onManageRoulette }: SyncSheetDialogProps) {
             <button
               type="button"
               onClick={requestSync}
-              disabled={isAllTeams ? isBusy : !settings || !isConfigured || Boolean(draft) || isBusy}
+              disabled={isAllTeams ? isBusy || isWatching : !settings || !isConfigured || Boolean(draft) || isBusy || isWatching}
               className={primaryButtonClass}
             >
-              <span className={`material-symbols-outlined text-title-md${isSyncing ? ' animate-spin' : ''}`} aria-hidden="true">
+              <span className={`material-symbols-outlined text-title-md${isSyncing || isWatching ? ' animate-spin' : ''}`} aria-hidden="true">
                 sync
               </span>
-              <span>{isSyncing ? 'Solicitando...' : isAllTeams ? 'Sincronizar Todas' : 'Sincronizar Planilha Agora'}</span>
+              <span>
+                {isSyncing
+                  ? 'Solicitando...'
+                  : isWatching
+                    ? 'Sincronizando...'
+                    : isAllTeams
+                      ? 'Sincronizar Todas'
+                      : 'Sincronizar Planilha Agora'}
+              </span>
             </button>
           </div>
         </footer>

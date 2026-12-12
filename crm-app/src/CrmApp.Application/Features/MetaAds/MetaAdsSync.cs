@@ -14,11 +14,13 @@ public sealed record MetaAdsSyncOutcome(bool Ran, int Created, int Duplicated, i
     int IntervalMinutes);
 
 /// <summary>
-/// Lê a planilha de cada equipe (abas ativas) e cria os leads novos em Encaminhar, na equipe dona da planilha (origem
-/// Meta ADS). Duplicado = mesmo id do Meta (em qualquer equipe), ou mesmo telefone ou e-mail de um lead da equipe;
-/// duplicado nunca altera o lead existente. Pedidos manuais pendentes ("Sincronizar Planilha Agora") de cada equipe são
-/// concluídos com o resumo do ciclo dela; pedidos sem equipe (conta agregadora: regional, diretor, superadmin) leem todas
-/// as planilhas e são concluídos com o total. A falha de uma equipe não impede as demais.
+/// Lê a planilha de cada equipe (todas as abas com colunas de lead, seja qual for o nome) e cria os leads novos em
+/// Encaminhar, na equipe dona da planilha (origem Meta ADS). Duplicado = mesmo id do Meta (em qualquer equipe), ou mesmo
+/// telefone ou e-mail de um lead da equipe; duplicado nunca altera o lead existente. Pedidos manuais pendentes
+/// ("Sincronizar Planilha Agora") de cada equipe são concluídos com o resumo do ciclo dela e o registro passo a passo
+/// (<see cref="LeadImport.Log"/>, o console da tela); pedidos sem equipe (conta agregadora: regional, diretor,
+/// superadmin) leem todas as planilhas e são concluídos com o total e o registro de todas. A falha de uma equipe não
+/// impede as demais.
 /// </summary>
 public sealed record SyncMetaAdsSheetCommand : ICommand<MetaAdsSyncOutcome>;
 
@@ -29,6 +31,8 @@ internal sealed class SyncMetaAdsSheetCommandHandler(
     TimeProvider clock) : ICommandHandler<SyncMetaAdsSheetCommand, MetaAdsSyncOutcome>
 {
     private const string Provider = "google_sheets_service_account";
+    private const string NoSheet = "Planilha não configurada: informe o link da planilha da equipe.";
+    private const string NoKey = "A chave da service account não está instalada no servidor.";
 
     public async Task<MetaAdsSyncOutcome> Handle(SyncMetaAdsSheetCommand command, CancellationToken cancellationToken)
     {
@@ -39,32 +43,41 @@ internal sealed class SyncMetaAdsSheetCommandHandler(
         var pending = await unitOfWork.Repository<LeadImport>().ListAsync(
             i => i.Source == "meta-ads" && (i.Status == "pendente" || i.Status == "processando"), cancellationToken);
 
+        // A tela acompanha o pedido: "processando" assim que o serviço o pega, antes de ler o Google.
+        if (pending.Any(r => r.Status == "pendente"))
+        {
+            foreach (var request in pending) request.StartProcessing();
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+        }
+
         // Pedidos de equipes sem planilha: não há o que ler. Pedido de todas as equipes sem nenhuma planilha, idem.
         var configuredTeams = teamSheets.Where(t => t.SheetId is not null).Select(t => t.Id).ToHashSet();
         var allTeamsRequests = pending.Where(r => r.ManagerId is null).ToList();
         foreach (var request in pending.Where(r => r.ManagerId is not null && !configuredTeams.Contains(r.ManagerId)))
-            request.Fail();
+            FailWith(request, NoSheet);
         if (configuredTeams.Count == 0)
-            foreach (var request in allTeamsRequests) request.Fail();
+            foreach (var request in allTeamsRequests) FailWith(request, "Nenhuma equipe tem planilha configurada.");
         foreach (var sheet in teamSheets.Where(t => t.SheetId is null && pending.Any(r => r.ManagerId == t.Id)))
-            sheet.RecordSync(new MetaAdsSyncResult(now, "Manual", Provider, 0, 0, 1,
-                "Planilha não configurada: informe o link da planilha da equipe."));
+            sheet.RecordSync(new MetaAdsSyncResult(now, "Manual", Provider, 0, 0, 1, NoSheet));
 
         if (sheets.CredentialEmail is null)
         {
-            const string noKey = "A chave da service account não está instalada no servidor.";
             var requested = pending.Where(r => r.ManagerId is not null && configuredTeams.Contains(r.ManagerId)).ToList();
-            foreach (var request in requested.Concat(allTeamsRequests)) request.Fail();
+            foreach (var request in requested.Concat(allTeamsRequests)) FailWith(request, NoKey);
             foreach (var sheet in teamSheets.Where(t => requested.Any(r => r.ManagerId == t.Id)))
-                sheet.RecordSync(new MetaAdsSyncResult(now, "Manual", Provider, 0, 0, 1, noKey));
+                sheet.RecordSync(new MetaAdsSyncResult(now, "Manual", Provider, 0, 0, 1, NoKey));
             if (pending.Count > 0) await unitOfWork.SaveChangesAsync(cancellationToken);
-            return new MetaAdsSyncOutcome(false, 0, 0, 0, noKey, interval);
+            return new MetaAdsSyncOutcome(false, 0, 0, 0, NoKey, interval);
         }
 
         var session = await LeadImportSession.StartAsync(unitOfWork, db, now, cancellationToken);
+        var teamNames = await db.Query<Account>()
+            .Where(a => configuredTeams.Contains(a.Id))
+            .ToDictionaryAsync(a => a.Id, a => a.Name, cancellationToken);
 
         int created = 0, duplicated = 0, invalid = 0, failedTeams = 0;
         var messages = new List<string>();
+        var allTeamsLog = new List<ImportLogEntry>();
         foreach (var sheet in teamSheets.Where(t => t.SheetId is not null))
         {
             var requests = pending.Where(r => r.ManagerId == sheet.Id).ToList();
@@ -72,11 +85,17 @@ internal sealed class SyncMetaAdsSheetCommandHandler(
             var result = await SyncTeamAsync(sheet, session, cancellationToken);
 
             sheet.RecordSync(new MetaAdsSyncResult(now, mode, Provider, result.Created, result.Duplicated,
-                result.Invalid + result.MissingTabs, Truncate(result.Message)));
+                result.Invalid + result.Errors, Truncate(result.Message)));
             foreach (var request in requests)
             {
+                request.WriteLog(result.Log);
                 if (result.Failed) request.Fail();
                 else request.Complete(new LeadImportSummary(result.Created, result.Duplicated, result.Invalid));
+            }
+            if (allTeamsRequests.Count > 0)
+            {
+                allTeamsLog.Add(SyncLog.Info($"— Equipe {teamNames.GetValueOrDefault(sheet.Id, sheet.Id)} —"));
+                allTeamsLog.AddRange(result.Log);
             }
 
             created += result.Created;
@@ -90,7 +109,11 @@ internal sealed class SyncMetaAdsSheetCommandHandler(
         if (configuredTeams.Count > 0)
             foreach (var request in allTeamsRequests)
             {
-                if (failedTeams == configuredTeams.Count) request.Fail();
+                var failed = failedTeams == configuredTeams.Count;
+                request.WriteLog(allTeamsLog.Append(failed
+                    ? SyncLog.Error("Nenhuma planilha pôde ser lida.")
+                    : SyncLog.Totals("Todas as equipes", created, duplicated, invalid)));
+                if (failed) request.Fail();
                 else request.Complete(new LeadImportSummary(created, duplicated, invalid));
             }
 
@@ -101,53 +124,137 @@ internal sealed class SyncMetaAdsSheetCommandHandler(
             messages.Count > 0 ? string.Join(" | ", messages) : null, interval);
     }
 
-    private sealed record TeamResult(bool Failed, int Created, int Duplicated, int Invalid, int MissingTabs, string? Message);
+    private static void FailWith(LeadImport request, string message)
+    {
+        request.WriteLog([SyncLog.Error(message)]);
+        request.Fail();
+    }
 
+    private sealed record TeamResult(bool Failed, int Created, int Duplicated, int Invalid, int Errors, string? Message,
+        IReadOnlyList<ImportLogEntry> Log);
+
+    /// <summary>Linhas com erro detalhadas por aba no registro; as demais entram só na contagem.</summary>
+    private const int MaxRowErrorsPerTab = 20;
+
+    /// <summary>
+    /// Lê todas as abas da planilha (menos as inativas na configuração) e importa as que têm as colunas de lead na
+    /// primeira linha: o nome da aba não importa. Abas sem essas colunas (resumo, painel) são puladas sem erro; só
+    /// avisa se nenhuma aba tiver. Cada passo vai para o registro (console da tela).
+    /// </summary>
     private async Task<TeamResult> SyncTeamAsync(TeamSheet sheet, LeadImportSession session, CancellationToken cancellationToken)
     {
-        var tabs = sheet.ActiveTabs;
+        var log = new List<ImportLogEntry>();
         IReadOnlyDictionary<string, IReadOnlyList<IReadOnlyList<string>>> rowsByTab;
-        List<string> missingTabs;
+        IReadOnlyList<string> allTabs;
         try
         {
             var spreadsheet = await sheets.GetSpreadsheetAsync(sheet.SheetId!, cancellationToken);
-            missingTabs = tabs.Where(t => !spreadsheet.Tabs.Contains(t, StringComparer.Ordinal)).ToList();
-            rowsByTab = await sheets.GetRowsAsync(sheet.SheetId!, tabs.Except(missingTabs).ToList(), cancellationToken);
+            allTabs = spreadsheet.Tabs;
+            sheet.RecordTitle(spreadsheet.Title);
+            log.Add(SyncLog.Info($"Planilha \"{spreadsheet.Title}\" aberta: {allTabs.Count} aba(s) ({string.Join(", ", allTabs)})."));
+            var tabs = new List<string>();
+            foreach (var tab in allTabs)
+            {
+                if (sheet.IsIgnoredTab(tab)) log.Add(SyncLog.Info($"Aba \"{tab}\" ignorada: marcada como inativa nas Configurações."));
+                else tabs.Add(tab);
+            }
+            rowsByTab = tabs.Count == 0
+                ? new Dictionary<string, IReadOnlyList<IReadOnlyList<string>>>()
+                : await sheets.GetRowsAsync(sheet.SheetId!, tabs, cancellationToken);
         }
         catch (GoogleSheetsException ex)
         {
-            return new TeamResult(true, 0, 0, 0, 1, MetaAdsMessages.ForGoogleError(ex, sheets.CredentialEmail));
+            var error = MetaAdsMessages.ForGoogleError(ex, sheets.CredentialEmail);
+            log.Add(SyncLog.Error(error));
+            return new TeamResult(true, 0, 0, 0, 1, error, log);
         }
 
         int createdBefore = session.Created, duplicatedBefore = session.Duplicated, invalidBefore = session.Invalid;
-        var warnings = missingTabs.Select(t => $"aba \"{t}\" não existe na planilha").ToList();
+        var leadTabs = 0;
         foreach (var (tab, rows) in rowsByTab)
         {
-            if (rows.Count == 0) continue;
+            if (rows.Count == 0)
+            {
+                log.Add(SyncLog.Info($"Aba \"{tab}\" pulada: está vazia."));
+                continue;
+            }
             var reader = new MetaAdsSheetReader(rows[0]);
             if (!reader.HasRequiredColumns)
             {
-                warnings.Add($"aba \"{tab}\" sem as colunas de nome e telefone/e-mail");
-                session.CountInvalid(rows.Skip(1).Count(r => !MetaAdsSheetReader.IsBlank(r)));
+                log.Add(SyncLog.Info($"Aba \"{tab}\" pulada: a primeira linha não tem as colunas de nome e telefone/e-mail " +
+                                     $"(colunas: {SyncLog.Columns(rows[0])})."));
                 continue;
             }
+            leadTabs++;
 
+            var dataRows = rows.Skip(1).Count(r => !MetaAdsSheetReader.IsBlank(r));
+            log.Add(SyncLog.Info($"Aba \"{tab}\": {dataRows} linha(s) com dados."));
+            var missing = MetaAdsSheetColumns.Missing(rows[0]);
+            if (missing.Count > 0)
+                log.Add(SyncLog.Warning($"Aba \"{tab}\": colunas não encontradas: {string.Join(", ", missing)} " +
+                                        "(esses campos ficam em branco nos leads)."));
+
+            int tabCreated = 0, tabDuplicated = 0, tabInvalid = 0;
             for (var i = 1; i < rows.Count; i++)
             {
                 if (MetaAdsSheetReader.IsBlank(rows[i])) continue;
                 var row = reader.Read(rows[i], i + 1);
-                session.Add(row, $"Importado da planilha Meta Ads (aba {tab}, linha {row.RowNumber}).",
-                    ImportedLeadDefaults.MetaAds, sheet.Id);
+                switch (session.Add(row, $"Importado da planilha Meta Ads (aba {tab}, linha {row.RowNumber}).",
+                            ImportedLeadDefaults.MetaAds, sheet.Id))
+                {
+                    case ImportRowOutcome.Created: tabCreated++; break;
+                    case ImportRowOutcome.Duplicated: tabDuplicated++; break;
+                    default:
+                        if (++tabInvalid <= MaxRowErrorsPerTab)
+                            log.Add(SyncLog.Warning($"Aba \"{tab}\", linha {row.RowNumber}: " +
+                                                    (row.Name is null ? "sem nome." : "sem telefone válido e sem e-mail válido.")));
+                        break;
+                }
             }
+            if (tabInvalid > MaxRowErrorsPerTab)
+                log.Add(SyncLog.Warning($"Aba \"{tab}\": mais {tabInvalid - MaxRowErrorsPerTab} linha(s) com erro."));
+            log.Add(SyncLog.Totals($"Aba \"{tab}\"", tabCreated, tabDuplicated, tabInvalid));
         }
 
-        var message = warnings.Count > 0 ? $"Atenção: {string.Join("; ", warnings)}." : null;
-        return new TeamResult(false, session.Created - createdBefore, session.Duplicated - duplicatedBefore,
-            session.Invalid - invalidBefore, missingTabs.Count, message);
+        string? message = null;
+        if (leadTabs == 0)
+        {
+            message = $"Atenção: nenhuma aba tem as colunas de nome e telefone/e-mail na primeira linha (abas: {string.Join(", ", allTabs)}).";
+            log.Add(SyncLog.Error(message));
+        }
+        var created = session.Created - createdBefore;
+        var duplicated = session.Duplicated - duplicatedBefore;
+        var invalid = session.Invalid - invalidBefore;
+        if (leadTabs > 1) log.Add(SyncLog.Totals("Total da planilha", created, duplicated, invalid));
+        return new TeamResult(false, created, duplicated, invalid, leadTabs > 0 ? 0 : 1, message, log);
     }
 
     private static string? Truncate(string? value, int max = 500) =>
         value is null || value.Length <= max ? value : value[..max];
+}
+
+/// <summary>Linhas do registro da sincronização (o console da tela).</summary>
+internal static class SyncLog
+{
+    public static ImportLogEntry Info(string text) => new("info", text);
+    public static ImportLogEntry Success(string text) => new("sucesso", text);
+    public static ImportLogEntry Warning(string text) => new("aviso", text);
+    public static ImportLogEntry Error(string text) => new("erro", text);
+
+    /// <summary>"Aba X: 3 novo(s), 1 já existente(s), 0 com erro." (sucesso, ou aviso se houve erro).</summary>
+    public static ImportLogEntry Totals(string label, int created, int duplicated, int invalid)
+    {
+        var text = $"{label}: {created} novo(s), {duplicated} já existente(s), {invalid} com erro.";
+        return invalid > 0 ? Warning(text) : Success(text);
+    }
+
+    /// <summary>Até 10 nomes de coluna do cabeçalho, para o gerente ver o que a aba tem.</summary>
+    public static string Columns(IReadOnlyList<string> header)
+    {
+        var names = header.Where(h => !string.IsNullOrWhiteSpace(h)).Select(h => h.Trim()).ToList();
+        if (names.Count == 0) return "nenhuma";
+        return names.Count <= 10 ? string.Join(", ", names) : $"{string.Join(", ", names.Take(10))} e mais {names.Count - 10}";
+    }
 }
 
 /// <summary>Mensagens para o gerente a partir das falhas do Google (teste de conexão e sincronização).</summary>
