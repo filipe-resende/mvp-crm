@@ -150,8 +150,9 @@ as **Propostas Comerciais** (com o montador) e o **Armazenamento** (2026-12-08):
 - **Várias planilhas por equipe (2026-12-11, pedido do usuário)**: adicionar uma planilha recebida nunca troca nem
   remove as da equipe; ela passa a ler mais uma (`LeadSheets`, Id = ID no Google; `TeamSheets` ficou com as abas
   ignoradas, a soma da última leitura e o link colado). O gerente que compartilha tem a planilha adicionada sozinha.
-  Cada lead importado guarda `SourceSheetId`; o **X** de cada planilha no Armazenamento remove a planilha e apaga os
-  leads dela (confirmação na tela). O cartão "Planilhas Recebidas" saiu das Configurações e foi para o Armazenamento.
+  Cada lead importado guarda `SourceSheetId`. O Armazenamento mostra **um bloco por planilha** (nome da planilha,
+  tabela com os leads dela e páginas próprias; no fim, "Outros leads"), e o botão **"Excluir leads"** de cada bloco
+  remove a planilha e apaga os leads dela (confirmação na tela). O cartão "Planilhas Recebidas" saiu das Configurações e foi para o Armazenamento.
   Migration `MultipleLeadSheetsPerTeam` copia a planilha atual de cada equipe e marca os leads já importados (testada
   numa cópia do banco local).
 

@@ -1,25 +1,19 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import SyncSheetDialog from '@/components/import/sync-sheet-dialog'
 import { AWARENESS_OPTIONS, TEMPERATURE_OPTIONS } from '@/components/lead/lead-form'
 import RouletteDialog from '@/components/pipeline/roulette-dialog'
 import { LoadErrorBanner } from '@/components/settings/load-state'
 import LeadDetailsDialog from '@/components/storage/lead-details-dialog'
+import LeadsTableBlock from '@/components/storage/leads-table-block'
 import ReceivedSheetsCard from '@/components/storage/received-sheets-card'
 import SheetTitle from '@/components/storage/sheet-title'
 import {
-  activePageButtonClass,
-  badgeClass,
   filterFieldClass,
   filterLabelClass,
   headerButtonClass,
-  iconButtonClass,
-  pageButtonClass,
   panelClass,
   primaryHeaderButtonClass,
-  tableScrollClass,
-  toolbarButtonClass,
-  whatsAppButtonClass,
 } from '@/components/storage/storage-styles'
 import { ApiError } from '@/services/api'
 import { fetchPipelineData } from '@/services/pipeline.service'
@@ -27,35 +21,22 @@ import { fetchTeamSheets, removeTeamSheet } from '@/services/settings.service'
 import type { TeamSheetSummary } from '@/types/settings'
 import type { Lead, PipelineData, Temperature } from '@/types/pipeline'
 import { downloadCsv } from '@/utils/download'
-import { buildWhatsAppUrl } from '@/utils/format'
 import {
-  brokerLabel,
-  budgetLabel,
   buildLeadsCsv,
-  EMPTY_CELL,
   EMPTY_FILTERS,
   filterLeads,
-  formatEntryDate,
   hasActiveFilter,
   NO_BROKER,
-  PAGE_SIZE,
   regionOptions,
   sortByEntryDesc,
-  stageBadgeClass,
-  temperatureBadgeClass,
-  temperatureLabel,
-  visiblePages,
   type StorageFilters,
   type StorageLookups,
 } from '@/utils/lead-storage'
 import { brokerDisplayName } from '@/utils/proposal'
 import { BROKER_STAGE_VIEW } from '@/components/pipeline/broker-stages'
 import { getAccess, isBrokerUser, seesAllTeams } from '@/services/session.service'
-import { toTelHref } from '@/utils/phone'
 import { isPoolLead } from '@/utils/roulette'
 import { TableSkeleton } from '@/components/ui/skeleton'
-
-const SCROLL_STEP = 280
 
 function ArmazenamentoPage() {
   const navigate = useNavigate()
@@ -67,7 +48,8 @@ function ArmazenamentoPage() {
   const [loadError, setLoadError] = useState(false)
   const [reloadKey, setReloadKey] = useState(0)
   const [filters, setFilters] = useState<StorageFilters>(EMPTY_FILTERS)
-  const [page, setPage] = useState(1)
+  // Muda a cada filtro: os blocos voltam para a página 1.
+  const [filtersVersion, setFiltersVersion] = useState(0)
   const [selected, setSelected] = useState<Lead | null>(null)
   const [isSyncOpen, setIsSyncOpen] = useState(false)
   const [isRouletteOpen, setIsRouletteOpen] = useState(false)
@@ -76,7 +58,6 @@ function ArmazenamentoPage() {
   const [sheetsKey, setSheetsKey] = useState(0)
   const [removingSheetId, setRemovingSheetId] = useState<string | null>(null)
   const [sheetNotice, setSheetNotice] = useState<{ tone: 'success' | 'error'; text: string } | null>(null)
-  const scrollRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     let isCancelled = false
@@ -192,23 +173,28 @@ function ArmazenamentoPage() {
   const filtered = useMemo(() => filterLeads(allLeads, filters), [allLeads, filters])
   const isFiltering = hasActiveFilter(filters)
 
-  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
-  const currentPage = Math.min(page, pageCount)
-  const pageStart = (currentPage - 1) * PAGE_SIZE
-  const pageLeads = filtered.slice(pageStart, pageStart + PAGE_SIZE)
+  const showTeam = seesAllTeams()
+
+  // Um bloco por planilha (com os leads importados dela) e, no fim, os outros leads. Sem a lista de planilhas
+  // (carregando ou falhou), uma tabela só. O corretor só vê os blocos das planilhas de onde vieram leads dele.
+  const blocks = useMemo(() => {
+    if (!sheets) return null
+    const sheetIds = new Set(sheets.map((sheet) => sheet.sheetId))
+    const sheetBlocks = sheets
+      .map((sheet) => ({ sheet, leads: filtered.filter((lead) => lead.sourceSheetId === sheet.sheetId) }))
+      .filter((block) => !isBrokerView || block.leads.length > 0)
+    const others = filtered.filter((lead) => !lead.sourceSheetId || !sheetIds.has(lead.sourceSheetId))
+    return { sheetBlocks, others }
+  }, [sheets, filtered, isBrokerView])
 
   function updateFilter<K extends keyof StorageFilters>(key: K, value: StorageFilters[K]) {
     setFilters((current) => ({ ...current, [key]: value }))
-    setPage(1)
+    setFiltersVersion((version) => version + 1)
   }
 
   function clearFilters() {
     setFilters(EMPTY_FILTERS)
-    setPage(1)
-  }
-
-  function scrollTable(direction: -1 | 1) {
-    scrollRef.current?.scrollBy({ left: direction * SCROLL_STEP, behavior: 'smooth' })
+    setFiltersVersion((version) => version + 1)
   }
 
   function exportCsv() {
@@ -383,201 +369,83 @@ function ArmazenamentoPage() {
             </div>
           </section>
 
-          <section aria-label="Tabela de Leads" className={`${panelClass} bg-light-surface-container-lowest overflow-hidden flex flex-col`}>
-            <SheetTitle
-              sheets={sheets}
-              showTeam={seesAllTeams()}
-              onRemove={isBrokerView ? undefined : (sheet) => void handleRemoveSheet(sheet)}
-              removingId={removingSheetId}
-            />
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span aria-live="polite" className="font-body text-label-lg font-semibold text-light-on-surface tabular-nums">
+              {countLabel}
+            </span>
             {sheetNotice && (
               <p
                 role="status"
-                className={`px-4 py-2 border-b border-light-outline-variant/40 font-body text-body-sm ${sheetNotice.tone === 'success' ? 'text-success' : 'text-light-error'}`}
+                className={`font-body text-body-sm ${sheetNotice.tone === 'success' ? 'text-success' : 'text-light-error'}`}
               >
                 {sheetNotice.text}
               </p>
             )}
-            <div className="px-4 py-3 bg-light-surface-container-low/80 border-b border-light-outline-variant/40 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-3">
-                <span aria-live="polite" className="font-body text-label-lg font-semibold text-light-on-surface tabular-nums">
-                  {countLabel}
-                </span>
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-body text-label-sm">
-                  <span className="material-symbols-outlined text-body-sm" aria-hidden="true">touch_app</span>
-                  <span>Clique na linha para abrir o Lead Completo</span>
-                </span>
-              </div>
+          </div>
 
-              <div className="flex items-center gap-2">
-                <span className="font-body text-label-sm text-light-on-surface-variant hidden sm:inline">
-                  Barra de Rolagem da Tabela de Leads:
-                </span>
-                <button type="button" onClick={() => scrollTable(-1)} className={toolbarButtonClass}>
-                  <span className="material-symbols-outlined text-body-sm" aria-hidden="true">chevron_left</span>
-                  <span>Rolar Esquerda</span>
-                </button>
-                <button type="button" onClick={() => scrollTable(1)} className={toolbarButtonClass}>
-                  <span>Rolar Direita</span>
-                  <span className="material-symbols-outlined text-body-sm" aria-hidden="true">chevron_right</span>
-                </button>
-              </div>
-            </div>
-
-            <div ref={scrollRef} className={tableScrollClass}>
-              <table className="w-full text-left border-collapse min-w-[1240px]">
-                <thead>
-                  <tr className="bg-light-surface-container-low/60 border-b border-light-outline-variant/50 font-body text-label-smr text-light-on-surface-variant">
-                    <th scope="col" className="py-2.5 px-3.5 font-semibold">Nome do Lead</th>
-                    <th scope="col" className="py-2.5 px-3 font-semibold">Telefone</th>
-                    <th scope="col" className="py-2.5 px-3 font-semibold">Etapa Atual</th>
-                    <th scope="col" className="py-2.5 px-3 font-semibold">Temp.</th>
-                    <th scope="col" className="py-2.5 px-3 font-semibold">NC</th>
-                    <th scope="col" className="py-2.5 px-3 font-semibold">Orçamento</th>
-                    <th scope="col" className="py-2.5 px-3 font-semibold">Tipologia</th>
-                    <th scope="col" className="py-2.5 px-3 font-semibold">Região</th>
-                    <th scope="col" className="py-2.5 px-3 font-semibold">Origem</th>
-                    {!isBrokerView && <th scope="col" className="py-2.5 px-3 font-semibold">Corretor</th>}
-                    <th scope="col" className="py-2.5 px-3 font-semibold">Entrada</th>
-                    <th scope="col" className="py-2.5 px-3.5 text-right font-semibold">Ações</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-light-outline-variant/35 font-body text-body-sm text-light-on-surface">
-                  {pageLeads.length === 0 && (
-                    <tr>
-                      <td colSpan={isBrokerView ? 11 : 12} className="py-10 px-4 text-center text-light-on-surface-variant">
-                        {isFiltering ? 'Nenhum lead encontrado com esses filtros.' : 'Nenhum lead cadastrado ainda.'}
-                      </td>
-                    </tr>
-                  )}
-                  {pageLeads.map((lead) => {
-                    const typology = lead.typologyId ? lookups.typologyNames.get(lead.typologyId) : undefined
-                    return (
-                      <tr
-                        key={lead.id}
-                        tabIndex={0}
-                        onClick={() => setSelected(lead)}
-                        onKeyDown={(event) => {
-                          if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) {
-                            event.preventDefault()
-                            setSelected(lead)
-                          }
-                        }}
-                        className="hover:bg-light-surface-variant/30 focus-visible:bg-light-surface-variant/30 focus-visible:outline-none transition-colors cursor-pointer"
-                      >
-                        <td className="py-2.5 px-3.5 font-medium text-light-on-surface max-w-[240px]">
-                          <span className="block truncate" title={lead.name}>{lead.name}</span>
-                        </td>
-                        <td className="py-2.5 px-3 font-mono text-mono-sm text-light-on-surface-variant whitespace-nowrap tabular-nums">
-                          <a
-                            href={toTelHref(lead.primaryPhone)}
-                            title="Ligar pelo computador"
-                            onClick={(event) => event.stopPropagation()}
-                            className="hover:text-light-primary hover:underline underline-offset-2"
-                          >
-                            {lead.primaryPhone}
-                          </a>
-                        </td>
-                        <td className="py-2.5 px-3 whitespace-nowrap">
-                          <span className={`${badgeClass} ${stageBadgeClass(lead.stageId)}`}>
-                            {lookups.stageNames.get(lead.stageId) ?? lead.stageId}
-                          </span>
-                        </td>
-                        <td className="py-2.5 px-3 whitespace-nowrap">
-                          <span className={`${badgeClass} ${temperatureBadgeClass(lead.temperature)}`}>
-                            {temperatureLabel(lead.temperature)}
-                          </span>
-                        </td>
-                        <td className="py-2.5 px-3 font-mono text-mono-sm text-light-on-surface whitespace-nowrap">{lead.awareness}</td>
-                        <td className="py-2.5 px-3 text-light-on-surface-variant whitespace-nowrap">{budgetLabel(lead.budgetRange)}</td>
-                        <td className="py-2.5 px-3 text-light-on-surface-variant whitespace-nowrap">{typology ?? EMPTY_CELL}</td>
-                        <td className="py-2.5 px-3 text-light-on-surface-variant max-w-[180px]">
-                          <span className="block truncate" title={lead.region ?? undefined}>{lead.region ?? EMPTY_CELL}</span>
-                        </td>
-                        <td className="py-2.5 px-3 text-light-on-surface whitespace-nowrap">
-                          {lookups.originNames.get(lead.originId) ?? lead.originId}
-                        </td>
-                        {!isBrokerView && (
-                          <td className="py-2.5 px-3 text-light-on-surface-variant max-w-[200px]">
-                            <span className="block truncate">{brokerLabel(lookups, lead.brokerId)}</span>
-                          </td>
-                        )}
-                        <td className="py-2.5 px-3 font-mono text-mono-sm text-light-on-surface-variant whitespace-nowrap tabular-nums">
-                          {formatEntryDate(lead.createdAt)}
-                        </td>
-                        <td className="py-2.5 px-3.5 text-right whitespace-nowrap">
-                          <div className="inline-flex items-center gap-1">
-                            <button
-                              type="button"
-                              aria-label={`Abrir ficha de ${lead.name}`}
-                              onClick={(event) => {
-                                event.stopPropagation()
-                                setSelected(lead)
-                              }}
-                              className={iconButtonClass}
-                            >
-                              <span className="material-symbols-outlined text-body-md" aria-hidden="true">visibility</span>
-                            </button>
-                            <a
-                              href={buildWhatsAppUrl(lead.primaryPhone)}
-                              target="_blank"
-                              rel="noreferrer"
-                              aria-label={`WhatsApp de ${lead.name}`}
-                              onClick={(event) => event.stopPropagation()}
-                              className={whatsAppButtonClass}
-                            >
-                              <span className="material-symbols-outlined text-body-md" aria-hidden="true">chat</span>
-                            </a>
-                          </div>
-                        </td>
-                      </tr>
-                    )
-                  })}
-                </tbody>
-              </table>
-            </div>
-
-            <div className="px-4 py-3 bg-light-surface-container-low/60 border-t border-light-outline-variant/40 flex flex-wrap items-center justify-between gap-3 font-body text-body-sm text-light-on-surface-variant">
-              <span>
-                {filtered.length === 0
-                  ? `Nenhum registro (total: ${allLeads.length} leads na base).`
-                  : `Mostrando ${pageStart + 1}–${pageStart + pageLeads.length} da página ${currentPage} de ${pageCount} (total: ${allLeads.length} leads na base).`}
-              </span>
-              {pageCount > 1 && (
-                <nav aria-label="Páginas da tabela" className="flex items-center gap-1.5 font-mono text-mono-sm">
-                  <button
-                    type="button"
-                    aria-label="Página anterior"
-                    onClick={() => setPage(currentPage - 1)}
-                    disabled={currentPage === 1}
-                    className={pageButtonClass}
-                  >
-                    ‹
-                  </button>
-                  {visiblePages(currentPage, pageCount).map((number) => (
-                    <button
-                      key={number}
-                      type="button"
-                      aria-current={number === currentPage ? 'page' : undefined}
-                      onClick={() => setPage(number)}
-                      className={number === currentPage ? activePageButtonClass : pageButtonClass}
-                    >
-                      {number}
-                    </button>
-                  ))}
-                  <button
-                    type="button"
-                    aria-label="Próxima página"
-                    onClick={() => setPage(currentPage + 1)}
-                    disabled={currentPage === pageCount}
-                    className={pageButtonClass}
-                  >
-                    ›
-                  </button>
-                </nav>
+          {blocks === null ? (
+            <LeadsTableBlock
+              key={`todos-${filtersVersion}`}
+              label="Tabela de Leads"
+              leads={filtered}
+              lookups={lookups}
+              isBrokerView={isBrokerView}
+              emptyText={isFiltering ? 'Nenhum lead encontrado com esses filtros.' : 'Nenhum lead cadastrado ainda.'}
+              onSelect={setSelected}
+            />
+          ) : (
+            <>
+              {blocks.sheetBlocks.map(({ sheet, leads }) => (
+                <LeadsTableBlock
+                  key={`${sheet.sheetId}-${filtersVersion}`}
+                  label={`Leads da planilha ${sheet.sheetTitle ?? 'configurada'}`}
+                  header={
+                    <SheetTitle
+                      sheet={sheet}
+                      showTeam={showTeam}
+                      onRemove={isBrokerView ? undefined : (target) => void handleRemoveSheet(target)}
+                      removingId={removingSheetId}
+                    />
+                  }
+                  leads={leads}
+                  lookups={lookups}
+                  isBrokerView={isBrokerView}
+                  emptyText={isFiltering ? 'Nenhum lead desta planilha com esses filtros.' : 'Nenhum lead importado desta planilha ainda.'}
+                  onSelect={setSelected}
+                />
+              ))}
+              {(blocks.others.length > 0 || blocks.sheetBlocks.length === 0) && (
+                <LeadsTableBlock
+                  key={`outros-${filtersVersion}`}
+                  label="Outros leads"
+                  header={
+                    <div className="px-4 py-3 border-b border-light-outline-variant/40 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                      <span className="material-symbols-outlined text-title-lg text-light-on-surface-variant" aria-hidden="true">
+                        person_add
+                      </span>
+                      <h2 className="font-headline text-title-lg font-semibold text-light-on-surface">
+                        {blocks.sheetBlocks.length === 0 ? 'Leads' : 'Outros leads'}
+                      </h2>
+                      <span className="font-body text-body-sm text-light-on-surface-variant">
+                        {blocks.sheetBlocks.length === 0
+                          ? 'Nenhuma planilha do Meta Ads configurada.'
+                          : 'Cadastrados à mão, importados por arquivo ou de planilhas que não são mais lidas.'}
+                      </span>
+                    </div>
+                  }
+                  leads={blocks.others}
+                  lookups={lookups}
+                  isBrokerView={isBrokerView}
+                  emptyText={isFiltering ? 'Nenhum lead encontrado com esses filtros.' : 'Nenhum lead cadastrado ainda.'}
+                  onSelect={setSelected}
+                />
               )}
-            </div>
-          </section>
+            </>
+          )}
+
+          <p className="font-body text-body-sm text-light-on-surface-variant">
+            Total: {allLeads.length} {allLeads.length === 1 ? 'lead' : 'leads'} na base.
+          </p>
         </>
       )}
 

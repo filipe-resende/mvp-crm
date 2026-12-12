@@ -383,7 +383,7 @@ por equipe respondem 403. O login devolve `access: { accountId, role, teamId, br
 | GET / PATCH | `/metaAdsSettings` | Configuração única da integração Meta Ads (inclui `sheetId` e `serviceAccountEmail` da planilha Google) |
 | POST | `/metaAdsSettings/test` | Testar Conexão: abre a planilha com a chave do servidor e confere o cabeçalho de todas as abas → `{ success, message, spreadsheetTitle, tabs: [{ name, headers, missingColumns, imported }] }` (sempre 200; `success` = alguma aba tem as colunas de lead) |
 | GET | `/metaAdsSettings/sheets` | Planilhas lidas que o usuário vê (as da equipe, ou todas para quem vê todas): `{ managerId, teamName, sheetId, sheetTitle, lastSyncAt, addedBy (link\|compartilhamento), leadCount }`. Uma equipe pode ter várias. Lista acima da tabela do Armazenamento |
-| DELETE | `/metaAdsSettings/sheets/{sheetId}` | O X do Armazenamento: a planilha deixa de ser lida e os leads importados dela (`Leads.SourceSheetId`, na equipe dela) são apagados, em qualquer etapa → `{ deletedLeads }`. Se estava compartilhada, não volta sozinha. Gerente: só as da equipe dele; corretor 403 |
+| DELETE | `/metaAdsSettings/sheets/{sheetId}` | O botão "Excluir leads" do bloco da planilha no Armazenamento: a planilha deixa de ser lida e os leads importados dela (`Leads.SourceSheetId`, na equipe dela) são apagados, em qualquer etapa → `{ deletedLeads }`. Se estava compartilhada, não volta sozinha. Gerente: só as da equipe dele; corretor 403 |
 | GET | `/metaAdsSettings/receivedSheets` | Planilhas recebidas por compartilhamento → `{ pending, recentlyLinked (7 dias), checkedAt, checkMessage, serviceAccountEmail }`. Gerente vê as sem equipe sugerida e as da equipe dele; corretor 403 |
 | POST | `/metaAdsSettings/receivedSheets/{id}/link` | `{ managerId? }`: **adiciona** a planilha recebida à equipe (gerente: a dele; quem vê todas escolhe), sem tirar as que ela já tem, e acorda a sincronização. 409 se outra equipe já usa a planilha |
 | POST | `/metaAdsSettings/receivedSheets/{id}/discard` | Descarta a planilha recebida (não volta enquanto continuar compartilhada) |
@@ -402,7 +402,9 @@ por equipe respondem 403. O login devolve `access: { accountId, role, teamId, br
   `GoogleSheets:CredentialsJson` por variável de ambiente (`GoogleSheets__CredentialsPath`). Sem chave a API sobe
   normalmente e o teste avisa.
 - A planilha precisa estar compartilhada com o e-mail da service account (Leitor) e a Google Sheets API ativada no
-  projeto do Google Cloud. Cota padrão: cerca de 300 leituras/min por projeto, ou seja, umas 100 equipes a 1 min.
+  projeto do Google Cloud. Cota padrão: 60 leituras/min por conta (a service account é uma só; 300/min por projeto). Cada
+  planilha usa 2 leituras por ciclo: cerca de 30 planilhas a 1 min (60 a 2 min). Cota é por minuto (sem limite diário);
+  acima dela o Google responde 429 e o ciclo seguinte tenta de novo.
 - **Planilha por compartilhamento, sem colar link** (`ReceivedSheets`): a cada ciclo a API lista no **Google Drive** as
   planilhas que a service account enxerga (`files.list`, 1 chamada, escopo `drive.metadata.readonly`: só nome e quem
   compartilhou). Planilha nova compartilhada por um **gerente ativo** (e-mail de quem compartilhou = e-mail do login,

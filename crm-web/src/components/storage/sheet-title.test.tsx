@@ -14,68 +14,46 @@ const LAURA: TeamSheetSummary = {
   leadCount: 12,
 }
 
-const SHARED: TeamSheetSummary = {
-  ...LAURA,
-  sheetId: '2zzzSHARED_sheet-0000000000',
-  sheetTitle: 'Leads Novembro',
-  addedBy: 'compartilhamento',
-  leadCount: 1,
-}
+describe('Cabeçalho do bloco da planilha no Armazenamento', () => {
+  it('mostra o nome da planilha com o link para o Google Sheets', () => {
+    render(<SheetTitle sheet={LAURA} showTeam={false} />)
 
-describe('Planilhas no Armazenamento', () => {
-  it('mostra o nome da planilha, quantos leads vieram dela e o link para o Google Sheets', () => {
-    render(<SheetTitle sheets={[LAURA]} showTeam={false} />)
-
-    const item = screen.getByRole('listitem')
-    expect(item).toHaveTextContent(/Planilha:\s*Leads Meta — MVP/)
-    expect(item).toHaveTextContent('12 leads')
+    expect(screen.getByRole('heading', { name: /Leads Meta — MVP/ })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Leads Meta — MVP/ })).toHaveAttribute(
       'href',
       'https://docs.google.com/spreadsheets/d/1abcDEF_ghij-klmnopqrstuv/edit',
     )
-    expect(screen.queryByRole('button')).not.toBeInTheDocument() // sem onRemove, sem X
+    expect(screen.queryByRole('button')).not.toBeInTheDocument() // sem onRemove, sem botão
   })
 
-  it('uma equipe com várias planilhas mostra todas; quem vê todas as equipes vê o nome da equipe', () => {
-    const mikaelly = { ...LAURA, managerId: '15', teamName: 'Mikaelly Castro', sheetId: 'outra', sheetTitle: 'Leads Equipe 2' }
-    render(<SheetTitle sheets={[LAURA, SHARED, mikaelly]} showTeam />)
+  it('quem vê todas as equipes vê de que equipe é a planilha', () => {
+    render(<SheetTitle sheet={LAURA} showTeam />)
 
-    const items = screen.getAllByRole('listitem')
-    expect(items).toHaveLength(3)
-    expect(items[0]).toHaveTextContent(/Planilha da equipe Laura Sousa:\s*Leads Meta — MVP/)
-    expect(items[1]).toHaveTextContent(/Planilha da equipe Laura Sousa:\s*Leads Novembro/)
-    expect(items[1]).toHaveTextContent('1 lead')
-    expect(items[2]).toHaveTextContent(/Planilha da equipe Mikaelly Castro:\s*Leads Equipe 2/)
+    expect(screen.getByText(/Equipe Laura Sousa/)).toBeInTheDocument()
   })
 
-  it('o X de cada planilha pede a remoção dela', async () => {
+  it('o botão Excluir leads pede a remoção da planilha', async () => {
     const onRemove = vi.fn()
     const user = userEvent.setup()
-    render(<SheetTitle sheets={[LAURA, SHARED]} showTeam={false} onRemove={onRemove} />)
+    render(<SheetTitle sheet={LAURA} showTeam={false} onRemove={onRemove} />)
 
-    await user.click(screen.getByRole('button', { name: 'Remover a planilha Leads Novembro e apagar os leads dela' }))
+    await user.click(screen.getByRole('button', { name: 'Excluir leads' }))
 
-    expect(onRemove).toHaveBeenCalledWith(SHARED)
+    expect(onRemove).toHaveBeenCalledWith(LAURA)
   })
 
-  it('enquanto uma planilha é removida, os X ficam desabilitados', () => {
-    render(<SheetTitle sheets={[LAURA, SHARED]} showTeam={false} onRemove={vi.fn()} removingId={SHARED.sheetId} />)
+  it('enquanto uma planilha é removida, o botão fica desabilitado', () => {
+    const { rerender } = render(<SheetTitle sheet={LAURA} showTeam={false} onRemove={vi.fn()} removingId={LAURA.sheetId} />)
+    expect(screen.getByRole('button', { name: 'Excluindo...' })).toBeDisabled()
 
-    for (const button of screen.getAllByRole('button')) expect(button).toBeDisabled()
+    rerender(<SheetTitle sheet={LAURA} showTeam={false} onRemove={vi.fn()} removingId="outra" />)
+    expect(screen.getByRole('button', { name: 'Excluir leads' })).toBeDisabled()
   })
 
   it('antes da primeira sincronização avisa que o nome ainda vai aparecer', () => {
-    render(<SheetTitle sheets={[{ ...LAURA, sheetTitle: null, lastSyncAt: null }]} showTeam={false} />)
+    render(<SheetTitle sheet={{ ...LAURA, sheetTitle: null, lastSyncAt: null }} showTeam={false} />)
 
     expect(screen.getByText('Planilha configurada')).toBeInTheDocument()
     expect(screen.getByText('(o nome aparece após a próxima sincronização)')).toBeInTheDocument()
-  })
-
-  it('sem planilha configurada informa; enquanto carrega não mostra nada', () => {
-    const { container, rerender } = render(<SheetTitle sheets={null} showTeam={false} />)
-    expect(container).toBeEmptyDOMElement()
-
-    rerender(<SheetTitle sheets={[]} showTeam={false} />)
-    expect(screen.getByText('Nenhuma planilha do Meta Ads configurada.')).toBeInTheDocument()
   })
 })

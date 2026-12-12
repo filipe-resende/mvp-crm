@@ -97,6 +97,8 @@ export interface Lead {
   /** Corretor a quem a roleta ofereceu o lead (ainda sem iniciar o atendimento; vence em 1 min). */
   offeredToBrokerId?: string | null
   offeredAt?: string | null
+  /** Planilha do Meta Ads de onde o lead foi importado (ID no Google); null nos demais. */
+  sourceSheetId?: string | null
 }
 
 export type LeadPurpose = 'moradia' | 'investimento'
