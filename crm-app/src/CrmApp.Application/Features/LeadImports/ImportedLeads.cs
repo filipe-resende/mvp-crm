@@ -124,7 +124,8 @@ internal sealed class LeadImportSession
     /// Linha sem nome, ou sem telefone e sem e-mail válidos, é inválida; contato já conhecido é duplicado. Devolve o que
     /// aconteceu com a linha (o registro da sincronização explica as inválidas).
     /// </summary>
-    public ImportRowOutcome Add(MetaAdsSheetRow row, string sourceNote, ImportedLeadDefaults defaults, string? team)
+    public ImportRowOutcome Add(MetaAdsSheetRow row, string sourceNote, ImportedLeadDefaults defaults, string? team,
+        string? sourceSheetId = null)
     {
         if (row.Name is null || (row.PhoneDigits is null && row.Email is null))
         {
@@ -139,6 +140,7 @@ internal sealed class LeadImportSession
 
         var lead = ImportedLeadFactory.Build(row, sourceNote, defaults, Now, _regionByCode, _incomeRangeIds, _sourcePageIds);
         lead.AssignTeam(team);
+        if (sourceSheetId is not null) lead.MarkImportedFrom(sourceSheetId);
         _unitOfWork.Repository<Lead>().Add(lead);
         _known.Add(team, row);
         Created++;

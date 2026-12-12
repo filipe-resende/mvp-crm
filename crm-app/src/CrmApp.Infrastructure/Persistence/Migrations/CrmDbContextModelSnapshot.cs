@@ -701,6 +701,10 @@ namespace CrmApp.Infrastructure.Persistence.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("nvarchar(64)");
 
+                    b.Property<string>("SourceSheetId")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<string>("StageId")
                         .IsRequired()
                         .HasMaxLength(64)
@@ -739,6 +743,9 @@ namespace CrmApp.Infrastructure.Persistence.Migrations
                     b.HasIndex("PrimaryPhone");
 
                     b.HasIndex("SourcePageId");
+
+                    b.HasIndex("SourceSheetId")
+                        .HasFilter("[SourceSheetId] IS NOT NULL");
 
                     b.HasIndex("TypologyId");
 
@@ -934,6 +941,36 @@ namespace CrmApp.Infrastructure.Persistence.Migrations
                     b.HasIndex("RequestedAt");
 
                     b.ToTable("LeadImports", (string)null);
+                });
+
+            modelBuilder.Entity("CrmApp.Domain.Entities.LeadSheet", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTimeOffset>("AddedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("AddedBy")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("ManagerId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("Title")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ManagerId");
+
+                    b.ToTable("LeadSheets", (string)null);
                 });
 
             modelBuilder.Entity("CrmApp.Domain.Entities.MetaAdsSettings", b =>
@@ -1450,10 +1487,6 @@ namespace CrmApp.Infrastructure.Persistence.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
-                    b.Property<string>("SheetTitle")
-                        .HasMaxLength(300)
-                        .HasColumnType("nvarchar(300)");
-
                     b.HasKey("Id");
 
                     b.ToTable("TeamSheets", (string)null);
@@ -1849,6 +1882,64 @@ namespace CrmApp.Infrastructure.Persistence.Migrations
                         });
 
                     b.Navigation("Summary");
+                });
+
+            modelBuilder.Entity("CrmApp.Domain.Entities.LeadSheet", b =>
+                {
+                    b.HasOne("CrmApp.Domain.Entities.Account", null)
+                        .WithMany()
+                        .HasForeignKey("ManagerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.OwnsOne("CrmApp.Domain.Entities.MetaAdsSyncResult", "LastSync", b1 =>
+                        {
+                            b1.Property<string>("Id")
+                                .HasMaxLength(100)
+                                .HasColumnType("nvarchar(100)");
+
+                            b1.Property<DateTimeOffset>("At")
+                                .HasColumnType("datetimeoffset")
+                                .HasColumnName("LastSyncAt");
+
+                            b1.Property<int>("Duplicated")
+                                .HasColumnType("int")
+                                .HasColumnName("LastSyncDuplicated");
+
+                            b1.Property<int>("Errors")
+                                .HasColumnType("int")
+                                .HasColumnName("LastSyncErrors");
+
+                            b1.Property<int>("Imported")
+                                .HasColumnType("int")
+                                .HasColumnName("LastSyncImported");
+
+                            b1.Property<string>("Message")
+                                .HasMaxLength(500)
+                                .HasColumnType("nvarchar(500)")
+                                .HasColumnName("LastSyncMessage");
+
+                            b1.Property<string>("Mode")
+                                .IsRequired()
+                                .HasMaxLength(60)
+                                .HasColumnType("nvarchar(60)")
+                                .HasColumnName("LastSyncMode");
+
+                            b1.Property<string>("Provider")
+                                .IsRequired()
+                                .HasMaxLength(60)
+                                .HasColumnType("nvarchar(60)")
+                                .HasColumnName("LastSyncProvider");
+
+                            b1.HasKey("Id");
+
+                            b1.ToTable("LeadSheets");
+
+                            b1.WithOwner()
+                                .HasForeignKey("Id");
+                        });
+
+                    b.Navigation("LastSync");
                 });
 
             modelBuilder.Entity("CrmApp.Domain.Entities.MetaAdsSettings", b =>

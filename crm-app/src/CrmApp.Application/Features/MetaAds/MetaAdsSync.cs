@@ -39,7 +39,12 @@ internal sealed class SyncMetaAdsSheetCommandHandler(
         var settings = await unitOfWork.GetRequiredAsync<MetaAdsSettings>(MetaAdsSettings.SingletonId, cancellationToken);
         var interval = Math.Max(1, settings.SyncIntervalMinutes);
         var now = clock.GetLocalNow().ToOffset(Appointment.BusinessOffset);
-        var teamSheets = await unitOfWork.Repository<TeamSheet>().ListAsync(_ => true, cancellationToken);
+        var teamSheets = (await unitOfWork.Repository<TeamSheet>().ListAsync(_ => true, cancellationToken))
+            .ToDictionary(t => t.Id, StringComparer.Ordinal);
+        var sheetsByTeam = (await unitOfWork.Repository<LeadSheet>().ListAsync(_ => true, cancellationToken))
+            .OrderBy(s => s.AddedAt)
+            .GroupBy(s => s.ManagerId, StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => g.ToList(), StringComparer.Ordinal);
         var pending = await unitOfWork.Repository<LeadImport>().ListAsync(
             i => i.Source == "meta-ads" && (i.Status == "pendente" || i.Status == "processando"), cancellationToken);
 
@@ -51,21 +56,24 @@ internal sealed class SyncMetaAdsSheetCommandHandler(
         }
 
         // Pedidos de equipes sem planilha: não há o que ler. Pedido de todas as equipes sem nenhuma planilha, idem.
-        var configuredTeams = teamSheets.Where(t => t.SheetId is not null).Select(t => t.Id).ToHashSet();
+        var configuredTeams = sheetsByTeam.Keys.ToHashSet(StringComparer.Ordinal);
         var allTeamsRequests = pending.Where(r => r.ManagerId is null).ToList();
         foreach (var request in pending.Where(r => r.ManagerId is not null && !configuredTeams.Contains(r.ManagerId)))
+        {
             FailWith(request, NoSheet);
+            teamSheets.GetValueOrDefault(request.ManagerId!)?.RecordSync(
+                new MetaAdsSyncResult(now, "Manual", Provider, 0, 0, 1, NoSheet));
+        }
         if (configuredTeams.Count == 0)
             foreach (var request in allTeamsRequests) FailWith(request, "Nenhuma equipe tem planilha configurada.");
-        foreach (var sheet in teamSheets.Where(t => t.SheetId is null && pending.Any(r => r.ManagerId == t.Id)))
-            sheet.RecordSync(new MetaAdsSyncResult(now, "Manual", Provider, 0, 0, 1, NoSheet));
 
         if (sheets.CredentialEmail is null)
         {
             var requested = pending.Where(r => r.ManagerId is not null && configuredTeams.Contains(r.ManagerId)).ToList();
             foreach (var request in requested.Concat(allTeamsRequests)) FailWith(request, NoKey);
-            foreach (var sheet in teamSheets.Where(t => requested.Any(r => r.ManagerId == t.Id)))
-                sheet.RecordSync(new MetaAdsSyncResult(now, "Manual", Provider, 0, 0, 1, NoKey));
+            foreach (var request in requested)
+                teamSheets.GetValueOrDefault(request.ManagerId!)?.RecordSync(
+                    new MetaAdsSyncResult(now, "Manual", Provider, 0, 0, 1, NoKey));
             if (pending.Count > 0) await unitOfWork.SaveChangesAsync(cancellationToken);
             return new MetaAdsSyncOutcome(false, 0, 0, 0, NoKey, interval);
         }
@@ -78,14 +86,25 @@ internal sealed class SyncMetaAdsSheetCommandHandler(
         int created = 0, duplicated = 0, invalid = 0, failedTeams = 0;
         var messages = new List<string>();
         var allTeamsLog = new List<ImportLogEntry>();
-        foreach (var sheet in teamSheets.Where(t => t.SheetId is not null))
+        foreach (var (team, teamLeadSheets) in sheetsByTeam)
         {
-            var requests = pending.Where(r => r.ManagerId == sheet.Id).ToList();
+            var teamSheet = teamSheets.GetValueOrDefault(team);
+            var requests = pending.Where(r => r.ManagerId == team).ToList();
             var mode = requests.Count > 0 || allTeamsRequests.Count > 0 ? "Manual" : $"Automática ({interval} min)";
-            var result = await SyncTeamAsync(sheet, session, cancellationToken);
 
-            sheet.RecordSync(new MetaAdsSyncResult(now, mode, Provider, result.Created, result.Duplicated,
+            // Cada planilha da equipe é lida e registrada; a equipe leva a soma (falha só se nenhuma pôde ser lida).
+            var results = new List<SheetResult>();
+            foreach (var leadSheet in teamLeadSheets)
+            {
+                var sheetResult = await SyncSheetAsync(leadSheet, teamSheet, session, cancellationToken);
+                leadSheet.RecordSync(new MetaAdsSyncResult(now, mode, Provider, sheetResult.Created, sheetResult.Duplicated,
+                    sheetResult.Invalid + sheetResult.Errors, Truncate(sheetResult.Message)));
+                results.Add(sheetResult);
+            }
+            var result = SheetResult.Sum(results);
+            teamSheet?.RecordSync(new MetaAdsSyncResult(now, mode, Provider, result.Created, result.Duplicated,
                 result.Invalid + result.Errors, Truncate(result.Message)));
+
             foreach (var request in requests)
             {
                 request.WriteLog(result.Log);
@@ -94,7 +113,7 @@ internal sealed class SyncMetaAdsSheetCommandHandler(
             }
             if (allTeamsRequests.Count > 0)
             {
-                allTeamsLog.Add(SyncLog.Info($"— Equipe {teamNames.GetValueOrDefault(sheet.Id, sheet.Id)} —"));
+                allTeamsLog.Add(SyncLog.Info($"— Equipe {teamNames.GetValueOrDefault(team, team)} —"));
                 allTeamsLog.AddRange(result.Log);
             }
 
@@ -102,10 +121,10 @@ internal sealed class SyncMetaAdsSheetCommandHandler(
             duplicated += result.Duplicated;
             invalid += result.Invalid;
             if (result.Failed) failedTeams++;
-            if (result.Message is not null) messages.Add($"equipe {sheet.Id}: {result.Message}");
+            if (result.Message is not null) messages.Add($"equipe {team}: {result.Message}");
         }
 
-        // Pedido de todas as equipes: falha só se nenhuma planilha pôde ser lida; senão leva o total do ciclo.
+        // Pedido de todas as equipes: falha só se nenhuma equipe pôde ser lida; senão leva o total do ciclo.
         if (configuredTeams.Count > 0)
             foreach (var request in allTeamsRequests)
             {
@@ -120,7 +139,7 @@ internal sealed class SyncMetaAdsSheetCommandHandler(
         await session.UpdateCountersAsync(cancellationToken);
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        return new MetaAdsSyncOutcome(teamSheets.Count > 0, created, duplicated, invalid,
+        return new MetaAdsSyncOutcome(configuredTeams.Count > 0 || pending.Count > 0, created, duplicated, invalid,
             messages.Count > 0 ? string.Join(" | ", messages) : null, interval);
     }
 
@@ -130,8 +149,21 @@ internal sealed class SyncMetaAdsSheetCommandHandler(
         request.Fail();
     }
 
-    private sealed record TeamResult(bool Failed, int Created, int Duplicated, int Invalid, int Errors, string? Message,
-        IReadOnlyList<ImportLogEntry> Log);
+    private sealed record SheetResult(bool Failed, int Created, int Duplicated, int Invalid, int Errors, string? Message,
+        IReadOnlyList<ImportLogEntry> Log)
+    {
+        /// <summary>Soma das planilhas da equipe: falha só se todas falharam; o registro junta o de cada uma.</summary>
+        public static SheetResult Sum(IReadOnlyList<SheetResult> results)
+        {
+            if (results.Count == 1) return results[0];
+            var messages = results.Where(r => r.Message is not null).Select(r => r.Message!).ToList();
+            var log = results.SelectMany(r => r.Log).ToList();
+            int created = results.Sum(r => r.Created), duplicated = results.Sum(r => r.Duplicated), invalid = results.Sum(r => r.Invalid);
+            log.Add(SyncLog.Totals($"Total das {results.Count} planilhas da equipe", created, duplicated, invalid));
+            return new SheetResult(results.All(r => r.Failed), created, duplicated, invalid, results.Sum(r => r.Errors),
+                messages.Count > 0 ? string.Join(" | ", messages) : null, log);
+        }
+    }
 
     /// <summary>Linhas com erro detalhadas por aba no registro; as demais entram só na contagem.</summary>
     private const int MaxRowErrorsPerTab = 20;
@@ -141,32 +173,33 @@ internal sealed class SyncMetaAdsSheetCommandHandler(
     /// primeira linha: o nome da aba não importa. Abas sem essas colunas (resumo, painel) são puladas sem erro; só
     /// avisa se nenhuma aba tiver. Cada passo vai para o registro (console da tela).
     /// </summary>
-    private async Task<TeamResult> SyncTeamAsync(TeamSheet sheet, LeadImportSession session, CancellationToken cancellationToken)
+    private async Task<SheetResult> SyncSheetAsync(LeadSheet sheet, TeamSheet? teamSheet, LeadImportSession session,
+        CancellationToken cancellationToken)
     {
         var log = new List<ImportLogEntry>();
         IReadOnlyDictionary<string, IReadOnlyList<IReadOnlyList<string>>> rowsByTab;
         IReadOnlyList<string> allTabs;
         try
         {
-            var spreadsheet = await sheets.GetSpreadsheetAsync(sheet.SheetId!, cancellationToken);
+            var spreadsheet = await sheets.GetSpreadsheetAsync(sheet.Id, cancellationToken);
             allTabs = spreadsheet.Tabs;
             sheet.RecordTitle(spreadsheet.Title);
             log.Add(SyncLog.Info($"Planilha \"{spreadsheet.Title}\" aberta: {allTabs.Count} aba(s) ({string.Join(", ", allTabs)})."));
             var tabs = new List<string>();
             foreach (var tab in allTabs)
             {
-                if (sheet.IsIgnoredTab(tab)) log.Add(SyncLog.Info($"Aba \"{tab}\" ignorada: marcada como inativa nas Configurações."));
+                if (teamSheet?.IsIgnoredTab(tab) == true) log.Add(SyncLog.Info($"Aba \"{tab}\" ignorada: marcada como inativa nas Configurações."));
                 else tabs.Add(tab);
             }
             rowsByTab = tabs.Count == 0
                 ? new Dictionary<string, IReadOnlyList<IReadOnlyList<string>>>()
-                : await sheets.GetRowsAsync(sheet.SheetId!, tabs, cancellationToken);
+                : await sheets.GetRowsAsync(sheet.Id, tabs, cancellationToken);
         }
         catch (GoogleSheetsException ex)
         {
             var error = MetaAdsMessages.ForGoogleError(ex, sheets.CredentialEmail);
-            log.Add(SyncLog.Error(error));
-            return new TeamResult(true, 0, 0, 0, 1, error, log);
+            log.Add(SyncLog.Error(sheet.Title is null ? error : $"Planilha \"{sheet.Title}\": {error}"));
+            return new SheetResult(true, 0, 0, 0, 1, error, log);
         }
 
         int createdBefore = session.Created, duplicatedBefore = session.Duplicated, invalidBefore = session.Invalid;
@@ -200,7 +233,7 @@ internal sealed class SyncMetaAdsSheetCommandHandler(
                 if (MetaAdsSheetReader.IsBlank(rows[i])) continue;
                 var row = reader.Read(rows[i], i + 1);
                 switch (session.Add(row, $"Importado da planilha Meta Ads (aba {tab}, linha {row.RowNumber}).",
-                            ImportedLeadDefaults.MetaAds, sheet.Id))
+                            ImportedLeadDefaults.MetaAds, sheet.ManagerId, sheet.Id))
                 {
                     case ImportRowOutcome.Created: tabCreated++; break;
                     case ImportRowOutcome.Duplicated: tabDuplicated++; break;
@@ -226,7 +259,7 @@ internal sealed class SyncMetaAdsSheetCommandHandler(
         var duplicated = session.Duplicated - duplicatedBefore;
         var invalid = session.Invalid - invalidBefore;
         if (leadTabs > 1) log.Add(SyncLog.Totals("Total da planilha", created, duplicated, invalid));
-        return new TeamResult(false, created, duplicated, invalid, leadTabs > 0 ? 0 : 1, message, log);
+        return new SheetResult(false, created, duplicated, invalid, leadTabs > 0 ? 0 : 1, message, log);
     }
 
     private static string? Truncate(string? value, int max = 500) =>

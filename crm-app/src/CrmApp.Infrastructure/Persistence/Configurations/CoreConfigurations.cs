@@ -146,6 +146,7 @@ internal sealed class LeadConfiguration : IEntityTypeConfiguration<Lead>
         b.Property(l => l.ReturnedFromBrokerId).HasMaxLength(Keys.IdLength);
         b.Property(l => l.ForwardedByBrokerId).HasMaxLength(Keys.IdLength);
         b.Property(l => l.OfferedToBrokerId).HasMaxLength(Keys.IdLength);
+        b.Property(l => l.SourceSheetId).HasMaxLength(100);
 
         b.HasOne<Stage>().WithMany().HasForeignKey(l => l.StageId).OnDelete(DeleteBehavior.Restrict);
         b.HasOne<Origin>().WithMany().HasForeignKey(l => l.OriginId).OnDelete(DeleteBehavior.Restrict);
@@ -156,6 +157,7 @@ internal sealed class LeadConfiguration : IEntityTypeConfiguration<Lead>
 
         b.HasIndex(l => l.PrimaryPhone);
         b.HasIndex(l => l.CreatedAt);
+        b.HasIndex(l => l.SourceSheetId).HasFilter("[SourceSheetId] IS NOT NULL");
         // Mesmo lead do Meta nunca importado duas vezes (também protege duas instâncias sincronizando ao mesmo tempo).
         b.HasIndex(l => l.ExternalId).IsUnique().HasFilter("[ExternalId] IS NOT NULL");
         // Equipe dona do lead (conta do gerente).

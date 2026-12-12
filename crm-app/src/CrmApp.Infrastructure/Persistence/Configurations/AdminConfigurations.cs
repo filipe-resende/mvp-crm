@@ -131,6 +131,35 @@ internal sealed class ReceivedSheetConfiguration : IEntityTypeConfiguration<Rece
     }
 }
 
+/// <summary>Planilhas lidas pela sincronização (Id = ID da planilha no Google), várias por equipe.</summary>
+internal sealed class LeadSheetConfiguration : IEntityTypeConfiguration<LeadSheet>
+{
+    public void Configure(EntityTypeBuilder<LeadSheet> b)
+    {
+        b.ToTable("LeadSheets");
+        b.Property(s => s.Id).HasMaxLength(100);
+        b.HasKey(s => s.Id);
+        b.Property(s => s.ManagerId).HasMaxLength(Keys.IdLength);
+        b.Property(s => s.Title).HasMaxLength(300);
+        b.Property(s => s.AddedBy).HasMaxLength(20);
+        b.HasOne<Account>().WithMany().HasForeignKey(s => s.ManagerId).OnDelete(DeleteBehavior.Cascade);
+        b.HasIndex(s => s.ManagerId);
+
+        b.OwnsOne(s => s.LastSync, l =>
+        {
+            l.WithOwner().HasForeignKey("Id");
+            l.Property<string>("Id").HasMaxLength(100);
+            l.Property(x => x.At).HasColumnName("LastSyncAt");
+            l.Property(x => x.Mode).HasColumnName("LastSyncMode").HasMaxLength(60);
+            l.Property(x => x.Provider).HasColumnName("LastSyncProvider").HasMaxLength(60);
+            l.Property(x => x.Imported).HasColumnName("LastSyncImported");
+            l.Property(x => x.Duplicated).HasColumnName("LastSyncDuplicated");
+            l.Property(x => x.Errors).HasColumnName("LastSyncErrors");
+            l.Property(x => x.Message).HasColumnName("LastSyncMessage").HasMaxLength(500);
+        });
+    }
+}
+
 /// <summary>Planilha de cada equipe: Id = id da conta do gerente.</summary>
 internal sealed class TeamSheetConfiguration : IEntityTypeConfiguration<TeamSheet>
 {
@@ -140,7 +169,6 @@ internal sealed class TeamSheetConfiguration : IEntityTypeConfiguration<TeamShee
         b.HasStringKey();
         b.Property(s => s.SheetId).HasMaxLength(100);
         b.Property(s => s.MainTab).HasMaxLength(100);
-        b.Property(s => s.SheetTitle).HasMaxLength(300);
         b.HasOne<Account>().WithOne().HasForeignKey<TeamSheet>(s => s.Id).OnDelete(DeleteBehavior.Cascade);
 
         b.OwnsOne(s => s.LastSync, l =>

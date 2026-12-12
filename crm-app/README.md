@@ -382,9 +382,10 @@ por equipe respondem 403. O login devolve `access: { accountId, role, teamId, br
 | PATCH | `/rouletteDays/{id}` | `brokerIds`, `nextIndex`, `distributedCount`, `isActive` ("Roleta Ativa"; padrão `true`) |
 | GET / PATCH | `/metaAdsSettings` | Configuração única da integração Meta Ads (inclui `sheetId` e `serviceAccountEmail` da planilha Google) |
 | POST | `/metaAdsSettings/test` | Testar Conexão: abre a planilha com a chave do servidor e confere o cabeçalho de todas as abas → `{ success, message, spreadsheetTitle, tabs: [{ name, headers, missingColumns, imported }] }` (sempre 200; `success` = alguma aba tem as colunas de lead) |
-| GET | `/metaAdsSettings/sheets` | Planilhas configuradas que o usuário vê (a da equipe, ou todas para quem vê todas) com o nome no Google (`sheetTitle`, gravado a cada sincronização): título do Armazenamento |
+| GET | `/metaAdsSettings/sheets` | Planilhas lidas que o usuário vê (as da equipe, ou todas para quem vê todas): `{ managerId, teamName, sheetId, sheetTitle, lastSyncAt, addedBy (link\|compartilhamento), leadCount }`. Uma equipe pode ter várias. Lista acima da tabela do Armazenamento |
+| DELETE | `/metaAdsSettings/sheets/{sheetId}` | O X do Armazenamento: a planilha deixa de ser lida e os leads importados dela (`Leads.SourceSheetId`, na equipe dela) são apagados, em qualquer etapa → `{ deletedLeads }`. Se estava compartilhada, não volta sozinha. Gerente: só as da equipe dele; corretor 403 |
 | GET | `/metaAdsSettings/receivedSheets` | Planilhas recebidas por compartilhamento → `{ pending, recentlyLinked (7 dias), checkedAt, checkMessage, serviceAccountEmail }`. Gerente vê as sem equipe sugerida e as da equipe dele; corretor 403 |
-| POST | `/metaAdsSettings/receivedSheets/{id}/link` | `{ managerId? }`: usa a planilha recebida na equipe (gerente: a dele; quem vê todas escolhe) — troca a planilha da equipe se já houver, mantendo as abas ignoradas — e acorda a sincronização. 409 se outra equipe já usa a planilha |
+| POST | `/metaAdsSettings/receivedSheets/{id}/link` | `{ managerId? }`: **adiciona** a planilha recebida à equipe (gerente: a dele; quem vê todas escolhe), sem tirar as que ela já tem, e acorda a sincronização. 409 se outra equipe já usa a planilha |
 | POST | `/metaAdsSettings/receivedSheets/{id}/discard` | Descarta a planilha recebida (não volta enquanto continuar compartilhada) |
 
 #### Planilha Google do Meta Ads (service account)
@@ -405,9 +406,9 @@ por equipe respondem 403. O login devolve `access: { accountId, role, teamId, br
 - **Planilha por compartilhamento, sem colar link** (`ReceivedSheets`): a cada ciclo a API lista no **Google Drive** as
   planilhas que a service account enxerga (`files.list`, 1 chamada, escopo `drive.metadata.readonly`: só nome e quem
   compartilhou). Planilha nova compartilhada por um **gerente ativo** (e-mail de quem compartilhou = e-mail do login,
-  sem diferença de maiúsculas) cuja equipe **não tem planilha** vira a planilha da equipe sozinha. Nos outros casos
-  (e-mail que não é de gerente, equipe que já tem planilha) fica `pendente` para alguém usar ou descartar em
-  Configurações → "Planilhas Recebidas". Pendente que deixa de ser compartilhada some. Exige a **Google Drive API**
+  sem diferença de maiúsculas) é **adicionada** sozinha às planilhas da equipe dele. E-mail que não é de gerente fica
+  `pendente` para alguém adicionar ou descartar no cartão "Planilhas Recebidas" do Armazenamento. Pendente que deixa de
+  ser compartilhada some. Exige a **Google Drive API**
   ativada no mesmo projeto; sem ela o Google responde 403 e o aviso aparece no cartão (`checkMessage`), sem afetar a
   leitura das planilhas.
 - Cliente HTTP com **Refit** (`Infrastructure/Integrations/GoogleSheets`): o token vem do fluxo de service account
@@ -423,11 +424,12 @@ Um `BackgroundService` repete um ciclo a cada `syncIntervalMinutes` da configura
 (`POST /leadImports` com `source: meta-ads`) acorda o ciclo na hora. Cada etapa roda num escopo próprio, e a falha
 de uma não bloqueia as outras:
 
-1. **Sincronização** (`SyncMetaAdsSheetCommand`): para cada equipe com planilha, lê **todas as abas** (`values:batchGet`) menos as
+1. **Sincronização** (`SyncMetaAdsSheetCommand`): para cada equipe, lê **cada uma das planilhas dela** (`LeadSheets`: a do link e
+   as recebidas por compartilhamento; cada lead guarda a sua em `SourceSheetId`) e, em cada planilha, **todas as abas** (`values:batchGet`) menos as
    marcadas como inativas em `extraTabs`, e importa as que têm as colunas de nome e telefone/e-mail na primeira linha (o nome da
    aba não importa; `mainTab` não é mais usado na leitura; abas sem essas colunas são puladas sem erro). O pedido manual passa a
    `processando` ao ser pego e termina com o `log` (abas lidas e puladas, colunas não encontradas, até 20 linhas com erro por aba,
-   totais). Grava também o nome da planilha (`TeamSheets.SheetTitle`). Em cada aba de leads,
+   totais). Grava também o nome e a última leitura de cada planilha (`LeadSheets`). Em cada aba de leads,
    localiza as colunas pelo nome do cabeçalho e cria os leads novos em Encaminhar, com origem `meta-ads`, temperatura
    quente e NC1. A data vem de `created_time`. Região vem de `campaign_name`, ou da tabela de conversão quando vem
    `c:<id>`. Objetivo vira finalidade; a renda vira uma faixa. O lead entra na equipe dona da planilha. É

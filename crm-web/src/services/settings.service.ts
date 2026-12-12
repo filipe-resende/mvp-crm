@@ -15,7 +15,7 @@ import type {
 import { toSaoPauloIsoString } from '@/utils/format'
 import { getTodayDate, isPoolLead, POOL_STAGE_ID } from '@/utils/roulette'
 import { startSession } from './auth.service'
-import { ApiError, apiGet, apiPatch, apiPost, apiPut } from './api'
+import { ApiError, apiDelete, apiGet, apiPatch, apiPost, apiPut } from './api'
 import { fetchRouletteDay } from './roulette.service'
 import { updateSession } from './session.service'
 
@@ -114,9 +114,15 @@ export function fetchMetaAdsSettings(managerId?: string): Promise<MetaAdsSetting
   return apiGet<MetaAdsSettings>('/metaAdsSettings', managerId ? { managerId } : undefined)
 }
 
-/** Planilhas do Meta Ads que o usuário vê (a da equipe dele, ou todas para quem vê todas as equipes). */
+/** Planilhas lidas que o usuário vê (as da equipe dele, ou todas para quem vê todas as equipes). */
 export function fetchTeamSheets(): Promise<TeamSheetSummary[]> {
   return apiGet<TeamSheetSummary[]>('/metaAdsSettings/sheets')
+}
+
+/** Remove a planilha da equipe e apaga os leads importados dela; devolve quantos leads foram apagados. */
+export async function removeTeamSheet(sheetId: string): Promise<number> {
+  const { deletedLeads } = await apiDelete<{ deletedLeads: number }>(`/metaAdsSettings/sheets/${encodeURIComponent(sheetId)}`)
+  return deletedLeads
 }
 
 /** Planilhas que chegaram por compartilhamento com a service account (pendentes e ligadas nos últimos 7 dias). */
@@ -124,7 +130,7 @@ export function fetchReceivedSheets(): Promise<ReceivedSheets> {
   return apiGet<ReceivedSheets>('/metaAdsSettings/receivedSheets')
 }
 
-/** Usa a planilha recebida na equipe (gerente: a dele; quem vê todas informa a equipe). */
+/** Adiciona a planilha recebida à equipe, sem tirar as outras (gerente: a dele; quem vê todas informa a equipe). */
 export function linkReceivedSheet(id: string, managerId?: string): Promise<ReceivedSheet> {
   return apiPost<ReceivedSheet>(`/metaAdsSettings/receivedSheets/${encodeURIComponent(id)}/link`, managerId ? { managerId } : {})
 }

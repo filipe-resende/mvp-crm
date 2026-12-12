@@ -43,6 +43,7 @@ public class MetaAdsSyncTests : IDisposable
     {
         // Aba principal configurada com um nome que NÃO existe na planilha: não pode atrapalhar.
         _db.TeamSheets.Add(new TeamSheet(Team, "planilha-1", "SBPE", extraTabs));
+        _db.LeadSheets.Add(new LeadSheet("planilha-1", Team, LeadSheet.ByLink, At(1)));
         _db.SaveChanges();
     }
 
@@ -70,7 +71,27 @@ public class MetaAdsSyncTests : IDisposable
         Assert.Equal(0, sheet.LastSync.Errors);
         Assert.Null(sheet.LastSync.Message);
         Assert.All(_db.Leads, l => Assert.Equal(Team, l.ManagerId));
-        Assert.Equal("Leads Meta", sheet.SheetTitle); // nome mostrado no Armazenamento
+        var leadSheet = _db.LeadSheets.AsNoTracking().Single();
+        Assert.Equal("Leads Meta", leadSheet.Title); // nome mostrado no Armazenamento
+        Assert.Equal(2, leadSheet.LastSync!.Imported);
+        Assert.All(_db.Leads, l => Assert.Equal("planilha-1", l.SourceSheetId)); // o X da planilha apaga estes
+    }
+
+    [Fact]
+    public async Task Equipe_com_varias_planilhas_le_todas_e_cada_lead_guarda_a_sua()
+    {
+        ConfigureSheet();
+        _db.LeadSheets.Add(new LeadSheet("planilha-2", Team, LeadSheet.ByShare, At(2)));
+        _db.SaveChanges();
+        _sheets.BySheet["planilha-1"] = new() { ["Leads"] = [LeadHeader, Row(1)] };
+        _sheets.BySheet["planilha-2"] = new() { ["Outra aba"] = [LeadHeader, Row(2), Row(3)] };
+
+        var team = await RunAsync();
+
+        Assert.Equal(3, team.LastSync!.Imported); // a equipe leva a soma
+        Assert.Equal("planilha-1", _db.Leads.Single(l => l.Name == "Lead 1").SourceSheetId);
+        Assert.Equal(2, _db.Leads.Count(l => l.SourceSheetId == "planilha-2"));
+        Assert.Equal(2, _db.LeadSheets.AsNoTracking().Single(s => s.Id == "planilha-2").LastSync!.Imported);
     }
 
     [Fact]
@@ -159,6 +180,10 @@ public class MetaAdsSyncTests : IDisposable
     {
         public Dictionary<string, string[][]> Tabs { get; } = [];
         public List<string> ReadTabs { get; } = [];
+        /// <summary>Abas por planilha (quando o teste usa mais de uma); sem a planilha aqui, vale <see cref="Tabs"/>.</summary>
+        public Dictionary<string, Dictionary<string, string[][]>> BySheet { get; } = [];
+
+        private Dictionary<string, string[][]> TabsOf(string sheetId) => BySheet.GetValueOrDefault(sheetId) ?? Tabs;
         public GoogleSheetsException? Error { get; set; }
         /// <summary>Planilhas compartilhadas com a service account (Drive).</summary>
         public List<SharedSpreadsheet> Shared { get; } = [];
@@ -169,17 +194,17 @@ public class MetaAdsSyncTests : IDisposable
         public Task<SpreadsheetInfo> GetSpreadsheetAsync(string sheetId, CancellationToken cancellationToken) =>
             Error is not null
                 ? Task.FromException<SpreadsheetInfo>(Error)
-                : Task.FromResult(new SpreadsheetInfo("Leads Meta", Tabs.Keys.ToList()));
+                : Task.FromResult(new SpreadsheetInfo("Leads Meta", TabsOf(sheetId).Keys.ToList()));
 
         public Task<IReadOnlyList<string>> GetHeaderAsync(string sheetId, string tab, CancellationToken cancellationToken) =>
-            Task.FromResult<IReadOnlyList<string>>(Tabs[tab].FirstOrDefault() ?? []);
+            Task.FromResult<IReadOnlyList<string>>(TabsOf(sheetId)[tab].FirstOrDefault() ?? []);
 
         public Task<IReadOnlyDictionary<string, IReadOnlyList<IReadOnlyList<string>>>> GetRowsAsync(
             string sheetId, IReadOnlyList<string> tabs, CancellationToken cancellationToken)
         {
             ReadTabs.AddRange(tabs);
             return Task.FromResult<IReadOnlyDictionary<string, IReadOnlyList<IReadOnlyList<string>>>>(
-                tabs.ToDictionary(t => t, t => (IReadOnlyList<IReadOnlyList<string>>)Tabs[t]));
+                tabs.ToDictionary(t => t, t => (IReadOnlyList<IReadOnlyList<string>>)TabsOf(sheetId)[t]));
         }
 
         public Task<IReadOnlyList<SharedSpreadsheet>> ListSharedSpreadsheetsAsync(CancellationToken cancellationToken) =>

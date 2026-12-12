@@ -2,15 +2,14 @@ import { useCallback, useEffect, useState } from 'react'
 import { ApiError } from '@/services/api'
 import { seesAllTeams } from '@/services/session.service'
 import { discardReceivedSheet, fetchReceivedSheets, linkReceivedSheet } from '@/services/settings.service'
-import type { ReceivedSheet, ReceivedSheets, UserAccount } from '@/types/settings'
+import { fetchTeams, type Team } from '@/services/team.service'
+import type { ReceivedSheet, ReceivedSheets } from '@/types/settings'
 import { formatSyncDateTime } from '@/utils/meta-ads'
-import { cardClass, panelClass, primaryButtonClass, secondaryButtonClass } from './settings-styles'
-import StatusMessage, { type StatusFeedback } from './status-message'
+import { cardClass, panelClass, primaryButtonClass, secondaryButtonClass } from '@/components/settings/settings-styles'
+import StatusMessage, { type StatusFeedback } from '@/components/settings/status-message'
 
 interface ReceivedSheetsCardProps {
-  /** Contas da tela de configurações: as de gerente ativo são as equipes que quem vê todas pode escolher. */
-  accounts: UserAccount[]
-  /** Uma planilha virou a planilha de uma equipe (a configuração do Meta Ads mudou). */
+  /** Uma planilha foi adicionada a uma equipe (o Armazenamento recarrega as planilhas e os leads). */
   onLinked?: () => void
 }
 
@@ -28,14 +27,13 @@ function errorText(error: unknown, fallback: string): string {
 }
 
 /**
- * Planilhas que chegaram só por compartilhamento com a service account: o CRM liga sozinha a do gerente (mesmo e-mail
- * do login) cuja equipe não tem planilha; as outras esperam aqui a escolha da equipe ou o descarte.
+ * Planilhas que chegaram só por compartilhamento com a service account: o CRM adiciona sozinho a do gerente (mesmo
+ * e-mail do login) à equipe dele; as outras esperam aqui a escolha da equipe ou o descarte. Adicionar não tira as
+ * planilhas que a equipe já tem.
  */
-function ReceivedSheetsCard({ accounts, onLinked }: ReceivedSheetsCardProps) {
+function ReceivedSheetsCard({ onLinked }: ReceivedSheetsCardProps) {
   const isAllTeams = seesAllTeams()
-  const teams = accounts
-    .filter((account) => account.role === 'gerente' && account.status === 'ativo')
-    .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))
+  const [teams, setTeams] = useState<Team[]>([])
 
   const [data, setData] = useState<ReceivedSheets | null>(null)
   const [loadFailed, setLoadFailed] = useState(false)
@@ -60,6 +58,19 @@ function ReceivedSheetsCard({ accounts, onLinked }: ReceivedSheetsCardProps) {
     }
   }, [reloadKey])
 
+  useEffect(() => {
+    if (!isAllTeams) return
+    let isCancelled = false
+    fetchTeams()
+      .then((loaded) => {
+        if (!isCancelled) setTeams([...loaded].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')))
+      })
+      .catch(() => undefined)
+    return () => {
+      isCancelled = true
+    }
+  }, [isAllTeams])
+
   const reload = useCallback(() => setReloadKey((key) => key + 1), [])
 
   async function handleLink(sheet: ReceivedSheet) {
@@ -75,12 +86,12 @@ function ReceivedSheetsCard({ accounts, onLinked }: ReceivedSheetsCardProps) {
       const teamLabel = linked.teamName ? ` de ${linked.teamName}` : ''
       setFeedback({
         tone: 'success',
-        text: `"${linked.title}" agora é a planilha da equipe${teamLabel}. A importação começa em instantes.`,
+        text: `"${linked.title}" foi adicionada à equipe${teamLabel}. A importação começa em instantes.`,
       })
       reload()
       onLinked?.()
     } catch (error) {
-      setFeedback({ tone: 'error', text: errorText(error, 'Não foi possível usar a planilha. Tente novamente.') })
+      setFeedback({ tone: 'error', text: errorText(error, 'Não foi possível adicionar a planilha. Tente novamente.') })
     } finally {
       setBusyId(null)
     }
@@ -111,12 +122,11 @@ function ReceivedSheetsCard({ accounts, onLinked }: ReceivedSheetsCardProps) {
             </h2>
           </div>
           <p className="font-body text-body-sm text-light-on-surface-variant text-pretty max-w-3xl">
-            Sem colar link: compartilhe a planilha de leads com{' '}
+            Compartilhe a planilha com{' '}
             <span className="font-mono text-label-md text-light-on-surface">
               {data?.serviceAccountEmail ?? 'o e-mail da service account'}
             </span>{' '}
-            (permissão de Leitor), usando a conta Google com o mesmo e-mail do login no CRM. Em até 1 minuto ela vira a
-            planilha da equipe, se a equipe ainda não tiver uma. Nos outros casos ela espera aqui a escolha da equipe.
+            (Leitor) pelo e-mail do seu login: ela entra sozinha em até 1 minuto.
           </p>
         </div>
         <button type="button" onClick={reload} className={secondaryButtonClass}>
@@ -194,7 +204,7 @@ function ReceivedSheetsCard({ accounts, onLinked }: ReceivedSheetsCardProps) {
                       className={primaryButtonClass}
                     >
                       <span className="material-symbols-outlined text-title-md" aria-hidden="true">link</span>
-                      <span>{isAllTeams ? 'Usar na equipe' : 'Usar na minha equipe'}</span>
+                      <span>{isAllTeams ? 'Adicionar à equipe' : 'Adicionar à minha equipe'}</span>
                     </button>
                     <button
                       type="button"
@@ -214,7 +224,7 @@ function ReceivedSheetsCard({ accounts, onLinked }: ReceivedSheetsCardProps) {
 
       {data && data.recentlyLinked.length > 0 && (
         <div className="flex flex-col gap-2">
-          <h3 className="font-body text-title-md text-light-on-surface">Ligadas nos últimos 7 dias</h3>
+          <h3 className="font-body text-title-md text-light-on-surface">Adicionadas nos últimos 7 dias</h3>
           <ul className="flex flex-col gap-1">
             {data.recentlyLinked.map((sheet) => (
               <li key={sheet.id} className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-body text-body-sm text-light-on-surface">
@@ -222,7 +232,7 @@ function ReceivedSheetsCard({ accounts, onLinked }: ReceivedSheetsCardProps) {
                 <span className="font-semibold">{sheet.title}</span>
                 <span className="text-light-on-surface-variant">
                   → equipe {sheet.teamName ?? sheet.managerId}
-                  {sheet.automatic ? ' (ligada sozinha)' : ''}
+                  {sheet.automatic ? ' (adicionada sozinha)' : ''}
                   {sheet.resolvedAt ? ` · ${formatSyncDateTime(sheet.resolvedAt)}` : ''}
                 </span>
               </li>

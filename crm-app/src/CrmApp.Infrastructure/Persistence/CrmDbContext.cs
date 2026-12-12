@@ -28,6 +28,7 @@ public sealed class CrmDbContext(DbContextOptions<CrmDbContext> options) : DbCon
     public DbSet<MetaAdsSettings> MetaAdsSettings => Set<MetaAdsSettings>();
     public DbSet<TeamSheet> TeamSheets => Set<TeamSheet>();
     public DbSet<ReceivedSheet> ReceivedSheets => Set<ReceivedSheet>();
+    public DbSet<LeadSheet> LeadSheets => Set<LeadSheet>();
     public DbSet<OriginVariant> OriginVariants => Set<OriginVariant>();
     public DbSet<BrokerStats> BrokerStats => Set<BrokerStats>();
     public DbSet<Stand> Stands => Set<Stand>();

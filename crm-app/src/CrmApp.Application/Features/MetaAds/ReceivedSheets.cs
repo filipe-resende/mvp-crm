@@ -11,9 +11,9 @@ namespace CrmApp.Application.Features.MetaAds;
 // ---------- Verificação do Drive (serviço de automação, a cada ciclo) ----------
 
 /// <summary>
-/// Procura no Google Drive as planilhas compartilhadas com a service account e liga cada uma à equipe certa, sem colar
-/// link. Liga sozinha quando quem compartilhou é um gerente ativo (mesmo e-mail do login) e a equipe dele ainda não tem
-/// planilha; nos outros casos a planilha espera alguém escolher a equipe na tela. Devolve quantas ligou sozinha.
+/// Procura no Google Drive as planilhas compartilhadas com a service account e adiciona cada uma à equipe certa, sem
+/// colar link. Adiciona sozinha quando quem compartilhou é um gerente ativo (mesmo e-mail do login): a equipe passa a
+/// ler mais essa planilha, sem trocar as outras. Nos outros casos a planilha espera alguém escolher a equipe na tela.
 /// </summary>
 public sealed record DiscoverSharedSheetsCommand : ICommand<DiscoverSharedSheetsOutcome>;
 
@@ -49,10 +49,10 @@ internal sealed class DiscoverSharedSheetsCommandHandler(
 
         var known = (await unitOfWork.Repository<ReceivedSheet>().ListAsync(_ => true, cancellationToken))
             .ToDictionary(s => s.Id, StringComparer.Ordinal);
-        var teamSheets = (await unitOfWork.Repository<TeamSheet>().ListAsync(_ => true, cancellationToken))
-            .ToDictionary(s => s.Id, StringComparer.Ordinal);
-        var teamOfSheet = teamSheets.Values.Where(t => t.SheetId is not null)
-            .GroupBy(t => t.SheetId!, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First().Id, StringComparer.Ordinal);
+        var teamOfSheet = (await unitOfWork.Repository<LeadSheet>().ListAsync(_ => true, cancellationToken))
+            .ToDictionary(s => s.Id, s => s.ManagerId, StringComparer.Ordinal);
+        var configuredTeams = (await unitOfWork.Repository<TeamSheet>().ListAsync(_ => true, cancellationToken))
+            .Select(t => t.Id).ToHashSet(StringComparer.Ordinal);
         var managers = (await db.Query<Account>()
                 .Where(a => a.Role == Catalogs.ManagerRole && a.Status == "ativo" && a.Email != null)
                 .Select(a => new { a.Id, a.Name, a.Email })
@@ -67,7 +67,7 @@ internal sealed class DiscoverSharedSheetsCommandHandler(
             {
                 if (!received.IsPending) continue;
                 received.Rename(file.Title);
-                // Alguém colou o link dessa planilha numa equipe: ela deixa de esperar.
+                // Alguém colou o link dessa planilha numa equipe (ou ela já é lida por uma): deixa de esperar.
                 if (teamOfSheet.TryGetValue(file.Id, out var team))
                     received.Link(team, automatic: false, ReceivedSheetMessages.AlreadyConfigured, now);
                 continue;
@@ -92,25 +92,11 @@ internal sealed class DiscoverSharedSheetsCommandHandler(
                 continue;
             }
 
-            teamSheets.TryGetValue(manager.Id, out var sheet);
-            if (sheet?.SheetId is not null)
-            {
-                // Não troca a planilha de uma equipe sem ninguém pedir.
-                received.Hold(manager.Id, $"A equipe de {manager.Name} já tem outra planilha: use esta para trocar.");
-                pending++;
-                continue;
-            }
-
-            if (sheet is null)
-            {
-                sheet = new TeamSheet(manager.Id);
-                unitOfWork.Repository<TeamSheet>().Add(sheet);
-                teamSheets[manager.Id] = sheet;
-            }
-            sheet.UseSheet(file.Id);
+            await ReceivedSheetAccess.AddToTeamAsync(unitOfWork, file.Id, manager.Id, file.Title, now, cancellationToken,
+                configuredTeams);
             teamOfSheet[file.Id] = manager.Id;
             received.Link(manager.Id, automatic: true,
-                $"Ligada sozinha: compartilhada pelo gerente {manager.Name}.", now);
+                $"Adicionada sozinha: compartilhada pelo gerente {manager.Name}.", now);
             linked++;
         }
 
@@ -187,8 +173,8 @@ internal sealed class GetReceivedSheetsQueryHandler(IReadDbContext db, ICurrentA
 }
 
 /// <summary>
-/// Usa a planilha recebida na equipe: gerente na própria (sem <c>ManagerId</c>), quem vê todas escolhe com
-/// <c>ManagerId</c>. Se a equipe já tinha planilha, esta passa a ser a planilha dela (as abas ignoradas ficam). Acorda a
+/// Adiciona a planilha recebida à equipe: gerente na própria (sem <c>ManagerId</c>), quem vê todas escolhe com
+/// <c>ManagerId</c>. A equipe passa a ler mais esta planilha; as que ela já tinha continuam (nenhum lead sai). Acorda a
 /// sincronização para importar na hora.
 /// </summary>
 public sealed record LinkReceivedSheetCommand(string Id, string? ManagerId = null) : ICommand<ReceivedSheetDto>;
@@ -206,17 +192,9 @@ internal sealed class LinkReceivedSheetCommandHandler(IUnitOfWork unitOfWork, IC
         var account = await unitOfWork.Repository<Account>().GetByIdAsync(team, cancellationToken);
         if (account is null || account.Role != Catalogs.ManagerRole)
             throw new DomainException("Escolha a equipe de um gerente.");
-        if (await unitOfWork.Repository<TeamSheet>().AnyAsync(t => t.SheetId == received.Id && t.Id != team, cancellationToken))
-            throw new ConflictException("Esta planilha já é usada por outra equipe.");
-
-        var sheet = await unitOfWork.Repository<TeamSheet>().GetByIdAsync(team, cancellationToken);
-        if (sheet is null)
-        {
-            sheet = new TeamSheet(team);
-            unitOfWork.Repository<TeamSheet>().Add(sheet);
-        }
-        sheet.UseSheet(received.Id);
-        received.Link(team, automatic: false, $"Ligada à equipe de {account.Name} na tela.", clock.GetUtcNow());
+        var now = clock.GetUtcNow();
+        await ReceivedSheetAccess.AddToTeamAsync(unitOfWork, received.Id, team, received.Title, now, cancellationToken);
+        received.Link(team, automatic: false, $"Adicionada à equipe de {account.Name} na tela.", now);
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
         signal.Request();
@@ -243,6 +221,28 @@ internal sealed class DiscardReceivedSheetCommandHandler(IUnitOfWork unitOfWork,
 
 internal static class ReceivedSheetAccess
 {
+    /// <summary>
+    /// A equipe passa a ler mais esta planilha (as outras continuam). Cria a configuração da equipe (abas ignoradas)
+    /// se ainda não houver. 409 se a planilha já é lida por outra equipe.
+    /// </summary>
+    /// <param name="configuredTeams">Equipes que já têm a configuração (a verificação do Drive carrega uma vez e vai
+    /// somando, porque o que foi adicionado no ciclo ainda não está no banco); null = consulta o banco.</param>
+    public static async Task AddToTeamAsync(IUnitOfWork unitOfWork, string sheetId, string team, string? title,
+        DateTimeOffset now, CancellationToken cancellationToken, HashSet<string>? configuredTeams = null)
+    {
+        var existing = await unitOfWork.Repository<LeadSheet>().GetByIdAsync(sheetId, cancellationToken);
+        if (existing is not null)
+        {
+            if (existing.ManagerId != team) throw new ConflictException("Esta planilha já é usada por outra equipe.");
+            return;
+        }
+        unitOfWork.Repository<LeadSheet>().Add(new LeadSheet(sheetId, team, LeadSheet.ByShare, now, title));
+        var hasConfig = configuredTeams?.Contains(team)
+                        ?? await unitOfWork.Repository<TeamSheet>().AnyAsync(t => t.Id == team, cancellationToken);
+        if (!hasConfig) unitOfWork.Repository<TeamSheet>().Add(new TeamSheet(team));
+        configuredTeams?.Add(team);
+    }
+
     /// <summary>O que o usuário vê: tudo (quem vê todas) ou o sem equipe sugerida e o da própria equipe (gerente).</summary>
     public static IQueryable<ReceivedSheet> Visible(IQueryable<ReceivedSheet> sheets, AccessContext access) =>
         access.SeesAllTeams ? sheets : sheets.Where(s => s.ManagerId == null || s.ManagerId == access.TeamId);

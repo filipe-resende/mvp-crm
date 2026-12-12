@@ -72,11 +72,12 @@ public sealed class TeamSheet : Entity
 {
     public const string DefaultMainTab = "SBPE";
 
-    /// <summary>ID da planilha (o trecho entre <c>/d/</c> e <c>/edit</c> da URL); null = não configurada.</summary>
+    /// <summary>
+    /// Planilha colada pelo link (o trecho entre <c>/d/</c> e <c>/edit</c> da URL); null = nenhuma. As planilhas lidas
+    /// pela sincronização são as <see cref="LeadSheet"/> da equipe: esta é uma delas.
+    /// </summary>
     public string? SheetId { get; private set; }
     public string MainTab { get; private set; } = DefaultMainTab;
-    /// <summary>Nome (título) da planilha no Google, gravado a cada leitura; null até a primeira sincronização.</summary>
-    public string? SheetTitle { get; private set; }
     public List<SheetTab> ExtraTabs { get; private set; } = [];
     public MetaAdsSyncResult? LastSync { get; private set; }
 
@@ -91,16 +92,13 @@ public sealed class TeamSheet : Entity
 
     public void Configure(string? sheetId, string mainTab, IEnumerable<SheetTab> extraTabs)
     {
-        var newSheetId = string.IsNullOrWhiteSpace(sheetId) ? null : sheetId.Trim();
-        // Outra planilha: o nome antigo não vale mais (a próxima leitura grava o novo).
-        if (newSheetId != SheetId) SheetTitle = null;
-        SheetId = newSheetId;
+        SheetId = string.IsNullOrWhiteSpace(sheetId) ? null : sheetId.Trim();
         MainTab = Guard.Required(mainTab, nameof(MainTab)).Trim();
         ExtraTabs = extraTabs.ToList();
     }
 
-    /// <summary>Troca só a planilha, mantendo as abas ignoradas (planilha recebida pelo Drive).</summary>
-    public void UseSheet(string sheetId) => Configure(sheetId, MainTab, ExtraTabs);
+    /// <summary>Tira a planilha do link (removida no Armazenamento), mantendo as abas ignoradas.</summary>
+    public void ClearSheet() => Configure(null, MainTab, ExtraTabs);
 
     /// <summary>
     /// A sincronização lê todas as abas da planilha (o nome não importa: entra a aba que tiver as colunas de lead),
@@ -109,9 +107,43 @@ public sealed class TeamSheet : Entity
     public bool IsIgnoredTab(string tab) => ExtraTabs.Any(t => !t.Active &&
         string.Equals(t.Name.Trim(), tab.Trim(), StringComparison.OrdinalIgnoreCase));
 
-    /// <summary>Nome da planilha lido do Google (mostrado no Armazenamento).</summary>
-    public void RecordTitle(string title) => SheetTitle = string.IsNullOrWhiteSpace(title) ? null : title.Trim();
+    /// <summary>Grava o resultado da última sincronização da equipe (soma das planilhas dela).</summary>
+    public void RecordSync(MetaAdsSyncResult result) => LastSync = result;
+}
 
-    /// <summary>Grava o resultado da última sincronização (automática ou manual).</summary>
+/// <summary>
+/// Planilha Google lida para uma equipe (Id = ID da planilha no Google; uma planilha é de uma equipe só). Uma equipe
+/// pode ter várias: a colada pelo link e as recebidas por compartilhamento. Os leads importados guardam de qual
+/// planilha vieram (<see cref="Lead.SourceSheetId"/>), para a remoção da planilha apagar os leads dela.
+/// </summary>
+public sealed class LeadSheet : Entity
+{
+    public const string ByLink = "link";
+    public const string ByShare = "compartilhamento";
+
+    public string ManagerId { get; private set; } = string.Empty;
+    /// <summary>Nome da planilha no Google (gravado a cada leitura; null até a primeira).</summary>
+    public string? Title { get; private set; }
+    /// <summary>Como entrou: colada pelo link ou recebida por compartilhamento.</summary>
+    public string AddedBy { get; private set; } = ByLink;
+    public DateTimeOffset AddedAt { get; private set; }
+    public MetaAdsSyncResult? LastSync { get; private set; }
+
+    private LeadSheet() { }
+
+    public LeadSheet(string sheetId, string managerId, string addedBy, DateTimeOffset addedAt, string? title = null)
+        : base(Guard.Required(sheetId, "Id").Trim())
+    {
+        ManagerId = Guard.Required(managerId, nameof(ManagerId));
+        AddedBy = Guard.OneOf(addedBy, [ByLink, ByShare], nameof(AddedBy));
+        AddedAt = addedAt;
+        RecordTitle(title);
+    }
+
+    public void RecordTitle(string? title)
+    {
+        if (!string.IsNullOrWhiteSpace(title)) Title = title.Trim();
+    }
+
     public void RecordSync(MetaAdsSyncResult result) => LastSync = result;
 }

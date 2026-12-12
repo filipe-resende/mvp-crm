@@ -106,7 +106,7 @@ export interface SheetTabCheck {
   imported: boolean
 }
 
-/** Planilha do Meta Ads de uma equipe (`GET /metaAdsSettings/sheets`): o título acima da tabela do Armazenamento. */
+/** Planilha lida para uma equipe (`GET /metaAdsSettings/sheets`), acima da tabela do Armazenamento; uma equipe pode ter várias. */
 export interface TeamSheetSummary {
   managerId: string
   /** Nome do gerente da equipe. */
@@ -115,6 +115,10 @@ export interface TeamSheetSummary {
   /** Nome da planilha no Google; null até a primeira sincronização ler a planilha. */
   sheetTitle: string | null
   lastSyncAt: string | null
+  /** Como entrou: colada pelo link ou recebida por compartilhamento. */
+  addedBy: 'link' | 'compartilhamento'
+  /** Leads importados desta planilha (os que o X apaga). */
+  leadCount: number
 }
 
 export type ReceivedSheetStatus = 'pendente' | 'ligada' | 'descartada'
@@ -129,12 +133,12 @@ export interface ReceivedSheet {
   sharedByName: string | null
   receivedAt: string
   status: ReceivedSheetStatus
-  /** Equipe ligada, ou sugerida quando pendente (gerente cuja equipe já tem outra planilha). */
+  /** Equipe a que foi adicionada (null enquanto espera a equipe). */
   managerId: string | null
   teamName: string | null
   /** Por que espera a equipe, ou como foi ligada. */
   note: string | null
-  /** Ligada sozinha (quem compartilhou é o gerente e a equipe não tinha planilha). */
+  /** Adicionada sozinha (quem compartilhou é o gerente da equipe). */
   automatic: boolean
   resolvedAt: string | null
 }

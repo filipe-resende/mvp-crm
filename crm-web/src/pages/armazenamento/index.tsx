@@ -5,6 +5,7 @@ import { AWARENESS_OPTIONS, TEMPERATURE_OPTIONS } from '@/components/lead/lead-f
 import RouletteDialog from '@/components/pipeline/roulette-dialog'
 import { LoadErrorBanner } from '@/components/settings/load-state'
 import LeadDetailsDialog from '@/components/storage/lead-details-dialog'
+import ReceivedSheetsCard from '@/components/storage/received-sheets-card'
 import SheetTitle from '@/components/storage/sheet-title'
 import {
   activePageButtonClass,
@@ -20,8 +21,9 @@ import {
   toolbarButtonClass,
   whatsAppButtonClass,
 } from '@/components/storage/storage-styles'
+import { ApiError } from '@/services/api'
 import { fetchPipelineData } from '@/services/pipeline.service'
-import { fetchTeamSheets } from '@/services/settings.service'
+import { fetchTeamSheets, removeTeamSheet } from '@/services/settings.service'
 import type { TeamSheetSummary } from '@/types/settings'
 import type { Lead, PipelineData, Temperature } from '@/types/pipeline'
 import { downloadCsv } from '@/utils/download'
@@ -72,6 +74,8 @@ function ArmazenamentoPage() {
   // Nome da planilha do Meta Ads de cada equipe, acima da tabela (falha aqui não impede a tela: o título some).
   const [sheets, setSheets] = useState<TeamSheetSummary[] | null>(null)
   const [sheetsKey, setSheetsKey] = useState(0)
+  const [removingSheetId, setRemovingSheetId] = useState<string | null>(null)
+  const [sheetNotice, setSheetNotice] = useState<{ tone: 'success' | 'error'; text: string } | null>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -109,6 +113,41 @@ function ArmazenamentoPage() {
     setData(null)
     setReloadKey((key) => key + 1)
   }, [])
+
+  // Planilha adicionada pelo cartão de compartilhadas: a lista de planilhas muda; os leads chegam no próximo ciclo.
+  const handleSheetLinked = useCallback(() => setSheetsKey((key) => key + 1), [])
+
+  const handleRemoveSheet = useCallback(
+    async (sheet: TeamSheetSummary) => {
+      const name = sheet.sheetTitle ?? 'Planilha configurada'
+      const leads = sheet.leadCount === 1 ? '1 lead importado dela' : `${sheet.leadCount} leads importados dela`
+      if (
+        !window.confirm(
+          `Remover a planilha "${name}" e apagar ${leads}? Os leads saem do funil, com agendamentos e histórico. ` +
+            'Esta ação não pode ser desfeita.',
+        )
+      )
+        return
+      setRemovingSheetId(sheet.sheetId)
+      setSheetNotice(null)
+      try {
+        const deleted = await removeTeamSheet(sheet.sheetId)
+        setSheetNotice({
+          tone: 'success',
+          text: `Planilha "${name}" removida e ${deleted === 1 ? '1 lead apagado' : `${deleted} leads apagados`}.`,
+        })
+        reload()
+      } catch (error) {
+        setSheetNotice({
+          tone: 'error',
+          text: error instanceof ApiError && error.detail ? error.detail : 'Não foi possível remover a planilha. Tente novamente.',
+        })
+      } finally {
+        setRemovingSheetId(null)
+      }
+    },
+    [reload],
+  )
 
   const closeDetails = useCallback(() => setSelected(null), [])
   const closeSync = useCallback(() => {
@@ -217,6 +256,8 @@ function ArmazenamentoPage() {
           </button>
         </div>
       </header>
+
+      {!isBrokerView && <ReceivedSheetsCard onLinked={handleSheetLinked} />}
 
       {loadError && <LoadErrorBanner message="Não foi possível carregar a base de leads." onRetry={reload} />}
       {!loadError && (!data || !lookups) && <TableSkeleton label="Carregando leads..." rows={10} columns={7} />}
@@ -343,7 +384,20 @@ function ArmazenamentoPage() {
           </section>
 
           <section aria-label="Tabela de Leads" className={`${panelClass} bg-light-surface-container-lowest overflow-hidden flex flex-col`}>
-            <SheetTitle sheets={sheets} showTeam={seesAllTeams()} />
+            <SheetTitle
+              sheets={sheets}
+              showTeam={seesAllTeams()}
+              onRemove={isBrokerView ? undefined : (sheet) => void handleRemoveSheet(sheet)}
+              removingId={removingSheetId}
+            />
+            {sheetNotice && (
+              <p
+                role="status"
+                className={`px-4 py-2 border-b border-light-outline-variant/40 font-body text-body-sm ${sheetNotice.tone === 'success' ? 'text-success' : 'text-light-error'}`}
+              >
+                {sheetNotice.text}
+              </p>
+            )}
             <div className="px-4 py-3 bg-light-surface-container-low/80 border-b border-light-outline-variant/40 flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-3">
                 <span aria-live="polite" className="font-body text-label-lg font-semibold text-light-on-surface tabular-nums">

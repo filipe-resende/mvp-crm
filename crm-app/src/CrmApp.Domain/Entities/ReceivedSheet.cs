@@ -67,6 +67,15 @@ public sealed class ReceivedSheet : Entity
         ResolvedAt = at;
     }
 
+    /// <summary>A planilha foi removida no Armazenamento: não volta enquanto continuar compartilhada.</summary>
+    public void MarkRemoved(DateTimeOffset at)
+    {
+        Status = Discarded;
+        Note = "Removida no Armazenamento (com os leads importados dela).";
+        Automatic = false;
+        ResolvedAt = at;
+    }
+
     public void Discard(DateTimeOffset at)
     {
         if (!IsPending) throw new DomainException("Só dá para descartar uma planilha que ainda espera a equipe.");

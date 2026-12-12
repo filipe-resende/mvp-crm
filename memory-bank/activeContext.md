@@ -145,8 +145,15 @@ as **Propostas Comerciais** (com o montador) e o **Armazenamento** (2026-12-08):
   Google Drive as planilhas da service account (`DiscoverSharedSheetsCommand`); a do gerente ativo (e-mail de quem
   compartilhou = login) cuja equipe não tem planilha liga sozinha; as demais ficam em `ReceivedSheets` pendentes para
   usar/descartar no cartão "Planilhas Recebidas" das Configurações (nunca troca a planilha de uma equipe sozinho).
-  Exige a Google Drive API ativada no projeto (sem ela: aviso no cartão). Sem custo (cota gratuita). Migration única
-  `MetaAdsSyncLogAndReceivedSheets`.
+  Exige a Google Drive API ativada no projeto (sem ela: aviso no cartão). Sem custo (cota gratuita). Migration
+  `MetaAdsSyncLogAndReceivedSheets` (publicada na v1.0.1, deploy por GitHub Actions funcionando).
+- **Várias planilhas por equipe (2026-12-11, pedido do usuário)**: adicionar uma planilha recebida nunca troca nem
+  remove as da equipe; ela passa a ler mais uma (`LeadSheets`, Id = ID no Google; `TeamSheets` ficou com as abas
+  ignoradas, a soma da última leitura e o link colado). O gerente que compartilha tem a planilha adicionada sozinha.
+  Cada lead importado guarda `SourceSheetId`; o **X** de cada planilha no Armazenamento remove a planilha e apaga os
+  leads dela (confirmação na tela). O cartão "Planilhas Recebidas" saiu das Configurações e foi para o Armazenamento.
+  Migration `MultipleLeadSheetsPerTeam` copia a planilha atual de cada equipe e marca os leads já importados (testada
+  numa cópia do banco local).
 
 - **Segurança antes de publicar (2026-12-10, itens 1–5 aprovados pelo usuário)**: limite de login por IP e bloqueio
   por e-mail (429), troca de senha obrigatória (gerência cadastra com senha conhecida; logins de teste em produção),

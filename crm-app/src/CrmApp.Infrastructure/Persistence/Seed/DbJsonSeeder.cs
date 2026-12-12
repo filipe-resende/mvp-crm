@@ -294,6 +294,9 @@ public sealed class DbJsonSeeder(CrmDbContext db, IPasswordHasher hasher, ILogge
         db.TeamSheets.AddRange((data.TeamSheets ?? []).Select(t => new TeamSheet(t.Id, t.SheetId, t.MainTab,
             t.ExtraTabs.Select(x => new SheetTab(x.Name, x.Active)),
             t.LastSync is { } l ? new MetaAdsSyncResult(l.At, l.Mode, l.Provider, l.Imported, l.Duplicated, l.Errors) : null)));
+        // A planilha colada pelo link também é uma das planilhas lidas da equipe.
+        db.LeadSheets.AddRange((data.TeamSheets ?? []).Where(t => !string.IsNullOrWhiteSpace(t.SheetId))
+            .Select(t => new LeadSheet(t.SheetId!, t.Id, LeadSheet.ByLink, t.LastSync?.At ?? DateTimeOffset.UnixEpoch)));
     }
 
     // Formato do db.json (somente para leitura do seed).

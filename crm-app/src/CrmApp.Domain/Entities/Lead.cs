@@ -55,6 +55,8 @@ public sealed class Lead : Entity
 
     /// <summary>Equipe dona do lead (id da conta do gerente). Null = sem equipe (só os cargos que veem tudo enxergam).</summary>
     public string? ManagerId { get; private set; }
+    /// <summary>Planilha do Meta Ads de onde o lead foi importado (ID no Google); null nos demais.</summary>
+    public string? SourceSheetId { get; private set; }
 
     /// <summary>
     /// Quando o corretor atual recebeu o lead (encaminhamento manual ou início do atendimento); null sem corretor. Conta
@@ -98,6 +100,8 @@ public sealed class Lead : Entity
 
     /// <summary>Vincula o id externo uma única vez (importação).</summary>
     public void AssignTeam(string? managerId) => ManagerId = string.IsNullOrWhiteSpace(managerId) ? null : managerId;
+
+    public void MarkImportedFrom(string sheetId) => SourceSheetId = Guard.Required(sheetId, nameof(SourceSheetId));
 
     public void LinkExternalId(string externalId)
     {

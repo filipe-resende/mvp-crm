@@ -3,33 +3,22 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { seesAllTeams } from '@/services/session.service'
 import { discardReceivedSheet, fetchReceivedSheets, linkReceivedSheet } from '@/services/settings.service'
-import type { ReceivedSheet, ReceivedSheets, UserAccount } from '@/types/settings'
+import { fetchTeams } from '@/services/team.service'
+import type { ReceivedSheet, ReceivedSheets } from '@/types/settings'
 import ReceivedSheetsCard from './received-sheets-card'
 
 vi.mock('@/services/session.service', () => ({ seesAllTeams: vi.fn() }))
+vi.mock('@/services/team.service', () => ({ fetchTeams: vi.fn() }))
 vi.mock('@/services/settings.service', () => ({
   fetchReceivedSheets: vi.fn(),
   linkReceivedSheet: vi.fn(),
   discardReceivedSheet: vi.fn(),
 }))
 
-function account(id: string, name: string, role: UserAccount['role'] = 'gerente'): UserAccount {
-  return {
-    id,
-    name,
-    email: null,
-    role,
-    status: 'ativo',
-    phone: null,
-    creci: null,
-    createdAt: '2026-12-01T10:00:00-03:00',
-    brokerId: null,
-    userId: null,
-    passwordResetRequestedAt: null,
-  }
-}
-
-const ACCOUNTS = [account('9', 'Laura Sousa'), account('15', 'Mikaelly Castro'), account('40', 'Pedro Corretor', 'corretor')]
+const TEAMS = [
+  { id: '15', name: 'Mikaelly Castro' },
+  { id: '9', name: 'Laura Sousa' },
+]
 
 const PENDING: ReceivedSheet = {
   id: 'arquivo-1',
@@ -60,10 +49,11 @@ describe('Planilhas recebidas por compartilhamento', () => {
   beforeEach(() => {
     vi.mocked(seesAllTeams).mockReturnValue(true)
     vi.mocked(fetchReceivedSheets).mockResolvedValue(list())
+    vi.mocked(fetchTeams).mockResolvedValue(TEAMS)
   })
 
   it('mostra o e-mail da service account e a planilha esperando a equipe, com quem compartilhou', async () => {
-    render(<ReceivedSheetsCard accounts={ACCOUNTS} />)
+    render(<ReceivedSheetsCard />)
 
     expect(await screen.findByRole('link', { name: /Leads Equipe Nova/ })).toHaveAttribute(
       'href',
@@ -71,39 +61,44 @@ describe('Planilhas recebidas por compartilhamento', () => {
     )
     expect(screen.getByText('robo@projeto.iam.gserviceaccount.com')).toBeInTheDocument()
     expect(screen.getByText(/Compartilhada por Alguém \(alguem@gmail.com\)/)).toBeInTheDocument()
-    // Só gerentes ativos são equipes
-    const options = screen.getAllByRole('option').map((option) => option.textContent)
-    expect(options).toEqual(['Escolha a equipe', 'Laura Sousa', 'Mikaelly Castro'])
+    // Equipes em ordem alfabética
+    await waitFor(() =>
+      expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
+        'Escolha a equipe',
+        'Laura Sousa',
+        'Mikaelly Castro',
+      ]),
+    )
   })
 
-  it('o regional escolhe a equipe e usa a planilha', async () => {
+  it('o regional escolhe a equipe e adiciona a planilha', async () => {
     const onLinked = vi.fn()
     vi.mocked(linkReceivedSheet).mockResolvedValue({ ...PENDING, status: 'ligada', managerId: '15', teamName: 'Mikaelly Castro' })
     const user = userEvent.setup()
-    render(<ReceivedSheetsCard accounts={ACCOUNTS} onLinked={onLinked} />)
+    render(<ReceivedSheetsCard onLinked={onLinked} />)
 
-    await user.click(await screen.findByRole('button', { name: 'Usar na equipe' }))
+    await user.click(await screen.findByRole('button', { name: 'Adicionar à equipe' }))
     expect(screen.getByText('Escolha a equipe para "Leads Equipe Nova".')).toBeInTheDocument()
     expect(linkReceivedSheet).not.toHaveBeenCalled()
 
     await user.selectOptions(screen.getByRole('combobox', { name: 'Equipe para Leads Equipe Nova' }), '15')
-    await user.click(screen.getByRole('button', { name: 'Usar na equipe' }))
+    await user.click(screen.getByRole('button', { name: 'Adicionar à equipe' }))
 
     expect(linkReceivedSheet).toHaveBeenCalledWith('arquivo-1', '15')
     expect(
-      await screen.findByText('"Leads Equipe Nova" agora é a planilha da equipe de Mikaelly Castro. A importação começa em instantes.'),
+      await screen.findByText('"Leads Equipe Nova" foi adicionada à equipe de Mikaelly Castro. A importação começa em instantes.'),
     ).toBeInTheDocument()
     expect(onLinked).toHaveBeenCalled()
   })
 
-  it('o gerente usa na própria equipe sem escolher e pode descartar', async () => {
+  it('o gerente adiciona à própria equipe sem escolher e pode descartar', async () => {
     vi.mocked(seesAllTeams).mockReturnValue(false)
     vi.mocked(linkReceivedSheet).mockResolvedValue({ ...PENDING, status: 'ligada', managerId: '9', teamName: 'Laura Sousa' })
     vi.mocked(discardReceivedSheet).mockResolvedValue({ ...PENDING, status: 'descartada' })
     const user = userEvent.setup()
-    render(<ReceivedSheetsCard accounts={ACCOUNTS} />)
+    render(<ReceivedSheetsCard />)
 
-    await user.click(await screen.findByRole('button', { name: 'Usar na minha equipe' }))
+    await user.click(await screen.findByRole('button', { name: 'Adicionar à minha equipe' }))
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
     expect(linkReceivedSheet).toHaveBeenCalledWith('arquivo-1', undefined)
 
@@ -111,7 +106,7 @@ describe('Planilhas recebidas por compartilhamento', () => {
     await waitFor(() => expect(discardReceivedSheet).toHaveBeenCalledWith('arquivo-1'))
   })
 
-  it('avisa quando a Drive API está desligada e lista as ligadas sozinhas', async () => {
+  it('avisa quando a Drive API está desligada e lista as adicionadas sozinhas', async () => {
     vi.mocked(fetchReceivedSheets).mockResolvedValue(
       list({
         pending: [],
@@ -121,10 +116,10 @@ describe('Planilhas recebidas por compartilhamento', () => {
         ],
       }),
     )
-    render(<ReceivedSheetsCard accounts={ACCOUNTS} />)
+    render(<ReceivedSheetsCard />)
 
     expect(await screen.findByRole('alert')).toHaveTextContent('ative a Google Drive API')
     expect(screen.getByText('Nenhuma planilha esperando a equipe.')).toBeInTheDocument()
-    expect(screen.getByText(/equipe Laura Sousa \(ligada sozinha\)/)).toBeInTheDocument()
+    expect(screen.getByText(/equipe Laura Sousa \(adicionada sozinha\)/)).toBeInTheDocument()
   })
 })

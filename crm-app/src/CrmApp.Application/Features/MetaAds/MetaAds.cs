@@ -104,7 +104,7 @@ internal sealed class UpdateMetaAdsSettingsCommandValidator : AbstractValidator<
 }
 
 internal sealed class UpdateMetaAdsSettingsCommandHandler(IUnitOfWork unitOfWork, ICurrentAccess currentAccess,
-    IGoogleSheetsReader sheets) : ICommandHandler<UpdateMetaAdsSettingsCommand, MetaAdsSettingsDto>
+    IGoogleSheetsReader sheets, TimeProvider clock) : ICommandHandler<UpdateMetaAdsSettingsCommand, MetaAdsSettingsDto>
 {
     public async Task<MetaAdsSettingsDto> Handle(UpdateMetaAdsSettingsCommand c, CancellationToken cancellationToken)
     {
@@ -138,25 +138,44 @@ internal sealed class UpdateMetaAdsSettingsCommandHandler(IUnitOfWork unitOfWork
                     unitOfWork.Repository<TeamSheet>().Add(sheet);
                 }
                 var tabs = c.ExtraTabs.HasValue ? c.ExtraTabs.Value.Select(t => new SheetTab(t.Name, t.Active)) : sheet.ExtraTabs.ToList();
+                var previous = sheet.SheetId;
                 sheet.Configure(c.SheetId.Or(sheet.SheetId), c.MainTab.Or(sheet.MainTab), tabs);
+                if (sheet.SheetId != previous) await ReplaceLinkedSheetAsync(team, previous, sheet.SheetId, cancellationToken);
             }
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return s.ToDto(sheet, team, sheets.CredentialEmail);
     }
+
+    /// <summary>
+    /// O link é uma das planilhas lidas da equipe: trocar o link troca essa planilha (a antiga deixa de ser lida, os
+    /// leads dela ficam); as recebidas por compartilhamento continuam.
+    /// </summary>
+    private async Task ReplaceLinkedSheetAsync(string team, string? previous, string? current, CancellationToken cancellationToken)
+    {
+        var repository = unitOfWork.Repository<LeadSheet>();
+        if (previous is not null && await repository.GetByIdAsync(previous, cancellationToken) is { } old && old.ManagerId == team)
+            repository.Remove(old);
+        if (current is null) return;
+
+        var existing = await repository.GetByIdAsync(current, cancellationToken);
+        if (existing is null) repository.Add(new LeadSheet(current, team, LeadSheet.ByLink, clock.GetUtcNow()));
+        else if (existing.ManagerId != team) throw new ConflictException("Esta planilha já é usada por outra equipe.");
+    }
 }
 
 // ---------- Planilhas das equipes (Armazenamento) ----------
 
 /// <summary>
-/// Planilha do Meta Ads de uma equipe, como aparece acima da tabela do Armazenamento: equipe (nome do gerente), ID da
-/// planilha (para o link) e o nome dela no Google (null até a primeira sincronização ler a planilha).
+/// Planilha lida para uma equipe, como aparece acima da tabela do Armazenamento: equipe (nome do gerente), ID (link),
+/// nome no Google (null até a primeira leitura), como entrou (<c>link</c> ou <c>compartilhamento</c>) e quantos leads
+/// vieram dela (os que o X apaga).
 /// </summary>
 public sealed record TeamSheetSummaryDto(string ManagerId, string TeamName, string SheetId, string? SheetTitle,
-    DateTimeOffset? LastSyncAt);
+    DateTimeOffset? LastSyncAt, string AddedBy, int LeadCount);
 
-/// <summary>Planilhas configuradas que o usuário vê: a da própria equipe (gerente e corretor) ou todas (quem vê todas).</summary>
+/// <summary>Planilhas que o usuário vê: as da própria equipe (gerente e corretor) ou todas (quem vê todas).</summary>
 public sealed record GetTeamSheetsQuery : IQuery<IReadOnlyList<TeamSheetSummaryDto>>;
 
 internal sealed class GetTeamSheetsQueryHandler(IReadDbContext db, ICurrentAccess currentAccess)
@@ -165,16 +184,63 @@ internal sealed class GetTeamSheetsQueryHandler(IReadDbContext db, ICurrentAcces
     public async Task<IReadOnlyList<TeamSheetSummaryDto>> Handle(GetTeamSheetsQuery query, CancellationToken cancellationToken)
     {
         var access = await currentAccess.GetAsync(cancellationToken);
-        var sheets = db.Query<TeamSheet>().Where(s => s.SheetId != null);
-        if (!access.SeesAllTeams) sheets = sheets.Where(s => s.Id == access.TeamId);
+        var sheets = db.Query<LeadSheet>();
+        if (!access.SeesAllTeams) sheets = sheets.Where(s => s.ManagerId == access.TeamId);
 
         var list = await sheets.ToListAsync(cancellationToken);
         var ids = list.Select(s => s.Id).ToList();
-        var names = await db.Query<Account>().Where(a => ids.Contains(a.Id))
+        var teamIds = list.Select(s => s.ManagerId).Distinct().ToList();
+        var names = await db.Query<Account>().Where(a => teamIds.Contains(a.Id))
             .ToDictionaryAsync(a => a.Id, a => a.Name, cancellationToken);
+        var counts = await db.Query<Lead>()
+            .Where(l => l.SourceSheetId != null && ids.Contains(l.SourceSheetId))
+            .GroupBy(l => new { l.SourceSheetId, l.ManagerId })
+            .Select(g => new { g.Key.SourceSheetId, g.Key.ManagerId, Count = g.Count() })
+            .ToListAsync(cancellationToken);
         return list
-            .Select(s => new TeamSheetSummaryDto(s.Id, names.GetValueOrDefault(s.Id, s.Id), s.SheetId!, s.SheetTitle, s.LastSync?.At))
+            .Select(s => new TeamSheetSummaryDto(s.ManagerId, names.GetValueOrDefault(s.ManagerId, s.ManagerId), s.Id, s.Title,
+                s.LastSync?.At, s.AddedBy,
+                counts.Where(c => c.SourceSheetId == s.Id && c.ManagerId == s.ManagerId).Sum(c => c.Count)))
             .OrderBy(s => s.TeamName, StringComparer.CurrentCultureIgnoreCase)
+            .ThenBy(s => s.SheetTitle ?? s.SheetId, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
+    }
+}
+
+/// <summary>
+/// O X da planilha no Armazenamento: a planilha deixa de ser lida e os leads importados dela (na equipe dela) são
+/// apagados, estejam na etapa que estiverem (agendamentos e histórico vão junto, como na exclusão de um lead). Se ela
+/// estava compartilhada com a service account, não volta sozinha. Gerente: só as da equipe dele; corretor: 403.
+/// Devolve quantos leads foram apagados.
+/// </summary>
+public sealed record RemoveLeadSheetCommand(string SheetId) : ICommand<int>;
+
+internal sealed class RemoveLeadSheetCommandHandler(IUnitOfWork unitOfWork, ICurrentAccess currentAccess, TimeProvider clock)
+    : ICommandHandler<RemoveLeadSheetCommand, int>
+{
+    public async Task<int> Handle(RemoveLeadSheetCommand command, CancellationToken cancellationToken)
+    {
+        var access = await currentAccess.GetAsync(cancellationToken);
+        access.EnsureManagement();
+        var sheet = await unitOfWork.Repository<LeadSheet>().GetByIdAsync(command.SheetId, cancellationToken);
+        if (sheet is null || !(access.SeesAllTeams || sheet.ManagerId == access.TeamId))
+            throw new NotFoundException("Planilha", command.SheetId);
+
+        var leads = await unitOfWork.Repository<Lead>()
+            .ListAsync(l => l.SourceSheetId == sheet.Id && l.ManagerId == sheet.ManagerId, cancellationToken);
+        foreach (var lead in leads) unitOfWork.Repository<Lead>().Remove(lead);
+        // Como na exclusão de um lead: sai da contagem da etapa; a origem continua contando os recebidos.
+        foreach (var group in leads.GroupBy(l => l.StageId))
+            (await unitOfWork.GetRequiredAsync<Stage>(group.Key, cancellationToken)).Add(-group.Count());
+
+        unitOfWork.Repository<LeadSheet>().Remove(sheet);
+        if (await unitOfWork.Repository<TeamSheet>().GetByIdAsync(sheet.ManagerId, cancellationToken) is { } team &&
+            team.SheetId == sheet.Id)
+            team.ClearSheet();
+        if (await unitOfWork.Repository<ReceivedSheet>().GetByIdAsync(sheet.Id, cancellationToken) is { } received)
+            received.MarkRemoved(clock.GetUtcNow());
+
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        return leads.Count;
     }
 }

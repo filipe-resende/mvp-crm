@@ -54,20 +54,23 @@ public class ReceivedSheetsTests : IDisposable
 
     private ReceivedSheet Received(string id) => _db.ReceivedSheets.AsNoTracking().Single(s => s.Id == id);
 
-    private TeamSheet? TeamSheetOf(string team) => _db.TeamSheets.AsNoTracking().SingleOrDefault(s => s.Id == team);
+    private List<string> SheetsOf(string team) =>
+        _db.LeadSheets.AsNoTracking().Where(s => s.ManagerId == team).OrderBy(s => s.Id).Select(s => s.Id).ToList();
 
     private static AccessContext Manager(string team) => new(team, Catalogs.ManagerRole, team, null);
     private static readonly AccessContext Regional = new("1", "gerente-regional", null, null);
 
     [Fact]
-    public async Task Gerente_compartilha_e_a_planilha_liga_sozinha_na_equipe_sem_planilha()
+    public async Task Gerente_compartilha_e_a_planilha_entra_sozinha_na_equipe()
     {
         Share("arquivo-1", "Leads Laura", "Laura@MvpTeam.com.br"); // caixa diferente do login: vale igual
 
         var outcome = await DiscoverAsync();
 
         Assert.Equal(1, outcome.Linked);
-        Assert.Equal("arquivo-1", TeamSheetOf(Laura)!.SheetId);
+        Assert.Equal(["arquivo-1"], SheetsOf(Laura));
+        Assert.Equal(LeadSheet.ByShare, _db.LeadSheets.AsNoTracking().Single().AddedBy);
+        Assert.NotNull(_db.TeamSheets.AsNoTracking().SingleOrDefault(t => t.Id == Laura)); // configuração da equipe
         var received = Received("arquivo-1");
         Assert.Equal(ReceivedSheet.Linked, received.Status);
         Assert.True(received.Automatic);
@@ -75,21 +78,19 @@ public class ReceivedSheetsTests : IDisposable
     }
 
     [Fact]
-    public async Task Equipe_que_ja_tem_planilha_nao_e_trocada_sozinha()
+    public async Task Equipe_que_ja_tem_planilha_ganha_mais_uma_sem_perder_a_atual()
     {
         _db.TeamSheets.Add(new TeamSheet(Laura, "planilha-atual"));
+        _db.LeadSheets.Add(new LeadSheet("planilha-atual", Laura, LeadSheet.ByLink, At(1)));
         _db.SaveChanges();
         Share("arquivo-2", "Leads novos", "laura@mvpteam.com.br");
+        Share("arquivo-2b", "Mais leads", "laura@mvpteam.com.br"); // duas no mesmo ciclo
 
         var outcome = await DiscoverAsync();
 
-        Assert.Equal(0, outcome.Linked);
-        Assert.Equal(1, outcome.Pending);
-        Assert.Equal("planilha-atual", TeamSheetOf(Laura)!.SheetId);
-        var received = Received("arquivo-2");
-        Assert.Equal(ReceivedSheet.Pending, received.Status);
-        Assert.Equal(Laura, received.ManagerId); // equipe sugerida
-        Assert.Contains("já tem outra planilha", received.Note);
+        Assert.Equal(2, outcome.Linked);
+        Assert.Equal(["arquivo-2", "arquivo-2b", "planilha-atual"], SheetsOf(Laura));
+        Assert.Equal("planilha-atual", _db.TeamSheets.AsNoTracking().Single().SheetId); // o link continua o mesmo
     }
 
     [Fact]
@@ -102,9 +103,9 @@ public class ReceivedSheetsTests : IDisposable
         Assert.Equal(0, (await DiscoverAsync()).Pending); // já conhecidas: não duplica
         Assert.Equal(2, _db.ReceivedSheets.Count());
         Assert.All(_db.ReceivedSheets, s => Assert.Null(s.ManagerId));
-        Assert.Empty(_db.TeamSheets);
+        Assert.Empty(_db.LeadSheets);
 
-        _google.Shared.RemoveAll(s => s.Id == "arquivo-3"); // o gerente tirou o compartilhamento
+        _google.Shared.RemoveAll(s => s.Id == "arquivo-3"); // tiraram o compartilhamento
         await DiscoverAsync();
 
         Assert.Equal("arquivo-4", Assert.Single(_db.ReceivedSheets).Id);
@@ -139,39 +140,36 @@ public class ReceivedSheetsTests : IDisposable
         Assert.Equal(ReceivedSheet.Linked, dto.Status);
         Assert.Equal("Mikaelly Castro", dto.TeamName);
         Assert.False(dto.Automatic);
-        Assert.Equal("arquivo-5", TeamSheetOf(Mikaelly)!.SheetId);
+        Assert.Equal(["arquivo-5"], SheetsOf(Mikaelly));
+        Assert.Equal("Leads Mikaelly", _db.LeadSheets.AsNoTracking().Single().Title);
         Assert.Equal(1, _signal.Requests);
     }
 
     [Fact]
-    public async Task Gerente_usa_na_propria_equipe_trocando_a_planilha_e_mantendo_as_abas_ignoradas()
+    public async Task Gerente_adiciona_na_propria_equipe_sem_trocar_a_planilha_nem_as_abas_ignoradas()
     {
         _db.TeamSheets.Add(new TeamSheet(Laura, "planilha-atual", "SBPE", [new SheetTab("Testes", false)]));
+        _db.LeadSheets.Add(new LeadSheet("planilha-atual", Laura, LeadSheet.ByLink, At(1)));
         _db.SaveChanges();
-        Share("arquivo-6", "Leads novos", "laura@mvpteam.com.br");
+        Share("arquivo-6", "Leads novos", "laura.pessoal@gmail.com");
         await DiscoverAsync();
 
         await LinkAsync(Manager(Laura), "arquivo-6", null);
 
-        var sheet = TeamSheetOf(Laura)!;
-        Assert.Equal("arquivo-6", sheet.SheetId);
-        Assert.Equal("Testes", Assert.Single(sheet.ExtraTabs).Name);
+        Assert.Equal(["arquivo-6", "planilha-atual"], SheetsOf(Laura));
+        var team = _db.TeamSheets.AsNoTracking().Single();
+        Assert.Equal("planilha-atual", team.SheetId);
+        Assert.Equal("Testes", Assert.Single(team.ExtraTabs).Name);
     }
 
     [Fact]
-    public async Task Gerente_nao_ve_nem_usa_a_planilha_sugerida_para_outra_equipe()
+    public async Task Gerente_nao_adiciona_na_equipe_de_outro()
     {
-        _db.TeamSheets.Add(new TeamSheet(Laura, "planilha-atual"));
-        _db.SaveChanges();
-        Share("arquivo-7", "Leads Laura 2", "laura@mvpteam.com.br");
-        Share("arquivo-8", "Sem dono", "alguem@gmail.com");
+        Share("arquivo-7", "Sem dono", "alguem@gmail.com");
         await DiscoverAsync();
 
-        var list = await ListAsync(Manager(Mikaelly));
-
-        Assert.Equal("arquivo-8", Assert.Single(list.Pending).Id);
-        await Assert.ThrowsAsync<NotFoundException>(() => LinkAsync(Manager(Mikaelly), "arquivo-7", null));
-        Assert.Equal(2, (await ListAsync(Regional)).Pending.Count);
+        await Assert.ThrowsAsync<ForbiddenException>(() => LinkAsync(Manager(Mikaelly), "arquivo-7", Laura));
+        Assert.Empty(_db.LeadSheets);
     }
 
     [Fact]
@@ -195,7 +193,7 @@ public class ReceivedSheetsTests : IDisposable
     {
         Share("arquivo-10", "Leads", "alguem@gmail.com");
         await DiscoverAsync();
-        _db.TeamSheets.Add(new TeamSheet(Mikaelly, "arquivo-10"));
+        _db.LeadSheets.Add(new LeadSheet("arquivo-10", Mikaelly, LeadSheet.ByLink, At(11)));
         _db.SaveChanges();
 
         await DiscoverAsync();
@@ -203,6 +201,68 @@ public class ReceivedSheetsTests : IDisposable
         var received = Received("arquivo-10");
         Assert.Equal(ReceivedSheet.Linked, received.Status);
         Assert.Equal(Mikaelly, received.ManagerId);
+    }
+
+    // ---------- X da planilha no Armazenamento ----------
+
+    private void ImportedLead(string id, string team, string? sheetId, string stage = "encaminhar")
+    {
+        var lead = NewLead(id, stage);
+        lead.AssignTeam(team);
+        if (sheetId is not null) lead.MarkImportedFrom(sheetId);
+        _db.Leads.Add(lead);
+    }
+
+    private async Task<int> RemoveAsync(AccessContext access, string sheetId)
+    {
+        var handler = new RemoveLeadSheetCommandHandler(new UnitOfWork(_db, _clock), new FixedAccess(access), _clock);
+        var deleted = await handler.Handle(new RemoveLeadSheetCommand(sheetId), CancellationToken.None);
+        _db.ChangeTracker.Clear();
+        return deleted;
+    }
+
+    [Fact]
+    public async Task Remover_a_planilha_apaga_so_os_leads_dela_e_ela_nao_volta()
+    {
+        _db.Stages.Add(new Stage("encaminhar", 1, "Encaminhar", 3, "neutral", false));
+        _db.Stages.Add(new Stage("primeiro-contato", 2, "Primeiro Contato", 1, "neutral", false));
+        _db.TeamSheets.Add(new TeamSheet(Laura, "planilha-link"));
+        _db.LeadSheets.Add(new LeadSheet("planilha-link", Laura, LeadSheet.ByLink, At(1)));
+        _db.LeadSheets.Add(new LeadSheet("planilha-share", Laura, LeadSheet.ByShare, At(2)));
+        ImportedLead("a", Laura, "planilha-share");
+        ImportedLead("b", Laura, "planilha-share", "primeiro-contato");
+        ImportedLead("c", Laura, "planilha-link");
+        ImportedLead("d", Laura, null); // cadastrado à mão
+        _db.SaveChanges();
+        Share("planilha-share", "Leads novos", "laura@mvpteam.com.br");
+        await DiscoverAsync();
+
+        var deleted = await RemoveAsync(Manager(Laura), "planilha-share");
+
+        Assert.Equal(2, deleted);
+        Assert.Equal(["c", "d"], _db.Leads.AsNoTracking().OrderBy(l => l.Id).Select(l => l.Id).ToList());
+        Assert.Equal(["planilha-link"], SheetsOf(Laura));
+        Assert.Equal(2, _db.Stages.AsNoTracking().Single(s => s.Id == "encaminhar").Total);
+        Assert.Equal(0, _db.Stages.AsNoTracking().Single(s => s.Id == "primeiro-contato").Total);
+        Assert.Equal(ReceivedSheet.Discarded, Received("planilha-share").Status);
+
+        await DiscoverAsync(); // continua compartilhada: não volta sozinha
+        Assert.Equal(["planilha-link"], SheetsOf(Laura));
+    }
+
+    [Fact]
+    public async Task Remover_a_planilha_do_link_limpa_o_link_e_gerente_de_outra_equipe_nao_remove()
+    {
+        _db.TeamSheets.Add(new TeamSheet(Laura, "planilha-link"));
+        _db.LeadSheets.Add(new LeadSheet("planilha-link", Laura, LeadSheet.ByLink, At(1)));
+        _db.SaveChanges();
+
+        await Assert.ThrowsAsync<NotFoundException>(() => RemoveAsync(Manager(Mikaelly), "planilha-link"));
+        await Assert.ThrowsAsync<ForbiddenException>(() => RemoveAsync(new AccessContext("50", Catalogs.BrokerRole, Laura, "50"), "planilha-link"));
+
+        Assert.Equal(0, await RemoveAsync(Regional, "planilha-link"));
+        Assert.Empty(_db.LeadSheets);
+        Assert.Null(_db.TeamSheets.AsNoTracking().Single().SheetId);
     }
 
     private async Task<ReceivedSheetDto> LinkAsync(AccessContext access, string id, string? managerId)
