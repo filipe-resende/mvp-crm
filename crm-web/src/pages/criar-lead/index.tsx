@@ -22,7 +22,7 @@ import { borderClass, inputClass, selectClass } from '@/components/lead/form-sty
 import { BROKER_STAGE_VIEW } from '@/components/pipeline/broker-stages'
 import { createLead } from '@/services/lead.service'
 import { getSession, isBrokerUser } from '@/services/session.service'
-import { fetchPipelineData } from '@/services/pipeline.service'
+import { fetchAllLeadsData } from '@/services/pipeline.service'
 import type { PipelineData } from '@/types/pipeline'
 import { formatPhoneInput } from '@/utils/phone'
 
@@ -45,7 +45,7 @@ function CreateLeadPage() {
   useEffect(() => {
     let isCancelled = false
 
-    fetchPipelineData()
+    fetchAllLeadsData()
       .then((pipelineData) => {
         if (!isCancelled) setData(pipelineData)
       })

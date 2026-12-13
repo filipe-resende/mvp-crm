@@ -25,10 +25,11 @@ export const iconButtonClass =
 export const whatsAppButtonClass =
   'w-7 h-7 rounded bg-success-container/60 border border-success/30 text-success hover:bg-success hover:text-on-success inline-flex items-center justify-center transition-colors'
 
-export const pageButtonClass =
-  'px-2.5 py-1 rounded bg-light-surface-container-lowest border border-light-outline-variant/50 text-light-on-surface hover:bg-light-surface-variant/50 disabled:opacity-50 disabled:hover:bg-light-surface-container-lowest'
+export const deleteButtonClass =
+  'w-7 h-7 rounded bg-light-surface-container-low border border-light-outline-variant/50 text-light-error hover:bg-light-error hover:text-light-on-error disabled:opacity-50 disabled:pointer-events-none inline-flex items-center justify-center transition-colors'
 
-export const activePageButtonClass = 'px-2.5 py-1 rounded bg-light-primary text-light-on-primary font-bold'
+export const showMoreButtonClass =
+  'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/50 font-body text-label-md font-semibold text-light-primary hover:bg-light-surface-variant/50 transition-colors'
 
 /** Barra de rolagem da planilha (o `.table-scroll` do modelo), com variantes arbitrárias do Tailwind. */
 export const tableScrollClass =

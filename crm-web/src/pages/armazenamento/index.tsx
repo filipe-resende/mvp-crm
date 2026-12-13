@@ -16,7 +16,7 @@ import {
   primaryHeaderButtonClass,
 } from '@/components/storage/storage-styles'
 import { ApiError } from '@/services/api'
-import { fetchPipelineData } from '@/services/pipeline.service'
+import { deleteLead, fetchAllLeadsData } from '@/services/pipeline.service'
 import { fetchTeamSheets, removeTeamSheet } from '@/services/settings.service'
 import type { TeamSheetSummary } from '@/types/settings'
 import type { Lead, PipelineData, Temperature } from '@/types/pipeline'
@@ -27,6 +27,7 @@ import {
   filterLeads,
   hasActiveFilter,
   NO_BROKER,
+  NO_SHEET,
   regionOptions,
   sortByEntryDesc,
   type StorageFilters,
@@ -48,7 +49,7 @@ function ArmazenamentoPage() {
   const [loadError, setLoadError] = useState(false)
   const [reloadKey, setReloadKey] = useState(0)
   const [filters, setFilters] = useState<StorageFilters>(EMPTY_FILTERS)
-  // Muda a cada filtro: os blocos voltam para a página 1.
+  // Muda a cada filtro: os blocos voltam a mostrar só os primeiros leads.
   const [filtersVersion, setFiltersVersion] = useState(0)
   const [selected, setSelected] = useState<Lead | null>(null)
   const [isSyncOpen, setIsSyncOpen] = useState(false)
@@ -58,10 +59,11 @@ function ArmazenamentoPage() {
   const [sheetsKey, setSheetsKey] = useState(0)
   const [removingSheetId, setRemovingSheetId] = useState<string | null>(null)
   const [sheetNotice, setSheetNotice] = useState<{ tone: 'success' | 'error'; text: string } | null>(null)
+  const [deletingLeadId, setDeletingLeadId] = useState<string | null>(null)
 
   useEffect(() => {
     let isCancelled = false
-    fetchPipelineData()
+    fetchAllLeadsData()
       .then((loaded) => {
         if (isCancelled) return
         setData(loaded)
@@ -130,6 +132,28 @@ function ArmazenamentoPage() {
     [reload],
   )
 
+  // Excluir um lead pela coluna Ações: some da tabela sem recarregar a tela (os blocos mantêm o "Ver mais").
+  const handleDeleteLead = useCallback(async (lead: Lead) => {
+    if (!window.confirm(`Excluir o lead "${lead.name}"? Ele sai do funil, com agendamentos e histórico. Esta ação não pode ser desfeita.`))
+      return
+    setDeletingLeadId(lead.id)
+    setSheetNotice(null)
+    try {
+      await deleteLead(lead)
+      setData((current) => current && { ...current, leads: current.leads.filter((item) => item.id !== lead.id) })
+      setSelected((current) => (current?.id === lead.id ? null : current))
+      if (lead.sourceSheetId) setSheetsKey((key) => key + 1) // contagem de leads da planilha
+      setSheetNotice({ tone: 'success', text: `Lead "${lead.name}" excluído.` })
+    } catch (error) {
+      setSheetNotice({
+        tone: 'error',
+        text: error instanceof ApiError && error.detail ? error.detail : `Não foi possível excluir o lead ${lead.name}.`,
+      })
+    } finally {
+      setDeletingLeadId(null)
+    }
+  }, [])
+
   const closeDetails = useCallback(() => setSelected(null), [])
   const closeSync = useCallback(() => {
     setIsSyncOpen(false)
@@ -170,22 +194,31 @@ function ArmazenamentoPage() {
     () => [...(data?.brokers ?? [])].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')),
     [data],
   )
-  const filtered = useMemo(() => filterLeads(allLeads, filters), [allLeads, filters])
+  const sheetIds = useMemo(() => new Set((sheets ?? []).map((sheet) => sheet.sheetId)), [sheets])
+  const filtered = useMemo(() => filterLeads(allLeads, filters, sheetIds), [allLeads, filters, sheetIds])
+  // Leads importados das planilhas lidas hoje (o número em destaque acima das tabelas).
+  const importedCount = useMemo(
+    () => allLeads.filter((lead) => lead.sourceSheetId && sheetIds.has(lead.sourceSheetId)).length,
+    [allLeads, sheetIds],
+  )
   const isFiltering = hasActiveFilter(filters)
 
   const showTeam = seesAllTeams()
 
   // Um bloco por planilha (com os leads importados dela) e, no fim, os outros leads. Sem a lista de planilhas
   // (carregando ou falhou), uma tabela só. O corretor só vê os blocos das planilhas de onde vieram leads dele.
+  // Com o filtro "Planilha", só o bloco escolhido aparece.
   const blocks = useMemo(() => {
     if (!sheets) return null
-    const sheetIds = new Set(sheets.map((sheet) => sheet.sheetId))
     const sheetBlocks = sheets
+      .filter((sheet) => !filters.sheetId || filters.sheetId === sheet.sheetId)
       .map((sheet) => ({ sheet, leads: filtered.filter((lead) => lead.sourceSheetId === sheet.sheetId) }))
       .filter((block) => !isBrokerView || block.leads.length > 0)
     const others = filtered.filter((lead) => !lead.sourceSheetId || !sheetIds.has(lead.sourceSheetId))
-    return { sheetBlocks, others }
-  }, [sheets, filtered, isBrokerView])
+    const showOthers =
+      filters.sheetId === NO_SHEET || (!filters.sheetId && (others.length > 0 || sheetBlocks.length === 0))
+    return { sheetBlocks, others, showOthers }
+  }, [sheets, sheetIds, filtered, filters.sheetId, isBrokerView])
 
   function updateFilter<K extends keyof StorageFilters>(key: K, value: StorageFilters[K]) {
     setFilters((current) => ({ ...current, [key]: value }))
@@ -203,9 +236,13 @@ function ArmazenamentoPage() {
     downloadCsv(`leads-${today}.csv`, buildLeadsCsv(filtered, lookups))
   }
 
+  const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`
+  const importedLabel = sheets
+    ? `${plural(importedCount, 'lead importado', 'leads importados')} de ${plural(sheets.length, 'planilha', 'planilhas')}`
+    : plural(allLeads.length, 'lead encontrado', 'leads encontrados')
   const countLabel = isFiltering
-    ? `Exibindo ${filtered.length} ${filtered.length === 1 ? 'lead filtrado' : 'leads filtrados'}`
-    : `Exibindo ${allLeads.length} ${allLeads.length === 1 ? 'lead encontrado' : 'leads encontrados'}`
+    ? `Exibindo ${plural(filtered.length, 'lead filtrado', 'leads filtrados')} · ${importedLabel}`
+    : importedLabel
 
   return (
     <main className="relative z-10 flex-1 min-w-0 p-5 lg:p-6 flex flex-col gap-5">
@@ -267,7 +304,7 @@ function ArmazenamentoPage() {
             </div>
 
             <div
-              className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 ${isBrokerView ? 'xl:grid-cols-7' : 'xl:grid-cols-8'}`}
+              className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 ${isBrokerView ? 'xl:grid-cols-8' : 'xl:grid-cols-9'}`}
             >
               <label className="flex flex-col gap-1 sm:col-span-2 lg:col-span-1">
                 <span className={filterLabelClass}>Busca Geral</span>
@@ -287,6 +324,21 @@ function ArmazenamentoPage() {
                   />
                 </div>
               </label>
+
+              {sheets && sheets.length > 0 && (
+                <label className="flex flex-col gap-1">
+                  <span className={filterLabelClass}>Planilha</span>
+                  <select value={filters.sheetId} onChange={(event) => updateFilter('sheetId', event.target.value)} className={filterFieldClass}>
+                    <option value="">Todas</option>
+                    {sheets.map((sheet) => (
+                      <option key={sheet.sheetId} value={sheet.sheetId}>
+                        {sheet.sheetTitle ?? 'Planilha configurada'}
+                      </option>
+                    ))}
+                    <option value={NO_SHEET}>Sem planilha (outros leads)</option>
+                  </select>
+                </label>
+              )}
 
               <label className="flex flex-col gap-1">
                 <span className={filterLabelClass}>Etapa / Fase</span>
@@ -392,6 +444,8 @@ function ArmazenamentoPage() {
               isBrokerView={isBrokerView}
               emptyText={isFiltering ? 'Nenhum lead encontrado com esses filtros.' : 'Nenhum lead cadastrado ainda.'}
               onSelect={setSelected}
+              onDelete={(lead) => void handleDeleteLead(lead)}
+              deletingId={deletingLeadId}
             />
           ) : (
             <>
@@ -412,9 +466,11 @@ function ArmazenamentoPage() {
                   isBrokerView={isBrokerView}
                   emptyText={isFiltering ? 'Nenhum lead desta planilha com esses filtros.' : 'Nenhum lead importado desta planilha ainda.'}
                   onSelect={setSelected}
+                  onDelete={(lead) => void handleDeleteLead(lead)}
+                  deletingId={deletingLeadId}
                 />
               ))}
-              {(blocks.others.length > 0 || blocks.sheetBlocks.length === 0) && (
+              {blocks.showOthers && (
                 <LeadsTableBlock
                   key={`outros-${filtersVersion}`}
                   label="Outros leads"
@@ -438,6 +494,8 @@ function ArmazenamentoPage() {
                   isBrokerView={isBrokerView}
                   emptyText={isFiltering ? 'Nenhum lead encontrado com esses filtros.' : 'Nenhum lead cadastrado ainda.'}
                   onSelect={setSelected}
+                  onDelete={(lead) => void handleDeleteLead(lead)}
+                  deletingId={deletingLeadId}
                 />
               )}
             </>

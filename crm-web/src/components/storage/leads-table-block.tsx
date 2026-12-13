@@ -6,20 +6,19 @@ import {
   budgetLabel,
   EMPTY_CELL,
   formatEntryDate,
-  PAGE_SIZE,
+  LEADS_STEP,
   stageBadgeClass,
   temperatureBadgeClass,
   temperatureLabel,
-  visiblePages,
   type StorageLookups,
 } from '@/utils/lead-storage'
 import { toTelHref } from '@/utils/phone'
 import {
-  activePageButtonClass,
   badgeClass,
+  deleteButtonClass,
   iconButtonClass,
-  pageButtonClass,
   panelClass,
+  showMoreButtonClass,
   tableScrollClass,
   toolbarButtonClass,
   whatsAppButtonClass,
@@ -38,17 +37,29 @@ interface LeadsTableBlockProps {
   /** Texto quando o bloco não tem leads. */
   emptyText: string
   onSelect: (lead: Lead) => void
+  /** Exclui o lead (botão na coluna Ações). Sem ele, o botão não aparece. */
+  onDelete?: (lead: Lead) => void
+  /** Lead sendo excluído agora (botão desabilitado). */
+  deletingId?: string | null
 }
 
-/** Um bloco do Armazenamento: cabeçalho, tabela de leads com rolagem lateral e páginas próprias. */
-function LeadsTableBlock({ label, header, leads, lookups, isBrokerView, emptyText, onSelect }: LeadsTableBlockProps) {
-  const [page, setPage] = useState(1)
+/** Um bloco do Armazenamento: cabeçalho, tabela de leads com rolagem lateral, 5 leads e "Ver mais" para os próximos. */
+function LeadsTableBlock({
+  label,
+  header,
+  leads,
+  lookups,
+  isBrokerView,
+  emptyText,
+  onSelect,
+  onDelete,
+  deletingId = null,
+}: LeadsTableBlockProps) {
+  const [visibleCount, setVisibleCount] = useState(LEADS_STEP)
   const scrollRef = useRef<HTMLDivElement>(null)
 
-  const pageCount = Math.max(1, Math.ceil(leads.length / PAGE_SIZE))
-  const currentPage = Math.min(page, pageCount)
-  const pageStart = (currentPage - 1) * PAGE_SIZE
-  const pageLeads = leads.slice(pageStart, pageStart + PAGE_SIZE)
+  const pageLeads = leads.slice(0, visibleCount)
+  const remaining = leads.length - pageLeads.length
   const columns = isBrokerView ? 11 : 12
 
   function scrollTable(direction: -1 | 1) {
@@ -186,6 +197,21 @@ function LeadsTableBlock({ label, header, leads, lookups, isBrokerView, emptyTex
                       >
                         <span className="material-symbols-outlined text-body-md" aria-hidden="true">chat</span>
                       </a>
+                      {onDelete && (
+                        <button
+                          type="button"
+                          aria-label={`Excluir ${lead.name}`}
+                          title="Excluir lead"
+                          disabled={deletingId === lead.id}
+                          onClick={(event) => {
+                            event.stopPropagation()
+                            onDelete(lead)
+                          }}
+                          className={deleteButtonClass}
+                        >
+                          <span className="material-symbols-outlined text-body-md" aria-hidden="true">delete</span>
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>
@@ -195,42 +221,15 @@ function LeadsTableBlock({ label, header, leads, lookups, isBrokerView, emptyTex
         </table>
       </div>
 
-      {pageCount > 1 && (
+      {remaining > 0 && (
         <div className="px-4 py-2.5 bg-light-surface-container-low/60 border-t border-light-outline-variant/40 flex flex-wrap items-center justify-between gap-3 font-body text-body-sm text-light-on-surface-variant">
-          <span>
-            Mostrando {pageStart + 1}–{pageStart + pageLeads.length} de {leads.length} (página {currentPage} de {pageCount}).
+          <span className="tabular-nums">
+            Mostrando {pageLeads.length} de {leads.length}.
           </span>
-          <nav aria-label={`Páginas: ${label}`} className="flex items-center gap-1.5 font-mono text-mono-sm">
-            <button
-              type="button"
-              aria-label="Página anterior"
-              onClick={() => setPage(currentPage - 1)}
-              disabled={currentPage === 1}
-              className={pageButtonClass}
-            >
-              ‹
-            </button>
-            {visiblePages(currentPage, pageCount).map((number) => (
-              <button
-                key={number}
-                type="button"
-                aria-current={number === currentPage ? 'page' : undefined}
-                onClick={() => setPage(number)}
-                className={number === currentPage ? activePageButtonClass : pageButtonClass}
-              >
-                {number}
-              </button>
-            ))}
-            <button
-              type="button"
-              aria-label="Próxima página"
-              onClick={() => setPage(currentPage + 1)}
-              disabled={currentPage === pageCount}
-              className={pageButtonClass}
-            >
-              ›
-            </button>
-          </nav>
+          <button type="button" onClick={() => setVisibleCount((count) => count + LEADS_STEP)} className={showMoreButtonClass}>
+            <span className="material-symbols-outlined text-body-md" aria-hidden="true">expand_more</span>
+            <span>Ver mais leads ({Math.min(LEADS_STEP, remaining)} de {remaining} restantes)</span>
+          </button>
         </div>
       )}
     </section>

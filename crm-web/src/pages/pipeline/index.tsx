@@ -361,7 +361,7 @@ function PipelinePage() {
     )
 
     try {
-      await deleteLead(lead, stage)
+      await deleteLead(lead)
     } catch {
       setData((current) =>
         current

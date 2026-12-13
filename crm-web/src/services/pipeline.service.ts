@@ -43,6 +43,15 @@ export async function fetchPipelineData(query: BoardQuery = {}): Promise<Pipelin
   }
 }
 
+/**
+ * Cadastros do pipeline com **todos** os leads visíveis (`GET /leads`, sem paginação), para telas que precisam da base
+ * inteira (Armazenamento, checagem de telefone duplicado). O quadro pagina 10 por coluna e não serve para isso.
+ */
+export async function fetchAllLeadsData(): Promise<PipelineData> {
+  const [data, leads] = await Promise.all([fetchPipelineData(), apiGet<Lead[]>('/leads')])
+  return { ...data, leads }
+}
+
 /** Próxima página de uma coluna (`skip` = leads da coluna já carregados). */
 /**
  * Quantos leads há no pipeline de quem está logado (menu lateral): a soma das colunas do quadro, no mesmo escopo do
@@ -83,9 +92,8 @@ export async function moveLead(lead: Lead, fromStage: Stage, toStage: Stage, not
   )
 }
 
-export async function deleteLead(lead: Lead, stage: Stage): Promise<void> {
-  // A API tira o lead do total da etapa.
-  void stage
+/** Exclui o lead (a API tira o lead do total da etapa; corretor só exclui os leads que estão com ele). */
+export async function deleteLead(lead: Lead): Promise<void> {
   await apiDelete<Lead>(`/leads/${lead.id}`)
 }
 

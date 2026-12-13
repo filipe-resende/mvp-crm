@@ -57,23 +57,47 @@ describe('Bloco de leads do Armazenamento', () => {
     expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ id: 'lead-2' }))
   })
 
-  it('sem leads mostra o texto do bloco e não pagina', () => {
+  it('sem leads mostra o texto do bloco e não tem "Ver mais"', () => {
     render(
       <LeadsTableBlock label="Vazio" leads={[]} lookups={LOOKUPS} isBrokerView={false} emptyText="Nenhum lead importado desta planilha ainda." onSelect={vi.fn()} />,
     )
 
     expect(screen.getByText('Nenhum lead importado desta planilha ainda.')).toBeInTheDocument()
-    expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Ver mais leads/ })).not.toBeInTheDocument()
   })
 
-  it('pagina só os leads do próprio bloco (25 por página)', async () => {
+  it('mostra 5 leads e "Ver mais" traz os próximos 5', async () => {
     const user = userEvent.setup()
-    const leads = Array.from({ length: 30 }, (_, i) => lead(i + 1))
+    const leads = Array.from({ length: 12 }, (_, i) => lead(i + 1))
     render(<LeadsTableBlock label="Grande" leads={leads} lookups={LOOKUPS} isBrokerView={false} emptyText="" onSelect={vi.fn()} />)
 
-    expect(screen.getByText('Mostrando 1–25 de 30 (página 1 de 2).')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Próxima página' }))
-    expect(screen.getByText('Mostrando 26–30 de 30 (página 2 de 2).')).toBeInTheDocument()
-    expect(screen.getByText('Lead 30')).toBeInTheDocument()
+    expect(screen.getByText('Mostrando 5 de 12.')).toBeInTheDocument()
+    expect(screen.getByText('Lead 5')).toBeInTheDocument()
+    expect(screen.queryByText('Lead 6')).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: /Ver mais leads \(5 de 7 restantes\)/ }))
+    expect(screen.getByText('Lead 10')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: /Ver mais leads \(2 de 2 restantes\)/ }))
+    expect(screen.getByText('Lead 12')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Ver mais leads/ })).not.toBeInTheDocument()
+  })
+
+  it('o botão de excluir na coluna Ações chama onDelete sem abrir o lead', async () => {
+    const onSelect = vi.fn()
+    const onDelete = vi.fn()
+    const user = userEvent.setup()
+    render(
+      <LeadsTableBlock label="Bloco" leads={[lead(1)]} lookups={LOOKUPS} isBrokerView={false} emptyText="" onSelect={onSelect} onDelete={onDelete} />,
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Excluir Lead 1' }))
+    expect(onDelete).toHaveBeenCalledWith(expect.objectContaining({ id: 'lead-1' }))
+    expect(onSelect).not.toHaveBeenCalled()
+  })
+
+  it('sem onDelete não mostra o botão de excluir', () => {
+    render(<LeadsTableBlock label="Bloco" leads={[lead(1)]} lookups={LOOKUPS} isBrokerView={false} emptyText="" onSelect={vi.fn()} />)
+    expect(screen.queryByRole('button', { name: 'Excluir Lead 1' })).not.toBeInTheDocument()
   })
 })

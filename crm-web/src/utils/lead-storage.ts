@@ -9,8 +9,8 @@ import type { Lead, Temperature } from '@/types/pipeline'
 import { toCsv } from '@/utils/download'
 import { brokerDisplayName } from '@/utils/proposal'
 
-/** Registros por página da planilha (o modelo mostra "25 registros principais da página 1 de 5"). */
-export const PAGE_SIZE = 25
+/** Leads visíveis em cada bloco do Armazenamento antes de "Ver mais", e quantos cada clique acrescenta. */
+export const LEADS_STEP = 5
 
 /** Orçamento não informado aparece como no modelo. */
 export const NO_BUDGET_LABEL = 'A Combinar'
@@ -19,6 +19,9 @@ export const EMPTY_CELL = '—'
 
 /** Valor do filtro de corretor para os leads ainda sem corretor (pool da roleta). */
 export const NO_BROKER = 'sem-corretor'
+
+/** Filtro "Planilha": leads que não vieram de nenhuma planilha lida hoje (à mão, por arquivo ou de planilha removida). */
+export const NO_SHEET = 'sem-planilha'
 
 export interface StorageFilters {
   search: string
@@ -29,6 +32,8 @@ export interface StorageFilters {
   typologyId: string
   region: string
   brokerId: string
+  /** Id da planilha de origem, `NO_SHEET` ou vazio (todas). */
+  sheetId: string
 }
 
 export const EMPTY_FILTERS: StorageFilters = {
@@ -40,6 +45,7 @@ export const EMPTY_FILTERS: StorageFilters = {
   typologyId: '',
   region: '',
   brokerId: '',
+  sheetId: '',
 }
 
 /** Nomes já resolvidos dos cadastros, para a tabela, a busca e o CSV. */
@@ -153,7 +159,11 @@ function matchesSearch(lead: Lead, search: string): boolean {
   return false
 }
 
-export function filterLeads(leads: Lead[], filters: StorageFilters): Lead[] {
+/**
+ * Aplica os filtros da tela. `sheetIds` são as planilhas lidas hoje: com `NO_SHEET`, ficam os leads sem planilha ou de
+ * uma planilha fora dessa lista.
+ */
+export function filterLeads(leads: Lead[], filters: StorageFilters, sheetIds: ReadonlySet<string> = new Set()): Lead[] {
   const region = normalize(filters.region)
   return leads.filter(
     (lead) =>
@@ -165,20 +175,17 @@ export function filterLeads(leads: Lead[], filters: StorageFilters): Lead[] {
       (!filters.typologyId || lead.typologyId === filters.typologyId) &&
       (!region || normalize(lead.region ?? '') === region) &&
       (!filters.brokerId ||
-        (filters.brokerId === NO_BROKER ? lead.brokerId === null : lead.brokerId === filters.brokerId)),
+        (filters.brokerId === NO_BROKER ? lead.brokerId === null : lead.brokerId === filters.brokerId)) &&
+      (!filters.sheetId ||
+        (filters.sheetId === NO_SHEET
+          ? !lead.sourceSheetId || !sheetIds.has(lead.sourceSheetId)
+          : lead.sourceSheetId === filters.sheetId)),
   )
 }
 
 /** Mais recentes primeiro, como a planilha do modelo. */
 export function sortByEntryDesc(leads: Lead[]): Lead[] {
   return [...leads].sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-}
-
-/** Números de página exibidos no rodapé: até 5, centrados na página atual. */
-export function visiblePages(current: number, total: number): number[] {
-  const size = Math.min(5, total)
-  const start = Math.min(Math.max(1, current - 2), total - size + 1)
-  return Array.from({ length: size }, (_, index) => start + index)
 }
 
 /** CSV com todas as colunas da planilha e os dados cadastrais completos dos leads filtrados. */
