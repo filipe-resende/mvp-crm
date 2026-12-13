@@ -150,10 +150,13 @@ public sealed class MetaAdsSettingsController(ISender sender) : ControllerBase
     [HttpGet("receivedSheets")]
     public Task<ReceivedSheetsDto> ReceivedSheets(CancellationToken ct) => sender.Send(new GetReceivedSheetsQuery(), ct);
 
-    /// <summary>Usa a planilha recebida na equipe (gerente: a dele; quem vê todas informa managerId) e sincroniza na hora.</summary>
+    /// <summary>
+    /// Usa a planilha recebida na equipe (gerente: a dele; quem vê todas informa managerId, ou allTeams = true para deixar
+    /// a planilha com o regional, com os leads sem equipe) e sincroniza na hora.
+    /// </summary>
     [HttpPost("receivedSheets/{id}/link")]
     public Task<ReceivedSheetDto> LinkReceivedSheet(string id, LinkReceivedSheetBody? body, CancellationToken ct) =>
-        sender.Send(new LinkReceivedSheetCommand(id, body?.ManagerId), ct);
+        sender.Send(new LinkReceivedSheetCommand(id, body?.ManagerId, body?.AllTeams ?? false), ct);
 
     /// <summary>Descarta a planilha recebida (não é de leads).</summary>
     [HttpPost("receivedSheets/{id}/discard")]
@@ -183,6 +186,6 @@ public sealed class CaixaSettingsController(ISender sender) : ControllerBase
 }
 
 /// <summary>Equipe escolhida ao usar uma planilha recebida (só para quem vê todas as equipes).</summary>
-public sealed record LinkReceivedSheetBody(string? ManagerId);
+public sealed record LinkReceivedSheetBody(string? ManagerId, bool? AllTeams = null);
 
 public sealed record RemovedLeadSheetResponse(int DeletedLeads);

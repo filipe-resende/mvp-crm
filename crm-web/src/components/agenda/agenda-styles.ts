@@ -41,13 +41,17 @@ export const badgeClass = 'inline-flex items-center px-2 py-0.5 rounded-full fon
 
 /** Faixa do turno de escala na grade: fundo claro com o fio colorido do tipo à esquerda. */
 export const SHIFT_BAR_CLASS: Record<ScheduleShiftKind, string> = {
-  'plantao-stand': 'border-l-success bg-success-container/60 text-on-success-container',
-  'plantao-online': 'border-l-light-primary bg-light-surface-variant/70 text-light-primary',
   'acao-externa': 'border-l-warning bg-warning-container/70 text-on-warning-container',
+  blip: 'border-l-light-primary bg-light-surface-variant/70 text-light-primary',
+  'reuniao-mensal': 'border-l-success bg-success-container/60 text-on-success-container',
+  espontaneo: 'border-l-light-secondary bg-light-secondary-container/60 text-light-on-secondary-container',
+  outros: 'border-l-light-outline bg-light-surface-container text-light-on-surface-variant',
 }
 
 export const SHIFT_ICON: Record<ScheduleShiftKind, string> = {
-  'plantao-stand': 'storefront',
-  'plantao-online': 'support_agent',
   'acao-externa': 'campaign',
+  blip: 'chat',
+  'reuniao-mensal': 'groups',
+  espontaneo: 'bolt',
+  outros: 'more_horiz',
 }

@@ -41,7 +41,7 @@ function submitErrorMessage(error: unknown): string {
 /** Modal "Novo Turno de Escala" (gerência): corretor, tipo, descrição, dia e horário de início e fim. */
 function ScheduleShiftDialog({ brokers, initialDate, onClose, onCreated }: ScheduleShiftDialogProps) {
   const [brokerId, setBrokerId] = useState(brokers[0]?.id ?? '')
-  const [kind, setKind] = useState<ScheduleShiftKind>('plantao-stand')
+  const [kind, setKind] = useState<ScheduleShiftKind>('acao-externa')
   const [description, setDescription] = useState('')
   const [date, setDate] = useState(initialDate ?? todayIsoDate())
   const [startsAt, setStartsAt] = useState('08:00')

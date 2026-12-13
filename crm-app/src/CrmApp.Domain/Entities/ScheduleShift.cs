@@ -3,7 +3,7 @@ using CrmApp.Domain.Common;
 namespace CrmApp.Domain.Entities;
 
 /// <summary>
-/// Turno de escala de um corretor (plantão no stand, plantão online ou ação externa) num dia, com horário de início e
+/// Turno de escala de um corretor (ação externa, Blip, reunião mensal, espontâneo ou outros) num dia, com horário de início e
 /// fim no horário de Brasília. Aparece na grade da Agenda.
 /// </summary>
 public sealed class ScheduleShift : Entity

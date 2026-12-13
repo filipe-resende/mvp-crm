@@ -203,9 +203,54 @@ public class ReceivedSheetsTests : IDisposable
         Assert.Equal(Mikaelly, received.ManagerId);
     }
 
+    [Fact]
+    public async Task Regional_adiciona_para_todas_as_equipes_e_a_planilha_fica_sem_equipe()
+    {
+        Share("arquivo-11", "Leads Regional", "joao.paiva@direcional.com.br");
+        await DiscoverAsync();
+
+        var dto = await LinkAsync(Regional, "arquivo-11", null, allTeams: true);
+
+        Assert.Equal(ReceivedSheet.Linked, dto.Status);
+        Assert.Null(dto.ManagerId);
+        var sheet = _db.LeadSheets.AsNoTracking().Single();
+        Assert.Equal("arquivo-11", sheet.Id);
+        Assert.Null(sheet.ManagerId);
+        Assert.Empty(_db.TeamSheets); // não cria configuração de equipe
+        Assert.Equal(1, _signal.Requests);
+
+        // O gerente de equipe não vê a planilha do regional entre as recebidas.
+        Assert.Empty((await ListAsync(Manager(Laura))).RecentlyLinked);
+        Assert.Single((await ListAsync(Regional)).RecentlyLinked);
+    }
+
+    [Fact]
+    public async Task Gerente_de_equipe_nao_adiciona_para_todas_as_equipes()
+    {
+        Share("arquivo-12", "Sem dono", "alguem@gmail.com");
+        await DiscoverAsync();
+
+        await Assert.ThrowsAsync<ForbiddenException>(() => LinkAsync(Manager(Laura), "arquivo-12", null, allTeams: true));
+        Assert.Empty(_db.LeadSheets);
+    }
+
+    [Fact]
+    public async Task Remover_a_planilha_do_regional_apaga_so_os_leads_que_ainda_estao_sem_equipe()
+    {
+        _db.Stages.Add(new Stage("encaminhar", 1, "Encaminhar", 2, "neutral", false));
+        _db.LeadSheets.Add(new LeadSheet("planilha-regional", null, LeadSheet.ByShare, At(1)));
+        ImportedLead("a", null, "planilha-regional");
+        ImportedLead("b", Laura, "planilha-regional"); // já encaminhado para a equipe da Laura: fica
+        _db.SaveChanges();
+
+        Assert.Equal(1, await RemoveAsync(Regional, "planilha-regional"));
+        Assert.Equal("b", Assert.Single(_db.Leads.AsNoTracking()).Id);
+        Assert.Empty(_db.LeadSheets);
+    }
+
     // ---------- X da planilha no Armazenamento ----------
 
-    private void ImportedLead(string id, string team, string? sheetId, string stage = "encaminhar")
+    private void ImportedLead(string id, string? team, string? sheetId, string stage = "encaminhar")
     {
         var lead = NewLead(id, stage);
         lead.AssignTeam(team);
@@ -265,10 +310,10 @@ public class ReceivedSheetsTests : IDisposable
         Assert.Null(_db.TeamSheets.AsNoTracking().Single().SheetId);
     }
 
-    private async Task<ReceivedSheetDto> LinkAsync(AccessContext access, string id, string? managerId)
+    private async Task<ReceivedSheetDto> LinkAsync(AccessContext access, string id, string? managerId, bool allTeams = false)
     {
         var handler = new LinkReceivedSheetCommandHandler(new UnitOfWork(_db, _clock), new FixedAccess(access), _signal, _clock);
-        var dto = await handler.Handle(new LinkReceivedSheetCommand(id, managerId), CancellationToken.None);
+        var dto = await handler.Handle(new LinkReceivedSheetCommand(id, managerId, allTeams), CancellationToken.None);
         _db.ChangeTracker.Clear();
         return dto;
     }

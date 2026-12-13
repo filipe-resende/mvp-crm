@@ -22,25 +22,25 @@ describe('Novo Turno de Escala', () => {
 
     expect(screen.getByRole('dialog', { name: 'Novo Turno de Escala' })).toBeInTheDocument()
     expect(screen.getByLabelText('Corretor Escalado')).toHaveValue('arthur-amaral')
-    expect(screen.getByLabelText('Tipo de Escala')).toHaveValue('plantao-stand')
+    expect(screen.getByLabelText('Tipo de Escala')).toHaveValue('acao-externa')
     expect(screen.getByLabelText('Data do Plantão')).toHaveValue('2026-12-12')
     expect(screen.getByLabelText('Hora Início (Brasília)')).toHaveValue('08:00')
     expect(screen.getByLabelText('Hora Fim (Brasília)')).toHaveValue('17:00')
   })
 
   it('envia o turno para a API e devolve o turno criado', async () => {
-    const created = shift({ kind: 'acao-externa', brokerId: 'laura-muniz' })
+    const created = shift({ kind: 'reuniao-mensal', brokerId: 'laura-muniz' })
     createMock.mockResolvedValue(created)
     const { user, onCreated } = renderDialog()
 
     await user.selectOptions(screen.getByLabelText('Corretor Escalado'), 'laura-muniz')
-    await user.selectOptions(screen.getByLabelText('Tipo de Escala'), 'acao-externa')
+    await user.selectOptions(screen.getByLabelText('Tipo de Escala'), 'reuniao-mensal')
     await user.type(screen.getByLabelText('Descrição / Observações'), 'Panfletagem no shopping')
     await user.click(screen.getByRole('button', { name: 'Adicionar Turno' }))
 
     expect(createMock).toHaveBeenCalledWith({
       brokerId: 'laura-muniz',
-      kind: 'acao-externa',
+      kind: 'reuniao-mensal',
       description: 'Panfletagem no shopping',
       date: '2026-12-12',
       startsAt: '08:00:00',

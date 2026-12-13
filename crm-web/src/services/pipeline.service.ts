@@ -172,3 +172,14 @@ export function forwardLead(lead: Lead, toBrokerId: string, notes?: string | nul
     notes === undefined ? { brokerId: toBrokerId } : { brokerId: toBrokerId, notes },
   )
 }
+
+/**
+ * Manda o lead de Encaminhar para a equipe de um gerente (quem vê todas as equipes): troca a equipe e tira o corretor,
+ * para o gerente distribuir. Com `notes`, grava também as observações.
+ */
+export function forwardLeadToTeam(lead: Lead, managerId: string, notes?: string | null): Promise<Lead> {
+  return apiPatch<Lead>(
+    `/leads/${lead.id}`,
+    notes === undefined ? { managerId, brokerId: null } : { managerId, brokerId: null, notes },
+  )
+}

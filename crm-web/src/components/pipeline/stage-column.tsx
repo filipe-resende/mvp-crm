@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type DragEvent } from 'react'
 import type { Broker, IncomeRange, Lead, Origin, Stage, Typology } from '@/types/pipeline'
 import LeadCard, { LEAD_DRAG_TYPE } from './lead-card'
 import type { LeadAttribute } from './lead-attribute-drag'
-import ForwardLeadsDialog from './forward-leads-dialog'
+import ForwardLeadsDialog, { type ForwardTarget } from './forward-leads-dialog'
+import type { Team } from '@/services/team.service'
 import { BROKER_STAGE_VIEW, LOST_STAGE_ID, LOST_STAGE_PREVIEW } from './broker-stages'
 import { stageToneClasses } from './pipeline-styles'
 
@@ -18,6 +19,8 @@ interface StageColumnProps {
   onLoadMore?: () => void
   busyLeadIds: ReadonlySet<string>
   brokers: Broker[]
+  /** Equipes para encaminhar os leads de Encaminhar (quem vê todas as equipes). */
+  teams?: Team[]
   brokersById: ReadonlyMap<string, Broker>
   originsById: ReadonlyMap<string, Origin>
   incomeRangesById: ReadonlyMap<string, IncomeRange>
@@ -31,7 +34,7 @@ interface StageColumnProps {
   onChangeAttribute: (lead: Lead, attribute: LeadAttribute) => void
   onForward: (lead: Lead) => void
   /** Encaminha os leads; devolve `true` se todos foram gravados. */
-  onBulkForward: (leads: Lead[], toBrokerId: string, note: string) => Promise<boolean>
+  onBulkForward: (leads: Lead[], target: ForwardTarget, note: string) => Promise<boolean>
   onDropLead: (leadId: string, toStageId: string) => void
   /** Visão do corretor: nomes e cores das colunas do "Meu Pipeline", sem encaminhar em massa. */
   isBrokerView?: boolean
@@ -49,6 +52,7 @@ function StageColumn({
   onLoadMore,
   busyLeadIds,
   brokers,
+  teams,
   brokersById,
   originsById,
   incomeRangesById,
@@ -95,8 +99,8 @@ function StageColumn({
   }, [canLoadMore, isLoadingMore, onLoadMore, leads.length])
   const bulkCount = isAllSelected ? leads.length : 0
 
-  async function handleBulkForward(toBrokerId: string, note: string): Promise<boolean> {
-    const isDone = await onBulkForward(leads, toBrokerId, note)
+  async function handleBulkForward(target: ForwardTarget, note: string): Promise<boolean> {
+    const isDone = await onBulkForward(leads, target, note)
     if (isDone) {
       setIsBulkDialogOpen(false)
       setIsAllSelected(false)
@@ -175,6 +179,7 @@ function StageColumn({
             <ForwardLeadsDialog
               leads={leads}
               brokers={brokers}
+              teams={teams}
               onClose={() => setIsBulkDialogOpen(false)}
               onConfirm={handleBulkForward}
             />

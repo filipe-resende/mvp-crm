@@ -36,7 +36,7 @@ public class AppointmentTests
 public class ScheduleShiftTests
 {
     private static ScheduleShift Shift(string id, int startHour, int endHour, int day = 10) =>
-        new(id, "ana", "plantao-stand", null, new DateOnly(2026, 12, day), new TimeOnly(startHour, 0),
+        new(id, "ana", "blip", null, new DateOnly(2026, 12, day), new TimeOnly(startHour, 0),
             new TimeOnly(endHour, 0), At(1));
 
     [Fact]

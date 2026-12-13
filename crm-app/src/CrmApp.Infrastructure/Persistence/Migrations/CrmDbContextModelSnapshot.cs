@@ -958,7 +958,6 @@ namespace CrmApp.Infrastructure.Persistence.Migrations
                         .HasColumnType("nvarchar(20)");
 
                     b.Property<string>("ManagerId")
-                        .IsRequired()
                         .HasMaxLength(64)
                         .HasColumnType("nvarchar(64)");
 
@@ -1889,8 +1888,7 @@ namespace CrmApp.Infrastructure.Persistence.Migrations
                     b.HasOne("CrmApp.Domain.Entities.Account", null)
                         .WithMany()
                         .HasForeignKey("ManagerId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.OwnsOne("CrmApp.Domain.Entities.MetaAdsSyncResult", "LastSync", b1 =>
                         {

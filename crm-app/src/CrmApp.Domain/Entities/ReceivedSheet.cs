@@ -58,10 +58,11 @@ public sealed class ReceivedSheet : Entity
         ResolvedAt = null;
     }
 
-    public void Link(string managerId, bool automatic, string note, DateTimeOffset at)
+    /// <param name="managerId">Equipe que passa a ler a planilha; null = fica com o regional (leads sem equipe).</param>
+    public void Link(string? managerId, bool automatic, string note, DateTimeOffset at)
     {
         Status = Linked;
-        ManagerId = Guard.Required(managerId, nameof(ManagerId));
+        ManagerId = string.IsNullOrWhiteSpace(managerId) ? null : managerId;
         Automatic = automatic;
         Note = note;
         ResolvedAt = at;

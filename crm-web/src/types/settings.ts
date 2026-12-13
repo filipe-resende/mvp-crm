@@ -108,8 +108,9 @@ export interface SheetTabCheck {
 
 /** Planilha lida para uma equipe (`GET /metaAdsSettings/sheets`), acima da tabela do Armazenamento; uma equipe pode ter várias. */
 export interface TeamSheetSummary {
-  managerId: string
-  /** Nome do gerente da equipe. */
+  /** Equipe dona da planilha; null = planilha do regional (os leads entram sem equipe). */
+  managerId: string | null
+  /** Nome do gerente da equipe (ou "Regional (todas as equipes)"). */
   teamName: string
   sheetId: string
   /** Nome da planilha no Google; null até a primeira sincronização ler a planilha. */
@@ -133,7 +134,7 @@ export interface ReceivedSheet {
   sharedByName: string | null
   receivedAt: string
   status: ReceivedSheetStatus
-  /** Equipe a que foi adicionada (null enquanto espera a equipe). */
+  /** Equipe a que foi adicionada (null enquanto espera a equipe, ou ligada ao regional). */
   managerId: string | null
   teamName: string | null
   /** Por que espera a equipe, ou como foi ligada. */

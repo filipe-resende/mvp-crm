@@ -113,15 +113,18 @@ public sealed class TeamSheet : Entity
 
 /// <summary>
 /// Planilha Google lida para uma equipe (Id = ID da planilha no Google; uma planilha é de uma equipe só). Uma equipe
-/// pode ter várias: a colada pelo link e as recebidas por compartilhamento. Os leads importados guardam de qual
-/// planilha vieram (<see cref="Lead.SourceSheetId"/>), para a remoção da planilha apagar os leads dela.
+/// pode ter várias: a colada pelo link e as recebidas por compartilhamento. Sem equipe (<see cref="ManagerId"/> null) é
+/// a planilha do regional: os leads entram sem equipe, só quem vê todas as equipes os vê e encaminha. Os leads
+/// importados guardam de qual planilha vieram (<see cref="Lead.SourceSheetId"/>), para a remoção da planilha apagar os
+/// leads dela.
 /// </summary>
 public sealed class LeadSheet : Entity
 {
     public const string ByLink = "link";
     public const string ByShare = "compartilhamento";
 
-    public string ManagerId { get; private set; } = string.Empty;
+    /// <summary>Equipe dona da planilha; null = do regional (todas as equipes).</summary>
+    public string? ManagerId { get; private set; }
     /// <summary>Nome da planilha no Google (gravado a cada leitura; null até a primeira).</summary>
     public string? Title { get; private set; }
     /// <summary>Como entrou: colada pelo link ou recebida por compartilhamento.</summary>
@@ -131,10 +134,10 @@ public sealed class LeadSheet : Entity
 
     private LeadSheet() { }
 
-    public LeadSheet(string sheetId, string managerId, string addedBy, DateTimeOffset addedAt, string? title = null)
+    public LeadSheet(string sheetId, string? managerId, string addedBy, DateTimeOffset addedAt, string? title = null)
         : base(Guard.Required(sheetId, "Id").Trim())
     {
-        ManagerId = Guard.Required(managerId, nameof(ManagerId));
+        ManagerId = string.IsNullOrWhiteSpace(managerId) ? null : managerId;
         AddedBy = Guard.OneOf(addedBy, [ByLink, ByShare], nameof(AddedBy));
         AddedAt = addedAt;
         RecordTitle(title);

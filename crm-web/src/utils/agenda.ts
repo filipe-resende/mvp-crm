@@ -183,9 +183,11 @@ export function isActiveAppointment(appointment: Appointment): boolean {
 }
 
 export const SHIFT_KIND_LABEL: Record<ScheduleShiftKind, string> = {
-  'plantao-stand': 'Plantão no Stand',
-  'plantao-online': 'Plantão Online',
   'acao-externa': 'Ação Externa',
+  blip: 'Blip',
+  'reuniao-mensal': 'Reunião Mensal',
+  espontaneo: 'Espontâneo',
+  outros: 'Outros',
 }
 
 /** "08:00:00" → "08:00". */

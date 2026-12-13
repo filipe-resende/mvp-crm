@@ -1,22 +1,33 @@
 import { useState, type FormEvent } from 'react'
 import DialogShell from '@/components/agenda/dialog-shell'
 import { borderClass, inputClass, selectClass } from '@/components/lead/form-styles'
+import type { Team } from '@/services/team.service'
 import type { Broker, Lead } from '@/types/pipeline'
 import { brokerDisplayName } from '@/utils/proposal'
+import { POOL_STAGE_ID } from '@/utils/roulette'
+
+/** Para onde os leads vão: um corretor, ou a equipe de um gerente (fica em Encaminhar, sem corretor, e ele distribui). */
+export type ForwardTarget = { kind: 'broker'; id: string } | { kind: 'team'; id: string }
 
 interface ForwardLeadsDialogProps {
   /** Um lead (botão Encaminhar do cartão) ou vários (Encaminhar em massa). */
   leads: Lead[]
   brokers: Broker[]
+  /**
+   * Equipes para onde dá para mandar (quem vê todas as equipes). Só aparecem quando todos os leads estão em
+   * Encaminhar: o lead vai para a equipe sem corretor e o gerente dela distribui.
+   */
+  teams?: Team[]
   onClose: () => void
   /** Encaminha os leads; devolve `true` se todos foram gravados (o modal então é fechado por quem abriu). */
-  onConfirm: (toBrokerId: string, note: string) => Promise<boolean>
+  onConfirm: (target: ForwardTarget, note: string) => Promise<boolean>
 }
 
 const NOTE_MAX_LENGTH = 500
+const TEAM_PREFIX = 'equipe:'
 
-function ForwardLeadsDialog({ leads, brokers, onClose, onConfirm }: ForwardLeadsDialogProps) {
-  const [brokerId, setBrokerId] = useState('')
+function ForwardLeadsDialog({ leads, brokers, teams = [], onClose, onConfirm }: ForwardLeadsDialogProps) {
+  const [targetValue, setTargetValue] = useState('')
   const [note, setNote] = useState('')
   const [fieldError, setFieldError] = useState<string | null>(null)
   const [submitError, setSubmitError] = useState<string | null>(null)
@@ -27,17 +38,29 @@ function ForwardLeadsDialog({ leads, brokers, onClose, onConfirm }: ForwardLeads
     .filter((broker) => !singleLead || broker.id !== singleLead.brokerId)
     .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))
   const leadsLabel = singleLead ? 'o lead' : `${leads.length} leads`
+  const canSendToTeam = teams.length > 0 && leads.every((lead) => lead.stageId === POOL_STAGE_ID)
+  // Com um lead só, a equipe em que ele já está não aparece como destino.
+  const sortedTeams = canSendToTeam
+    ? teams
+        .filter((team) => !singleLead || team.id !== singleLead.managerId)
+        .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))
+    : []
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!brokerId) {
-      setFieldError('Selecione o corretor que vai receber os leads.')
+    if (!targetValue) {
+      setFieldError(
+        canSendToTeam ? 'Selecione a equipe ou o corretor que vai receber os leads.' : 'Selecione o corretor que vai receber os leads.',
+      )
       return
     }
+    const target: ForwardTarget = targetValue.startsWith(TEAM_PREFIX)
+      ? { kind: 'team', id: targetValue.slice(TEAM_PREFIX.length) }
+      : { kind: 'broker', id: targetValue }
 
     setIsSaving(true)
     setSubmitError(null)
-    const isDone = await onConfirm(brokerId, note)
+    const isDone = await onConfirm(target, note)
     if (!isDone) {
       setSubmitError(
         singleLead
@@ -64,26 +87,50 @@ function ForwardLeadsDialog({ leads, brokers, onClose, onConfirm }: ForwardLeads
       <form noValidate onSubmit={(event) => void handleSubmit(event)} className="flex flex-col gap-4">
         <label className="flex flex-col gap-1.5">
           <span className="font-body text-label-md text-light-on-surface">
-            Selecione o Corretor Destinatário *
+            {canSendToTeam ? 'Selecione a Equipe ou o Corretor Destinatário *' : 'Selecione o Corretor Destinatário *'}
           </span>
           <select
             autoFocus
-            value={brokerId}
+            value={targetValue}
             disabled={isSaving}
             aria-invalid={Boolean(fieldError)}
             onChange={(event) => {
-              setBrokerId(event.target.value)
+              setTargetValue(event.target.value)
               setFieldError(null)
             }}
             className={`${selectClass} ${borderClass(Boolean(fieldError))}`}
           >
-            <option value="">Selecione o corretor</option>
-            {sortedBrokers.map((broker) => (
-              <option key={broker.id} value={broker.id}>
-                {brokerDisplayName(broker.name)}
-              </option>
-            ))}
+            <option value="">{canSendToTeam ? 'Selecione a equipe ou o corretor' : 'Selecione o corretor'}</option>
+            {canSendToTeam ? (
+              <>
+                <optgroup label="Equipe (o gerente distribui)">
+                  {sortedTeams.map((team) => (
+                    <option key={team.id} value={`${TEAM_PREFIX}${team.id}`}>
+                      Equipe de {brokerDisplayName(team.name)}
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label="Corretor">
+                  {sortedBrokers.map((broker) => (
+                    <option key={broker.id} value={broker.id}>
+                      {brokerDisplayName(broker.name)}
+                    </option>
+                  ))}
+                </optgroup>
+              </>
+            ) : (
+              sortedBrokers.map((broker) => (
+                <option key={broker.id} value={broker.id}>
+                  {brokerDisplayName(broker.name)}
+                </option>
+              ))
+            )}
           </select>
+          {canSendToTeam && (
+            <span className="font-body text-label-sm text-light-on-surface-variant">
+              Para a equipe, o lead continua em Encaminhar, sem corretor, e o gerente distribui pela roleta ou encaminhando.
+            </span>
+          )}
           {fieldError && (
             <span className="font-body text-label-sm font-medium text-light-error">{fieldError}</span>
           )}

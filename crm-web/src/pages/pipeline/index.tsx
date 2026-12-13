@@ -7,7 +7,7 @@ import { ApiError } from '@/services/api'
 import SyncSheetDialog from '@/components/import/sync-sheet-dialog'
 import DeleteLeadDialog from '@/components/pipeline/delete-lead-dialog'
 import FilterPanel from '@/components/pipeline/filter-panel'
-import ForwardLeadsDialog from '@/components/pipeline/forward-leads-dialog'
+import ForwardLeadsDialog, { type ForwardTarget } from '@/components/pipeline/forward-leads-dialog'
 import MoveLeadDialog from '@/components/pipeline/move-lead-dialog'
 import { BROKER_STAGE_VIEW } from '@/components/pipeline/broker-stages'
 import {
@@ -21,7 +21,8 @@ import StageColumn from '@/components/pipeline/stage-column'
 import type { LeadAttribute } from '@/components/pipeline/lead-attribute-drag'
 import LeadDetailsDialog from '@/components/storage/lead-details-dialog'
 import { fetchStands } from '@/services/agenda.service'
-import { getAccess, isBrokerUser } from '@/services/session.service'
+import { getAccess, isBrokerUser, seesAllTeams } from '@/services/session.service'
+import { fetchTeams, type Team } from '@/services/team.service'
 import {
   appendForwardNote,
   appendMoveNote,
@@ -30,6 +31,7 @@ import {
   fetchPipelineData,
   fetchPoolStageLeads,
   forwardLead,
+  forwardLeadToTeam,
   moveLead,
   updateLeadAttribute,
 } from '@/services/pipeline.service'
@@ -89,6 +91,9 @@ function PipelinePage() {
   /** Lead aberto na ficha completa (botão "Lead" do card). */
   const [detailsLead, setDetailsLead] = useState<Lead | null>(null)
   const [forwardingLead, setForwardingLead] = useState<Lead | null>(null)
+  // Quem vê todas as equipes também manda os leads de Encaminhar para a equipe de um gerente, que distribui.
+  const canForwardToTeam = !isBrokerView && seesAllTeams()
+  const [teams, setTeams] = useState<Team[]>([])
   // Mudança de coluna aguardando a observação do modal "Mover Lead".
   const [pendingMove, setPendingMove] = useState<{ lead: Lead; toStageId: string } | null>(null)
   const [isRouletteOpen, setIsRouletteOpen] = useState(false)
@@ -391,8 +396,82 @@ function PipelinePage() {
     )
   }
 
+  useEffect(() => {
+    if (!canForwardToTeam) return
+    let isCancelled = false
+    fetchTeams()
+      .then((loaded) => {
+        if (!isCancelled) setTeams(loaded)
+      })
+      .catch(() => undefined) // sem a lista, encaminha só para corretores
+    return () => {
+      isCancelled = true
+    }
+  }, [canForwardToTeam])
+
+  /** Encaminha para um corretor ou para a equipe de um gerente; devolve `true` se todos foram gravados. */
+  function handleForward(leads: Lead[], target: ForwardTarget, note: string): Promise<boolean> {
+    return target.kind === 'team' ? handleForwardToTeam(leads, target.id, note) : handleForwardLeads(leads, target.id, note)
+  }
+
   /**
-   * Encaminha um ou vários leads (cartão ou "Encaminhar em massa"); devolve `true` se todos foram gravados.
+   * Manda leads de Encaminhar para a equipe de um gerente (fica sem corretor, o gerente distribui). Devolve `true` se
+   * todos foram gravados.
+   */
+  async function handleForwardToTeam(leads: Lead[], managerId: string, note: string): Promise<boolean> {
+    const team = teams.find((item) => item.id === managerId)
+    if (!team) return false
+    const teamLabel = `equipe de ${brokerDisplayName(team.name)}`
+    const targets = leads.filter((lead) => lead.managerId !== managerId && !busyLeadIds.has(lead.id))
+    setActionError(null)
+    setActionSuccess(null)
+    if (targets.length === 0) {
+      setActionSuccess(`Os leads selecionados já estão na ${teamLabel}.`)
+      return true
+    }
+
+    const hasNote = note.trim() !== ''
+    for (const lead of targets) setLeadBusy(lead.id, true)
+    const results = await Promise.allSettled(
+      targets.map((lead) =>
+        forwardLeadToTeam(lead, managerId, hasNote ? appendForwardNote(lead.notes, teamLabel, note) : undefined),
+      ),
+    )
+    const savedById = new Map<string, Lead>()
+    const failed: Lead[] = []
+    targets.forEach((lead, index) => {
+      const result = results[index]
+      if (result.status === 'fulfilled') savedById.set(lead.id, result.value)
+      else failed.push(lead)
+    })
+    for (const lead of targets) setLeadBusy(lead.id, false)
+
+    if (savedById.size > 0) {
+      setData(
+        (current) =>
+          current && {
+            ...current,
+            leads: current.leads.map((lead) => (savedById.has(lead.id) ? { ...lead, ...savedById.get(lead.id) } : lead)),
+          },
+      )
+      const saved = targets.filter((lead) => savedById.has(lead.id))
+      setActionSuccess(
+        saved.length === 1
+          ? `Lead ${saved[0].name} enviado para a ${teamLabel}.`
+          : `${saved.length} leads enviados para a ${teamLabel}.`,
+      )
+    }
+    if (failed.length > 0) {
+      setActionError(
+        `Não foi possível enviar ${failed.length === 1 ? 'o lead' : `${failed.length} leads`} para a ${teamLabel}: ${failed.map((lead) => lead.name).join(', ')}.`,
+      )
+    }
+    return failed.length === 0
+  }
+
+  /**
+   * Encaminha um ou vários leads (cartão ou "Encaminhar em massa") para um corretor; devolve `true` se todos foram
+   * gravados.
    */
   async function handleForwardLeads(leads: Lead[], toBrokerId: string, note: string): Promise<boolean> {
     const toBroker = lookups.brokersById.get(toBrokerId)
@@ -805,6 +884,7 @@ function PipelinePage() {
                     onLoadMore={() => void handleLoadMore(stage.id)}
                     busyLeadIds={busyLeadIds}
                     brokers={data.brokers}
+                    teams={canForwardToTeam ? teams : undefined}
                     brokersById={lookups.brokersById}
                     originsById={lookups.originsById}
                     incomeRangesById={lookups.incomeRangesById}
@@ -816,7 +896,7 @@ function PipelinePage() {
                     onStartAttendance={(lead) => void handleStartAttendance(lead)}
                     onChangeAttribute={(lead, attribute) => void handleChangeAttribute(lead, attribute)}
                     onForward={setForwardingLead}
-                    onBulkForward={handleForwardLeads}
+                    onBulkForward={handleForward}
                     onDropLead={handleDropLead}
                     isBrokerView={isBrokerView}
                     isReadOnly={activeTab === 'encaminhados'}
@@ -849,9 +929,10 @@ function PipelinePage() {
         <ForwardLeadsDialog
           leads={[forwardingLead]}
           brokers={forwardTargets}
+          teams={canForwardToTeam ? teams : undefined}
           onClose={() => setForwardingLead(null)}
-          onConfirm={async (toBrokerId, note) => {
-            const isDone = await handleForwardLeads([forwardingLead], toBrokerId, note)
+          onConfirm={async (target, note) => {
+            const isDone = await handleForward([forwardingLead], target, note)
             if (isDone) setForwardingLead(null)
             return isDone
           }}

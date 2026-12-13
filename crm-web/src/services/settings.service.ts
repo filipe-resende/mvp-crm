@@ -131,8 +131,13 @@ export function fetchReceivedSheets(): Promise<ReceivedSheets> {
 }
 
 /** Adiciona a planilha recebida à equipe, sem tirar as outras (gerente: a dele; quem vê todas informa a equipe). */
-export function linkReceivedSheet(id: string, managerId?: string): Promise<ReceivedSheet> {
-  return apiPost<ReceivedSheet>(`/metaAdsSettings/receivedSheets/${encodeURIComponent(id)}/link`, managerId ? { managerId } : {})
+/**
+ * Adiciona a planilha recebida: à equipe do gerente (sem `managerId`), à equipe escolhida por quem vê todas, ou, com
+ * `allTeams`, deixa com o regional (os leads entram sem equipe).
+ */
+export function linkReceivedSheet(id: string, managerId?: string, allTeams = false): Promise<ReceivedSheet> {
+  const body = allTeams ? { allTeams: true } : managerId ? { managerId } : {}
+  return apiPost<ReceivedSheet>(`/metaAdsSettings/receivedSheets/${encodeURIComponent(id)}/link`, body)
 }
 
 export function discardReceivedSheet(id: string): Promise<ReceivedSheet> {

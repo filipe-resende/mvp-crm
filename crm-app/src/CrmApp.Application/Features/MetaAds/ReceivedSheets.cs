@@ -50,7 +50,7 @@ internal sealed class DiscoverSharedSheetsCommandHandler(
         var known = (await unitOfWork.Repository<ReceivedSheet>().ListAsync(_ => true, cancellationToken))
             .ToDictionary(s => s.Id, StringComparer.Ordinal);
         var teamOfSheet = (await unitOfWork.Repository<LeadSheet>().ListAsync(_ => true, cancellationToken))
-            .ToDictionary(s => s.Id, s => s.ManagerId, StringComparer.Ordinal);
+            .ToDictionary(s => s.Id, s => s.ManagerId, StringComparer.Ordinal); // null = planilha do regional
         var configuredTeams = (await unitOfWork.Repository<TeamSheet>().ListAsync(_ => true, cancellationToken))
             .Select(t => t.Id).ToHashSet(StringComparer.Ordinal);
         var managers = (await db.Query<Account>()
@@ -86,8 +86,8 @@ internal sealed class DiscoverSharedSheetsCommandHandler(
             if (manager is null)
             {
                 received.Hold(null, received.SharedByEmail is null
-                    ? "O Google não informou quem compartilhou: escolha a equipe."
-                    : $"{received.SharedByEmail} não é o e-mail de login de um gerente no CRM: escolha a equipe.");
+                    ? "O Google não informou quem compartilhou: adicione aqui."
+                    : $"{received.SharedByEmail} não é o e-mail de login de um gerente no CRM: adicione aqui.");
                 pending++;
                 continue;
             }
@@ -174,10 +174,12 @@ internal sealed class GetReceivedSheetsQueryHandler(IReadDbContext db, ICurrentA
 
 /// <summary>
 /// Adiciona a planilha recebida à equipe: gerente na própria (sem <c>ManagerId</c>), quem vê todas escolhe com
-/// <c>ManagerId</c>. A equipe passa a ler mais esta planilha; as que ela já tinha continuam (nenhum lead sai). Acorda a
-/// sincronização para importar na hora.
+/// <c>ManagerId</c> ou, com <c>AllTeams</c>, deixa a planilha com o regional (leads sem equipe, que ele encaminha). A
+/// equipe passa a ler mais esta planilha; as que ela já tinha continuam (nenhum lead sai). Acorda a sincronização para
+/// importar na hora.
 /// </summary>
-public sealed record LinkReceivedSheetCommand(string Id, string? ManagerId = null) : ICommand<ReceivedSheetDto>;
+public sealed record LinkReceivedSheetCommand(string Id, string? ManagerId = null, bool AllTeams = false)
+    : ICommand<ReceivedSheetDto>;
 
 internal sealed class LinkReceivedSheetCommandHandler(IUnitOfWork unitOfWork, ICurrentAccess currentAccess,
     IMetaAdsSyncSignal signal, TimeProvider clock) : ICommandHandler<LinkReceivedSheetCommand, ReceivedSheetDto>
@@ -187,12 +189,23 @@ internal sealed class LinkReceivedSheetCommandHandler(IUnitOfWork unitOfWork, IC
         var access = await currentAccess.GetAsync(cancellationToken);
         access.EnsureManagement();
         var received = await ReceivedSheetAccess.GetPendingAsync(unitOfWork, access, command.Id, cancellationToken);
-        var team = access.RequireTeam(command.ManagerId);
+        var now = clock.GetUtcNow();
 
+        if (command.AllTeams)
+        {
+            if (!access.SeesAllTeams)
+                throw new ForbiddenException("Só o gerente regional, o diretor e o superadmin usam a planilha para todas as equipes.");
+            await ReceivedSheetAccess.AddToTeamAsync(unitOfWork, received.Id, null, received.Title, now, cancellationToken);
+            received.Link(null, automatic: false, "Adicionada para todas as equipes (os leads ficam com o regional).", now);
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+            signal.Request();
+            return ReceivedSheetAccess.ToDto(received, null);
+        }
+
+        var team = access.RequireTeam(command.ManagerId);
         var account = await unitOfWork.Repository<Account>().GetByIdAsync(team, cancellationToken);
         if (account is null || account.Role != Catalogs.ManagerRole)
             throw new DomainException("Escolha a equipe de um gerente.");
-        var now = clock.GetUtcNow();
         await ReceivedSheetAccess.AddToTeamAsync(unitOfWork, received.Id, team, received.Title, now, cancellationToken);
         received.Link(team, automatic: false, $"Adicionada à equipe de {account.Name} na tela.", now);
 
@@ -223,11 +236,12 @@ internal static class ReceivedSheetAccess
 {
     /// <summary>
     /// A equipe passa a ler mais esta planilha (as outras continuam). Cria a configuração da equipe (abas ignoradas)
-    /// se ainda não houver. 409 se a planilha já é lida por outra equipe.
+    /// se ainda não houver. <paramref name="team"/> null = planilha do regional (sem configuração de equipe). 409 se a
+    /// planilha já é lida por outra equipe.
     /// </summary>
     /// <param name="configuredTeams">Equipes que já têm a configuração (a verificação do Drive carrega uma vez e vai
     /// somando, porque o que foi adicionado no ciclo ainda não está no banco); null = consulta o banco.</param>
-    public static async Task AddToTeamAsync(IUnitOfWork unitOfWork, string sheetId, string team, string? title,
+    public static async Task AddToTeamAsync(IUnitOfWork unitOfWork, string sheetId, string? team, string? title,
         DateTimeOffset now, CancellationToken cancellationToken, HashSet<string>? configuredTeams = null)
     {
         var existing = await unitOfWork.Repository<LeadSheet>().GetByIdAsync(sheetId, cancellationToken);
@@ -237,21 +251,28 @@ internal static class ReceivedSheetAccess
             return;
         }
         unitOfWork.Repository<LeadSheet>().Add(new LeadSheet(sheetId, team, LeadSheet.ByShare, now, title));
+        if (team is null) return;
         var hasConfig = configuredTeams?.Contains(team)
                         ?? await unitOfWork.Repository<TeamSheet>().AnyAsync(t => t.Id == team, cancellationToken);
         if (!hasConfig) unitOfWork.Repository<TeamSheet>().Add(new TeamSheet(team));
         configuredTeams?.Add(team);
     }
 
-    /// <summary>O que o usuário vê: tudo (quem vê todas) ou o sem equipe sugerida e o da própria equipe (gerente).</summary>
+    /// <summary>
+    /// O que o usuário vê: tudo (quem vê todas) ou, para o gerente, as pendentes sem equipe sugerida e as da própria
+    /// equipe (as ligadas ao regional, sem equipe, não aparecem para ele).
+    /// </summary>
     public static IQueryable<ReceivedSheet> Visible(IQueryable<ReceivedSheet> sheets, AccessContext access) =>
-        access.SeesAllTeams ? sheets : sheets.Where(s => s.ManagerId == null || s.ManagerId == access.TeamId);
+        access.SeesAllTeams
+            ? sheets
+            : sheets.Where(s => (s.Status == ReceivedSheet.Pending && s.ManagerId == null) || s.ManagerId == access.TeamId);
 
     public static async Task<ReceivedSheet> GetPendingAsync(IUnitOfWork unitOfWork, AccessContext access, string id,
         CancellationToken cancellationToken)
     {
         var received = await unitOfWork.Repository<ReceivedSheet>().GetByIdAsync(id, cancellationToken);
-        if (received is null || !(access.SeesAllTeams || received.ManagerId is null || received.ManagerId == access.TeamId))
+        if (received is null || !(access.SeesAllTeams || (received.IsPending && received.ManagerId is null) ||
+                                  received.ManagerId == access.TeamId))
             throw new NotFoundException("Planilha recebida", id);
         if (!received.IsPending) throw new DomainException("Esta planilha já foi resolvida: atualize a tela.");
         return received;

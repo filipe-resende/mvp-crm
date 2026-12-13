@@ -168,11 +168,12 @@ internal sealed class UpdateMetaAdsSettingsCommandHandler(IUnitOfWork unitOfWork
 // ---------- Planilhas das equipes (Armazenamento) ----------
 
 /// <summary>
-/// Planilha lida para uma equipe, como aparece acima da tabela do Armazenamento: equipe (nome do gerente), ID (link),
+/// Planilha lida para uma equipe, como aparece acima da tabela do Armazenamento: equipe (nome do gerente; sem equipe =
+/// planilha do regional, <c>ManagerId</c> null), ID (link),
 /// nome no Google (null até a primeira leitura), como entrou (<c>link</c> ou <c>compartilhamento</c>) e quantos leads
 /// vieram dela (os que o X apaga).
 /// </summary>
-public sealed record TeamSheetSummaryDto(string ManagerId, string TeamName, string SheetId, string? SheetTitle,
+public sealed record TeamSheetSummaryDto(string? ManagerId, string TeamName, string SheetId, string? SheetTitle,
     DateTimeOffset? LastSyncAt, string AddedBy, int LeadCount);
 
 /// <summary>Planilhas que o usuário vê: as da própria equipe (gerente e corretor) ou todas (quem vê todas).</summary>
@@ -181,6 +182,9 @@ public sealed record GetTeamSheetsQuery : IQuery<IReadOnlyList<TeamSheetSummaryD
 internal sealed class GetTeamSheetsQueryHandler(IReadDbContext db, ICurrentAccess currentAccess)
     : IQueryHandler<GetTeamSheetsQuery, IReadOnlyList<TeamSheetSummaryDto>>
 {
+    /// <summary>Nome mostrado no lugar da equipe para as planilhas do regional.</summary>
+    public const string RegionalTeamName = "Regional (todas as equipes)";
+
     public async Task<IReadOnlyList<TeamSheetSummaryDto>> Handle(GetTeamSheetsQuery query, CancellationToken cancellationToken)
     {
         var access = await currentAccess.GetAsync(cancellationToken);
@@ -189,7 +193,7 @@ internal sealed class GetTeamSheetsQueryHandler(IReadDbContext db, ICurrentAcces
 
         var list = await sheets.ToListAsync(cancellationToken);
         var ids = list.Select(s => s.Id).ToList();
-        var teamIds = list.Select(s => s.ManagerId).Distinct().ToList();
+        var teamIds = list.Where(s => s.ManagerId != null).Select(s => s.ManagerId!).Distinct().ToList();
         var names = await db.Query<Account>().Where(a => teamIds.Contains(a.Id))
             .ToDictionaryAsync(a => a.Id, a => a.Name, cancellationToken);
         var counts = await db.Query<Lead>()
@@ -198,7 +202,8 @@ internal sealed class GetTeamSheetsQueryHandler(IReadDbContext db, ICurrentAcces
             .Select(g => new { g.Key.SourceSheetId, g.Key.ManagerId, Count = g.Count() })
             .ToListAsync(cancellationToken);
         return list
-            .Select(s => new TeamSheetSummaryDto(s.ManagerId, names.GetValueOrDefault(s.ManagerId, s.ManagerId), s.Id, s.Title,
+            .Select(s => new TeamSheetSummaryDto(s.ManagerId,
+                s.ManagerId is null ? RegionalTeamName : names.GetValueOrDefault(s.ManagerId, s.ManagerId), s.Id, s.Title,
                 s.LastSync?.At, s.AddedBy,
                 counts.Where(c => c.SourceSheetId == s.Id && c.ManagerId == s.ManagerId).Sum(c => c.Count)))
             .OrderBy(s => s.TeamName, StringComparer.CurrentCultureIgnoreCase)
@@ -234,7 +239,8 @@ internal sealed class RemoveLeadSheetCommandHandler(IUnitOfWork unitOfWork, ICur
             (await unitOfWork.GetRequiredAsync<Stage>(group.Key, cancellationToken)).Add(-group.Count());
 
         unitOfWork.Repository<LeadSheet>().Remove(sheet);
-        if (await unitOfWork.Repository<TeamSheet>().GetByIdAsync(sheet.ManagerId, cancellationToken) is { } team &&
+        if (sheet.ManagerId is not null &&
+            await unitOfWork.Repository<TeamSheet>().GetByIdAsync(sheet.ManagerId, cancellationToken) is { } team &&
             team.SheetId == sheet.Id)
             team.ClearSheet();
         if (await unitOfWork.Repository<ReceivedSheet>().GetByIdAsync(sheet.Id, cancellationToken) is { } received)

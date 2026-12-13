@@ -3,22 +3,15 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { seesAllTeams } from '@/services/session.service'
 import { discardReceivedSheet, fetchReceivedSheets, linkReceivedSheet } from '@/services/settings.service'
-import { fetchTeams } from '@/services/team.service'
 import type { ReceivedSheet, ReceivedSheets } from '@/types/settings'
 import ReceivedSheetsCard from './received-sheets-card'
 
 vi.mock('@/services/session.service', () => ({ seesAllTeams: vi.fn() }))
-vi.mock('@/services/team.service', () => ({ fetchTeams: vi.fn() }))
 vi.mock('@/services/settings.service', () => ({
   fetchReceivedSheets: vi.fn(),
   linkReceivedSheet: vi.fn(),
   discardReceivedSheet: vi.fn(),
 }))
-
-const TEAMS = [
-  { id: '15', name: 'Mikaelly Castro' },
-  { id: '9', name: 'Laura Sousa' },
-]
 
 const PENDING: ReceivedSheet = {
   id: 'arquivo-1',
@@ -29,7 +22,7 @@ const PENDING: ReceivedSheet = {
   status: 'pendente',
   managerId: null,
   teamName: null,
-  note: 'alguem@gmail.com não é o e-mail de login de um gerente no CRM: escolha a equipe.',
+  note: 'alguem@gmail.com não é o e-mail de login de um gerente no CRM: adicione aqui.',
   automatic: false,
   resolvedAt: null,
 }
@@ -49,10 +42,9 @@ describe('Planilhas recebidas por compartilhamento', () => {
   beforeEach(() => {
     vi.mocked(seesAllTeams).mockReturnValue(true)
     vi.mocked(fetchReceivedSheets).mockResolvedValue(list())
-    vi.mocked(fetchTeams).mockResolvedValue(TEAMS)
   })
 
-  it('mostra o e-mail da service account e a planilha esperando a equipe, com quem compartilhou', async () => {
+  it('mostra o e-mail da service account e a planilha esperando para adicionar, com quem compartilhou', async () => {
     render(<ReceivedSheetsCard />)
 
     expect(await screen.findByRole('link', { name: /Leads Equipe Nova/ })).toHaveAttribute(
@@ -61,33 +53,19 @@ describe('Planilhas recebidas por compartilhamento', () => {
     )
     expect(screen.getByText('robo@projeto.iam.gserviceaccount.com')).toBeInTheDocument()
     expect(screen.getByText(/Compartilhada por Alguém \(alguem@gmail.com\)/)).toBeInTheDocument()
-    // Equipes em ordem alfabética
-    await waitFor(() =>
-      expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
-        'Escolha a equipe',
-        'Laura Sousa',
-        'Mikaelly Castro',
-      ]),
-    )
   })
 
-  it('o regional escolhe a equipe e adiciona a planilha', async () => {
+  it('o regional adiciona para todas as equipes sem escolher equipe e os leads ficam com ele', async () => {
     const onLinked = vi.fn()
-    vi.mocked(linkReceivedSheet).mockResolvedValue({ ...PENDING, status: 'ligada', managerId: '15', teamName: 'Mikaelly Castro' })
+    vi.mocked(linkReceivedSheet).mockResolvedValue({ ...PENDING, status: 'ligada', managerId: null, teamName: null })
     const user = userEvent.setup()
     render(<ReceivedSheetsCard onLinked={onLinked} />)
 
-    await user.click(await screen.findByRole('button', { name: 'Adicionar à equipe' }))
-    expect(screen.getByText('Escolha a equipe para "Leads Equipe Nova".')).toBeInTheDocument()
-    expect(linkReceivedSheet).not.toHaveBeenCalled()
+    await user.click(await screen.findByRole('button', { name: 'Adicionar para todas as equipes' }))
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
 
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Equipe para Leads Equipe Nova' }), '15')
-    await user.click(screen.getByRole('button', { name: 'Adicionar à equipe' }))
-
-    expect(linkReceivedSheet).toHaveBeenCalledWith('arquivo-1', '15')
-    expect(
-      await screen.findByText('"Leads Equipe Nova" foi adicionada à equipe de Mikaelly Castro. A importação começa em instantes.'),
-    ).toBeInTheDocument()
+    expect(linkReceivedSheet).toHaveBeenCalledWith('arquivo-1', undefined, true)
+    expect(await screen.findByText(/foi adicionada para todas as equipes: os leads ficam com você/)).toBeInTheDocument()
     expect(onLinked).toHaveBeenCalled()
   })
 
@@ -100,7 +78,7 @@ describe('Planilhas recebidas por compartilhamento', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Adicionar à minha equipe' }))
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
-    expect(linkReceivedSheet).toHaveBeenCalledWith('arquivo-1', undefined)
+    expect(linkReceivedSheet).toHaveBeenCalledWith('arquivo-1')
 
     await user.click(screen.getByRole('button', { name: 'Descartar' }))
     await waitFor(() => expect(discardReceivedSheet).toHaveBeenCalledWith('arquivo-1'))
@@ -119,7 +97,7 @@ describe('Planilhas recebidas por compartilhamento', () => {
     render(<ReceivedSheetsCard />)
 
     expect(await screen.findByRole('alert')).toHaveTextContent('ative a Google Drive API')
-    expect(screen.getByText('Nenhuma planilha esperando a equipe.')).toBeInTheDocument()
+    expect(screen.getByText('Nenhuma planilha esperando para adicionar.')).toBeInTheDocument()
     expect(screen.getByText(/equipe Laura Sousa \(adicionada sozinha\)/)).toBeInTheDocument()
   })
 })

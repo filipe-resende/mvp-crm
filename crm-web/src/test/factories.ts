@@ -41,7 +41,7 @@ export function shift(overrides: Partial<ScheduleShift> = {}): ScheduleShift {
   return {
     id: 'turno-1',
     brokerId: 'arthur-amaral',
-    kind: 'plantao-stand',
+    kind: 'acao-externa',
     description: null,
     date: '2026-12-12',
     startsAt: '08:00:00',

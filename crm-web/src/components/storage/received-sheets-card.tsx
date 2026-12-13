@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react'
 import { ApiError } from '@/services/api'
 import { seesAllTeams } from '@/services/session.service'
 import { discardReceivedSheet, fetchReceivedSheets, linkReceivedSheet } from '@/services/settings.service'
-import { fetchTeams, type Team } from '@/services/team.service'
 import type { ReceivedSheet, ReceivedSheets } from '@/types/settings'
 import { formatSyncDateTime } from '@/utils/meta-ads'
 import { cardClass, panelClass, primaryButtonClass, secondaryButtonClass } from '@/components/settings/settings-styles'
@@ -28,17 +27,16 @@ function errorText(error: unknown, fallback: string): string {
 
 /**
  * Planilhas que chegaram só por compartilhamento com a service account: o CRM adiciona sozinho a do gerente (mesmo
- * e-mail do login) à equipe dele; as outras esperam aqui a escolha da equipe ou o descarte. Adicionar não tira as
- * planilhas que a equipe já tem.
+ * e-mail do login) à equipe dele; as outras esperam aqui ser adicionadas ou descartadas. O gerente adiciona à própria
+ * equipe; quem vê todas as equipes (regional, diretor, superadmin) adiciona para todas: os leads ficam com ele, sem
+ * equipe, e ele encaminha no Pipeline para um gerente ou corretor. Adicionar não tira as planilhas que a equipe já tem.
  */
 function ReceivedSheetsCard({ onLinked }: ReceivedSheetsCardProps) {
   const isAllTeams = seesAllTeams()
-  const [teams, setTeams] = useState<Team[]>([])
 
   const [data, setData] = useState<ReceivedSheets | null>(null)
   const [loadFailed, setLoadFailed] = useState(false)
   const [reloadKey, setReloadKey] = useState(0)
-  const [chosenTeam, setChosenTeam] = useState<Record<string, string>>({})
   const [busyId, setBusyId] = useState<string | null>(null)
   const [feedback, setFeedback] = useState<StatusFeedback | null>(null)
 
@@ -58,35 +56,19 @@ function ReceivedSheetsCard({ onLinked }: ReceivedSheetsCardProps) {
     }
   }, [reloadKey])
 
-  useEffect(() => {
-    if (!isAllTeams) return
-    let isCancelled = false
-    fetchTeams()
-      .then((loaded) => {
-        if (!isCancelled) setTeams([...loaded].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')))
-      })
-      .catch(() => undefined)
-    return () => {
-      isCancelled = true
-    }
-  }, [isAllTeams])
-
   const reload = useCallback(() => setReloadKey((key) => key + 1), [])
 
   async function handleLink(sheet: ReceivedSheet) {
-    const team = isAllTeams ? (chosenTeam[sheet.id] ?? sheet.managerId ?? '') : undefined
-    if (isAllTeams && !team) {
-      setFeedback({ tone: 'error', text: `Escolha a equipe para "${sheet.title}".` })
-      return
-    }
     setBusyId(sheet.id)
     setFeedback(null)
     try {
-      const linked = await linkReceivedSheet(sheet.id, team)
+      const linked = isAllTeams ? await linkReceivedSheet(sheet.id, undefined, true) : await linkReceivedSheet(sheet.id)
       const teamLabel = linked.teamName ? ` de ${linked.teamName}` : ''
       setFeedback({
         tone: 'success',
-        text: `"${linked.title}" foi adicionada à equipe${teamLabel}. A importação começa em instantes.`,
+        text: isAllTeams
+          ? `"${linked.title}" foi adicionada para todas as equipes: os leads ficam com você, sem equipe, para encaminhar no Pipeline a um gerente ou corretor. A importação começa em instantes.`
+          : `"${linked.title}" foi adicionada à equipe${teamLabel}. A importação começa em instantes.`,
       })
       reload()
       onLinked?.()
@@ -158,9 +140,9 @@ function ReceivedSheetsCard({ onLinked }: ReceivedSheetsCardProps) {
 
       {data && (
         <div className="flex flex-col gap-2">
-          <h3 className="font-body text-title-md text-light-on-surface">Esperando a equipe</h3>
+          <h3 className="font-body text-title-md text-light-on-surface">Esperando para adicionar</h3>
           {data.pending.length === 0 ? (
-            <p className="font-body text-body-sm text-light-on-surface-variant">Nenhuma planilha esperando a equipe.</p>
+            <p className="font-body text-body-sm text-light-on-surface-variant">Nenhuma planilha esperando para adicionar.</p>
           ) : (
             <ul className="flex flex-col gap-2">
               {data.pending.map((sheet) => (
@@ -182,21 +164,6 @@ function ReceivedSheetsCard({ onLinked }: ReceivedSheetsCardProps) {
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2 shrink-0">
-                    {isAllTeams && (
-                      <select
-                        aria-label={`Equipe para ${sheet.title}`}
-                        value={chosenTeam[sheet.id] ?? sheet.managerId ?? ''}
-                        onChange={(event) => setChosenTeam((current) => ({ ...current, [sheet.id]: event.target.value }))}
-                        className="py-1.5 rounded-md border-light-outline-variant/60 bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface focus:border-light-primary focus:ring-light-primary"
-                      >
-                        <option value="">Escolha a equipe</option>
-                        {teams.map((team) => (
-                          <option key={team.id} value={team.id}>
-                            {team.name}
-                          </option>
-                        ))}
-                      </select>
-                    )}
                     <button
                       type="button"
                       onClick={() => void handleLink(sheet)}
@@ -204,7 +171,7 @@ function ReceivedSheetsCard({ onLinked }: ReceivedSheetsCardProps) {
                       className={primaryButtonClass}
                     >
                       <span className="material-symbols-outlined text-title-md" aria-hidden="true">link</span>
-                      <span>{isAllTeams ? 'Adicionar à equipe' : 'Adicionar à minha equipe'}</span>
+                      <span>{isAllTeams ? 'Adicionar para todas as equipes' : 'Adicionar à minha equipe'}</span>
                     </button>
                     <button
                       type="button"
@@ -231,7 +198,7 @@ function ReceivedSheetsCard({ onLinked }: ReceivedSheetsCardProps) {
                 <span className="material-symbols-outlined text-body-md text-success" aria-hidden="true">check_circle</span>
                 <span className="font-semibold">{sheet.title}</span>
                 <span className="text-light-on-surface-variant">
-                  → equipe {sheet.teamName ?? sheet.managerId}
+                  {sheet.managerId ? `→ equipe ${sheet.teamName ?? sheet.managerId}` : '→ todas as equipes (regional)'}
                   {sheet.automatic ? ' (adicionada sozinha)' : ''}
                   {sheet.resolvedAt ? ` · ${formatSyncDateTime(sheet.resolvedAt)}` : ''}
                 </span>

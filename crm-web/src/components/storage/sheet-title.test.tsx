@@ -32,6 +32,13 @@ describe('Cabeçalho do bloco da planilha no Armazenamento', () => {
     expect(screen.getByText(/Equipe Laura Sousa/)).toBeInTheDocument()
   })
 
+  it('a planilha do regional aparece como de todas as equipes', () => {
+    render(<SheetTitle sheet={{ ...LAURA, managerId: null, teamName: 'Regional (todas as equipes)' }} showTeam />)
+
+    expect(screen.getByText(/^Regional \(todas as equipes\)/)).toBeInTheDocument()
+    expect(screen.queryByText(/Equipe Regional/)).not.toBeInTheDocument()
+  })
+
   it('o botão Excluir leads pede a remoção da planilha', async () => {
     const onRemove = vi.fn()
     const user = userEvent.setup()

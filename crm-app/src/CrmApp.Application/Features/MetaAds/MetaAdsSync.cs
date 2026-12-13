@@ -19,8 +19,8 @@ public sealed record MetaAdsSyncOutcome(bool Ran, int Created, int Duplicated, i
 /// telefone ou e-mail de um lead da equipe; duplicado nunca altera o lead existente. Pedidos manuais pendentes
 /// ("Sincronizar Planilha Agora") de cada equipe são concluídos com o resumo do ciclo dela e o registro passo a passo
 /// (<see cref="LeadImport.Log"/>, o console da tela); pedidos sem equipe (conta agregadora: regional, diretor,
-/// superadmin) leem todas as planilhas e são concluídos com o total e o registro de todas. A falha de uma equipe não
-/// impede as demais.
+/// superadmin) leem todas as planilhas e são concluídos com o total e o registro de todas. As planilhas do regional
+/// (sem equipe) entram como um grupo à parte: os leads delas ficam sem equipe. A falha de uma equipe não impede as demais.
 /// </summary>
 public sealed record SyncMetaAdsSheetCommand : ICommand<MetaAdsSyncOutcome>;
 
@@ -33,6 +33,8 @@ internal sealed class SyncMetaAdsSheetCommandHandler(
     private const string Provider = "google_sheets_service_account";
     private const string NoSheet = "Planilha não configurada: informe o link da planilha da equipe.";
     private const string NoKey = "A chave da service account não está instalada no servidor.";
+    /// <summary>Chave do grupo das planilhas do regional (sem equipe) na leitura por equipe.</summary>
+    private const string RegionalGroup = "";
 
     public async Task<MetaAdsSyncOutcome> Handle(SyncMetaAdsSheetCommand command, CancellationToken cancellationToken)
     {
@@ -43,7 +45,7 @@ internal sealed class SyncMetaAdsSheetCommandHandler(
             .ToDictionary(t => t.Id, StringComparer.Ordinal);
         var sheetsByTeam = (await unitOfWork.Repository<LeadSheet>().ListAsync(_ => true, cancellationToken))
             .OrderBy(s => s.AddedAt)
-            .GroupBy(s => s.ManagerId, StringComparer.Ordinal)
+            .GroupBy(s => s.ManagerId ?? RegionalGroup, StringComparer.Ordinal)
             .ToDictionary(g => g.Key, g => g.ToList(), StringComparer.Ordinal);
         var pending = await unitOfWork.Repository<LeadImport>().ListAsync(
             i => i.Source == "meta-ads" && (i.Status == "pendente" || i.Status == "processando"), cancellationToken);
@@ -89,7 +91,7 @@ internal sealed class SyncMetaAdsSheetCommandHandler(
         foreach (var (team, teamLeadSheets) in sheetsByTeam)
         {
             var teamSheet = teamSheets.GetValueOrDefault(team);
-            var requests = pending.Where(r => r.ManagerId == team).ToList();
+            var requests = team == RegionalGroup ? [] : pending.Where(r => r.ManagerId == team).ToList();
             var mode = requests.Count > 0 || allTeamsRequests.Count > 0 ? "Manual" : $"Automática ({interval} min)";
 
             // Cada planilha da equipe é lida e registrada; a equipe leva a soma (falha só se nenhuma pôde ser lida).
@@ -113,7 +115,9 @@ internal sealed class SyncMetaAdsSheetCommandHandler(
             }
             if (allTeamsRequests.Count > 0)
             {
-                allTeamsLog.Add(SyncLog.Info($"— Equipe {teamNames.GetValueOrDefault(team, team)} —"));
+                allTeamsLog.Add(SyncLog.Info(team == RegionalGroup
+                    ? "— Planilhas do regional (leads sem equipe) —"
+                    : $"— Equipe {teamNames.GetValueOrDefault(team, team)} —"));
                 allTeamsLog.AddRange(result.Log);
             }
 
@@ -121,7 +125,7 @@ internal sealed class SyncMetaAdsSheetCommandHandler(
             duplicated += result.Duplicated;
             invalid += result.Invalid;
             if (result.Failed) failedTeams++;
-            if (result.Message is not null) messages.Add($"equipe {team}: {result.Message}");
+            if (result.Message is not null) messages.Add($"{(team == RegionalGroup ? "regional" : $"equipe {team}")}: {result.Message}");
         }
 
         // Pedido de todas as equipes: falha só se nenhuma equipe pôde ser lida; senão leva o total do ciclo.

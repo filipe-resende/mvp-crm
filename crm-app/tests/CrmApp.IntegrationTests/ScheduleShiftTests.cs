@@ -7,7 +7,7 @@ namespace CrmApp.IntegrationTests;
 /// <summary>Turnos de escala da Agenda pela API: quem pode escalar, conflito de horário e o que cada um vê.</summary>
 public class ScheduleShiftTests(CrmApiFactory factory) : IClassFixture<CrmApiFactory>
 {
-    private static object Shift(string brokerId, string date, string start, string end, string kind = "plantao-stand") =>
+    private static object Shift(string brokerId, string date, string start, string end, string kind = "blip") =>
         new { brokerId, kind, description = "Plantão do fim de semana", date, startsAt = start, endsAt = end };
 
     [Fact]
@@ -18,7 +18,7 @@ public class ScheduleShiftTests(CrmApiFactory factory) : IClassFixture<CrmApiFac
         var created = await (await manager.PostAsJsonAsync("/api/scheduleShifts",
                 Shift(DevLogins.BrokerId, "2026-12-12", "08:00:00", "17:00:00")))
             .ReadJsonAsync(HttpStatusCode.Created);
-        Assert.Equal("plantao-stand", created.Str("kind"));
+        Assert.Equal("blip", created.Str("kind"));
 
         var week = await (await manager.GetAsync("/api/scheduleShifts?from=2026-12-07&to=2026-12-13"))
             .ReadJsonAsync(HttpStatusCode.OK);

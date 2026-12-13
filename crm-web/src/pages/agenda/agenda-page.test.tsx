@@ -83,7 +83,7 @@ describe('Agenda: turno de escala', () => {
 
     await user.click(await screen.findByRole('button', { name: /08h–17h/ }))
 
-    const dialog = screen.getByRole('dialog', { name: 'Plantão no Stand' })
+    const dialog = screen.getByRole('dialog', { name: 'Ação Externa' })
     expect(dialog).toHaveTextContent('Arthur Amaral')
     expect(dialog).toHaveTextContent('Feirão de sábado')
     expect(within(dialog).getByRole('button', { name: 'Remover turno' })).toBeInTheDocument()

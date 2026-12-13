@@ -35,7 +35,7 @@ function SheetTitle({ sheet, showTeam, onRemove, removingId = null }: SheetTitle
           </a>
         </h2>
         <span className="font-body text-body-sm text-light-on-surface-variant tabular-nums">
-          {showTeam ? `Equipe ${sheet.teamName}` : 'Planilha do Meta Ads'}
+          {showTeam ? (sheet.managerId ? `Equipe ${sheet.teamName}` : sheet.teamName) : 'Planilha do Meta Ads'}
           {sheet.lastSyncAt ? ` · última leitura ${formatSyncDateTime(sheet.lastSyncAt)}` : ''}
         </span>
         {sheet.sheetTitle === null && (

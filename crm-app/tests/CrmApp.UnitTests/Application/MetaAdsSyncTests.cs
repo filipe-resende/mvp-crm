@@ -95,6 +95,26 @@ public class MetaAdsSyncTests : IDisposable
     }
 
     [Fact]
+    public async Task Planilha_do_regional_importa_os_leads_sem_equipe_ao_lado_das_equipes()
+    {
+        ConfigureSheet();
+        _db.LeadSheets.Add(new LeadSheet("planilha-regional", null, LeadSheet.ByShare, At(2)));
+        _db.SaveChanges();
+        _sheets.BySheet["planilha-1"] = new() { ["Leads"] = [LeadHeader, Row(1)] };
+        _sheets.BySheet["planilha-regional"] = new() { ["Leads"] = [LeadHeader, Row(2), Row(1)] }; // Lead 1 já é da equipe
+
+        var team = await RunAsync();
+
+        Assert.Equal(1, team.LastSync!.Imported); // a equipe só leva a planilha dela
+        var regionalLead = _db.Leads.Single(l => l.SourceSheetId == "planilha-regional");
+        Assert.Equal("Lead 2", regionalLead.Name);
+        Assert.Null(regionalLead.ManagerId); // fica com o regional
+        var regional = _db.LeadSheets.AsNoTracking().Single(s => s.Id == "planilha-regional").LastSync!;
+        Assert.Equal(1, regional.Imported);
+        Assert.Equal(1, regional.Duplicated); // duplicado em qualquer equipe
+    }
+
+    [Fact]
     public async Task Importa_todas_as_abas_de_leads_e_pula_as_outras_sem_erro()
     {
         ConfigureSheet();

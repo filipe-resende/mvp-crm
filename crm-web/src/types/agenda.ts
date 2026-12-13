@@ -43,7 +43,7 @@ export interface NewAppointment {
 }
 
 /** Tipo de turno de escala. */
-export type ScheduleShiftKind = 'plantao-stand' | 'plantao-online' | 'acao-externa'
+export type ScheduleShiftKind = 'acao-externa' | 'blip' | 'reuniao-mensal' | 'espontaneo' | 'outros'
 
 /** Turno de escala de um corretor num dia (horários "HH:mm:ss", Brasília). */
 export interface ScheduleShift {
