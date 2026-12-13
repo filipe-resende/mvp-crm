@@ -50,7 +50,7 @@ export interface RouletteJob {
   requestedAt: string
   /** Leads oferecidos a corretores livres. */
   distributed: number | null
-  /** Leads que ficaram na fila (todos os corretores ocupados). */
+  /** Leads que ficaram na fila (todos os corretores com 3 leads em Lead Recebido). */
   waiting: number | null
   message: string | null
 }

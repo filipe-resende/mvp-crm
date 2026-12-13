@@ -194,9 +194,9 @@ internal sealed class LinkReceivedSheetCommandHandler(IUnitOfWork unitOfWork, IC
         if (command.AllTeams)
         {
             if (!access.SeesAllTeams)
-                throw new ForbiddenException("Só o gerente regional, o diretor e o superadmin usam a planilha para todas as equipes.");
+                throw new ForbiddenException("Só o gerente regional, o diretor e o superadmin adicionam planilhas ao próprio pipeline (sem equipe).");
             await ReceivedSheetAccess.AddToTeamAsync(unitOfWork, received.Id, null, received.Title, now, cancellationToken);
-            received.Link(null, automatic: false, "Adicionada para todas as equipes (os leads ficam com o regional).", now);
+            received.Link(null, automatic: false, "Adicionada ao pipeline do regional (os leads ficam sem equipe até ele encaminhar).", now);
             await unitOfWork.SaveChangesAsync(cancellationToken);
             signal.Request();
             return ReceivedSheetAccess.ToDto(received, null);

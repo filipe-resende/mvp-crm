@@ -183,7 +183,7 @@ internal sealed class GetTeamSheetsQueryHandler(IReadDbContext db, ICurrentAcces
     : IQueryHandler<GetTeamSheetsQuery, IReadOnlyList<TeamSheetSummaryDto>>
 {
     /// <summary>Nome mostrado no lugar da equipe para as planilhas do regional.</summary>
-    public const string RegionalTeamName = "Regional (todas as equipes)";
+    public const string RegionalTeamName = "Pipeline do regional";
 
     public async Task<IReadOnlyList<TeamSheetSummaryDto>> Handle(GetTeamSheetsQuery query, CancellationToken cancellationToken)
     {

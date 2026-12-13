@@ -11,9 +11,9 @@ namespace CrmApp.Application.Features.LeadDistribution;
 
 // Distribuição automática (executada pelo serviço em segundo plano a cada ciclo):
 //  1. Leads com corretor sem agendamento em 6 dias corridos voltam para a fila (sem corretor, em Encaminhar).
-//  2. Leads da fila que entraram hoje (criados ou devolvidos hoje), de Meta ADS / Lead MVP / Site, recebem o próximo
+//  2. Leads da fila (Encaminhar, sem corretor) de Meta ADS / Lead MVP / Site, de qualquer data, recebem o próximo
 //     corretor da Roleta do Dia da equipe do lead, se ela estiver ativa e com corretores; sem ela, o da Roleta Geral
-//     (montada pela diretoria, com corretores de qualquer equipe). Os de dias anteriores ficam para o gerente.
+//     (montada pela diretoria, com corretores de qualquer equipe). Os mais antigos primeiro.
 
 /// <summary>
 /// Devolve à fila os leads que estão com um corretor há mais de <paramref name="Deadline"/> sem agendamento.
@@ -64,11 +64,12 @@ internal sealed class ReturnStaleLeadsCommandHandler(IUnitOfWork unitOfWork, IRe
 }
 
 /// <summary>
-/// Distribui os leads da fila que entraram hoje (horário de Brasília): pela Roleta do Dia da equipe do lead e, quando a
+/// Distribui os leads da fila (de qualquer data, os mais antigos primeiro): pela Roleta do Dia da equipe do lead e, quando a
 /// equipe não tem roleta em funcionamento (ou o lead não tem equipe), pela Roleta Geral. Pela Roleta Geral o lead passa
-/// para a equipe do corretor que o recebe. Um lead devolvido não volta para o mesmo corretor quando há outro na roleta.
+/// para a equipe do corretor que o recebe. Um lead devolvido (oferta vencida ou recusada) não volta para o mesmo corretor.
 /// <para>A roleta só <b>oferece</b> o lead: ele passa a ser do corretor quando este inicia o atendimento. Só recebe
-/// oferta quem está livre (sem oferta aberta nem lead recebido aguardando o primeiro atendimento). Se ninguém estiver livre, o lead espera na fila e a próxima
+/// oferta quem não tem oferta aberta (uma por vez) e tem menos de <see cref="LeadDistributionRules.MaxPendingReceived"/>
+/// leads em "Lead Recebido". Se ninguém tiver vaga, o lead espera na fila e a próxima
 /// rodada (a cada minuto) tenta de novo.</para>
 /// </summary>
 public sealed record DistributePoolLeadsCommand : ICommand<int>;
@@ -87,19 +88,17 @@ internal sealed class DistributePoolLeadsCommandHandler(IUnitOfWork unitOfWork, 
         var teamDays = days.Where(d => d.ManagerId != null).ToDictionary(d => d.ManagerId!);
         var generalDay = days.FirstOrDefault(d => d.ManagerId == null);
 
-        var startOfDay = new DateTimeOffset(today.ToDateTime(TimeOnly.MinValue), Appointment.BusinessOffset);
         var origins = Catalogs.RouletteOriginIds.ToList();
         var teams = teamDays.Keys.ToList();
         var hasGeneral = generalDay is not null;
         var leads = await unitOfWork.Repository<Lead>().ListAsync(
             l => l.StageId == Catalogs.PoolStageId && l.BrokerId == null && l.OfferedToBrokerId == null &&
-                 origins.Contains(l.OriginId) && (hasGeneral || teams.Contains(l.ManagerId!)) &&
-                 (l.ReturnedToPoolAt != null ? l.ReturnedToPoolAt >= startOfDay : l.CreatedAt >= startOfDay),
+                 origins.Contains(l.OriginId) && (hasGeneral || teams.Contains(l.ManagerId!)),
             cancellationToken);
         if (leads.Count == 0) return 0;
 
-        // Corretores ocupados: já têm lead recebido esperando o primeiro atendimento.
-        var busy = await LeadDistributionRules.BusyBrokersAsync(unitOfWork, cancellationToken);
+        // Leads em "Lead Recebido" de cada corretor (ofertas abertas incluídas): com o limite cheio, ele é pulado.
+        var load = await LeadDistributionRules.PendingReceivedAsync(unitOfWork, cancellationToken);
 
         // Ordem de chegada na fila: criação ou devolução.
         var assigned = 0;
@@ -107,15 +106,13 @@ internal sealed class DistributePoolLeadsCommandHandler(IUnitOfWork unitOfWork, 
         {
             var day = lead.ManagerId is { } team && teamDays.TryGetValue(team, out var teamDay) ? teamDay : generalDay;
             if (day is null) continue;
-            // O lead devolvido não volta para quem o devolveu, salvo se esse for o único corretor da roleta.
-            var brokerId = day.TakeNextAvailable(now, b => !busy.Contains(b) && b != lead.ReturnedFromBrokerId)
-                           ?? (day.BrokerIds.Count == 1
-                               ? day.TakeNextAvailable(now, b => !busy.Contains(b))
-                               : null);
-            if (brokerId is null) continue; // todos ocupados: espera na fila
+            // O lead que venceu ou foi recusado não volta para o mesmo corretor: fica no "Lead Recebido" dele (pode
+            // iniciar quando quiser) até a roleta o oferecer a outro corretor.
+            var brokerId = day.TakeNextAvailable(now, b => load.HasRoom(b) && b != lead.ReturnedFromBrokerId);
+            if (brokerId is null) continue; // ninguém com vaga: espera na fila
             // Oferta: o lead só passa a ser do corretor quando ele iniciar o atendimento.
             lead.Offer(brokerId, now);
-            busy.Add(brokerId);
+            load.Add(brokerId);
             assigned++;
         }
 
@@ -130,24 +127,19 @@ internal static class LeadDistributionRules
     public static readonly string[] BeforeVisitStages =
         [Catalogs.PoolStageId, "tentativa-contato", "conversa-iniciada", "retorno", "follow-up", "agendar"];
 
-    /// <summary>
-    /// Corretores ocupados: com oferta aberta da roleta (ainda sem iniciar o atendimento) ou com lead encaminhado à mão
-    /// ainda em Encaminhar ("Lead Recebido"). Só voltam a receber oferta depois de iniciar, recusar ou deixar a oferta
-    /// vencer.
-    /// </summary>
     /// <summary>Leads pendentes em "Lead Recebido" a partir dos quais o corretor não recebe mais da roleta.</summary>
-    public const int MaxPendingReceived = 10;
+    public const int MaxPendingReceived = 3;
 
     /// <summary>
-    /// Corretores que a roleta pula: com oferta aberta (uma por vez) ou com <see cref="MaxPendingReceived"/> leads ou
-    /// mais pendentes em "Lead Recebido" (encaminhados a ele e ainda não iniciados + sem corretor oferecidos por último
-    /// a ele). Voltam a receber quando puxam (iniciam) esses leads.
+    /// Leads pendentes em "Lead Recebido" de cada corretor: ofertas abertas da roleta, leads encaminhados a ele e ainda
+    /// não iniciados e leads sem corretor oferecidos por último a ele. Com <see cref="MaxPendingReceived"/> ou mais a
+    /// roleta o pula; ele volta a receber quando inicia (puxa) esses leads. As ofertas vêm uma por vez: com oferta aberta
+    /// ninguém recebe outra. O limite de 3 é só para corretor: o gerente que está na roleta sempre recebe (uma por vez).
     /// </summary>
-    public static async Task<HashSet<string>> BusyBrokersAsync(IUnitOfWork uow, CancellationToken ct)
+    public static async Task<PendingReceived> PendingReceivedAsync(IUnitOfWork uow, CancellationToken ct)
     {
         var leads = await uow.Repository<Lead>().ListAsync(
             l => l.OfferedToBrokerId != null || l.StageId == Catalogs.PoolStageId, ct);
-        var busy = leads.Where(l => l.OfferedToBrokerId != null).Select(l => l.OfferedToBrokerId!).ToHashSet();
 
         var unassigned = leads.Where(l => l.BrokerId == null && l.StageId == Catalogs.PoolStageId)
             .Select(l => l.Id).ToList();
@@ -161,11 +153,16 @@ internal static class LeadDistributionRules
             .Select(e => (BrokerId: e.BrokerId!, e.LeadId))
             .Concat(leads.Where(l => l.BrokerId != null && l.StageId == Catalogs.PoolStageId)
                 .Select(l => (BrokerId: l.BrokerId!, LeadId: l.Id)))
+            .Concat(leads.Where(l => l.OfferedToBrokerId != null)
+                .Select(l => (BrokerId: l.OfferedToBrokerId!, LeadId: l.Id)))
             .Distinct()
-            .GroupBy(p => p.BrokerId);
-        foreach (var broker in pending)
-            if (broker.Count() >= MaxPendingReceived) busy.Add(broker.Key);
-        return busy;
+            .GroupBy(p => p.BrokerId)
+            .ToDictionary(g => g.Key, g => g.Count());
+        var managers = (await uow.Repository<Account>().ListAsync(
+                a => a.Role == Catalogs.ManagerRole && a.BrokerId != null, ct))
+            .Select(a => a.BrokerId!).ToHashSet();
+        var withOpenOffer = leads.Where(l => l.OfferedToBrokerId != null).Select(l => l.OfferedToBrokerId!).ToHashSet();
+        return new PendingReceived(pending, withOpenOffer, managers);
     }
 
     /// <summary>Equipe (id da conta do gerente) de cada corretor: a do gerente dele ou a própria, se for gerente.</summary>
@@ -180,12 +177,29 @@ internal static class LeadDistributionRules
 }
 
 /// <summary>
+/// Contagem de leads em "Lead Recebido" por corretor, atualizada a cada oferta da rodada. Quem tem oferta aberta
+/// (<paramref name="withOpenOffer"/>) espera; gerentes (<paramref name="unlimited"/>) não têm o limite de 3.
+/// </summary>
+internal sealed class PendingReceived(Dictionary<string, int> counts, HashSet<string> withOpenOffer,
+    IReadOnlySet<string> unlimited)
+{
+    public bool HasRoom(string brokerId) => !withOpenOffer.Contains(brokerId) &&
+        (unlimited.Contains(brokerId) || counts.GetValueOrDefault(brokerId) < LeadDistributionRules.MaxPendingReceived);
+
+    public void Add(string brokerId)
+    {
+        withOpenOffer.Add(brokerId);
+        counts[brokerId] = counts.GetValueOrDefault(brokerId) + 1;
+    }
+}
+
+/// <summary>
 /// Executa uma tarefa da Roleta do Dia pedida na tela (fila em segundo plano, <c>RouletteJobWorker</c>); a permissão já
 /// foi checada no pedido (<see cref="RequestRouletteJobCommand"/>).
 /// Entrega os leads de Encaminhar ainda sem corretor (origens da roleta, do escopo da roleta) aos corretores livres
 /// da roleta atual, do mais antigo para o mais novo. <c>redistribuir</c> faz o mesmo depois de a roleta mudar (ex.:
-/// corretor incluído depois do início); leads já entregues a um corretor não mudam de dono. Só recebe quem está livre
-/// (ver <see cref="LeadDistributionRules.BusyBrokersAsync"/>); o restante fica na fila.
+/// corretor incluído depois do início); leads já entregues a um corretor não mudam de dono. Só recebe quem tem vaga em "Lead Recebido"
+/// (ver <see cref="LeadDistributionRules.PendingReceivedAsync"/>); o restante fica na fila.
 /// </summary>
 public sealed record RunRouletteJobCommand(string DayId, string Kind) : ICommand<RouletteJobResult>;
 
@@ -213,20 +227,19 @@ internal sealed class RunRouletteJobCommandHandler(IUnitOfWork unitOfWork, TimeP
                 cancellationToken))
             .Where(InScope).OrderBy(l => l.ReturnedToPoolAt ?? l.CreatedAt).ToList();
 
-        var busy = await LeadDistributionRules.BusyBrokersAsync(unitOfWork, cancellationToken);
+        var load = await LeadDistributionRules.PendingReceivedAsync(unitOfWork, cancellationToken);
 
         var assigned = 0;
         foreach (var lead in leads)
         {
-            var brokerId = day.TakeNextAvailable(now, b => !busy.Contains(b) && b != lead.ReturnedFromBrokerId)
-                           ?? (day.BrokerIds.Count == 1 ? day.TakeNextAvailable(now, b => !busy.Contains(b)) : null);
+            var brokerId = day.TakeNextAvailable(now, b => load.HasRoom(b) && b != lead.ReturnedFromBrokerId);
             if (brokerId is null)
             {
-                // Lead devolvido pelo único corretor livre: tenta o próximo lead; sem ninguém livre, para.
-                if (day.BrokerIds.All(busy.Contains)) break;
+                // Lead devolvido pelo único corretor com vaga: tenta o próximo lead; sem ninguém com vaga, para.
+                if (!day.BrokerIds.Any(load.HasRoom)) break;
                 continue;
             }
-            busy.Add(brokerId);
+            load.Add(brokerId);
             lead.Offer(brokerId, now);
             assigned++;
         }

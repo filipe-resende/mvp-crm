@@ -55,17 +55,17 @@ describe('Planilhas recebidas por compartilhamento', () => {
     expect(screen.getByText(/Compartilhada por Alguém \(alguem@gmail.com\)/)).toBeInTheDocument()
   })
 
-  it('o regional adiciona para todas as equipes sem escolher equipe e os leads ficam com ele', async () => {
+  it('o regional adiciona ao próprio pipeline sem escolher equipe e os leads ficam com ele', async () => {
     const onLinked = vi.fn()
     vi.mocked(linkReceivedSheet).mockResolvedValue({ ...PENDING, status: 'ligada', managerId: null, teamName: null })
     const user = userEvent.setup()
     render(<ReceivedSheetsCard onLinked={onLinked} />)
 
-    await user.click(await screen.findByRole('button', { name: 'Adicionar para todas as equipes' }))
+    await user.click(await screen.findByRole('button', { name: 'Adicionar ao meu pipeline' }))
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
 
     expect(linkReceivedSheet).toHaveBeenCalledWith('arquivo-1', undefined, true)
-    expect(await screen.findByText(/foi adicionada para todas as equipes: os leads ficam com você/)).toBeInTheDocument()
+    expect(await screen.findByText(/foi adicionada ao seu pipeline: os leads ficam com você/)).toBeInTheDocument()
     expect(onLinked).toHaveBeenCalled()
   })
 

@@ -2,6 +2,7 @@ using CrmApp.Application.Abstractions.Messaging;
 using CrmApp.Application.Abstractions.Services;
 using CrmApp.Application.Features.LeadDistribution;
 using CrmApp.Application.Features.MetaAds;
+using CrmApp.Domain.Entities;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -18,15 +19,17 @@ namespace CrmApp.Workers;
 /// <item>importa as linhas novas da planilha do Meta Ads;</item>
 /// <item>devolve à fila os leads sem agendamento do corretor no prazo (6 dias);</item>
 /// <item>encerra as ofertas da roleta sem atendimento em 1 min (vencidas são checadas a cada ciclo);</item>
-/// <item>oferece pela Roleta do Dia os leads da fila que entraram hoje (o lead só fica com o corretor quando ele inicia o
+/// <item>oferece pela Roleta do Dia os leads da fila, de qualquer data (o lead só fica com o corretor quando ele inicia o
 /// atendimento).</item>
 /// </list>
-/// Cada etapa roda num escopo próprio: a falha de uma não desfaz nem bloqueia as outras.
+/// Cada etapa roda num escopo próprio: a falha de uma não desfaz nem bloqueia as outras. Ao fim de cada ciclo o log
+/// mostra a hora da execução e a da próxima (horário de Brasília).
 /// </summary>
 internal sealed class LeadAutomationWorker(
     IServiceScopeFactory scopes,
     IMetaAdsSyncSignal signal,
     IOptions<LeadAutomationOptions> options,
+    TimeProvider clock,
     ILogger<LeadAutomationWorker> logger) : BackgroundService
 {
     private static readonly TimeSpan FallbackInterval = TimeSpan.FromMinutes(1);
@@ -48,7 +51,11 @@ internal sealed class LeadAutomationWorker(
 
         while (!stoppingToken.IsCancellationRequested)
         {
+            var startedAt = Now();
             var interval = await RunCycleAsync(settings, stoppingToken);
+            logger.LogInformation(
+                "Automação de leads: ciclo executado em {StartedAt:dd/MM/yyyy HH:mm:ss}; próxima execução em {NextAt:dd/MM/yyyy HH:mm:ss} (a cada {Minutes} min ou antes, se alguém pedir \"Sincronizar Planilha Agora\").",
+                startedAt, Now() + interval, interval.TotalMinutes);
             try
             {
                 await signal.WaitAsync(interval, stoppingToken);
@@ -59,6 +66,9 @@ internal sealed class LeadAutomationWorker(
             }
         }
     }
+
+    /// <summary>Hora atual no horário de Brasília.</summary>
+    private DateTimeOffset Now() => clock.GetUtcNow().ToOffset(Appointment.BusinessOffset);
 
     private async Task<TimeSpan> RunCycleAsync(LeadAutomationOptions settings, CancellationToken stoppingToken)
     {

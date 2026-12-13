@@ -28,8 +28,8 @@ function errorText(error: unknown, fallback: string): string {
 /**
  * Planilhas que chegaram só por compartilhamento com a service account: o CRM adiciona sozinho a do gerente (mesmo
  * e-mail do login) à equipe dele; as outras esperam aqui ser adicionadas ou descartadas. O gerente adiciona à própria
- * equipe; quem vê todas as equipes (regional, diretor, superadmin) adiciona para todas: os leads ficam com ele, sem
- * equipe, e ele encaminha no Pipeline para um gerente ou corretor. Adicionar não tira as planilhas que a equipe já tem.
+ * equipe; quem vê todas as equipes (regional, diretor, superadmin) adiciona ao próprio pipeline: os leads ficam com ele,
+ * sem equipe, e ele encaminha no Pipeline para um gerente ou corretor. Adicionar não tira as planilhas que a equipe já tem.
  */
 function ReceivedSheetsCard({ onLinked }: ReceivedSheetsCardProps) {
   const isAllTeams = seesAllTeams()
@@ -67,7 +67,7 @@ function ReceivedSheetsCard({ onLinked }: ReceivedSheetsCardProps) {
       setFeedback({
         tone: 'success',
         text: isAllTeams
-          ? `"${linked.title}" foi adicionada para todas as equipes: os leads ficam com você, sem equipe, para encaminhar no Pipeline a um gerente ou corretor. A importação começa em instantes.`
+          ? `"${linked.title}" foi adicionada ao seu pipeline: os leads ficam com você, sem equipe, até você encaminhar a um gerente ou corretor. A importação começa em instantes.`
           : `"${linked.title}" foi adicionada à equipe${teamLabel}. A importação começa em instantes.`,
       })
       reload()
@@ -171,7 +171,7 @@ function ReceivedSheetsCard({ onLinked }: ReceivedSheetsCardProps) {
                       className={primaryButtonClass}
                     >
                       <span className="material-symbols-outlined text-title-md" aria-hidden="true">link</span>
-                      <span>{isAllTeams ? 'Adicionar para todas as equipes' : 'Adicionar à minha equipe'}</span>
+                      <span>{isAllTeams ? 'Adicionar ao meu pipeline' : 'Adicionar à minha equipe'}</span>
                     </button>
                     <button
                       type="button"
@@ -198,7 +198,7 @@ function ReceivedSheetsCard({ onLinked }: ReceivedSheetsCardProps) {
                 <span className="material-symbols-outlined text-body-md text-success" aria-hidden="true">check_circle</span>
                 <span className="font-semibold">{sheet.title}</span>
                 <span className="text-light-on-surface-variant">
-                  {sheet.managerId ? `→ equipe ${sheet.teamName ?? sheet.managerId}` : '→ todas as equipes (regional)'}
+                  {sheet.managerId ? `→ equipe ${sheet.teamName ?? sheet.managerId}` : '→ pipeline do regional'}
                   {sheet.automatic ? ' (adicionada sozinha)' : ''}
                   {sheet.resolvedAt ? ` · ${formatSyncDateTime(sheet.resolvedAt)}` : ''}
                 </span>

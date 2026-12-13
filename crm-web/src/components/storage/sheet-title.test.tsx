@@ -32,10 +32,10 @@ describe('Cabeçalho do bloco da planilha no Armazenamento', () => {
     expect(screen.getByText(/Equipe Laura Sousa/)).toBeInTheDocument()
   })
 
-  it('a planilha do regional aparece como de todas as equipes', () => {
-    render(<SheetTitle sheet={{ ...LAURA, managerId: null, teamName: 'Regional (todas as equipes)' }} showTeam />)
+  it('a planilha do regional aparece como do pipeline do regional', () => {
+    render(<SheetTitle sheet={{ ...LAURA, managerId: null, teamName: 'Pipeline do regional' }} showTeam />)
 
-    expect(screen.getByText(/^Regional \(todas as equipes\)/)).toBeInTheDocument()
+    expect(screen.getByText(/^Pipeline do regional/)).toBeInTheDocument()
     expect(screen.queryByText(/Equipe Regional/)).not.toBeInTheDocument()
   })
 

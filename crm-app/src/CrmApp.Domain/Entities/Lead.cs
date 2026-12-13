@@ -162,7 +162,7 @@ public sealed class Lead : Entity
     {
         if (OfferedToBrokerId is null) return;
         ReturnedFromBrokerId = OfferedToBrokerId;
-        // Conta como volta à fila hoje: a roleta automática oferece de novo mesmo lead de outro dia.
+        // Ordem da fila: o lead devolvido entra no fim (a roleta pega os mais antigos primeiro).
         ReturnedToPoolAt = now;
         ClearOffer();
     }

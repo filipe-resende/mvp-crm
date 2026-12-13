@@ -3,6 +3,7 @@ using System.Threading.Channels;
 using CrmApp.Application.Abstractions.Messaging;
 using CrmApp.Application.Abstractions.Services;
 using CrmApp.Application.Features.LeadDistribution;
+using CrmApp.Domain.Entities;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -39,7 +40,7 @@ internal sealed class RouletteJobQueue(TimeProvider clock) : IRouletteJobQueue
 }
 
 /// <summary>Processa as tarefas da roleta uma por vez, cada uma no seu escopo, fora da requisição da tela.</summary>
-internal sealed class RouletteJobWorker(IRouletteJobQueue queue, IServiceScopeFactory scopes,
+internal sealed class RouletteJobWorker(IRouletteJobQueue queue, IServiceScopeFactory scopes, TimeProvider clock,
     ILogger<RouletteJobWorker> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -63,8 +64,9 @@ internal sealed class RouletteJobWorker(IRouletteJobQueue queue, IServiceScopeFa
                 var sender = scope.ServiceProvider.GetRequiredService<ISender>();
                 job.Result = await sender.Send(new RunRouletteJobCommand(job.DayId, job.Kind), stoppingToken);
                 job.Status = "concluido";
-                logger.LogInformation("Roleta ({Kind}): {Distributed} lead(s) distribuído(s), {Waiting} na fila.",
-                    job.Kind, job.Result.Distributed, job.Result.Waiting);
+                logger.LogInformation(
+                    "Roleta ({Kind}) executada em {At:dd/MM/yyyy HH:mm:ss}: {Distributed} lead(s) distribuído(s), {Waiting} na fila.",
+                    job.Kind, clock.GetUtcNow().ToOffset(Appointment.BusinessOffset), job.Result.Distributed, job.Result.Waiting);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {

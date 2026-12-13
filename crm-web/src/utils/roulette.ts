@@ -58,7 +58,7 @@ export function distributionMessage(distributed: number, waiting: number): strin
   const done =
     distributed === 0
       ? 'Nenhum lead oferecido.'
-      : `${distributed} ${distributed === 1 ? 'lead oferecido' : 'leads oferecidos'} aos corretores livres.`
+      : `${distributed} ${distributed === 1 ? 'lead oferecido' : 'leads oferecidos'} aos corretores da roleta.`
   if (waiting <= 0) return done
-  return `${done} ${waiting} ${waiting === 1 ? 'continua' : 'continuam'} na fila: os demais corretores já têm uma oferta aberta. Cada um recebe a próxima ao iniciar o atendimento, recusar ou deixar vencer (1 min).`
+  return `${done} ${waiting} ${waiting === 1 ? 'continua' : 'continuam'} na fila: os corretores já têm uma oferta aberta ou 3 leads em Lead Recebido. Cada um recebe a próxima ao iniciar o atendimento, recusar ou deixar a oferta vencer (1 min).`
 }
