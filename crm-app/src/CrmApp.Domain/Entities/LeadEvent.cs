@@ -19,6 +19,13 @@ public sealed class LeadEvent : Entity
     /// que o lead só passe a ser dele quando iniciar o atendimento.
     /// </summary>
     public const string Offered = "oferecido";
+    /// <summary>Oferta da roleta ao corretor (<see cref="BrokerId"/>) acabou sem aceite: recusada ou vencida.</summary>
+    public const string OfferEnded = "oferta-encerrada";
+    /// <summary>
+    /// Lead deixou de ser do corretor (<see cref="BrokerId"/> = quem saiu): voltou para a fila ou passou para outro
+    /// corretor. Com o <see cref="Received"/>, forma o histórico de passagem pelos corretores.
+    /// </summary>
+    public const string Left = "saida";
 
     public string LeadId { get; private set; } = string.Empty;
     public string Kind { get; private set; } = string.Empty;
@@ -27,14 +34,20 @@ public sealed class LeadEvent : Entity
     /// <summary>Corretor do lead depois do evento (null sem corretor).</summary>
     public string? BrokerId { get; private set; }
     public DateTimeOffset At { get; private set; }
+    /// <summary>Conta de quem fez a alteração (null = o sistema: roleta, prazo vencido, importação automática).</summary>
+    public string? ActorAccountId { get; private set; }
+    /// <summary>Nome de quem fez a alteração, guardado no momento (continua mesmo se a conta mudar ou sair).</summary>
+    public string? ActorName { get; private set; }
 
     private LeadEvent() { }
 
     public LeadEvent(string leadId, string kind, string? fromStageId, string toStageId, string? brokerId,
-        DateTimeOffset at) : base(NewId())
+        DateTimeOffset at, string? actorAccountId = null, string? actorName = null) : base(NewId())
     {
+        ActorAccountId = actorAccountId;
+        ActorName = actorName;
         LeadId = Guard.Required(leadId, nameof(LeadId));
-        Kind = Guard.OneOf(kind, [Entered, StageChanged, Received, Offered], nameof(Kind));
+        Kind = Guard.OneOf(kind, [Entered, StageChanged, Received, Offered, OfferEnded, Left], nameof(Kind));
         FromStageId = fromStageId;
         ToStageId = Guard.Required(toStageId, nameof(ToStageId));
         BrokerId = brokerId;

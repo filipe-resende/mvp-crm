@@ -19,6 +19,7 @@ import {
 import DashboardLayout from './index'
 import DashboardFunnelPage from './meu-funil'
 import DashboardManagerPage from './painel-do-gerente'
+import DashboardTeamRankingPage from './ranking-equipes'
 import DashboardPerformancePage from './performance-do-dia'
 import DashboardOverviewPage from './visao-geral'
 
@@ -94,6 +95,7 @@ function renderDashboard(tab: string) {
           <Route path="meu-funil" element={<DashboardFunnelPage />} />
           <Route path="performance-do-dia" element={<DashboardPerformancePage />} />
           <Route path="painel-do-gerente" element={<DashboardManagerPage />} />
+          <Route path="ranking-equipes" element={<DashboardTeamRankingPage />} />
         </Route>
       </Routes>
     </MemoryRouter>,
@@ -117,15 +119,15 @@ beforeEach(() => {
 })
 
 describe('Dashboard: abas e carregamento', () => {
-  it('gerência vê as 4 abas', async () => {
+  it('gerência vê as 5 abas', async () => {
     signInAs(MANAGER)
     renderDashboard('visao-geral')
 
     const nav = await screen.findByRole('navigation', { name: 'Visões do Dashboard' })
     const links = within(nav).getAllByRole('link')
     // Nome acessível: sem o ícone decorativo.
-    expect(links).toHaveLength(4)
-    for (const name of ['Visão Geral', 'Meu Funil', 'Performance do Dia', 'Painel do Gerente']) {
+    expect(links).toHaveLength(5)
+    for (const name of ['Visão Geral', 'Meu Funil', 'Performance do Dia', 'Painel do Gerente', 'Ranking de Equipes']) {
       expect(within(nav).getByRole('link', { name })).toBeInTheDocument()
     }
   })
@@ -136,7 +138,7 @@ describe('Dashboard: abas e carregamento', () => {
 
     const nav = await screen.findByRole('navigation', { name: 'Visões do Dashboard' })
     expect(within(nav).queryByRole('link', { name: /Painel do Gerente/ })).not.toBeInTheDocument()
-    expect(within(nav).getAllByRole('link')).toHaveLength(3)
+    expect(within(nav).getAllByRole('link')).toHaveLength(4)
   })
 
   it('falha da API mostra o aviso e "Tentar novamente" busca de novo', async () => {
@@ -331,6 +333,40 @@ describe('Painel do Gerente', () => {
     renderDashboard('painel-do-gerente')
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível carregar a base de leads do painel')
+  })
+})
+
+describe('Ranking de Equipes', () => {
+  it('pódio, troféus e classificação de todas as equipes', async () => {
+    signInAs(MANAGER)
+    renderDashboard('ranking-equipes')
+
+    const podium = await screen.findByRole('list', { name: 'Pódio' })
+    const places = within(podium).getAllByRole('listitem')
+    // Equipe Laura: 10 leads, 5 visitas, 1 venda. Equipe Mikaelly: 5 leads, sem visitas.
+    expect(places).toHaveLength(2)
+    expect(places[0]).toHaveTextContent('Equipe Laura')
+    expect(places[0]).toHaveTextContent('1 venda em 5 visitas')
+    expect(places[0]).toHaveTextContent('1 venda à frente da 2ª colocada')
+    expect(places[1]).toHaveTextContent('Equipe Mikaelly')
+
+    const awards = screen.getByRole('region', { name: 'Troféus do período' })
+    expect(within(awards).getByRole('heading', { name: 'Melhor conversão visita → venda' }).parentElement).toHaveTextContent(
+      'Equipe Laura20,0%',
+    )
+
+    const standings = screen.getByRole('region', { name: 'Classificação' })
+    const rows = within(standings).getAllByRole('row').slice(1)
+    expect(rows[0]).toHaveTextContent('Líder')
+    expect(rows[1]).toHaveTextContent('faltam 1 venda')
+  })
+
+  it('o corretor também vê a aba', async () => {
+    signInAs(BROKER)
+    renderDashboard('ranking-equipes')
+
+    expect(await screen.findByRole('link', { name: /Ranking de Equipes/ })).toBeInTheDocument()
+    expect(await screen.findByRole('list', { name: 'Pódio' })).toBeInTheDocument()
   })
 })
 

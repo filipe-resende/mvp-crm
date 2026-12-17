@@ -185,6 +185,107 @@ export function buildBrokerRanking(
   )
 }
 
+/** Quantas equipes aparecem na classificação (pódio + 4º e 5º). */
+export const TEAM_RANKING_SIZE = 5
+/** Visitas mínimas para a equipe disputar o troféu de melhor conversão (evita 1 visita, 1 venda = 100%). */
+export const MIN_VISITS_FOR_CONVERSION_AWARD = 3
+
+export interface TeamRankingRow {
+  team: { id: string; name: string }
+  totals: PeriodTotals
+  /** Corretores da equipe com movimentação no período. */
+  activeBrokers: number
+  /** Conversão lead → venda (%); `null` quando não houve leads. */
+  leadConversion: number | null
+  /** Conversão visita → venda (%); `null` quando não houve visitas. */
+  visitConversion: number | null
+}
+
+/**
+ * Ranking de todas as equipes com movimento (a tela mostra as {@link TEAM_RANKING_SIZE} primeiras): soma o diário dos corretores de cada equipe (equipe = conta do
+ * gerente, `broker.managerId`). Corretores sem equipe ficam de fora. Ordem: vendas, visitas, conversão visita → venda,
+ * conversão lead → venda, leads e nome.
+ */
+export function buildTeamRanking(
+  brokerDaily: BrokerDailyMetric[],
+  brokers: Broker[],
+  teams: { id: string; name: string }[],
+  period: DateRange,
+): TeamRankingRow[] {
+  const dailyByBroker = groupBy(brokerDaily, (day) => day.brokerId)
+  const brokersByTeam = groupBy(
+    brokers.filter((broker) => broker.managerId),
+    (broker) => broker.managerId as string,
+  )
+
+  const rows = teams.flatMap((team): TeamRankingRow[] => {
+    const totals = emptyTotals()
+    let activeBrokers = 0
+    for (const broker of brokersByTeam.get(team.id) ?? []) {
+      const brokerTotals = sumTotals(dailyByBroker.get(broker.id) ?? [], period)
+      if (!hasActivity(brokerTotals)) continue
+      activeBrokers += 1
+      for (const key of Object.keys(totals) as (keyof PeriodTotals)[]) totals[key] += brokerTotals[key]
+    }
+    if (!hasActivity(totals)) return []
+    return [
+      {
+        team,
+        totals,
+        activeBrokers,
+        leadConversion: totals.leads > 0 ? percentage(totals.sales, totals.leads) : null,
+        visitConversion: totals.visits > 0 ? percentage(totals.sales, totals.visits) : null,
+      },
+    ]
+  })
+
+  return rows.sort(
+    (a, b) =>
+      b.totals.sales - a.totals.sales ||
+      b.totals.visits - a.totals.visits ||
+      (b.visitConversion ?? -1) - (a.visitConversion ?? -1) ||
+      (b.leadConversion ?? -1) - (a.leadConversion ?? -1) ||
+      b.totals.leads - a.totals.leads ||
+      a.team.name.localeCompare(b.team.name, 'pt-BR'),
+  )
+}
+
+export type TeamAwardId = 'vendas' | 'visitas' | 'conversao'
+
+export interface TeamAward {
+  id: TeamAwardId
+  /** Equipe vencedora; `null` quando ninguém pontuou na categoria. */
+  winner: TeamRankingRow | null
+  /** Valor da vencedora na categoria (vendas, visitas ou % visita → venda). */
+  value: number
+}
+
+/**
+ * Troféus do período entre todas as equipes do ranking (já ordenado: no empate, ganha a mais bem classificada).
+ * Conversão visita → venda só vale com {@link MIN_VISITS_FOR_CONVERSION_AWARD} visitas ou mais.
+ */
+export function pickTeamAwards(ranking: TeamRankingRow[]): TeamAward[] {
+  function best(id: TeamAwardId, valueOf: (row: TeamRankingRow) => number | null): TeamAward {
+    let winner: TeamRankingRow | null = null
+    let value = 0
+    for (const row of ranking) {
+      const current = valueOf(row)
+      if (current !== null && current > value) {
+        winner = row
+        value = current
+      }
+    }
+    return { id, winner, value }
+  }
+  return [
+    best('vendas', (row) => row.totals.sales),
+    best('visitas', (row) => row.totals.visits),
+    best('conversao', (row) =>
+      row.totals.visits >= MIN_VISITS_FOR_CONVERSION_AWARD ? row.visitConversion : null,
+    ),
+  ]
+}
+
 export type ComparisonStageId =
   | 'recebido'
   | 'conversa'

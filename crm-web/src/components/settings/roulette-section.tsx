@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { ApiError } from '@/services/api'
+import { seesAllTeams } from '@/services/session.service'
 import { runRouletteJob, saveRouletteDay, type RouletteJobKind } from '@/services/roulette.service'
 import type { Lead } from '@/types/pipeline'
 import type { RouletteDay, UserAccount } from '@/types/settings'
@@ -33,13 +34,19 @@ interface RouletteSectionProps {
 }
 
 function RouletteSection({ accounts, day, poolLeads, onDayChange, onDistributed }: RouletteSectionProps) {
+  // Quem vê todas as equipes edita a Roleta Geral: só gerentes (o gerente repassa o lead ao corretor).
+  const isGeneral = seesAllTeams()
+  const member = isGeneral
+    ? { one: 'gerente', many: 'gerentes', title: 'Gerentes' }
+    : { one: 'corretor', many: 'corretores', title: 'Corretores' }
+  const memberRole = isGeneral ? 'gerente' : 'corretor'
   const available = useMemo<RouletteBroker[]>(
     () =>
       accounts
-        .filter((account) => account.role === 'corretor' && account.status === 'ativo' && account.brokerId)
+        .filter((account) => account.role === memberRole && account.status === 'ativo' && account.brokerId)
         .map((account) => ({ brokerId: account.brokerId ?? '', label: getRouletteLabel(account.name) }))
         .sort((a, b) => a.label.localeCompare(b.label, 'pt-BR')),
-    [accounts],
+    [accounts, memberRole],
   )
   const labels = useMemo(() => new Map(available.map((broker) => [broker.brokerId, broker.label])), [available])
 
@@ -52,7 +59,7 @@ function RouletteSection({ accounts, day, poolLeads, onDayChange, onDistributed 
   const isActive = isRouletteRunning(day)
   const isDirty = !sameOrder(selected, savedIds)
   const nextBrokerId = isActive ? savedIds[(day?.nextIndex ?? 0) % savedIds.length] : undefined
-  const nextLabel = nextBrokerId ? (labels.get(nextBrokerId) ?? 'Corretor indisponível') : null
+  const nextLabel = nextBrokerId ? (labels.get(nextBrokerId) ?? `${member.title.slice(0, -1)} indisponível`) : null
 
   function toggleBroker(brokerId: string) {
     setFeedback(null)
@@ -82,8 +89,8 @@ function RouletteSection({ accounts, day, poolLeads, onDayChange, onDistributed 
         tone: 'success',
         text:
           selected.length > 0
-            ? `Roleta de hoje salva com ${selected.length} corretor(es).`
-            : 'Roleta de hoje salva sem corretores — distribuição automática pausada.',
+            ? `Roleta de hoje salva com ${selected.length} ${member.one}(es).`
+            : `Roleta de hoje salva sem ${member.many} — distribuição automática pausada.`,
       })
     } catch {
       setFeedback({ tone: 'error', text: 'Não foi possível salvar a roleta. Tente novamente.' })
@@ -94,7 +101,7 @@ function RouletteSection({ accounts, day, poolLeads, onDayChange, onDistributed 
 
   async function handleJob(kind: RouletteJobKind) {
     if (!day || !isActive) {
-      setFeedback({ tone: 'error', text: 'Salve a roleta de hoje com ao menos um corretor antes de distribuir.' })
+      setFeedback({ tone: 'error', text: `Salve a roleta de hoje com ao menos um ${member.one} antes de distribuir.` })
       return
     }
     if (isDirty) {
@@ -164,8 +171,9 @@ function RouletteSection({ accounts, day, poolLeads, onDayChange, onDistributed 
             </span>
           </div>
           <p className="font-body text-body-sm text-light-on-surface-variant text-pretty">
-            Defina diariamente quais corretores receberão os leads novos importados da campanha da Meta ADS (Google
-            Sheets / Webhook). Cada lead importado é atribuído ao próximo corretor da fila em rodízio contínuo.
+            {isGeneral
+              ? 'Escolha os gerentes que receberão os leads novos das equipes sem roleta própria ativa. Cada lead vai para o próximo gerente da fila em rodízio contínuo, passa para a equipe dele e o gerente repassa para um corretor.'
+              : 'Defina diariamente quais corretores receberão os leads novos importados da campanha da Meta ADS (Google Sheets / Webhook). Cada lead importado é atribuído ao próximo corretor da fila em rodízio contínuo.'}
           </p>
         </div>
 
@@ -173,7 +181,7 @@ function RouletteSection({ accounts, day, poolLeads, onDayChange, onDistributed 
           <div className={kpiClass}>
             <span className="font-body text-label-sm text-light-on-surface-variant">Próximo da Fila</span>
             <span className="font-body text-body-md font-medium text-light-on-surface">
-              {nextLabel ?? 'Nenhum corretor selecionado'}
+              {nextLabel ?? `Nenhum ${member.one} selecionado`}
             </span>
             <span className="font-body text-body-sm text-light-on-surface-variant">
               {nextLabel
@@ -183,7 +191,7 @@ function RouletteSection({ accounts, day, poolLeads, onDayChange, onDistributed 
           </div>
 
           <div className={kpiClass}>
-            <span className="font-body text-label-sm text-light-on-surface-variant">Corretores no Rodízio</span>
+            <span className="font-body text-label-sm text-light-on-surface-variant">{member.title} no Rodízio</span>
             <span className="font-headline text-headline-md text-light-on-surface tabular-nums">
               {selected.length} de {available.length} ativos
             </span>
@@ -210,7 +218,7 @@ function RouletteSection({ accounts, day, poolLeads, onDayChange, onDistributed 
           <div className={columnClass}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <span className="font-body text-title-md text-light-on-surface">1. Selecionar Corretores do Dia</span>
+                <span className="font-body text-title-md text-light-on-surface">1. Selecionar {member.title} do Dia</span>
                 <span className="px-2 py-0.5 rounded-full bg-light-surface-variant text-light-on-surface-variant font-body text-label-sm tabular-nums">
                   {available.length} disponíveis
                 </span>
@@ -234,7 +242,7 @@ function RouletteSection({ accounts, day, poolLeads, onDayChange, onDistributed 
 
             {available.length === 0 ? (
               <p className="font-body text-body-sm text-light-on-surface-variant">
-                Nenhum corretor ativo disponível. Aprove contas de corretores para incluí-los na roleta.
+                Nenhum {member.one} ativo disponível. Aprove contas de {member.many} para incluí-los na roleta.
               </p>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -276,7 +284,7 @@ function RouletteSection({ accounts, day, poolLeads, onDayChange, onDistributed 
                     casino
                   </span>
                   <span className="font-body text-title-md text-light-on-surface">
-                    Nenhum corretor na roleta de hoje
+                    Nenhum {member.one} na roleta de hoje
                   </span>
                   <p className="font-body text-body-sm text-light-on-surface-variant max-w-md text-pretty">
                     Marque corretores na coluna da esquerda para compor a ordem do rodízio. Sem corretores selecionados,

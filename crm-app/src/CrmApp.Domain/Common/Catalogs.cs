@@ -19,6 +19,8 @@ public static class Catalogs
 
     /// <summary>Cargos que veem os leads de todas as equipes (acompanham os gerentes).</summary>
     public static readonly IReadOnlyCollection<string> AllTeamsRoles = ["gerente-regional", "diretor", "superadmin"];
+    /// <summary>Cargos que veem o histórico de passagem do lead pelos corretores.</summary>
+    public static readonly IReadOnlyCollection<string> BrokerHistoryRoles = ["gerente", "gerente-regional"];
     public static readonly IReadOnlyCollection<string> AccountStatuses = ["pendente", "ativo", "suspenso", "reprovado"];
     public static readonly IReadOnlyCollection<string> LeadImportSources = ["planilha", "texto", "meta-ads"];
     public static readonly IReadOnlyCollection<string> LeadImportStatuses = ["pendente", "processando", "concluido", "erro"];

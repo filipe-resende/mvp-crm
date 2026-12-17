@@ -23,6 +23,8 @@ const DASHBOARD_TABS: DashboardTab[] = [
   { label: 'Meu Funil', to: 'meu-funil' },
   { label: 'Performance do Dia', to: 'performance-do-dia', icon: 'bolt', iconClass: 'text-accent' },
   { label: 'Painel do Gerente', to: 'painel-do-gerente', managementOnly: true },
+  // Aberta a todos, como os filtros de equipe: o campeonato é para o time inteiro acompanhar.
+  { label: 'Ranking de Equipes', to: 'ranking-equipes', icon: 'emoji_events', iconClass: 'text-[#b8891f]' },
 ]
 
 const tabBase =

@@ -10,10 +10,14 @@ namespace CrmApp.UnitTests.Application;
 
 /// <summary>
 /// Roleta automática: uma oferta por vez; o corretor para de receber com 3 leads em "Lead Recebido". O gerente na
-/// roleta não tem esse limite. Roda o handler de verdade, com o UnitOfWork e um banco em memória.
+/// roleta não tem esse limite. A Roleta Geral (sem equipe) só oferece a gerentes. Roda o handler de verdade, com o
+/// UnitOfWork e um banco em memória.
 /// </summary>
 public class DistributePoolLeadsTests : IDisposable
 {
+    /// <summary>Equipe da roleta do dia dos testes (e dos leads da fila).</summary>
+    private const string Team = "equipe";
+
     private readonly CrmDbContext _db;
     private readonly FakeTimeProvider _clock = new(At(13, 10));
 
@@ -25,8 +29,18 @@ public class DistributePoolLeadsTests : IDisposable
         _db.Stages.Add(new Stage("encaminhar", 1, "Encaminhar", 1, "neutral", false));
         _db.Origins.Add(new Origin("meta-ads", "Meta ADS", 1));
         _db.Brokers.Add(new Broker("ana", "Ana Lima", "Ana"));
-        _db.RouletteDays.Add(new RouletteDay("dia", DateOnly.FromDateTime(At(13).DateTime), ["ana"], 0, 0, At(13, 8)));
+        _db.RouletteDays.Add(new RouletteDay("dia", Today, ["ana"], 0, 0, At(13, 8), managerId: Team));
         _db.SaveChanges();
+    }
+
+    private static DateOnly Today => DateOnly.FromDateTime(At(13).DateTime);
+
+    /// <summary>Lead na fila; com <paramref name="team"/> nulo, sem equipe (só a Roleta Geral o distribui).</summary>
+    private static Lead PoolLead(string id, DateTimeOffset createdAt, string? team = Team)
+    {
+        var lead = NewLead(id, createdAt: createdAt);
+        lead.AssignTeam(team);
+        return lead;
     }
 
     public void Dispose()
@@ -45,7 +59,7 @@ public class DistributePoolLeadsTests : IDisposable
 
     private void AddPoolLeads(int count)
     {
-        for (var i = 1; i <= count; i++) _db.Leads.Add(NewLead($"lead-{i}", createdAt: At(13, 0, i)));
+        for (var i = 1; i <= count; i++) _db.Leads.Add(PoolLead($"lead-{i}", At(13, 0, i)));
         _db.SaveChanges();
     }
 
@@ -121,8 +135,8 @@ public class DistributePoolLeadsTests : IDisposable
     [Fact]
     public async Task Lead_de_dias_anteriores_tambem_entra_na_roleta_os_mais_antigos_primeiro()
     {
-        _db.Leads.Add(NewLead("de-hoje", createdAt: At(13, 0, 30)));
-        _db.Leads.Add(NewLead("de-ontem", createdAt: At(12, 15)));
+        _db.Leads.Add(PoolLead("de-hoje", At(13, 0, 30)));
+        _db.Leads.Add(PoolLead("de-ontem", At(12, 15)));
         _db.SaveChanges();
 
         Assert.Equal(1, await RunAsync());
@@ -160,5 +174,21 @@ public class DistributePoolLeadsTests : IDisposable
         Assert.Equal(1, await RunAsync());
         Assert.Equal(0, await RunAsync());
         Assert.Equal(1, OpenOffers());
+    }
+
+    [Fact]
+    public async Task Roleta_geral_so_oferece_a_gerentes()
+    {
+        // Roleta Geral com um corretor salvo (de antes da regra): o lead sem equipe espera na fila.
+        _db.RouletteDays.Add(new RouletteDay("geral", Today, ["ana"], 0, 0, At(13, 8)));
+        _db.Leads.Add(PoolLead("sem-equipe", At(13, 0, 1), team: null));
+        _db.SaveChanges();
+
+        Assert.Equal(0, await RunAsync());
+
+        // Ana passa a ser gerente: a Roleta Geral oferece a ela.
+        AddManagerAccount();
+        Assert.Equal(1, await RunAsync());
+        Assert.Equal("ana", _db.Leads.AsNoTracking().Single(l => l.Id == "sem-equipe").OfferedToBrokerId);
     }
 }

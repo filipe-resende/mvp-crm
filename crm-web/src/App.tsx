@@ -16,6 +16,7 @@ import CreateLeadPage from './pages/criar-lead'
 import DashboardLayout from './pages/dashboard'
 import DashboardFunnelPage from './pages/dashboard/meu-funil'
 import DashboardManagerPage from './pages/dashboard/painel-do-gerente'
+import DashboardTeamRankingPage from './pages/dashboard/ranking-equipes'
 import DashboardPerformancePage from './pages/dashboard/performance-do-dia'
 import DashboardOverviewPage from './pages/dashboard/visao-geral'
 import TeamPage from './pages/equipe'
@@ -66,6 +67,7 @@ function App() {
                 </RequireManagement>
               }
             />
+            <Route path="ranking-equipes" element={<DashboardTeamRankingPage />} />
           </Route>
           {/* O corretor entra só no Texto Inteligente (a página esconde o resto). */}
           <Route path="/importar" element={<ImportPage />} />

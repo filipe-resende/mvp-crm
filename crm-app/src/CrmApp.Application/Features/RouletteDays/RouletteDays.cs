@@ -79,7 +79,8 @@ internal sealed class CreateRouletteDayCommandHandler(IUnitOfWork unitOfWork, Ti
     {
         var access = await currentAccess.GetAsync(cancellationToken);
         access.EnsureManagement();
-        // Gerente regional, diretor e superadmin montam a Roleta Geral (sem equipe), com corretores de qualquer equipe.
+        // Gerente regional, diretor e superadmin montam a Roleta Geral (sem equipe), só com gerentes: o gerente recebe o
+        // lead e repassa para um corretor da equipe dele.
         var team = access.SeesAllTeams ? access.ResolveTeam(c.ManagerId) : access.RequireTeam(c.ManagerId);
         if (await unitOfWork.Repository<RouletteDay>().AnyAsync(d => d.Date == c.Date && d.ManagerId == team, cancellationToken))
             throw new ConflictException(team is null
@@ -127,14 +128,24 @@ internal sealed class UpdateRouletteDayCommandHandler(IUnitOfWork unitOfWork, Ti
 
 internal static class RouletteRules
 {
-    /// <summary>Corretores da roleta: existentes e da equipe (corretores do gerente ou o próprio gerente).</summary>
+    /// <summary>
+    /// Corretores da roleta: existentes e da equipe (corretores do gerente ou o próprio gerente). A Roleta Geral (sem
+    /// equipe) só aceita gerentes.
+    /// </summary>
     public static async Task EnsureBrokersAsync(IUnitOfWork uow, string? managerId, IEnumerable<string> brokerIds,
         CancellationToken ct)
     {
         foreach (var brokerId in brokerIds.Distinct())
         {
             await uow.EnsureReferenceAsync<Broker>(brokerId, "brokerIds", ct);
-            if (managerId is null) continue;
+            if (managerId is null)
+            {
+                var isManager = await uow.Repository<Account>().AnyAsync(
+                    a => a.BrokerId == brokerId && a.Role == Catalogs.ManagerRole, ct);
+                if (!isManager)
+                    throw new DomainException($"A Roleta Geral só recebe gerentes: '{brokerId}' não é gerente.");
+                continue;
+            }
             var inTeam = await uow.Repository<Account>().AnyAsync(
                 a => a.BrokerId == brokerId && (a.ManagerId == managerId || a.Id == managerId), ct);
             if (!inTeam) throw new DomainException($"O corretor '{brokerId}' não é da equipe desta roleta.");

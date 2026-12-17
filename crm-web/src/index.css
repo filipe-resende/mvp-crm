@@ -121,6 +121,18 @@
   /* Skeleton de carregamento (components/ui/skeleton.tsx). */
   --animate-shimmer: shimmer 1.6s ease-in-out infinite;
 
+  /* Pódio do Ranking de Equipes: os degraus sobem do chão (bronze, prata e ouro, nessa ordem). */
+  --animate-podium-rise: podium-rise 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+
+  @keyframes podium-rise {
+    from {
+      transform: scaleY(0);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+
   @keyframes shimmer {
     from {
       background-position: 100% 0;

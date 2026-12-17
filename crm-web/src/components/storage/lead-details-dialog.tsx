@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import DialogShell from '@/components/agenda/dialog-shell'
+import LeadBrokerHistory from '@/components/lead/broker-history'
+import { getAccess } from '@/services/session.service'
 import type { Lead } from '@/types/pipeline'
 import { buildWhatsAppUrl, formatDateTime } from '@/utils/format'
 import { toTelHref } from '@/utils/phone'
@@ -18,6 +20,9 @@ import {
   type StorageLookups,
 } from '@/utils/lead-storage'
 import { badgeClass, iconButtonClass, whatsAppButtonClass } from './storage-styles'
+
+/** Cargos que veem a passagem pelos corretores (a API também só responde a eles). */
+const BROKER_HISTORY_ROLES = new Set(['gerente', 'gerente-regional'])
 
 interface LeadDetailsDialogProps {
   lead: Lead
@@ -120,6 +125,13 @@ function LeadDetailsDialog({ lead, lookups, onClose, showPipelineLink = true }: 
           </Item>
         )}
       </dl>
+
+      {/* Logo abaixo dos dados e das observações; só gerente e gerente regional veem. */}
+      {BROKER_HISTORY_ROLES.has(getAccess()?.role ?? '') && (
+        <div className="p-3 rounded-lg border border-light-outline-variant/40">
+          <LeadBrokerHistory leadId={lead.id} stageNames={lookups.stageNames} />
+        </div>
+      )}
 
       <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-light-outline-variant/40">
         <div className="flex items-center gap-2">

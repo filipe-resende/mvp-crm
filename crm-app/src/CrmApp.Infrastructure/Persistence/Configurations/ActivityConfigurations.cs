@@ -159,6 +159,8 @@ internal sealed class LeadEventConfiguration : IEntityTypeConfiguration<LeadEven
         b.Property(e => e.FromStageId).HasMaxLength(Keys.IdLength);
         b.Property(e => e.ToStageId).HasMaxLength(Keys.IdLength);
         b.Property(e => e.BrokerId).HasMaxLength(Keys.IdLength);
+        b.Property(e => e.ActorAccountId).HasMaxLength(Keys.IdLength);
+        b.Property(e => e.ActorName).HasMaxLength(200);
         // Excluir o lead leva junto os eventos dele.
         b.HasOne<Lead>().WithMany().HasForeignKey(e => e.LeadId).OnDelete(DeleteBehavior.Cascade);
         b.HasIndex(e => e.At);

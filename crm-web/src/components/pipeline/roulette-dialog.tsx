@@ -35,9 +35,11 @@ function sameOrder(a: readonly string[], b: readonly string[]): boolean {
   return a.length === b.length && a.every((id, index) => id === b[index])
 }
 
-function toRouletteBrokers(accounts: UserAccount[]): RouletteBroker[] {
+/** Roleta da equipe: corretores ativos. Roleta Geral: só gerentes ativos (o gerente repassa o lead ao corretor). */
+function toRouletteBrokers(accounts: UserAccount[], isGeneral: boolean): RouletteBroker[] {
+  const role = isGeneral ? 'gerente' : 'corretor'
   return accounts
-    .filter((account) => account.role === 'corretor' && account.status === 'ativo' && account.brokerId)
+    .filter((account) => account.role === role && account.status === 'ativo' && account.brokerId)
     .map((account) => ({
       brokerId: account.brokerId ?? '',
       name: account.name,
@@ -63,9 +65,13 @@ function RouletteDialog({ poolLeads, onClose, onRefreshPool }: RouletteDialogPro
   const [runningJob, setRunningJob] = useState<RouletteJobKind | null>(null)
   const [feedback, setFeedback] = useState<StatusFeedback | null>(null)
   const isBusy = isSaving || runningJob !== null
-  // Gerente regional, diretor e superadmin montam a Roleta Geral: corretores de qualquer equipe, para os leads da
+  // Gerente regional, diretor e superadmin montam a Roleta Geral: só gerentes (que repassam aos corretores), para os leads da
   // fila das equipes sem roleta própria em funcionamento.
   const isGeneral = seesAllTeams()
+  /** Quem a roleta lista: gerentes na Roleta Geral, corretores na roleta da equipe. */
+  const member = isGeneral
+    ? { one: 'gerente', many: 'gerentes', title: 'Gerentes' }
+    : { one: 'corretor', many: 'corretores', title: 'Corretores' }
 
   // Corretores ativos e a roleta da data escolhida; trocar a data recarrega a roleta.
   useEffect(() => {
@@ -73,7 +79,7 @@ function RouletteDialog({ poolLeads, onClose, onRefreshPool }: RouletteDialogPro
     Promise.all([fetchAccounts(), fetchRouletteDay(date)])
       .then(([accounts, loadedDay]) => {
         if (isCancelled) return
-        const available = toRouletteBrokers(accounts)
+        const available = toRouletteBrokers(accounts, isGeneral)
         const availableIds = new Set(available.map((broker) => broker.brokerId))
         setBrokers(available)
         setDay(loadedDay)
@@ -90,7 +96,7 @@ function RouletteDialog({ poolLeads, onClose, onRefreshPool }: RouletteDialogPro
     return () => {
       isCancelled = true
     }
-  }, [date, reloadKey])
+  }, [date, reloadKey, isGeneral])
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -116,12 +122,12 @@ function RouletteDialog({ poolLeads, onClose, onRefreshPool }: RouletteDialogPro
   const nextLabel = (() => {
     if (!isDirty && isRunning && day) {
       const position = day.nextIndex % savedIds.length
-      const name = brokersById.get(savedIds[position] ?? '')?.name ?? 'Corretor indisponível'
+      const name = brokersById.get(savedIds[position] ?? '')?.name ?? `${member.title.slice(0, -1)} indisponível`
       return `${name} (${position + 1}º da fila)`
     }
     const first = selected[0]
     if (first && isActive) return `${brokersById.get(first)?.name ?? first} (1º da fila)`
-    return 'Nenhum corretor selecionado (leads irão para o pool)'
+    return `Nenhum ${member.one} selecionado (leads irão para o pool)`
   })()
 
   function reload(nextDate: string = date) {
@@ -151,8 +157,8 @@ function RouletteDialog({ poolLeads, onClose, onRefreshPool }: RouletteDialogPro
         text: !isActive
           ? 'Roleta salva como pausada — os leads novos ficam no pool.'
           : selected.length > 0
-            ? `Roleta do dia salva com ${selected.length} corretor(es).`
-            : 'Roleta do dia salva sem corretores — distribuição automática pausada.',
+            ? `Roleta do dia salva com ${selected.length} ${member.one}(es).`
+            : `Roleta do dia salva sem ${member.many} — distribuição automática pausada.`,
       })
     } catch {
       setFeedback({ tone: 'error', text: 'Não foi possível salvar a roleta. Tente novamente.' })
@@ -173,7 +179,7 @@ function RouletteDialog({ poolLeads, onClose, onRefreshPool }: RouletteDialogPro
     if (!day || !isRunning) {
       setFeedback({
         tone: 'error',
-        text: 'Salve a roleta de hoje ativa e com ao menos um corretor antes de distribuir.',
+        text: `Salve a roleta de hoje ativa e com ao menos um ${member.one} antes de distribuir.`,
       })
       return
     }
@@ -273,7 +279,7 @@ function RouletteDialog({ poolLeads, onClose, onRefreshPool }: RouletteDialogPro
               </div>
               <p className="font-body text-body-sm text-light-on-surface-variant max-w-2xl text-pretty">
                 {isGeneral
-                  ? 'Escolha os corretores (de qualquer equipe) que receberão os leads novos das equipes sem roleta própria ativa. Cada lead vai para o próximo corretor da fila em rodízio contínuo e passa para a equipe dele.'
+                  ? 'Escolha os gerentes que receberão os leads novos das equipes sem roleta própria ativa. Cada lead vai para o próximo gerente da fila em rodízio contínuo, passa para a equipe dele e o gerente repassa para um corretor.'
                   : 'Defina diariamente quais corretores receberão os leads novos importados da campanha da Meta ADS (Google Sheets / Webhook). Cada lead importado é atribuído ao próximo corretor da fila em rodízio contínuo.'}
               </p>
             </div>
@@ -363,7 +369,7 @@ function RouletteDialog({ poolLeads, onClose, onRefreshPool }: RouletteDialogPro
                       groups
                     </span>
                     <span className="font-body text-label-sm font-semibold text-light-on-surface-variant">
-                      Corretores no Rodízio
+                      {member.title} no Rodízio
                     </span>
                   </div>
                   <p className="font-headline text-title-md font-bold text-light-on-surface tabular-nums">
@@ -431,7 +437,7 @@ function RouletteDialog({ poolLeads, onClose, onRefreshPool }: RouletteDialogPro
                   <div className="flex flex-col gap-1.5">
                     <div className="flex flex-wrap items-center gap-2">
                       <h2 className="font-headline text-title-md font-bold text-light-on-surface">
-                        1. Selecionar Corretores do Dia
+                        1. Selecionar {member.title} do Dia
                       </h2>
                       <span className="px-2 py-0.5 rounded-full bg-light-surface-variant text-light-on-surface-variant font-body text-label-sm font-medium tabular-nums">
                         {brokers?.length ?? 0} disponíveis
@@ -474,8 +480,8 @@ function RouletteDialog({ poolLeads, onClose, onRefreshPool }: RouletteDialogPro
                       type="search"
                       value={search}
                       onChange={(event) => setSearch(event.target.value)}
-                      placeholder="Buscar corretor por nome, email ou CRECI..."
-                      aria-label="Buscar corretor"
+                      placeholder={`Buscar ${member.one} por nome, email ou CRECI...`}
+                      aria-label={`Buscar ${member.one}`}
                       className="w-full pl-9 pr-3 py-1.5 rounded-lg border-light-outline-variant/70 bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant/70 focus:border-light-primary focus:ring-light-primary"
                     />
                   </div>
@@ -484,8 +490,8 @@ function RouletteDialog({ poolLeads, onClose, onRefreshPool }: RouletteDialogPro
                     {visibleBrokers.length === 0 ? (
                       <p className="p-2 font-body text-body-sm text-light-on-surface-variant">
                         {brokers?.length
-                          ? 'Nenhum corretor encontrado para a busca.'
-                          : 'Nenhum corretor ativo disponível. Aprove contas de corretores para incluí-los na roleta.'}
+                          ? `Nenhum ${member.one} encontrado para a busca.`
+                          : `Nenhum ${member.one} ativo disponível. Aprove contas de ${member.many} para incluí-los na roleta.`}
                       </p>
                     ) : (
                       visibleBrokers.map((broker) => (
@@ -533,10 +539,10 @@ function RouletteDialog({ poolLeads, onClose, onRefreshPool }: RouletteDialogPro
                         </span>
                       </span>
                       <p className="font-headline text-title-md font-semibold text-light-on-surface">
-                        Nenhum corretor na roleta {isToday ? 'de hoje' : 'deste dia'}
+                        Nenhum {member.one} na roleta {isToday ? 'de hoje' : 'deste dia'}
                       </p>
                       <p className="font-body text-body-sm text-light-on-surface-variant max-w-md text-pretty leading-relaxed">
-                        Marque corretores na coluna da esquerda para compor a ordem do rodízio. Sem corretores
+                        Marque {member.many} na coluna da esquerda para compor a ordem do rodízio. Sem {member.many}
                         selecionados, os novos leads do Meta ADS ficarão sem atribuição (pool/encaminhar), mantendo o
                         comportamento padrão.
                       </p>

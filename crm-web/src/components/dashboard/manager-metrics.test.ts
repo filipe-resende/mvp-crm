@@ -6,6 +6,8 @@ import {
   buildFunnelComparison,
   buildHealthAlerts,
   buildManagerCsv,
+  buildTeamRanking,
+  pickTeamAwards,
   COMPARISON_STAGES,
   findStalledLeads,
   FIXED_TICKET,
@@ -169,6 +171,89 @@ describe('ranking de corretores', () => {
   it('sem histórico: ticket e tempo de resposta vazios', () => {
     const [row] = buildBrokerRanking([brokerDailyMetric({ leadsReceived: 1 })], BROKERS, [], DECEMBER)
     expect(row).toMatchObject({ averageTicket: null, averageResponseDays: null })
+  })
+})
+
+describe('ranking por equipe', () => {
+  const passages = (visits: number, sales: number) => ({ 'visita-realizada': visits, 'venda-concluida': sales })
+  const team = (id: string) => ({ id, name: `Equipe ${id}` })
+
+  it('soma os corretores da equipe e calcula as conversões', () => {
+    const [row, ...rest] = buildTeamRanking(
+      [
+        brokerDailyMetric({ brokerId: 'arthur-amaral', leadsReceived: 6, stagePassages: passages(3, 1) }),
+        brokerDailyMetric({ brokerId: 'laura-muniz', leadsReceived: 4, stagePassages: passages(1, 1) }),
+        brokerDailyMetric({ brokerId: 'laura-muniz', date: '2026-11-01', leadsReceived: 50 }),
+      ],
+      BROKERS,
+      [team('9'), team('15')],
+      DECEMBER,
+    )
+    expect(rest).toEqual([])
+    expect(row).toMatchObject({
+      team: { id: '9' },
+      activeBrokers: 2,
+      totals: { leads: 10, visits: 4, sales: 2 },
+      leadConversion: 20,
+      visitConversion: 50,
+    })
+  })
+
+  it('corretor sem equipe e equipe fora da lista ficam de fora', () => {
+    const ranking = buildTeamRanking(
+      [
+        brokerDailyMetric({ brokerId: 'sem-equipe', leadsReceived: 3 }),
+        brokerDailyMetric({ brokerId: 'vitor-oliveira', leadsReceived: 3 }),
+      ],
+      [...BROKERS, { id: 'sem-equipe', name: 'X', shortName: 'X', managerId: null }],
+      [team('9')],
+      DECEMBER,
+    )
+    expect(ranking).toEqual([])
+  })
+
+  it('ordem: vendas, visitas, conversão e nome', () => {
+    const ids = ['a', 'b', 'c', 'd', 'e', 'f']
+    const brokers = ids.map((id) => ({ id, name: id, shortName: id, managerId: id }))
+    const ranking = buildTeamRanking(
+      [
+        brokerDailyMetric({ brokerId: 'a', stagePassages: passages(2, 1) }),
+        brokerDailyMetric({ brokerId: 'b', stagePassages: passages(9, 3) }),
+        brokerDailyMetric({ brokerId: 'c', stagePassages: passages(5, 1) }),
+        brokerDailyMetric({ brokerId: 'd', stagePassages: passages(5, 1) }),
+        brokerDailyMetric({ brokerId: 'e', stagePassages: passages(1, 0) }),
+        brokerDailyMetric({ brokerId: 'f', leadsReceived: 1 }),
+      ],
+      brokers,
+      ids.map(team),
+      DECEMBER,
+    )
+    expect(ranking.map((row) => row.team.id)).toEqual(['b', 'c', 'd', 'a', 'e', 'f'])
+  })
+
+  it('troféus: vendas, visitas e conversão com o mínimo de visitas', () => {
+    const ids = ['a', 'b', 'c']
+    const brokers = ids.map((id) => ({ id, name: id, shortName: id, managerId: id }))
+    const ranking = buildTeamRanking(
+      [
+        brokerDailyMetric({ brokerId: 'a', stagePassages: passages(10, 3) }),
+        brokerDailyMetric({ brokerId: 'b', stagePassages: passages(4, 2) }),
+        // 1 visita, 1 venda: 100%, mas não disputa o troféu de conversão.
+        brokerDailyMetric({ brokerId: 'c', stagePassages: passages(1, 1) }),
+      ],
+      brokers,
+      ids.map(team),
+      DECEMBER,
+    )
+    const awards = Object.fromEntries(pickTeamAwards(ranking).map((award) => [award.id, award]))
+
+    expect(awards.vendas).toMatchObject({ winner: { team: { id: 'a' } }, value: 3 })
+    expect(awards.visitas).toMatchObject({ winner: { team: { id: 'a' } }, value: 10 })
+    expect(awards.conversao).toMatchObject({ winner: { team: { id: 'b' } }, value: 50 })
+  })
+
+  it('troféu sem vencedora quando ninguém pontuou', () => {
+    expect(pickTeamAwards([]).every((award) => award.winner === null)).toBe(true)
   })
 })
 

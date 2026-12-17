@@ -49,6 +49,14 @@ public sealed class LeadsController(ISender sender) : ControllerBase
     [HttpGet("{id}")]
     public Task<LeadDto> GetById(string id, CancellationToken ct) => sender.Send(new GetLeadByIdQuery(id), ct);
 
+    /// <summary>
+    /// Passagem do lead pelos corretores: a quem a roleta ofereceu, quem aceitou, até onde cada um levou o lead e se
+    /// ele voltou para a fila ou passou adiante. Só gerente e gerente regional.
+    /// </summary>
+    [HttpGet("{id}/broker-history")]
+    public Task<IReadOnlyList<LeadBrokerPassageDto>> BrokerHistory(string id, CancellationToken ct) =>
+        sender.Send(new GetLeadBrokerHistoryQuery(id), ct);
+
     [HttpPost]
     [ProducesResponseType<LeadDto>(StatusCodes.Status201Created)]
     public async Task<ActionResult<LeadDto>> Create(CreateLeadCommand command, CancellationToken ct)

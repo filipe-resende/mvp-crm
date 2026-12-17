@@ -65,8 +65,8 @@ internal sealed class ReturnStaleLeadsCommandHandler(IUnitOfWork unitOfWork, IRe
 
 /// <summary>
 /// Distribui os leads da fila (de qualquer data, os mais antigos primeiro): pela Roleta do Dia da equipe do lead e, quando a
-/// equipe não tem roleta em funcionamento (ou o lead não tem equipe), pela Roleta Geral. Pela Roleta Geral o lead passa
-/// para a equipe do corretor que o recebe. Um lead devolvido (oferta vencida ou recusada) não volta para o mesmo corretor.
+/// equipe não tem roleta em funcionamento (ou o lead não tem equipe), pela Roleta Geral. A Roleta Geral só oferece a
+/// gerentes: o lead passa para a equipe do gerente que o recebe, e ele repassa para um corretor. Um lead devolvido (oferta vencida ou recusada) não volta para o mesmo corretor.
 /// <para>A roleta só <b>oferece</b> o lead: ele passa a ser do corretor quando este inicia o atendimento. Só recebe
 /// oferta quem não tem oferta aberta (uma por vez) e tem menos de <see cref="LeadDistributionRules.MaxPendingReceived"/>
 /// leads em "Lead Recebido". Se ninguém tiver vaga, o lead espera na fila e a próxima
@@ -108,7 +108,8 @@ internal sealed class DistributePoolLeadsCommandHandler(IUnitOfWork unitOfWork, 
             if (day is null) continue;
             // O lead que venceu ou foi recusado não volta para o mesmo corretor: fica no "Lead Recebido" dele (pode
             // iniciar quando quiser) até a roleta o oferecer a outro corretor.
-            var brokerId = day.TakeNextAvailable(now, b => load.HasRoom(b) && b != lead.ReturnedFromBrokerId);
+            var brokerId = day.TakeNextAvailable(now,
+                b => load.CanReceive(day, b) && b != lead.ReturnedFromBrokerId);
             if (brokerId is null) continue; // ninguém com vaga: espera na fila
             // Oferta: o lead só passa a ser do corretor quando ele iniciar o atendimento.
             lead.Offer(brokerId, now);
@@ -186,6 +187,13 @@ internal sealed class PendingReceived(Dictionary<string, int> counts, HashSet<st
     public bool HasRoom(string brokerId) => !withOpenOffer.Contains(brokerId) &&
         (unlimited.Contains(brokerId) || counts.GetValueOrDefault(brokerId) < LeadDistributionRules.MaxPendingReceived);
 
+    /// <summary>
+    /// Pode receber oferta desta roleta: tem vaga e, na Roleta Geral (sem equipe), é gerente (quem repassa ao corretor).
+    /// Um corretor salvo numa Roleta Geral antiga é pulado.
+    /// </summary>
+    public bool CanReceive(RouletteDay day, string brokerId) =>
+        HasRoom(brokerId) && (day.ManagerId is not null || unlimited.Contains(brokerId));
+
     public void Add(string brokerId)
     {
         withOpenOffer.Add(brokerId);
@@ -232,11 +240,12 @@ internal sealed class RunRouletteJobCommandHandler(IUnitOfWork unitOfWork, TimeP
         var assigned = 0;
         foreach (var lead in leads)
         {
-            var brokerId = day.TakeNextAvailable(now, b => load.HasRoom(b) && b != lead.ReturnedFromBrokerId);
+            var brokerId = day.TakeNextAvailable(now,
+                b => load.CanReceive(day, b) && b != lead.ReturnedFromBrokerId);
             if (brokerId is null)
             {
                 // Lead devolvido pelo único corretor com vaga: tenta o próximo lead; sem ninguém com vaga, para.
-                if (!day.BrokerIds.Any(load.HasRoom)) break;
+                if (!day.BrokerIds.Any(b => load.CanReceive(day, b))) break;
                 continue;
             }
             load.Add(brokerId);
