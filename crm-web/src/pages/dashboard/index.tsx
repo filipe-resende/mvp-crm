@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { NavLink, Outlet } from 'react-router'
 import type { DashboardContextValue } from '@/components/dashboard/dashboard-context'
 import { fetchDashboardData, type DashboardData } from '@/services/dashboard.service'
-import { getAccess, isBrokerUser } from '@/services/session.service'
+import { getAccess, isBrokerUser, seesAllTeams } from '@/services/session.service'
 import type { DateRange } from '@/types/date-range'
 import { DashboardSkeleton } from '@/components/ui/skeleton'
 import { EMPTY_TEAM_FILTER, type TeamBrokerFilterValue } from '@/utils/team-filter'
@@ -16,6 +16,8 @@ interface DashboardTab {
   iconClass?: string
   /** Só gerência: o corretor não vê (modelo `corretores/dashboard`). */
   managementOnly?: boolean
+  /** Só quem vê todas as equipes: gerente regional, diretor e superadmin. */
+  allTeamsOnly?: boolean
 }
 
 const DASHBOARD_TABS: DashboardTab[] = [
@@ -25,6 +27,7 @@ const DASHBOARD_TABS: DashboardTab[] = [
   { label: 'Painel do Gerente', to: 'painel-do-gerente', managementOnly: true },
   // Aberta a todos, como os filtros de equipe: o campeonato é para o time inteiro acompanhar.
   { label: 'Ranking de Equipes', to: 'ranking-equipes', icon: 'emoji_events', iconClass: 'text-[#b8891f]' },
+  { label: 'Leads Recebidos', to: 'leads-recebidos', icon: 'move_to_inbox', iconClass: 'text-light-primary', allTeamsOnly: true },
 ]
 
 const tabBase =
@@ -57,6 +60,7 @@ function DashboardLayout() {
   const [reloadKey, setReloadKey] = useState(0)
   const [period, setPeriod] = useState<DateRange>(DEFAULT_PERIOD)
   const isBrokerView = isBrokerUser()
+  const canSeeAllTeams = seesAllTeams()
   // Equipe e corretor valem para todas as abas, como o período. Todo mundo vê todas as equipes; o corretor começa
   // filtrado nele mesmo e pode trocar para ver os colegas e as outras equipes.
   const [filter, setFilter] = useState<TeamBrokerFilterValue>(() => {
@@ -103,7 +107,9 @@ function DashboardLayout() {
           aria-label="Visões do Dashboard"
           className="inline-flex self-start flex-wrap items-center gap-1 p-1 rounded-md bg-light-surface-container-lowest border border-light-outline-variant/50 shadow-sm"
         >
-          {DASHBOARD_TABS.filter((tab) => !tab.managementOnly || !isBrokerView).map((tab) =>
+          {DASHBOARD_TABS.filter(
+            (tab) => (!tab.managementOnly || !isBrokerView) && (!tab.allTeamsOnly || canSeeAllTeams),
+          ).map((tab) =>
             tab.to ? (
               <NavLink
                 key={tab.label}

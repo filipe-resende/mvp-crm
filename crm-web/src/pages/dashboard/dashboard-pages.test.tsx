@@ -1,9 +1,10 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { apiGet } from '@/services/api'
 import { fetchDashboardData, type DashboardData } from '@/services/dashboard.service'
+import { fetchLeadsReceived } from '@/services/leads-received.service'
 import { fetchLeadHistory } from '@/services/manager.service'
 import { fetchPerformanceData, type PerformanceData } from '@/services/performance.service'
 import { getAccess, getSession, isBrokerUser, seesAllTeams, type SessionAccess } from '@/services/session.service'
@@ -18,6 +19,7 @@ import {
 } from '@/test/factories'
 import DashboardLayout from './index'
 import DashboardFunnelPage from './meu-funil'
+import DashboardLeadsReceivedPage from './leads-recebidos'
 import DashboardManagerPage from './painel-do-gerente'
 import DashboardTeamRankingPage from './ranking-equipes'
 import DashboardPerformancePage from './performance-do-dia'
@@ -25,6 +27,7 @@ import DashboardOverviewPage from './visao-geral'
 
 // Só a camada de API e a sessão são simuladas: layout, abas, filtros e cálculos rodam de verdade.
 vi.mock('@/services/dashboard.service', () => ({ fetchDashboardData: vi.fn() }))
+vi.mock('@/services/leads-received.service', () => ({ fetchLeadsReceived: vi.fn() }))
 vi.mock('@/services/manager.service', () => ({ fetchLeadHistory: vi.fn() }))
 vi.mock('@/services/performance.service', () => ({
   fetchPerformanceData: vi.fn(),
@@ -96,6 +99,7 @@ function renderDashboard(tab: string) {
           <Route path="performance-do-dia" element={<DashboardPerformancePage />} />
           <Route path="painel-do-gerente" element={<DashboardManagerPage />} />
           <Route path="ranking-equipes" element={<DashboardTeamRankingPage />} />
+          <Route path="leads-recebidos" element={<DashboardLeadsReceivedPage />} />
         </Route>
       </Routes>
     </MemoryRouter>,
@@ -367,6 +371,52 @@ describe('Ranking de Equipes', () => {
 
     expect(await screen.findByRole('link', { name: /Ranking de Equipes/ })).toBeInTheDocument()
     expect(await screen.findByRole('list', { name: 'Pódio' })).toBeInTheDocument()
+  })
+})
+
+describe('Leads Recebidos', () => {
+  it('o regional vê o total e as planilhas por mês, ano e dia', async () => {
+    const user = userEvent.setup()
+    signInAs(REGIONAL)
+    vi.mocked(fetchLeadsReceived).mockResolvedValue({
+      sheets: [
+        { id: 's1', title: 'Riva Regional', teamName: 'Pipeline do regional', connected: true },
+        { id: 's2', title: 'Leads Laura', teamName: 'Laura', connected: true },
+      ],
+      days: [
+        { date: '2025-03-10', sheetId: 's1', count: 4 },
+        { date: '2025-03-11', sheetId: 's2', count: 6 },
+        { date: '2025-04-01', sheetId: 's2', count: 5 },
+      ],
+    })
+    renderDashboard('leads-recebidos')
+
+    await user.selectOptions(await screen.findByRole('combobox', { name: 'Ano' }), '2025')
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Mês' }), 'Março')
+    const total = screen.getByRole('region', { name: 'Total geral' })
+    const sheets = screen.getByRole('region', { name: 'Leads por planilha' })
+    expect(total).toHaveTextContent('10 leads')
+    expect(within(sheets).getByRole('row', { name: /Leads Laura/ })).toHaveTextContent('660,0%')
+
+    await user.click(screen.getByRole('button', { name: 'Ano' }))
+    expect(total).toHaveTextContent('15 leads')
+
+    await user.click(within(total).getByRole('button', { name: /^Março\/2025: 10 leads/ }))
+    await user.click(within(total).getByRole('button', { name: /^10\/03\/2025: 4 leads/ }))
+    expect(total).toHaveTextContent('4 leads')
+    expect(screen.getByLabelText('Dia', { selector: 'input' })).toHaveValue('2025-03-10')
+    await user.click(screen.getByRole('button', { name: 'Próximo dia' }))
+    expect(total).toHaveTextContent('6 leads')
+  })
+
+  it.each([MANAGER, BROKER])('$role não vê a aba e volta para a Visão Geral', async (access) => {
+    signInAs(access)
+    renderDashboard('leads-recebidos')
+
+    await waitFor(() =>
+      expect(screen.getByRole('link', { name: /Visão Geral/ })).toHaveAttribute('aria-current', 'page'),
+    )
+    expect(screen.queryByRole('link', { name: /Leads Recebidos/ })).not.toBeInTheDocument()
   })
 })
 

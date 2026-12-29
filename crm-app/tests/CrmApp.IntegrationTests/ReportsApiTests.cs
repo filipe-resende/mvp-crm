@@ -101,6 +101,7 @@ public class ReportsApiTests(ReportsScenario scenario) : IClassFixture<ReportsSc
     [InlineData("/api/dashboardDaily")]
     [InlineData("/api/brokerDaily")]
     [InlineData("/api/brokerStats")]
+    [InlineData("/api/leadsReceived")]
     [InlineData("/api/leadHistory")]
     [InlineData("/api/sales")]
     [InlineData("/api/teams")]
@@ -111,6 +112,19 @@ public class ReportsApiTests(ReportsScenario scenario) : IClassFixture<ReportsSc
         var response = await Factory.CreateClient().GetAsync(path);
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    // ---------- leadsReceived ----------
+
+    [Fact]
+    public async Task LeadsReceived_so_para_quem_ve_todas_as_equipes()
+    {
+        var result = await GetAsync(DevLogins.Regional, "/api/leadsReceived");
+
+        var today = result.GetProperty("days").EnumerateArray().Where(d => d.Str("date") == Today);
+        Assert.Equal(3, today.Sum(d => d.GetProperty("count").GetInt32()));
+        await GetAsync(DevLogins.Manager, "/api/leadsReceived", HttpStatusCode.Forbidden);
+        await GetAsync(DevLogins.Broker, "/api/leadsReceived", HttpStatusCode.Forbidden);
     }
 
     // ---------- dashboardDaily ----------

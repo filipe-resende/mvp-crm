@@ -255,6 +255,7 @@ por equipe respondem 403. O login devolve `access: { accountId, role, teamId, br
 |---|---|---|
 | GET | `/dashboardDaily?from=&to=&managerId=&brokerId=` | Consolidado diário da equipe (`stagePassages`, `originLeads` como mapas); `managerId` filtra a equipe e `brokerId` o corretor do lead (qualquer cargo) |
 | GET | `/brokerDaily?from=&to=&brokerId=` | Consolidado diário por corretor |
+| GET | `/leadsReceived` | Leads recebidos por dia e planilha (`sheets`, `days`); só gerente regional, diretor e superadmin |
 | GET | `/brokerStats` | Indicadores atuais por corretor |
 | GET | `/sales?brokerId=&from=&to=` | Vendas concluídas de todas as equipes |
 | GET | `/teams` | Equipes ativas (`id` e nome do gerente), para o filtro "Equipe" do Dashboard e dos Relatórios |

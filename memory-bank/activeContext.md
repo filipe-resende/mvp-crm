@@ -333,3 +333,6 @@ as **Propostas Comerciais** (com o montador) e o **Armazenamento** (2026-12-08):
   (`managerId`/`brokerId` só filtram) e ganhou `GET /teams`. No front, Equipe e Corretor aparecem para todos; o
   corretor começa filtrado nele mesmo. Escrita segue restrita (403 em item de outro corretor). Painel do Gerente e
   Relatórios Gerenciais seguem só da gerência.
+
+- **Leads Recebidos (2026-12-29)**: aba do Dashboard só para quem vê todas as equipes (`GET /leadsReceived`): total geral
+  e por planilha em um dia, mês, ano ou período livre. Conta por `Lead.CreatedAt`; leads excluídos não entram.

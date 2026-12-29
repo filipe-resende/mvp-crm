@@ -26,6 +26,10 @@ public sealed class MetricsController(ISender sender) : ControllerBase
     [HttpGet("brokerStats")]
     public Task<IReadOnlyList<BrokerStatsDto>> BrokerStats(CancellationToken ct) => sender.Send(new GetBrokerStatsQuery(), ct);
 
+    /// <summary>Leads recebidos por dia e planilha. Só gerente regional, diretor e superadmin (403 nos demais).</summary>
+    [HttpGet("leadsReceived")]
+    public Task<LeadsReceivedDto> LeadsReceived(CancellationToken ct) => sender.Send(new GetLeadsReceivedQuery(), ct);
+
     /// <summary>Vendas concluídas. Filtros: brokerId, from, to.</summary>
     [HttpGet("sales")]
     public Task<IReadOnlyList<SaleDto>> Sales([FromQuery] string? brokerId, [FromQuery] DateTimeOffset? from,
