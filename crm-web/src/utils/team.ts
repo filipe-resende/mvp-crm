@@ -42,6 +42,16 @@ export function formatMemberContact(account: UserAccount): string {
     .join(' • ')
 }
 
+/** Opção do filtro de gerente para os corretores que não estão em nenhuma equipe. */
+export const NO_MANAGER_FILTER = 'sem-gerente'
+
+/** Equipe do gerente escolhido: ele mesmo e os corretores dele. Vazio = todos. */
+export function matchesManagerFilter(account: UserAccount, managerId: string): boolean {
+  if (!managerId) return true
+  if (managerId === NO_MANAGER_FILTER) return account.role === 'corretor' && !account.managerId
+  return account.id === managerId || account.managerId === managerId
+}
+
 function normalize(value: string): string {
   return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 }

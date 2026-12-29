@@ -7,7 +7,7 @@ import InviteCodesPanel from '@/components/team/invite-codes-panel'
 import MemberCard from '@/components/team/member-card'
 import PendingMemberCard from '@/components/team/pending-member-card'
 import { headerButtonClass, surfaceCardClass } from '@/components/team/team-styles'
-import { getAccess, getSession } from '@/services/session.service'
+import { getAccess, getSession, seesAllTeams } from '@/services/session.service'
 import { updateAccountStatus } from '@/services/settings.service'
 import {
   createInviteCode,
@@ -19,7 +19,14 @@ import {
 import type { InviteCode, UserAccount } from '@/types/settings'
 import type { TeamTab } from '@/types/team'
 import { isInviteAvailable } from '@/utils/invite-codes'
-import { getMemberStats, isTeamMember, matchesMemberSearch, parseTeamTab } from '@/utils/team'
+import {
+  getMemberStats,
+  isTeamMember,
+  matchesManagerFilter,
+  matchesMemberSearch,
+  NO_MANAGER_FILTER,
+  parseTeamTab,
+} from '@/utils/team'
 import { CardGridSkeleton } from '@/components/ui/skeleton'
 
 const tabBase =
@@ -37,6 +44,7 @@ function TeamPage() {
   const [loadError, setLoadError] = useState(false)
   const [reloadKey, setReloadKey] = useState(0)
   const [query, setQuery] = useState('')
+  const [managerFilter, setManagerFilter] = useState('')
   const [busyId, setBusyId] = useState<string | null>(null)
   const [isGenerating, setIsGenerating] = useState(false)
   const [isDialogOpen, setIsDialogOpen] = useState(false)
@@ -140,6 +148,7 @@ function TeamPage() {
         setData((current) =>
           current && { ...current, accounts: current.accounts.filter((item) => item.id !== account.id) },
         )
+        if (managerFilter === account.id) setManagerFilter('')
       },
       `Conta de ${account.name} excluída.`,
       `Não foi possível excluir a conta de ${account.name}.`,
@@ -174,6 +183,7 @@ function TeamPage() {
 
   function handleMemberCreated(account: UserAccount) {
     setIsDialogOpen(false)
+    setManagerFilter('')
     setData(
       (current) =>
         current && {
@@ -189,9 +199,14 @@ function TeamPage() {
   const pendingCount = members.filter((account) => account.status === 'pendente').length
   const activeCount = members.filter((account) => account.status === 'ativo').length
   const availableCodes = data?.inviteCodes.filter(isInviteAvailable).length ?? 0
+  // Filtro por gerente: só para quem vê todas as equipes (o gerente já recebe só a dele).
+  const managers = seesAllTeams() ? members.filter((account) => account.role === 'gerente') : []
+  const hasBrokerWithoutManager = members.some((account) => matchesManagerFilter(account, NO_MANAGER_FILTER))
   const visibleMembers = members.filter(
     (account) =>
-      (activeTab === 'equipe' || account.status === 'pendente') && matchesMemberSearch(account, query),
+      (activeTab === 'equipe' || account.status === 'pendente') &&
+      matchesManagerFilter(account, managerFilter) &&
+      matchesMemberSearch(account, query),
   )
   // Nome do gerente responsável exibido no cartão de cada corretor.
   const managerNames = useMemo(
@@ -325,28 +340,44 @@ function TeamPage() {
 
       {data && activeTab !== 'convites' && (
         <>
-          <div className="relative w-full">
-            <span
-              className="material-symbols-outlined text-title-md text-light-on-surface-variant absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-              aria-hidden="true"
-            >
-              search
-            </span>
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              aria-label="Buscar por nome, e-mail ou CRECI"
-              placeholder="Buscar por nome, e-mail ou CRECI..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/60 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant shadow-sm focus:border-light-primary focus:ring-1 focus:ring-light-primary"
-            />
+          <div className="flex flex-col sm:flex-row gap-3">
+            <div className="relative w-full">
+              <span
+                className="material-symbols-outlined text-title-md text-light-on-surface-variant absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                aria-hidden="true"
+              >
+                search
+              </span>
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                aria-label="Buscar por nome, e-mail ou CRECI"
+                placeholder="Buscar por nome, e-mail ou CRECI..."
+                className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/60 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant shadow-sm focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+              />
+            </div>
+            {managers.length > 0 && (
+              <select
+                aria-label="Filtrar por gerente"
+                value={managerFilter}
+                onChange={(event) => setManagerFilter(event.target.value)}
+                className="sm:w-72 shrink-0 px-3 py-2.5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/60 font-body text-body-md text-light-on-surface shadow-sm focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+              >
+                <option value="">Todos os gerentes</option>
+                {managers.map((manager) => (
+                  <option key={manager.id} value={manager.id}>{manager.name}</option>
+                ))}
+                {hasBrokerWithoutManager && <option value={NO_MANAGER_FILTER}>Corretores sem gerente</option>}
+              </select>
+            )}
           </div>
 
           <section aria-label="Lista de membros da equipe" className="flex flex-col gap-3">
             {visibleMembers.length === 0 && (
               <p className={`p-6 ${surfaceCardClass} text-center font-body text-body-md text-light-on-surface-variant`}>
-                {query.trim()
-                  ? 'Nenhum membro encontrado para a busca.'
+                {query.trim() || managerFilter
+                  ? 'Nenhum membro encontrado para os filtros.'
                   : activeTab === 'pendentes'
                     ? 'Nenhum cadastro aguardando aprovação.'
                     : 'Nenhum membro cadastrado.'}
