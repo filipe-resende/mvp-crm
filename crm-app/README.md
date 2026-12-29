@@ -230,6 +230,7 @@ por equipe respondem 403. O login devolve `access: { accountId, role, teamId, br
 | Método | Rota | Descrição |
 |---|---|---|
 | GET | `/leads?stageId=&originId=&brokerId=` | Lista leads (filtros opcionais) |
+| GET | `/leads/board` | Quadro do pipeline, paginado por coluna. Gerente: a equipe dele; gerente regional: só os leads sem equipe (os dele), salvo com `managerId`; diretor e superadmin: todos |
 | GET | `/leads/{id}` | Detalhe |
 | POST | `/leads` | Cadastro completo → 201 |
 | PATCH | `/leads/{id}` | Parcial: mover etapa (`stageId`), atribuir corretor (`brokerId`), trocar origem/`notes`... |
@@ -447,7 +448,8 @@ de uma não bloqueia as outras:
    sem `assignedAt` não são afetados.
 3. **Distribuição** (`DistributePoolLeadsCommand`): os leads da fila que entraram **hoje** (criados ou devolvidos), de
    Meta ADS / Lead MVP / Site, recebem o próximo corretor, na ordem de chegada: pela Roleta de hoje da equipe do lead
-   e, se ela não estiver em funcionamento (ou o lead não tiver equipe), pela **Roleta Geral**. Pela Roleta Geral o lead
+   (sem roleta em funcionamento, esperam na fila da equipe) ou, se o lead não tem equipe (é do regional), pela
+   **Roleta Geral**, que nunca distribui leads de uma equipe. Pela Roleta Geral o lead
    passa para a equipe do corretor que o recebe (o mesmo vale ao encaminhar pelo `PATCH /leads/{id}` feito por quem vê
    todas as equipes). Um devolvido não volta para o mesmo corretor se houver outro. Leads de dias anteriores ficam
    para a distribuição manual.

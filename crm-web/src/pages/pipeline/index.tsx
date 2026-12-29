@@ -410,8 +410,13 @@ function PipelinePage() {
   }, [canForwardToTeam])
 
   /** Encaminha para um corretor ou para a equipe de um gerente; devolve `true` se todos foram gravados. */
-  function handleForward(leads: Lead[], target: ForwardTarget, note: string): Promise<boolean> {
-    return target.kind === 'team' ? handleForwardToTeam(leads, target.id, note) : handleForwardLeads(leads, target.id, note)
+  async function handleForward(leads: Lead[], target: ForwardTarget, note: string): Promise<boolean> {
+    const isSaved = await (target.kind === 'team'
+      ? handleForwardToTeam(leads, target.id, note)
+      : handleForwardLeads(leads, target.id, note))
+    // O quadro do regional só tem os leads dele: o que foi para uma equipe sai, e os totais mudam.
+    if (getAccess()?.role === 'gerente-regional') setReloadKey((key) => key + 1)
+    return isSaved
   }
 
   /**

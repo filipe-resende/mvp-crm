@@ -79,9 +79,13 @@ internal sealed class GetLeadBoardQueryHandler(IReadDbContext db, ICurrentAccess
     /// atendimento). O lead fica só com o último corretor a quem foi oferecido: oferecido ao próximo, sai do histórico
     /// do anterior.
     /// "Encaminhados por mim": os que ele passou a outro corretor.
+    /// Gerente: os da equipe dele. Gerente regional: só os dele (sem equipe); ao passar para um gerente ou corretor, o
+    /// lead sai do quadro. Ele segue vendo todas as equipes nas outras telas e aqui se pedir uma (<c>ManagerId</c>).
     /// </summary>
     private IQueryable<Lead> BaseLeads(AccessContext access, GetLeadBoardQuery q)
     {
+        if (access.Role == Catalogs.RegionalManagerRole && string.IsNullOrWhiteSpace(q.ManagerId))
+            return db.Query<Lead>().Where(l => l.ManagerId == null);
         if (!access.IsBroker) return db.Query<Lead>().VisibleTo(access);
         var me = access.BrokerId;
         if (q.Scope == "forwarded")

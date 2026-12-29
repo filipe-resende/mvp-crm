@@ -336,3 +336,6 @@ as **Propostas Comerciais** (com o montador) e o **Armazenamento** (2026-12-08):
 
 - **Leads Recebidos (2026-12-29)**: aba do Dashboard só para quem vê todas as equipes (`GET /leadsReceived`): total geral
   e por planilha em um dia, mês, ano ou período livre. Conta por `Lead.CreatedAt`; leads excluídos não entram.
+- **Pipeline do regional (2026-12-29)**: o quadro (`GET /leads/board`) do gerente regional mostra só os leads dele (sem
+  equipe); ao encaminhar para um gerente ou corretor, o lead sai do quadro. Gerente: a equipe dele, como antes. Diretor e
+  superadmin seguem vendo todos. A Roleta Geral distribui só os leads sem equipe, nunca os de um gerente. Armazenamento, Dashboard e Relatórios do regional não mudaram.

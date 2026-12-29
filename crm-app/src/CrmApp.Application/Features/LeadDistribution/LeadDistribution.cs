@@ -12,8 +12,8 @@ namespace CrmApp.Application.Features.LeadDistribution;
 // Distribuição automática (executada pelo serviço em segundo plano a cada ciclo):
 //  1. Leads com corretor sem agendamento em 6 dias corridos voltam para a fila (sem corretor, em Encaminhar).
 //  2. Leads da fila (Encaminhar, sem corretor) de Meta ADS / Lead MVP / Site, de qualquer data, recebem o próximo
-//     corretor da Roleta do Dia da equipe do lead, se ela estiver ativa e com corretores; sem ela, o da Roleta Geral
-//     (montada pela diretoria, com corretores de qualquer equipe). Os mais antigos primeiro.
+//     corretor da Roleta do Dia da equipe do lead, se ela estiver ativa e com corretores; sem ela, esperam na fila. Os
+//     leads sem equipe (do regional) vão para os gerentes da Roleta Geral. Os mais antigos primeiro.
 
 /// <summary>
 /// Devolve à fila os leads que estão com um corretor há mais de <paramref name="Deadline"/> sem agendamento.
@@ -64,8 +64,9 @@ internal sealed class ReturnStaleLeadsCommandHandler(IUnitOfWork unitOfWork, IRe
 }
 
 /// <summary>
-/// Distribui os leads da fila (de qualquer data, os mais antigos primeiro): pela Roleta do Dia da equipe do lead e, quando a
-/// equipe não tem roleta em funcionamento (ou o lead não tem equipe), pela Roleta Geral. A Roleta Geral só oferece a
+/// Distribui os leads da fila (de qualquer data, os mais antigos primeiro): pela Roleta do Dia da equipe do lead ou,
+/// se o lead não tem equipe (é do regional), pela Roleta Geral. Lead de equipe sem roleta em funcionamento espera na fila
+/// dela: a Roleta Geral nunca mexe nos leads de um gerente. A Roleta Geral só oferece a
 /// gerentes: o lead passa para a equipe do gerente que o recebe, e ele repassa para um corretor. Um lead devolvido (oferta vencida ou recusada) não volta para o mesmo corretor.
 /// <para>A roleta só <b>oferece</b> o lead: ele passa a ser do corretor quando este inicia o atendimento. Só recebe
 /// oferta quem não tem oferta aberta (uma por vez) e tem menos de <see cref="LeadDistributionRules.MaxPendingReceived"/>
@@ -93,7 +94,7 @@ internal sealed class DistributePoolLeadsCommandHandler(IUnitOfWork unitOfWork, 
         var hasGeneral = generalDay is not null;
         var leads = await unitOfWork.Repository<Lead>().ListAsync(
             l => l.StageId == Catalogs.PoolStageId && l.BrokerId == null && l.OfferedToBrokerId == null &&
-                 origins.Contains(l.OriginId) && (hasGeneral || teams.Contains(l.ManagerId!)),
+                 origins.Contains(l.OriginId) && ((l.ManagerId == null && hasGeneral) || (l.ManagerId != null && teams.Contains(l.ManagerId))),
             cancellationToken);
         if (leads.Count == 0) return 0;
 
@@ -104,7 +105,7 @@ internal sealed class DistributePoolLeadsCommandHandler(IUnitOfWork unitOfWork, 
         var assigned = 0;
         foreach (var lead in leads.OrderBy(l => l.ReturnedToPoolAt ?? l.CreatedAt))
         {
-            var day = lead.ManagerId is { } team && teamDays.TryGetValue(team, out var teamDay) ? teamDay : generalDay;
+            var day = lead.ManagerId is { } team ? teamDays.GetValueOrDefault(team) : generalDay;
             if (day is null) continue;
             // O lead que venceu ou foi recusado não volta para o mesmo corretor: fica no "Lead Recebido" dele (pode
             // iniciar quando quiser) até a roleta o oferecer a outro corretor.
@@ -221,19 +222,14 @@ internal sealed class RunRouletteJobCommandHandler(IUnitOfWork unitOfWork, TimeP
         var today = DateOnly.FromDateTime(now.DateTime);
         RouletteJobRules.EnsureCanRun(day, today);
 
-        // Roleta da equipe: leads da equipe. Roleta Geral: leads sem equipe ou de equipes sem roleta própria hoje.
-        var teamsWithRoulette = day.ManagerId is not null
-            ? []
-            : (await unitOfWork.Repository<RouletteDay>().ListAsync(d => d.Date == today && d.ManagerId != null,
-                cancellationToken)).Where(d => d.IsRunning).Select(d => d.ManagerId!).ToHashSet();
-        bool InScope(Lead l) => day.ManagerId is { } team ? l.ManagerId == team : !teamsWithRoulette.Contains(l.ManagerId ?? "");
-
+        // Roleta da equipe: leads da equipe. Roleta Geral (sem equipe): só os leads sem equipe, que são do regional.
+        var team = day.ManagerId;
         var origins = Catalogs.RouletteOriginIds.ToList();
         var leads = (await unitOfWork.Repository<Lead>().ListAsync(
                 l => l.StageId == Catalogs.PoolStageId && l.BrokerId == null && l.OfferedToBrokerId == null &&
-                     origins.Contains(l.OriginId),
+                     origins.Contains(l.OriginId) && l.ManagerId == team,
                 cancellationToken))
-            .Where(InScope).OrderBy(l => l.ReturnedToPoolAt ?? l.CreatedAt).ToList();
+            .OrderBy(l => l.ReturnedToPoolAt ?? l.CreatedAt).ToList();
 
         var load = await LeadDistributionRules.PendingReceivedAsync(unitOfWork, cancellationToken);
 

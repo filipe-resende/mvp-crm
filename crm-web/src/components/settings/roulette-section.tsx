@@ -172,7 +172,7 @@ function RouletteSection({ accounts, day, poolLeads, onDayChange, onDistributed 
           </div>
           <p className="font-body text-body-sm text-light-on-surface-variant text-pretty">
             {isGeneral
-              ? 'Escolha os gerentes que receberão os leads novos das equipes sem roleta própria ativa. Cada lead vai para o próximo gerente da fila em rodízio contínuo, passa para a equipe dele e o gerente repassa para um corretor.'
+              ? 'Escolha os gerentes que receberão os leads do pipeline do regional (sem equipe). Os leads das equipes ficam com a roleta de cada gerente. Cada lead vai para o próximo gerente da fila em rodízio contínuo, passa para a equipe dele e o gerente repassa para um corretor.'
               : 'Defina diariamente quais corretores receberão os leads novos importados da campanha da Meta ADS (Google Sheets / Webhook). Cada lead importado é atribuído ao próximo corretor da fila em rodízio contínuo.'}
           </p>
         </div>

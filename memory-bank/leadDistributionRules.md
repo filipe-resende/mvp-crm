@@ -10,7 +10,7 @@ iniciar e recusar), `LeadBoard.cs` (o que aparece em cada coluna), `Lead.cs` (of
 
 ## Roleta
 
-3. A **Roleta do Dia** de cada equipe (ou a Roleta Geral) oferece os leads da fila aos corretores dela, um por vez e
+3. A **Roleta do Dia** de cada equipe (ou a Roleta Geral, só para os leads sem equipe) oferece os leads da fila aos corretores dela, um por vez e
    em rodízio. Roda sozinha em segundo plano e também pelos botões **Distribuir** e **Redistribuir**
    (o Redistribuir serve para quando a roleta muda no meio do dia, por exemplo um corretor incluído depois).
 4. A roleta **oferece**, não associa: o lead continua sem corretor até ele iniciar o atendimento.

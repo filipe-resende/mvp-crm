@@ -1,5 +1,6 @@
 import type { Lead } from '@/types/pipeline'
 import type { RouletteDay } from '@/types/settings'
+import { seesAllTeams } from '@/services/session.service'
 import { toSaoPauloIsoString } from './format'
 
 /** Origens cujos leads novos entram na roleta automática; sem roleta ativa ficam no pool (Encaminhar). */
@@ -7,11 +8,16 @@ export const ROULETTE_ORIGIN_IDS: readonly string[] = ['meta-ads', 'lead-mvp', '
 
 export const POOL_STAGE_ID = 'encaminhar'
 
+/**
+ * Lead da fila que a roleta de quem está logado distribui. Roleta Geral (regional, diretor, superadmin): só os leads sem
+ * equipe; os de uma equipe são da roleta do gerente dela.
+ */
 export function isPoolLead(lead: Lead): boolean {
   return (
     lead.stageId === POOL_STAGE_ID &&
     lead.brokerId === null &&
     !lead.offeredToBrokerId &&
+    (!lead.managerId || !seesAllTeams()) &&
     ROULETTE_ORIGIN_IDS.includes(lead.originId)
   )
 }

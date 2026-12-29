@@ -1,3 +1,4 @@
+using CrmApp.Application.Abstractions.Services;
 using CrmApp.Application.Features.LeadDistribution;
 using CrmApp.Domain.Common;
 using CrmApp.Domain.Entities;
@@ -190,5 +191,33 @@ public class DistributePoolLeadsTests : IDisposable
         AddManagerAccount();
         Assert.Equal(1, await RunAsync());
         Assert.Equal("ana", _db.Leads.AsNoTracking().Single(l => l.Id == "sem-equipe").OfferedToBrokerId);
+    }
+
+    [Fact]
+    public async Task Roleta_geral_so_distribui_os_leads_do_regional()
+    {
+        // A outra equipe não ligou a roleta: os leads dela esperam na fila, a Roleta Geral não os oferece a ninguém.
+        AddManagerAccount();
+        _db.RouletteDays.Add(new RouletteDay("geral", Today, ["ana"], 0, 0, At(13, 8)));
+        _db.Leads.Add(PoolLead("de-outra-equipe", At(13, 0, 1), team: "equipe-sem-roleta"));
+        _db.SaveChanges();
+
+        Assert.Equal(0, await RunAsync());
+        Assert.Equal(new RouletteJobResult(0, 0), await RunJobAsync("geral"));
+
+        _db.Leads.Add(PoolLead("do-regional", At(13, 0, 2), team: null));
+        _db.SaveChanges();
+        Assert.Equal(new RouletteJobResult(1, 0), await RunJobAsync("geral"));
+        Assert.Equal("ana", _db.Leads.AsNoTracking().Single(l => l.Id == "do-regional").OfferedToBrokerId);
+        Assert.Null(_db.Leads.AsNoTracking().Single(l => l.Id == "de-outra-equipe").OfferedToBrokerId);
+    }
+
+    /// <summary>Botão "Distribuir leads pendentes agora".</summary>
+    private async Task<RouletteJobResult> RunJobAsync(string dayId)
+    {
+        var result = await new RunRouletteJobCommandHandler(new UnitOfWork(_db, _clock), _clock)
+            .Handle(new RunRouletteJobCommand(dayId, "distribuir"), CancellationToken.None);
+        _db.ChangeTracker.Clear();
+        return result;
     }
 }

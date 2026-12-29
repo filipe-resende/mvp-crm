@@ -24,7 +24,8 @@ public sealed class LeadsController(ISender sender) : ControllerBase
     /// Quadro do pipeline paginado por coluna: sem stageId, a primeira página (10) de cada etapa; com stageId, a
     /// página skip/take daquela etapa. Filtros do quadro: brokerId (ou "unassigned"), originId, sourcePageId (ou
     /// "none"), incomeRangeId, typologyId, temperatures e awareness (separados por vírgula), createdFrom/createdTo
-    /// (aaaa-mm-dd), managerId e, para o corretor, scope ("mine" ou "forwarded").
+    /// (aaaa-mm-dd), managerId e, para o corretor, scope ("mine" ou "forwarded"). Gerente: a equipe dele; gerente
+    /// regional: só os leads sem equipe (os dele), a não ser que peça uma equipe; diretor e superadmin: todos.
     /// </summary>
     [HttpGet("board")]
     public Task<IReadOnlyList<LeadBoardColumnDto>> Board([FromQuery] GetLeadBoardQuery query, CancellationToken ct) =>

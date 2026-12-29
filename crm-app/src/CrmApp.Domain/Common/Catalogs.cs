@@ -16,6 +16,7 @@ public static class Catalogs
 
     public const string BrokerRole = "corretor";
     public const string ManagerRole = "gerente";
+    public const string RegionalManagerRole = "gerente-regional";
 
     /// <summary>Cargos que veem os leads de todas as equipes (acompanham os gerentes).</summary>
     public static readonly IReadOnlyCollection<string> AllTeamsRoles = ["gerente-regional", "diretor", "superadmin"];
