@@ -152,7 +152,9 @@ as **Propostas Comerciais** (com o montador) e o **Armazenamento** (2026-12-08):
   ignoradas, a soma da última leitura e o link colado). O gerente que compartilha tem a planilha adicionada sozinha.
   Cada lead importado guarda `SourceSheetId`. O Armazenamento mostra **um bloco por planilha** (nome da planilha,
   tabela com os leads dela e páginas próprias; no fim, "Outros leads"), e o botão **"Excluir leads"** de cada bloco
-  remove a planilha e apaga os leads dela (confirmação na tela). O cartão "Planilhas Recebidas" saiu das Configurações e foi para o Armazenamento.
+  apaga só os leads dela (confirmação na tela). **Desde 2026-12-29 a planilha continua sendo lida** (pedido do usuário:
+  ela recebe leads novos de tempos em tempos); os apagados ficam em `DeletedSheetLeads` (migration `DeletedSheetLeads`),
+  senão voltariam no ciclo seguinte. O cartão "Planilhas Recebidas" saiu das Configurações e foi para o Armazenamento.
   Migration `MultipleLeadSheetsPerTeam` copia a planilha atual de cada equipe e marca os leads já importados (testada
   numa cópia do banco local).
 

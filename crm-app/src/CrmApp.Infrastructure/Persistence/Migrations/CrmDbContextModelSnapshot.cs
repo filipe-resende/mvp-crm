@@ -296,6 +296,39 @@ namespace CrmApp.Infrastructure.Persistence.Migrations
                     b.ToTable("DashboardDaily", (string)null);
                 });
 
+            modelBuilder.Entity("CrmApp.Domain.Entities.DeletedSheetLead", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTimeOffset>("DeletedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(254)
+                        .HasColumnType("nvarchar(254)");
+
+                    b.Property<string>("ExternalId")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("PhoneDigits")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("SheetId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SheetId");
+
+                    b.ToTable("DeletedSheetLeads", (string)null);
+                });
+
             modelBuilder.Entity("CrmApp.Domain.Entities.DutyShift", b =>
                 {
                     b.Property<string>("Id")
@@ -1718,6 +1751,15 @@ namespace CrmApp.Infrastructure.Persistence.Migrations
                     b.Navigation("OriginLeads");
 
                     b.Navigation("StagePassages");
+                });
+
+            modelBuilder.Entity("CrmApp.Domain.Entities.DeletedSheetLead", b =>
+                {
+                    b.HasOne("CrmApp.Domain.Entities.LeadSheet", null)
+                        .WithMany()
+                        .HasForeignKey("SheetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("CrmApp.Domain.Entities.DutyShift", b =>

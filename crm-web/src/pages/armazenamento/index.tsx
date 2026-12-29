@@ -17,7 +17,7 @@ import {
 } from '@/components/storage/storage-styles'
 import { ApiError } from '@/services/api'
 import { deleteLead, fetchAllLeadsData } from '@/services/pipeline.service'
-import { fetchTeamSheets, removeTeamSheet } from '@/services/settings.service'
+import { fetchTeamSheets, deleteSheetLeads } from '@/services/settings.service'
 import type { TeamSheetSummary } from '@/types/settings'
 import type { Lead, PipelineData, Temperature } from '@/types/pipeline'
 import { downloadCsv } from '@/utils/download'
@@ -57,7 +57,7 @@ function ArmazenamentoPage() {
   // Nome da planilha do Meta Ads de cada equipe, acima da tabela (falha aqui não impede a tela: o título some).
   const [sheets, setSheets] = useState<TeamSheetSummary[] | null>(null)
   const [sheetsKey, setSheetsKey] = useState(0)
-  const [removingSheetId, setRemovingSheetId] = useState<string | null>(null)
+  const [deletingSheetId, setDeletingSheetId] = useState<string | null>(null)
   const [sheetNotice, setSheetNotice] = useState<{ tone: 'success' | 'error'; text: string } | null>(null)
   const [deletingLeadId, setDeletingLeadId] = useState<string | null>(null)
 
@@ -100,33 +100,33 @@ function ArmazenamentoPage() {
   // Planilha adicionada pelo cartão de compartilhadas: a lista de planilhas muda; os leads chegam no próximo ciclo.
   const handleSheetLinked = useCallback(() => setSheetsKey((key) => key + 1), [])
 
-  const handleRemoveSheet = useCallback(
+  const handleDeleteSheetLeads = useCallback(
     async (sheet: TeamSheetSummary) => {
       const name = sheet.sheetTitle ?? 'Planilha configurada'
-      const leads = sheet.leadCount === 1 ? '1 lead importado dela' : `${sheet.leadCount} leads importados dela`
+      const leads = sheet.leadCount === 1 ? '1 lead importado' : `${sheet.leadCount} leads importados`
       if (
         !window.confirm(
-          `Remover a planilha "${name}" e apagar ${leads}? Os leads saem do funil, com agendamentos e histórico. ` +
-            'Esta ação não pode ser desfeita.',
+          `Apagar ${leads} (planilha "${name}")? Os leads saem do funil, com agendamentos e histórico. ` +
+            'A planilha continua conectada: só os leads novos dela vão entrar. Esta ação não pode ser desfeita.',
         )
       )
         return
-      setRemovingSheetId(sheet.sheetId)
+      setDeletingSheetId(sheet.sheetId)
       setSheetNotice(null)
       try {
-        const deleted = await removeTeamSheet(sheet.sheetId)
+        const deleted = await deleteSheetLeads(sheet.sheetId)
         setSheetNotice({
           tone: 'success',
-          text: `Planilha "${name}" removida e ${deleted === 1 ? '1 lead apagado' : `${deleted} leads apagados`}.`,
+          text: `${deleted === 1 ? '1 lead apagado' : `${deleted} leads apagados`} da planilha "${name}". Ela continua conectada: os leads novos entram automaticamente.`,
         })
         reload()
       } catch (error) {
         setSheetNotice({
           tone: 'error',
-          text: error instanceof ApiError && error.detail ? error.detail : 'Não foi possível remover a planilha. Tente novamente.',
+          text: error instanceof ApiError && error.detail ? error.detail : 'Não foi possível apagar os leads da planilha. Tente novamente.',
         })
       } finally {
-        setRemovingSheetId(null)
+        setDeletingSheetId(null)
       }
     },
     [reload],
@@ -457,8 +457,8 @@ function ArmazenamentoPage() {
                     <SheetTitle
                       sheet={sheet}
                       showTeam={showTeam}
-                      onRemove={isBrokerView ? undefined : (target) => void handleRemoveSheet(target)}
-                      removingId={removingSheetId}
+                      onDeleteLeads={isBrokerView ? undefined : (target) => void handleDeleteSheetLeads(target)}
+                      deletingId={deletingSheetId}
                     />
                   }
                   leads={leads}

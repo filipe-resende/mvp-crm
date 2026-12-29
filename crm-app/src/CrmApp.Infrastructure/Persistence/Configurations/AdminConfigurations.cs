@@ -195,3 +195,18 @@ internal sealed class TeamSheetConfiguration : IEntityTypeConfiguration<TeamShee
         });
     }
 }
+
+internal sealed class DeletedSheetLeadConfiguration : IEntityTypeConfiguration<DeletedSheetLead>
+{
+    public void Configure(EntityTypeBuilder<DeletedSheetLead> b)
+    {
+        b.ToTable("DeletedSheetLeads");
+        b.HasStringKey();
+        b.Property(d => d.SheetId).HasMaxLength(100);
+        b.Property(d => d.ExternalId).HasMaxLength(100);
+        b.Property(d => d.PhoneDigits).HasMaxLength(20);
+        b.Property(d => d.Email).HasMaxLength(254);
+        b.HasOne<LeadSheet>().WithMany().HasForeignKey(d => d.SheetId).OnDelete(DeleteBehavior.Cascade);
+        b.HasIndex(d => d.SheetId);
+    }
+}

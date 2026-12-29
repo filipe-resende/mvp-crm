@@ -97,9 +97,6 @@ public sealed class TeamSheet : Entity
         ExtraTabs = extraTabs.ToList();
     }
 
-    /// <summary>Tira a planilha do link (removida no Armazenamento), mantendo as abas ignoradas.</summary>
-    public void ClearSheet() => Configure(null, MainTab, ExtraTabs);
-
     /// <summary>
     /// A sincronização lê todas as abas da planilha (o nome não importa: entra a aba que tiver as colunas de lead),
     /// menos as cadastradas como inativas aqui. Comparação sem caixa e sem espaços nas pontas.
@@ -115,8 +112,8 @@ public sealed class TeamSheet : Entity
 /// Planilha Google lida para uma equipe (Id = ID da planilha no Google; uma planilha é de uma equipe só). Uma equipe
 /// pode ter várias: a colada pelo link e as recebidas por compartilhamento. Sem equipe (<see cref="ManagerId"/> null) é
 /// a planilha do regional: os leads entram sem equipe, só quem vê todas as equipes os vê e encaminha. Os leads
-/// importados guardam de qual planilha vieram (<see cref="Lead.SourceSheetId"/>), para a remoção da planilha apagar os
-/// leads dela.
+/// importados guardam de qual planilha vieram (<see cref="Lead.SourceSheetId"/>), para o botão "Excluir leads" apagar só
+/// os dela.
 /// </summary>
 public sealed class LeadSheet : Entity
 {
@@ -149,4 +146,31 @@ public sealed class LeadSheet : Entity
     }
 
     public void RecordSync(MetaAdsSyncResult result) => LastSync = result;
+}
+
+/// <summary>
+/// Lead importado de uma planilha e apagado pelo botão "Excluir leads" do Armazenamento. A planilha continua sendo lida a
+/// cada ciclo e a linha dele segue lá: este registro impede que ele seja importado de novo.
+/// </summary>
+public sealed class DeletedSheetLead : Entity
+{
+    public string SheetId { get; private set; } = string.Empty;
+    /// <summary>Id do lead no Meta (coluna <c>id</c> da planilha).</summary>
+    public string? ExternalId { get; private set; }
+    /// <summary>Telefone só com dígitos (DDD + número).</summary>
+    public string? PhoneDigits { get; private set; }
+    public string? Email { get; private set; }
+    public DateTimeOffset DeletedAt { get; private set; }
+
+    private DeletedSheetLead() { }
+
+    public DeletedSheetLead(string sheetId, string? externalId, string? phoneDigits, string? email, DateTimeOffset deletedAt)
+        : base(NewId())
+    {
+        SheetId = Guard.Required(sheetId, nameof(SheetId));
+        ExternalId = externalId;
+        PhoneDigits = phoneDigits;
+        Email = email;
+        DeletedAt = deletedAt;
+    }
 }

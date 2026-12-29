@@ -1,4 +1,5 @@
 using CrmApp.Application.Abstractions.Services;
+using CrmApp.Application.Common;
 using CrmApp.Application.Features.MetaAds;
 using CrmApp.Domain.Entities;
 using CrmApp.Infrastructure.Persistence;
@@ -74,7 +75,7 @@ public class MetaAdsSyncTests : IDisposable
         var leadSheet = _db.LeadSheets.AsNoTracking().Single();
         Assert.Equal("Leads Meta", leadSheet.Title); // nome mostrado no Armazenamento
         Assert.Equal(2, leadSheet.LastSync!.Imported);
-        Assert.All(_db.Leads, l => Assert.Equal("planilha-1", l.SourceSheetId)); // o X da planilha apaga estes
+        Assert.All(_db.Leads, l => Assert.Equal("planilha-1", l.SourceSheetId)); // o "Excluir leads" apaga estes
     }
 
     [Fact]
@@ -193,6 +194,43 @@ public class MetaAdsSyncTests : IDisposable
         var entry = Assert.Single(request.Log);
         Assert.Equal("erro", entry.Level);
         Assert.Contains("compartilhe a planilha com robo@projeto.iam.gserviceaccount.com", entry.Text);
+    }
+
+    [Fact]
+    public async Task Leads_excluidos_no_armazenamento_nao_voltam_e_os_novos_da_planilha_entram()
+    {
+        ConfigureSheet();
+        string[] semId = ["", "", "Sem Id", "p:+5531900000050", ""];
+        _sheets.Tabs["Leads"] = [LeadHeader, Row(1), Row(2), semId];
+        await RunAsync();
+        Assert.Equal(3, _db.Leads.Count());
+
+        _clock.Advance(TimeSpan.FromHours(1));
+        var delete = new DeleteSheetLeadsCommandHandler(new UnitOfWork(_db, _clock), new RegionalAccess(), _clock);
+        Assert.Equal(3, await delete.Handle(new DeleteSheetLeadsCommand("planilha-1"), CancellationToken.None));
+        _db.ChangeTracker.Clear();
+
+        // As linhas apagadas continuam na planilha: não voltam. Mesmo contato com outro id, de antes da exclusão, idem.
+        string[] repetida = ["l:90", "2026-12-11T18:10:00-0300", "Lead 1", "p:+5531900000001", ""];
+        _sheets.Tabs["Leads"] = [LeadHeader, Row(1), Row(2), semId, repetida];
+        var sheet = await RunAsync();
+        Assert.Empty(_db.Leads);
+        Assert.Equal(0, sheet.LastSync!.Imported);
+        Assert.Equal(0, sheet.LastSync.Errors);
+
+        // Linha nova entra; quem se cadastra de novo depois da exclusão também.
+        _clock.Advance(TimeSpan.FromHours(2));
+        string[] recadastro = ["l:91", "2026-12-11T20:00:00-0300", "Lead 1 de novo", "p:+5531900000001", ""];
+        _sheets.Tabs["Leads"] = [LeadHeader, Row(1), Row(2), semId, repetida, Row(3), recadastro];
+        await RunAsync();
+        await RunAsync();
+        Assert.Equal(["Lead 1 de novo", "Lead 3"], _db.Leads.Select(l => l.Name).ToList().Order());
+    }
+
+    private sealed class RegionalAccess : ICurrentAccess
+    {
+        public Task<AccessContext> GetAsync(CancellationToken cancellationToken) =>
+            Task.FromResult(new AccessContext("22", "gerente-regional", null, null));
     }
 
     /// <summary>Google falso: as abas (na ordem em que foram criadas) e as linhas de cada uma.</summary>

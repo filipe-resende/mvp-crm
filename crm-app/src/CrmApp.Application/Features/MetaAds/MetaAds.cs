@@ -171,7 +171,7 @@ internal sealed class UpdateMetaAdsSettingsCommandHandler(IUnitOfWork unitOfWork
 /// Planilha lida para uma equipe, como aparece acima da tabela do Armazenamento: equipe (nome do gerente; sem equipe =
 /// planilha do regional, <c>ManagerId</c> null), ID (link),
 /// nome no Google (null até a primeira leitura), como entrou (<c>link</c> ou <c>compartilhamento</c>) e quantos leads
-/// vieram dela (os que o X apaga).
+/// vieram dela (os que o botão "Excluir leads" apaga).
 /// </summary>
 public sealed record TeamSheetSummaryDto(string? ManagerId, string TeamName, string SheetId, string? SheetTitle,
     DateTimeOffset? LastSyncAt, string AddedBy, int LeadCount);
@@ -213,17 +213,17 @@ internal sealed class GetTeamSheetsQueryHandler(IReadDbContext db, ICurrentAcces
 }
 
 /// <summary>
-/// O X da planilha no Armazenamento: a planilha deixa de ser lida e os leads importados dela (na equipe dela) são
-/// apagados, estejam na etapa que estiverem (agendamentos e histórico vão junto, como na exclusão de um lead). Se ela
-/// estava compartilhada com a service account, não volta sozinha. Gerente: só as da equipe dele; corretor: 403.
-/// Devolve quantos leads foram apagados.
+/// O botão "Excluir leads" da planilha no Armazenamento: apaga os leads importados dela (na equipe dela), estejam na etapa
+/// que estiverem (agendamentos e histórico vão junto, como na exclusão de um lead). A planilha <b>continua sendo lida</b>:
+/// os leads novos entram, e os apagados ficam registrados (<see cref="DeletedSheetLead"/>) para não voltarem no ciclo
+/// seguinte. Gerente: só as planilhas da equipe dele; corretor: 403. Devolve quantos leads foram apagados.
 /// </summary>
-public sealed record RemoveLeadSheetCommand(string SheetId) : ICommand<int>;
+public sealed record DeleteSheetLeadsCommand(string SheetId) : ICommand<int>;
 
-internal sealed class RemoveLeadSheetCommandHandler(IUnitOfWork unitOfWork, ICurrentAccess currentAccess, TimeProvider clock)
-    : ICommandHandler<RemoveLeadSheetCommand, int>
+internal sealed class DeleteSheetLeadsCommandHandler(IUnitOfWork unitOfWork, ICurrentAccess currentAccess, TimeProvider clock)
+    : ICommandHandler<DeleteSheetLeadsCommand, int>
 {
-    public async Task<int> Handle(RemoveLeadSheetCommand command, CancellationToken cancellationToken)
+    public async Task<int> Handle(DeleteSheetLeadsCommand command, CancellationToken cancellationToken)
     {
         var access = await currentAccess.GetAsync(cancellationToken);
         access.EnsureManagement();
@@ -233,18 +233,16 @@ internal sealed class RemoveLeadSheetCommandHandler(IUnitOfWork unitOfWork, ICur
 
         var leads = await unitOfWork.Repository<Lead>()
             .ListAsync(l => l.SourceSheetId == sheet.Id && l.ManagerId == sheet.ManagerId, cancellationToken);
-        foreach (var lead in leads) unitOfWork.Repository<Lead>().Remove(lead);
+        var now = clock.GetUtcNow();
+        foreach (var lead in leads)
+        {
+            unitOfWork.Repository<DeletedSheetLead>().Add(new DeletedSheetLead(sheet.Id, lead.ExternalId,
+                MetaAdsSheetReader.ToPhoneDigits(lead.PrimaryPhone), lead.Email, now));
+            unitOfWork.Repository<Lead>().Remove(lead);
+        }
         // Como na exclusão de um lead: sai da contagem da etapa; a origem continua contando os recebidos.
         foreach (var group in leads.GroupBy(l => l.StageId))
             (await unitOfWork.GetRequiredAsync<Stage>(group.Key, cancellationToken)).Add(-group.Count());
-
-        unitOfWork.Repository<LeadSheet>().Remove(sheet);
-        if (sheet.ManagerId is not null &&
-            await unitOfWork.Repository<TeamSheet>().GetByIdAsync(sheet.ManagerId, cancellationToken) is { } team &&
-            team.SheetId == sheet.Id)
-            team.ClearSheet();
-        if (await unitOfWork.Repository<ReceivedSheet>().GetByIdAsync(sheet.Id, cancellationToken) is { } received)
-            received.MarkRemoved(clock.GetUtcNow());
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return leads.Count;

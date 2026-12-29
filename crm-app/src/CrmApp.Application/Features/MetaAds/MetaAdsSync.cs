@@ -206,6 +206,7 @@ internal sealed class SyncMetaAdsSheetCommandHandler(
             return new SheetResult(true, 0, 0, 0, 1, error, log);
         }
 
+        var deleted = await DeletedSheetLeads.LoadAsync(db, sheet.Id, cancellationToken);
         int createdBefore = session.Created, duplicatedBefore = session.Duplicated, invalidBefore = session.Invalid;
         var leadTabs = 0;
         foreach (var (tab, rows) in rowsByTab)
@@ -231,11 +232,16 @@ internal sealed class SyncMetaAdsSheetCommandHandler(
                 log.Add(SyncLog.Warning($"Aba \"{tab}\": colunas não encontradas: {string.Join(", ", missing)} " +
                                         "(esses campos ficam em branco nos leads)."));
 
-            int tabCreated = 0, tabDuplicated = 0, tabInvalid = 0;
+            int tabCreated = 0, tabDuplicated = 0, tabInvalid = 0, tabDeleted = 0;
             for (var i = 1; i < rows.Count; i++)
             {
                 if (MetaAdsSheetReader.IsBlank(rows[i])) continue;
                 var row = reader.Read(rows[i], i + 1);
+                if (deleted.Contains(row))
+                {
+                    tabDeleted++;
+                    continue;
+                }
                 switch (session.Add(row, $"Importado da planilha Meta Ads (aba {tab}, linha {row.RowNumber}).",
                             ImportedLeadDefaults.MetaAds, sheet.ManagerId, sheet.Id))
                 {
@@ -250,6 +256,8 @@ internal sealed class SyncMetaAdsSheetCommandHandler(
             }
             if (tabInvalid > MaxRowErrorsPerTab)
                 log.Add(SyncLog.Warning($"Aba \"{tab}\": mais {tabInvalid - MaxRowErrorsPerTab} linha(s) com erro."));
+            if (tabDeleted > 0)
+                log.Add(SyncLog.Info($"Aba \"{tab}\": {tabDeleted} linha(s) de leads excluídos no Armazenamento, não importadas de novo."));
             log.Add(SyncLog.Totals($"Aba \"{tab}\"", tabCreated, tabDuplicated, tabInvalid));
         }
 
@@ -268,6 +276,39 @@ internal sealed class SyncMetaAdsSheetCommandHandler(
 
     private static string? Truncate(string? value, int max = 500) =>
         value is null || value.Length <= max ? value : value[..max];
+}
+
+/// <summary>
+/// Leads da planilha apagados pelo botão "Excluir leads": as linhas deles continuam na planilha e não são importadas de
+/// novo. Mesmo id do Meta nunca volta; mesmo telefone ou e-mail só volta num cadastro feito depois da exclusão
+/// (<c>created_time</c>), que é um lead novo.
+/// </summary>
+internal sealed class DeletedSheetLeads
+{
+    private readonly HashSet<string> _externalIds = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>Telefone ou e-mail → quando foi excluído pela última vez.</summary>
+    private readonly Dictionary<string, DateTimeOffset> _contacts = new(StringComparer.OrdinalIgnoreCase);
+
+    public static async Task<DeletedSheetLeads> LoadAsync(IReadDbContext db, string sheetId, CancellationToken cancellationToken)
+    {
+        var result = new DeletedSheetLeads();
+        var list = await db.Query<DeletedSheetLead>().Where(d => d.SheetId == sheetId).ToListAsync(cancellationToken);
+        foreach (var lead in list)
+        {
+            if (lead.ExternalId is not null) result._externalIds.Add(lead.ExternalId);
+            foreach (var contact in new[] { lead.PhoneDigits, lead.Email })
+                if (contact is not null && (!result._contacts.TryGetValue(contact, out var at) || at < lead.DeletedAt))
+                    result._contacts[contact] = lead.DeletedAt;
+        }
+        return result;
+    }
+
+    public bool Contains(MetaAdsSheetRow row) =>
+        (row.ExternalId is not null && _externalIds.Contains(row.ExternalId)) ||
+        IsDeletedContact(row.PhoneDigits, row.CreatedTime) || IsDeletedContact(row.Email, row.CreatedTime);
+
+    private bool IsDeletedContact(string? contact, DateTimeOffset? createdTime) =>
+        contact is not null && _contacts.TryGetValue(contact, out var deletedAt) && !(createdTime > deletedAt);
 }
 
 /// <summary>Linhas do registro da sincronização (o console da tela).</summary>

@@ -235,7 +235,7 @@ public class ReceivedSheetsTests : IDisposable
     }
 
     [Fact]
-    public async Task Remover_a_planilha_do_regional_apaga_so_os_leads_que_ainda_estao_sem_equipe()
+    public async Task Excluir_leads_da_planilha_do_regional_apaga_so_os_que_ainda_estao_sem_equipe()
     {
         _db.Stages.Add(new Stage("encaminhar", 1, "Encaminhar", 2, "neutral", false));
         _db.LeadSheets.Add(new LeadSheet("planilha-regional", null, LeadSheet.ByShare, At(1)));
@@ -243,12 +243,12 @@ public class ReceivedSheetsTests : IDisposable
         ImportedLead("b", Laura, "planilha-regional"); // já encaminhado para a equipe da Laura: fica
         _db.SaveChanges();
 
-        Assert.Equal(1, await RemoveAsync(Regional, "planilha-regional"));
+        Assert.Equal(1, await DeleteLeadsAsync(Regional, "planilha-regional"));
         Assert.Equal("b", Assert.Single(_db.Leads.AsNoTracking()).Id);
-        Assert.Empty(_db.LeadSheets);
+        Assert.Single(_db.LeadSheets); // continua sendo lida
     }
 
-    // ---------- X da planilha no Armazenamento ----------
+    // ---------- "Excluir leads" da planilha no Armazenamento ----------
 
     private void ImportedLead(string id, string? team, string? sheetId, string stage = "encaminhar")
     {
@@ -258,16 +258,16 @@ public class ReceivedSheetsTests : IDisposable
         _db.Leads.Add(lead);
     }
 
-    private async Task<int> RemoveAsync(AccessContext access, string sheetId)
+    private async Task<int> DeleteLeadsAsync(AccessContext access, string sheetId)
     {
-        var handler = new RemoveLeadSheetCommandHandler(new UnitOfWork(_db, _clock), new FixedAccess(access), _clock);
-        var deleted = await handler.Handle(new RemoveLeadSheetCommand(sheetId), CancellationToken.None);
+        var handler = new DeleteSheetLeadsCommandHandler(new UnitOfWork(_db, _clock), new FixedAccess(access), _clock);
+        var deleted = await handler.Handle(new DeleteSheetLeadsCommand(sheetId), CancellationToken.None);
         _db.ChangeTracker.Clear();
         return deleted;
     }
 
     [Fact]
-    public async Task Remover_a_planilha_apaga_so_os_leads_dela_e_ela_nao_volta()
+    public async Task Excluir_leads_apaga_so_os_da_planilha_e_ela_continua_na_equipe()
     {
         _db.Stages.Add(new Stage("encaminhar", 1, "Encaminhar", 3, "neutral", false));
         _db.Stages.Add(new Stage("primeiro-contato", 2, "Primeiro Contato", 1, "neutral", false));
@@ -282,32 +282,30 @@ public class ReceivedSheetsTests : IDisposable
         Share("planilha-share", "Leads novos", "laura@mvpteam.com.br");
         await DiscoverAsync();
 
-        var deleted = await RemoveAsync(Manager(Laura), "planilha-share");
+        var deleted = await DeleteLeadsAsync(Manager(Laura), "planilha-share");
 
         Assert.Equal(2, deleted);
         Assert.Equal(["c", "d"], _db.Leads.AsNoTracking().OrderBy(l => l.Id).Select(l => l.Id).ToList());
-        Assert.Equal(["planilha-link"], SheetsOf(Laura));
+        Assert.Equal(["planilha-link", "planilha-share"], SheetsOf(Laura));
         Assert.Equal(2, _db.Stages.AsNoTracking().Single(s => s.Id == "encaminhar").Total);
         Assert.Equal(0, _db.Stages.AsNoTracking().Single(s => s.Id == "primeiro-contato").Total);
-        Assert.Equal(ReceivedSheet.Discarded, Received("planilha-share").Status);
-
-        await DiscoverAsync(); // continua compartilhada: não volta sozinha
-        Assert.Equal(["planilha-link"], SheetsOf(Laura));
+        Assert.Equal(ReceivedSheet.Linked, Received("planilha-share").Status);
+        Assert.Equal(2, _db.DeletedSheetLeads.Count(d => d.SheetId == "planilha-share"));
     }
 
     [Fact]
-    public async Task Remover_a_planilha_do_link_limpa_o_link_e_gerente_de_outra_equipe_nao_remove()
+    public async Task Excluir_leads_mantem_o_link_e_gerente_de_outra_equipe_ou_corretor_nao_excluem()
     {
         _db.TeamSheets.Add(new TeamSheet(Laura, "planilha-link"));
         _db.LeadSheets.Add(new LeadSheet("planilha-link", Laura, LeadSheet.ByLink, At(1)));
         _db.SaveChanges();
 
-        await Assert.ThrowsAsync<NotFoundException>(() => RemoveAsync(Manager(Mikaelly), "planilha-link"));
-        await Assert.ThrowsAsync<ForbiddenException>(() => RemoveAsync(new AccessContext("50", Catalogs.BrokerRole, Laura, "50"), "planilha-link"));
+        await Assert.ThrowsAsync<NotFoundException>(() => DeleteLeadsAsync(Manager(Mikaelly), "planilha-link"));
+        await Assert.ThrowsAsync<ForbiddenException>(() => DeleteLeadsAsync(new AccessContext("50", Catalogs.BrokerRole, Laura, "50"), "planilha-link"));
 
-        Assert.Equal(0, await RemoveAsync(Regional, "planilha-link"));
-        Assert.Empty(_db.LeadSheets);
-        Assert.Null(_db.TeamSheets.AsNoTracking().Single().SheetId);
+        Assert.Equal(0, await DeleteLeadsAsync(Regional, "planilha-link"));
+        Assert.Single(_db.LeadSheets);
+        Assert.Equal("planilha-link", _db.TeamSheets.AsNoTracking().Single().SheetId);
     }
 
     private async Task<ReceivedSheetDto> LinkAsync(AccessContext access, string id, string? managerId, bool allTeams = false)

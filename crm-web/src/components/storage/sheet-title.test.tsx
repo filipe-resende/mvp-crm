@@ -23,7 +23,7 @@ describe('Cabeçalho do bloco da planilha no Armazenamento', () => {
       'href',
       'https://docs.google.com/spreadsheets/d/1abcDEF_ghij-klmnopqrstuv/edit',
     )
-    expect(screen.queryByRole('button')).not.toBeInTheDocument() // sem onRemove, sem botão
+    expect(screen.queryByRole('button')).not.toBeInTheDocument() // sem onDeleteLeads, sem botão
   })
 
   it('quem vê todas as equipes vê de que equipe é a planilha', () => {
@@ -39,21 +39,21 @@ describe('Cabeçalho do bloco da planilha no Armazenamento', () => {
     expect(screen.queryByText(/Equipe Regional/)).not.toBeInTheDocument()
   })
 
-  it('o botão Excluir leads pede a remoção da planilha', async () => {
-    const onRemove = vi.fn()
+  it('o botão Excluir leads pede a exclusão dos leads da planilha', async () => {
+    const onDeleteLeads = vi.fn()
     const user = userEvent.setup()
-    render(<SheetTitle sheet={LAURA} showTeam={false} onRemove={onRemove} />)
+    render(<SheetTitle sheet={LAURA} showTeam={false} onDeleteLeads={onDeleteLeads} />)
 
     await user.click(screen.getByRole('button', { name: 'Excluir leads' }))
 
-    expect(onRemove).toHaveBeenCalledWith(LAURA)
+    expect(onDeleteLeads).toHaveBeenCalledWith(LAURA)
   })
 
-  it('enquanto uma planilha é removida, o botão fica desabilitado', () => {
-    const { rerender } = render(<SheetTitle sheet={LAURA} showTeam={false} onRemove={vi.fn()} removingId={LAURA.sheetId} />)
+  it('enquanto os leads são apagados, o botão fica desabilitado', () => {
+    const { rerender } = render(<SheetTitle sheet={LAURA} showTeam={false} onDeleteLeads={vi.fn()} deletingId={LAURA.sheetId} />)
     expect(screen.getByRole('button', { name: 'Excluindo...' })).toBeDisabled()
 
-    rerender(<SheetTitle sheet={LAURA} showTeam={false} onRemove={vi.fn()} removingId="outra" />)
+    rerender(<SheetTitle sheet={LAURA} showTeam={false} onDeleteLeads={vi.fn()} deletingId="outra" />)
     expect(screen.getByRole('button', { name: 'Excluir leads' })).toBeDisabled()
   })
 

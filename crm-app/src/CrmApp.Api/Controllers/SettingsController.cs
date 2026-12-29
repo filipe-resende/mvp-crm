@@ -136,12 +136,12 @@ public sealed class MetaAdsSettingsController(ISender sender) : ControllerBase
     public Task<IReadOnlyList<TeamSheetSummaryDto>> Sheets(CancellationToken ct) => sender.Send(new GetTeamSheetsQuery(), ct);
 
     /// <summary>
-    /// Remove a planilha da equipe e apaga os leads importados dela (o X do Armazenamento). Gerente: só as da equipe
-    /// dele. Devolve quantos leads foram apagados.
+    /// Apaga os leads importados da planilha (o botão "Excluir leads" do Armazenamento). A planilha continua sendo lida: só
+    /// os leads novos entram. Gerente: só as da equipe dele. Devolve quantos leads foram apagados.
     /// </summary>
-    [HttpDelete("sheets/{sheetId}")]
-    public async Task<RemovedLeadSheetResponse> RemoveSheet(string sheetId, CancellationToken ct) =>
-        new(await sender.Send(new RemoveLeadSheetCommand(sheetId), ct));
+    [HttpDelete("sheets/{sheetId}/leads")]
+    public async Task<DeletedSheetLeadsResponse> DeleteSheetLeads(string sheetId, CancellationToken ct) =>
+        new(await sender.Send(new DeleteSheetLeadsCommand(sheetId), ct));
 
     /// <summary>
     /// Planilhas que chegaram por compartilhamento com a service account (verificadas no Google Drive a cada ciclo):
@@ -188,4 +188,4 @@ public sealed class CaixaSettingsController(ISender sender) : ControllerBase
 /// <summary>Equipe escolhida ao usar uma planilha recebida (só para quem vê todas as equipes).</summary>
 public sealed record LinkReceivedSheetBody(string? ManagerId, bool? AllTeams = null);
 
-public sealed record RemovedLeadSheetResponse(int DeletedLeads);
+public sealed record DeletedSheetLeadsResponse(int DeletedLeads);

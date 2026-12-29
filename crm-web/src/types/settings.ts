@@ -118,7 +118,7 @@ export interface TeamSheetSummary {
   lastSyncAt: string | null
   /** Como entrou: colada pelo link ou recebida por compartilhamento. */
   addedBy: 'link' | 'compartilhamento'
-  /** Leads importados desta planilha (os que o X apaga). */
+  /** Leads importados desta planilha (os que o botão "Excluir leads" apaga). */
   leadCount: number
 }
 

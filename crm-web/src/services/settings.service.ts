@@ -119,9 +119,9 @@ export function fetchTeamSheets(): Promise<TeamSheetSummary[]> {
   return apiGet<TeamSheetSummary[]>('/metaAdsSettings/sheets')
 }
 
-/** Remove a planilha da equipe e apaga os leads importados dela; devolve quantos leads foram apagados. */
-export async function removeTeamSheet(sheetId: string): Promise<number> {
-  const { deletedLeads } = await apiDelete<{ deletedLeads: number }>(`/metaAdsSettings/sheets/${encodeURIComponent(sheetId)}`)
+/** Apaga os leads importados da planilha, que continua sendo lida; devolve quantos leads foram apagados. */
+export async function deleteSheetLeads(sheetId: string): Promise<number> {
+  const { deletedLeads } = await apiDelete<{ deletedLeads: number }>(`/metaAdsSettings/sheets/${encodeURIComponent(sheetId)}/leads`)
   return deletedLeads
 }
 

@@ -5,10 +5,10 @@ interface SheetTitleProps {
   sheet: TeamSheetSummary
   /** Quem vê todas as equipes: mostra de que equipe é a planilha. */
   showTeam: boolean
-  /** Botão "Excluir leads" (gerência): remove a planilha e apaga os leads dela. Sem ele, não há botão. */
-  onRemove?: (sheet: TeamSheetSummary) => void
-  /** Alguma planilha está sendo removida: os botões ficam desabilitados ("Excluindo..." na que está sendo removida). */
-  removingId?: string | null
+  /** Botão "Excluir leads" (gerência): apaga os leads dela; a planilha continua sendo lida. Sem ele, não há botão. */
+  onDeleteLeads?: (sheet: TeamSheetSummary) => void
+  /** Leads de alguma planilha sendo apagados: os botões ficam desabilitados ("Excluindo..." no dela). */
+  deletingId?: string | null
 }
 
 function sheetUrl(sheetId: string): string {
@@ -16,7 +16,7 @@ function sheetUrl(sheetId: string): string {
 }
 
 /** Cabeçalho do bloco de uma planilha no Armazenamento: nome (link para o Google), equipe, última leitura e o botão "Excluir leads". */
-function SheetTitle({ sheet, showTeam, onRemove, removingId = null }: SheetTitleProps) {
+function SheetTitle({ sheet, showTeam, onDeleteLeads, deletingId = null }: SheetTitleProps) {
   const name = sheet.sheetTitle ?? 'Planilha configurada'
   return (
     <div className="px-4 py-3 border-b border-light-outline-variant/40 flex flex-wrap items-center justify-between gap-3">
@@ -45,18 +45,18 @@ function SheetTitle({ sheet, showTeam, onRemove, removingId = null }: SheetTitle
         )}
       </div>
 
-      {onRemove && (
+      {onDeleteLeads && (
         <button
           type="button"
-          onClick={() => onRemove(sheet)}
-          disabled={removingId !== null}
-          title={`Remover a planilha ${name} e apagar os leads importados dela`}
+          onClick={() => onDeleteLeads(sheet)}
+          disabled={deletingId !== null}
+          title={`Apagar os leads importados da planilha ${name} (ela continua sendo lida)`}
           className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-light-error/50 bg-light-surface-container-lowest text-light-error font-body text-label-md hover:bg-light-error/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <span className="material-symbols-outlined text-title-md" aria-hidden="true">
-            {removingId === sheet.sheetId ? 'progress_activity' : 'delete'}
+            {deletingId === sheet.sheetId ? 'progress_activity' : 'delete'}
           </span>
-          <span>{removingId === sheet.sheetId ? 'Excluindo...' : 'Excluir leads'}</span>
+          <span>{deletingId === sheet.sheetId ? 'Excluindo...' : 'Excluir leads'}</span>
         </button>
       )}
     </div>
