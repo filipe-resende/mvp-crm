@@ -36,15 +36,6 @@ internal sealed class GoogleSheetsReader(
             body.Sheets?.Select(s => s.Properties?.Title ?? string.Empty).Where(t => t.Length > 0).ToList() ?? []);
     }
 
-    public async Task<IReadOnlyList<string>> GetHeaderAsync(string sheetId, string tab, CancellationToken cancellationToken)
-    {
-        var token = await GetAccessTokenAsync(cancellationToken);
-        // Nome da aba entre aspas simples (aspas internas duplicadas), como exige a notação A1.
-        var range = $"'{tab.Replace("'", "''")}'!1:1";
-        var body = await CallAsync(() => sheetsApi.GetValuesAsync(sheetId, range, token, cancellationToken), cancellationToken);
-        return body.Values?.FirstOrDefault()?.Select(v => v.ToString().Trim()).ToList() ?? [];
-    }
-
     public async Task<IReadOnlyDictionary<string, IReadOnlyList<IReadOnlyList<string>>>> GetRowsAsync(
         string sheetId, IReadOnlyList<string> tabs, CancellationToken cancellationToken)
     {

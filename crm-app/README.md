@@ -383,7 +383,7 @@ por equipe respondem 403. O login devolve `access: { accountId, role, teamId, br
 | POST | `/rouletteDays` | `{ date, brokerIds, isActive? }` → 201 (409 se já existir roleta na data) |
 | PATCH | `/rouletteDays/{id}` | `brokerIds`, `nextIndex`, `distributedCount`, `isActive` ("Roleta Ativa"; padrão `true`) |
 | GET / PATCH | `/metaAdsSettings` | Configuração única da integração Meta Ads (inclui `sheetId` e `serviceAccountEmail` da planilha Google) |
-| POST | `/metaAdsSettings/test` | Testar Conexão: abre a planilha com a chave do servidor e confere o cabeçalho de todas as abas → `{ success, message, spreadsheetTitle, tabs: [{ name, headers, missingColumns, imported }] }` (sempre 200; `success` = alguma aba tem as colunas de lead) |
+| POST | `/metaAdsSettings/test` | Testar Conexão: abre a planilha com a chave do servidor e lê todas as abas com a mesma leitura da sincronização → `{ success, message, spreadsheetTitle, tabs: [{ name, headers, missingColumns, imported }] }` (sempre 200; `success` = alguma aba tem leads; `headers` vem vazio na aba sem cabeçalho) |
 | GET | `/metaAdsSettings/sheets` | Planilhas lidas que o usuário vê (as da equipe, ou todas para quem vê todas): `{ managerId, teamName, sheetId, sheetTitle, lastSyncAt, addedBy (link\|compartilhamento), leadCount }`. Uma equipe pode ter várias. Lista acima da tabela do Armazenamento |
 | DELETE | `/metaAdsSettings/sheets/{sheetId}/leads` | O botão "Excluir leads" do bloco da planilha no Armazenamento: apaga os leads importados dela (`Leads.SourceSheetId`, na equipe dela), em qualquer etapa → `{ deletedLeads }`. A planilha **continua sendo lida**: os leads novos entram, e os apagados ficam em `DeletedSheetLeads` para não voltarem (mesmo id do Meta nunca; mesmo telefone ou e-mail, só num cadastro com `created_time` posterior à exclusão). Gerente: só as da equipe dele; corretor 403 |
 | GET | `/metaAdsSettings/receivedSheets` | Planilhas recebidas por compartilhamento → `{ pending, recentlyLinked (7 dias), checkedAt, checkMessage, serviceAccountEmail }`. Gerente vê as sem equipe sugerida e as da equipe dele; corretor 403 |
@@ -430,17 +430,29 @@ de uma não bloqueia as outras:
 
 1. **Sincronização** (`SyncMetaAdsSheetCommand`): para cada equipe, lê **cada uma das planilhas dela** (`LeadSheets`: a do link e
    as recebidas por compartilhamento; cada lead guarda a sua em `SourceSheetId`) e, em cada planilha, **todas as abas** (`values:batchGet`) menos as
-   marcadas como inativas em `extraTabs`, e importa as que têm as colunas de nome e telefone/e-mail na primeira linha (o nome da
-   aba não importa; `mainTab` não é mais usado na leitura; abas sem essas colunas são puladas sem erro). O pedido manual passa a
+   marcadas como inativas em `extraTabs`, e importa as de leads (o nome da
+   aba não importa; `mainTab` não é mais usado na leitura). A leitura é a mesma do arquivo enviado (`SpreadsheetLeadRows`, ver
+   "Leitura das abas" abaixo); as outras abas são puladas sem erro. O pedido manual passa a
    `processando` ao ser pego e termina com o `log` (abas lidas e puladas, colunas não encontradas, até 20 linhas com erro por aba,
    totais). Grava também o nome e a última leitura de cada planilha (`LeadSheets`). Em cada aba de leads,
-   localiza as colunas pelo nome do cabeçalho e cria os leads novos em Encaminhar, com origem `meta-ads`, temperatura
+   cria os leads novos em Encaminhar, com origem `meta-ads`, temperatura
    quente e NC1. A data vem de `created_time`. Região vem de `campaign_name`, ou da tabela de conversão quando vem
    `c:<id>`. Objetivo vira finalidade; a renda vira uma faixa. O lead entra na equipe dona da planilha. É
    **duplicado** quem tem o mesmo id do Meta (`externalId`, índice único, em qualquer equipe) ou o mesmo telefone ou
    e-mail de um lead **da equipe**; um duplicado nunca altera o lead existente. A falha de uma equipe não para as outras.
    Grava `lastSync` (com `message` em falha ou aviso) e conclui os pedidos manuais pendentes (`erro` se falhou).
    Sem planilha ou chave configurada, só registra falha quando há pedido manual.
+
+   **Leitura das abas** (sincronização, "Testar Conexão" e upload em Importar Leads):
+   - **Com cabeçalho** (primeira linha com dados): colunas pelo nome, sem diferença de maiúsculas, acentos, espaços ou
+     pontuação. Mínimo: nome (`full_name`, `nome`, `nome_completo`, `cliente`...) e telefone (`numero_do_whatsapp`,
+     `phone_number`, `telefone`, `celular`...) ou e-mail. Lista completa em `SpreadsheetLeadRows.cs`.
+   - **Cabeçalho do Meta sem coluna conhecida de nome ou contato** (duas ou mais colunas como `id`, `created_time`, `ad_id`): as
+     colunas conhecidas pelo nome, o resto pelo conteúdo das células.
+   - **Sem cabeçalho**: telefone, e-mail, renda (`r$`), objetivo e os campos do Meta (`l:` id, `c:` campanha, data) pelo
+     conteúdo; o nome é o texto antes do telefone, ou a coluna que menos se repete na aba. Na sincronização, a aba só entra se
+     pelo menos metade das linhas tiver nome e contato. Sem a data do Meta, vale a hora da importação.
+   - Abas de **vagas de emprego** são puladas (aviso no `log`).
 2. **Devolução** (`ReturnStaleLeadsCommand`): lead com corretor numa etapa antes da visita (Encaminhar até Agendar) há
    mais de `LeadAutomation:ReturnAfterDays` (6 dias corridos, contados do `assignedAt`) sem agendamento volta para a
    fila (Encaminhar, sem corretor, `returnedToPoolAt`), com uma nota no histórico. **Só agendamento segura o lead**: um

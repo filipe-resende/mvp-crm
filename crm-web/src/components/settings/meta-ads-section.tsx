@@ -230,7 +230,7 @@ function MetaAdsSection({ settings, onSettingsChange }: MetaAdsSectionProps) {
               </button>
             </div>
             <p className="font-body text-body-sm text-light-on-surface-variant">
-              O sync lê todas as abas da planilha que têm as colunas de nome e telefone/e-mail na primeira linha, seja
+              O sync lê todas as abas da planilha que têm leads com nome e telefone/e-mail, com ou sem cabeçalho, seja
               qual for o nome da aba. Abas sem essas colunas (resumos, painéis) são puladas sozinhas. Para o sync ignorar
               uma aba de leads (ex: uma aba de testes), cadastre o nome dela aqui e deixe Inativa.
             </p>

@@ -14,7 +14,7 @@ public sealed record MetaAdsSyncOutcome(bool Ran, int Created, int Duplicated, i
     int IntervalMinutes);
 
 /// <summary>
-/// Lê a planilha de cada equipe (todas as abas com colunas de lead, seja qual for o nome) e cria os leads novos em
+/// Lê a planilha de cada equipe (todas as abas de leads, com ou sem cabeçalho, seja qual for o nome) e cria os leads novos em
 /// Encaminhar, na equipe dona da planilha (origem Meta ADS). Duplicado = mesmo id do Meta (em qualquer equipe), ou mesmo
 /// telefone ou e-mail de um lead da equipe; duplicado nunca altera o lead existente. Pedidos manuais pendentes
 /// ("Sincronizar Planilha Agora") de cada equipe são concluídos com o resumo do ciclo dela e o registro passo a passo
@@ -173,9 +173,9 @@ internal sealed class SyncMetaAdsSheetCommandHandler(
     private const int MaxRowErrorsPerTab = 20;
 
     /// <summary>
-    /// Lê todas as abas da planilha (menos as inativas na configuração) e importa as que têm as colunas de lead na
-    /// primeira linha: o nome da aba não importa. Abas sem essas colunas (resumo, painel) são puladas sem erro; só
-    /// avisa se nenhuma aba tiver. Cada passo vai para o registro (console da tela).
+    /// Lê todas as abas da planilha (menos as inativas na configuração) e importa as de leads, com a mesma leitura do
+    /// arquivo enviado (<see cref="SpreadsheetLeadRows"/>): com ou sem cabeçalho, e o nome da aba não importa. As outras
+    /// (resumo, painel, vagas de emprego) são puladas sem erro; só avisa se nenhuma aba tiver leads. Cada passo vai para o registro (console da tela).
     /// </summary>
     private async Task<SheetResult> SyncSheetAsync(LeadSheet sheet, TeamSheet? teamSheet, LeadImportSession session,
         CancellationToken cancellationToken)
@@ -216,27 +216,32 @@ internal sealed class SyncMetaAdsSheetCommandHandler(
                 log.Add(SyncLog.Info($"Aba \"{tab}\" pulada: está vazia."));
                 continue;
             }
-            var reader = new MetaAdsSheetReader(rows[0]);
-            if (!reader.HasRequiredColumns)
+            var reading = SpreadsheetLeadRows.Read([new SpreadsheetTab(tab, rows)]).Single();
+            if (reading.SkippedReason is not null)
             {
-                log.Add(SyncLog.Info($"Aba \"{tab}\" pulada: a primeira linha não tem as colunas de nome e telefone/e-mail " +
-                                     $"(colunas: {SyncLog.Columns(rows[0])})."));
+                log.Add(SyncLog.Warning($"Aba \"{tab}\" pulada: {reading.SkippedReason}."));
+                continue;
+            }
+            if (!reading.IsLeadTab)
+            {
+                log.Add(SyncLog.Info($"Aba \"{tab}\" pulada: não encontrei as colunas de nome e telefone/e-mail na primeira " +
+                                     $"linha nem leads nas outras (primeira linha: {SyncLog.Columns(reading.FirstRow)})."));
                 continue;
             }
             leadTabs++;
 
-            var dataRows = rows.Skip(1).Count(r => !MetaAdsSheetReader.IsBlank(r));
-            log.Add(SyncLog.Info($"Aba \"{tab}\": {dataRows} linha(s) com dados."));
-            var missing = MetaAdsSheetColumns.Missing(rows[0]);
-            if (missing.Count > 0)
-                log.Add(SyncLog.Warning($"Aba \"{tab}\": colunas não encontradas: {string.Join(", ", missing)} " +
-                                        "(esses campos ficam em branco nos leads)."));
+            log.Add(SyncLog.Info($"Aba \"{tab}\": {reading.Rows.Count} linha(s) com dados."));
+            if (reading.Header == TabHeader.None)
+                log.Add(SyncLog.Warning($"Aba \"{tab}\": sem cabeçalho; nome e contato identificados pelo conteúdo das células."));
+            else if (reading.MissingColumns.Count > 0)
+                log.Add(SyncLog.Warning($"Aba \"{tab}\": colunas não encontradas: {string.Join(", ", reading.MissingColumns)} " +
+                                        (reading.Header == TabHeader.Partial
+                                            ? "(procuradas no conteúdo das células)."
+                                            : "(esses campos ficam em branco nos leads).")));
 
             int tabCreated = 0, tabDuplicated = 0, tabInvalid = 0, tabDeleted = 0;
-            for (var i = 1; i < rows.Count; i++)
+            foreach (var row in reading.Rows)
             {
-                if (MetaAdsSheetReader.IsBlank(rows[i])) continue;
-                var row = reader.Read(rows[i], i + 1);
                 if (deleted.Contains(row))
                 {
                     tabDeleted++;
@@ -264,7 +269,7 @@ internal sealed class SyncMetaAdsSheetCommandHandler(
         string? message = null;
         if (leadTabs == 0)
         {
-            message = $"Atenção: nenhuma aba tem as colunas de nome e telefone/e-mail na primeira linha (abas: {string.Join(", ", allTabs)}).";
+            message = $"Atenção: nenhuma aba tem as colunas de nome e telefone/e-mail, nem leads sem cabeçalho (abas: {string.Join(", ", allTabs)}).";
             log.Add(SyncLog.Error(message));
         }
         var created = session.Created - createdBefore;

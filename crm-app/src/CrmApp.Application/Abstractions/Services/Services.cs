@@ -45,9 +45,6 @@ public interface IGoogleSheetsReader
 
     Task<SpreadsheetInfo> GetSpreadsheetAsync(string sheetId, CancellationToken cancellationToken);
 
-    /// <summary>Primeira linha (cabeçalho) da aba.</summary>
-    Task<IReadOnlyList<string>> GetHeaderAsync(string sheetId, string tab, CancellationToken cancellationToken);
-
     /// <summary>
     /// Todas as linhas (cabeçalho incluído) das abas informadas, numa única chamada ao Google (values:batchGet).
     /// As abas precisam existir na planilha.

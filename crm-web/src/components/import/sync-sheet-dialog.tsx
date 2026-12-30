@@ -523,8 +523,10 @@ function SyncSheetDialog({ onClose, onManageRoulette }: SyncSheetDialogProps) {
                           <span>
                             <strong className="font-semibold">Aba {tab.name}:</strong>{' '}
                             {tab.imported
-                              ? `será importada (${tab.headers.length} coluna(s) no cabeçalho).`
-                              : 'será pulada: a primeira linha não tem as colunas de nome e telefone/e-mail.'}
+                              ? tab.headers.length > 0
+                                ? `será importada (${tab.headers.length} coluna(s) no cabeçalho).`
+                                : 'será importada (sem cabeçalho: nome e contato identificados pelo conteúdo).'
+                              : 'será pulada: não encontramos leads com nome e telefone/e-mail.'}
                           </span>
                           {tab.imported && tab.missingColumns.length > 0 && (
                             <span className="text-on-warning-container">
@@ -562,7 +564,7 @@ function SyncSheetDialog({ onClose, onManageRoulette }: SyncSheetDialogProps) {
                   inicial: <strong className="font-semibold text-light-primary">Encaminhar (encaminhar)</strong>
                   {' '}| Abas lidas:{' '}
                   <strong className="font-semibold text-light-on-surface">
-                    todas as que têm as colunas de nome e telefone/e-mail na primeira linha
+                    todas as que têm leads com nome e telefone/e-mail, com ou sem cabeçalho
                   </strong>
                   {ignoredTabs.length > 0 && <> (exceto {ignoredTabs.join(', ')})</>}
                 </p>

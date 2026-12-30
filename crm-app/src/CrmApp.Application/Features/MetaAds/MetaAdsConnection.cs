@@ -4,22 +4,23 @@ using CrmApp.Application.Abstractions.Messaging;
 using CrmApp.Application.Abstractions.Persistence;
 using CrmApp.Application.Abstractions.Services;
 using CrmApp.Application.Common;
+using CrmApp.Application.Features.LeadImports;
 using CrmApp.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace CrmApp.Application.Features.MetaAds;
 
 /// <summary>
-/// Resultado de uma aba no teste: o cabeçalho lido, as colunas esperadas ausentes e se ela será importada (tem as
-/// colunas de nome e telefone/e-mail). <c>Found</c> fica sempre true (as abas vêm da própria planilha); mantido no
+/// Resultado de uma aba no teste: o cabeçalho lido (vazio se a aba não tem), as colunas esperadas ausentes e se ela será
+/// importada (é de leads, com ou sem cabeçalho). <c>Found</c> fica sempre true (as abas vêm da própria planilha); mantido no
 /// contrato.
 /// </summary>
 public sealed record SheetTabCheckDto(string Name, bool Found, IReadOnlyList<string> Headers, IReadOnlyList<string> MissingColumns,
     bool Imported);
 
 /// <summary>
-/// Resultado do "Testar Conexão". <c>Success</c> = a planilha abriu com a chave do servidor e pelo menos uma aba tem as
-/// colunas de lead. O nome das abas não importa; as inativas na configuração não entram. Colunas opcionais ausentes
+/// Resultado do "Testar Conexão". <c>Success</c> = a planilha abriu com a chave do servidor e pelo menos uma aba tem
+/// leads (a mesma leitura da sincronização, <see cref="SpreadsheetLeadRows"/>). O nome das abas não importa; as inativas na configuração não entram. Colunas opcionais ausentes
 /// aparecem em <c>MissingColumns</c> sem reprovar o teste.
 /// </summary>
 public sealed record MetaAdsConnectionTestDto(bool Success, string Message, string? SpreadsheetTitle,
@@ -46,19 +47,18 @@ internal sealed class TestMetaAdsConnectionCommandHandler(IReadDbContext db, IGo
         try
         {
             var spreadsheet = await sheets.GetSpreadsheetAsync(settings.SheetId, cancellationToken);
-            var tabs = new List<SheetTabCheckDto>();
-            foreach (var name in spreadsheet.Tabs.Where(t => !settings.IsIgnoredTab(t)))
-            {
-                var headers = await sheets.GetHeaderAsync(settings.SheetId, name, cancellationToken);
-                tabs.Add(new SheetTabCheckDto(name, true, headers, MetaAdsSheetColumns.Missing(headers),
-                    MetaAdsSheetReader.IsLeadHeader(headers)));
-            }
+            var active = spreadsheet.Tabs.Where(t => !settings.IsIgnoredTab(t)).ToList();
+            var rows = await sheets.GetRowsAsync(settings.SheetId, active, cancellationToken);
+            var tabs = SpreadsheetLeadRows.Read(active.Select(t => new SpreadsheetTab(t, rows[t])).ToList())
+                .Select(t => new SheetTabCheckDto(t.Tab, true, t.Header == TabHeader.None ? [] : t.FirstRow,
+                    t.MissingColumns, t.IsLeadTab))
+                .ToList();
 
             var imported = tabs.Where(t => t.Imported).ToList();
             if (imported.Count == 0)
             {
                 return new MetaAdsConnectionTestDto(false,
-                    $"Planilha acessível, mas nenhuma aba tem as colunas de nome e telefone/e-mail na primeira linha. " +
+                    $"Planilha acessível, mas nenhuma aba tem leads com nome e telefone/e-mail. " +
                     $"Abas encontradas: {string.Join(", ", spreadsheet.Tabs)}.",
                     spreadsheet.Title, tabs);
             }
@@ -79,29 +79,9 @@ internal sealed class TestMetaAdsConnectionCommandHandler(IReadDbContext db, IGo
     private static MetaAdsConnectionTestDto Fail(string message) => new(false, message, null, []);
 }
 
-/// <summary>Colunas da planilha do Meta Ads usadas no mapeamento (modelo "Sincronizar Planilha Google").</summary>
+/// <summary>Comparação dos textos da planilha (nomes de coluna e respostas).</summary>
 internal static class MetaAdsSheetColumns
 {
-    /// <summary>
-    /// Cada item lista os nomes aceitos para a mesma informação (os mesmos da leitura, <see cref="MetaAdsSheetReader"/>;
-    /// o primeiro é o exibido).
-    /// </summary>
-    private static readonly string[][] Expected =
-    [
-        MetaAdsSheetReader.NameColumns,
-        MetaAdsSheetReader.PhoneColumns,
-        MetaAdsSheetReader.EmailColumns,
-        MetaAdsSheetReader.CampaignNameColumns,
-        MetaAdsSheetReader.ObjectiveColumns,
-        MetaAdsSheetReader.IncomeColumns,
-    ];
-
-    public static IReadOnlyList<string> Missing(IReadOnlyList<string> headers)
-    {
-        var present = headers.Select(Normalize).ToHashSet();
-        return Expected.Where(names => !names.Any(n => present.Contains(Normalize(n)))).Select(names => names[0]).ToList();
-    }
-
     /// <summary>Sem acento, minúsculo e sem espaços nas pontas: "Número_do_WhatsApp " = "numero_do_whatsapp".</summary>
     public static string Normalize(string value)
     {

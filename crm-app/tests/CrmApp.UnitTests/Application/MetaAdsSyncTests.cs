@@ -10,8 +10,8 @@ using static CrmApp.UnitTests.TestData;
 namespace CrmApp.UnitTests.Application;
 
 /// <summary>
-/// Sincronização da planilha do Meta Ads: o nome da aba não importa. Entra toda aba com as colunas de lead na primeira
-/// linha; as outras (resumo, painel) são puladas sem erro; as marcadas como inativas na configuração não são lidas.
+/// Sincronização da planilha do Meta Ads: o nome da aba não importa. Entra toda aba de leads, com ou sem cabeçalho (a
+/// leitura é a do arquivo enviado, ver <see cref="SpreadsheetLeadRowsTests"/>); as outras (resumo, painel) são puladas sem erro; as marcadas como inativas na configuração não são lidas.
 /// Roda o handler de verdade, com um Google falso e um banco em memória.
 /// </summary>
 public class MetaAdsSyncTests : IDisposable
@@ -128,6 +128,58 @@ public class MetaAdsSyncTests : IDisposable
         Assert.Equal(3, _db.Leads.Count());
         Assert.Equal(0, sheet.LastSync!.Errors);
         Assert.Null(sheet.LastSync.Message);
+    }
+
+    [Fact]
+    public async Task Importa_abas_sem_cabecalho_e_com_outros_nomes_de_coluna_e_registra_como_leu()
+    {
+        ConfigureSheet();
+        _db.LeadImports.Add(LeadImport.Request("meta-ads", null, null, null, "Laura", At(11, 17), Team));
+        _db.SaveChanges();
+        _sheets.Tabs["MCMV"] = [["ID", "Created Time", "Nome Completo", "Número do WhatsApp"],
+            ["l:1", "2026-12-11T10:00:00-0300", "Ana Exemplo", "p:+5531900000001"]];
+        _sheets.Tabs["Dezembro"] = [["Bia Exemplo", "5531900000002", "r$_10.000_a_r$_15.000", "CAMPANHA CASTELO"]];
+        _sheets.Tabs["Contratação"] = [["full_name", "phone_number"], ["Candidato", "31900000003"]];
+
+        await RunAsync();
+        var sheet = await RunAsync(); // o ciclo seguinte não duplica
+
+        Assert.Equal(["Ana Exemplo", "Bia Exemplo"], _db.Leads.Select(l => l.Name).ToList().Order());
+        Assert.Equal(2, sheet.LastSync!.Duplicated);
+        var log = _db.LeadImports.AsNoTracking().Single().Log.Select(e => $"{e.Level}: {e.Text}").ToList();
+        Assert.Contains(log, l => l.StartsWith("aviso: Aba \"Dezembro\": sem cabeçalho"));
+        Assert.Contains("aviso: Aba \"Contratação\" pulada: vagas de emprego.", log);
+    }
+
+    [Fact]
+    public async Task Excluido_de_aba_sem_cabecalho_nao_volta()
+    {
+        ConfigureSheet();
+        _sheets.Tabs["Base"] = [["Bia Exemplo", "31900000002"]];
+        await RunAsync();
+        var delete = new DeleteSheetLeadsCommandHandler(new UnitOfWork(_db, _clock), new RegionalAccess(), _clock);
+        Assert.Equal(1, await delete.Handle(new DeleteSheetLeadsCommand("planilha-1"), CancellationToken.None));
+        _db.ChangeTracker.Clear();
+
+        await RunAsync();
+
+        Assert.Empty(_db.Leads);
+    }
+
+    [Fact]
+    public async Task Testar_conexao_mostra_as_mesmas_abas_que_a_sincronizacao_importa()
+    {
+        ConfigureSheet();
+        _sheets.Tabs["Leads"] = [LeadHeader, Row(1)];
+        _sheets.Tabs["Base"] = [["Bia Exemplo", "31900000002"]];
+        _sheets.Tabs["Resumo"] = [["Mês", "Total"], ["Dezembro", "3"]];
+        var handler = new TestMetaAdsConnectionCommandHandler(new ReadDbContext(_db), _sheets, new RegionalAccess());
+
+        var result = await handler.Handle(new TestMetaAdsConnectionCommand(Team), CancellationToken.None);
+
+        Assert.True(result.Success);
+        Assert.Equal(["Leads", "Base"], result.Tabs.Where(t => t.Imported).Select(t => t.Name));
+        Assert.Empty(result.Tabs.Single(t => t.Name == "Base").Headers);
     }
 
     [Fact]
@@ -253,9 +305,6 @@ public class MetaAdsSyncTests : IDisposable
             Error is not null
                 ? Task.FromException<SpreadsheetInfo>(Error)
                 : Task.FromResult(new SpreadsheetInfo("Leads Meta", TabsOf(sheetId).Keys.ToList()));
-
-        public Task<IReadOnlyList<string>> GetHeaderAsync(string sheetId, string tab, CancellationToken cancellationToken) =>
-            Task.FromResult<IReadOnlyList<string>>(TabsOf(sheetId)[tab].FirstOrDefault() ?? []);
 
         public Task<IReadOnlyDictionary<string, IReadOnlyList<IReadOnlyList<string>>>> GetRowsAsync(
             string sheetId, IReadOnlyList<string> tabs, CancellationToken cancellationToken)

@@ -127,7 +127,7 @@ internal sealed class LeadImportSession
     public ImportRowOutcome Add(MetaAdsSheetRow row, string sourceNote, ImportedLeadDefaults defaults, string? team,
         string? sourceSheetId = null)
     {
-        if (row.Name is null || (row.PhoneDigits is null && row.Email is null))
+        if (!row.IsValid)
         {
             Invalid++;
             return ImportRowOutcome.Invalid;

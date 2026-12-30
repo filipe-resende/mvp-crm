@@ -102,7 +102,7 @@ export interface SheetTabCheck {
   found: boolean
   headers: string[]
   missingColumns: string[]
-  /** A aba tem as colunas de nome e telefone/e-mail e será importada (as outras são puladas). */
+  /** A aba tem leads com nome e telefone/e-mail, com ou sem cabeçalho, e será importada (as outras são puladas). */
   imported: boolean
 }
 

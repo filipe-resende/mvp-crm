@@ -22,14 +22,6 @@ public interface IGoogleSheetsApi
         [Authorize("Bearer")] string accessToken,
         CancellationToken cancellationToken);
 
-    /// <summary>Valores de um intervalo em notação A1 (ex.: <c>'SBPE'!1:1</c>); o Refit codifica o intervalo na URL.</summary>
-    [Get("/spreadsheets/{sheetId}/values/{range}")]
-    Task<GoogleValueRange> GetValuesAsync(
-        string sheetId,
-        string range,
-        [Authorize("Bearer")] string accessToken,
-        CancellationToken cancellationToken);
-
     /// <summary>Vários intervalos numa chamada (um por aba); valores formatados como aparecem na planilha.</summary>
     [Get("/spreadsheets/{sheetId}/values:batchGet")]
     Task<GoogleBatchValueRanges> BatchGetValuesAsync(

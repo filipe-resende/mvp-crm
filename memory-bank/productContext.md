@@ -41,7 +41,7 @@ e as regras de negócio que atravessam módulos.
 - **Filtros Equipe e Corretor (2026-12-10)**: nas 4 abas do Dashboard e nos 2 relatórios, ao lado do período. Equipe
   só para quem vê todas as equipes; o corretor não vê os filtros.
 - **Planilha Meta Ads**: lida a cada 1 min; duplicado = mesmo id do Meta, telefone ou e-mail, e nunca altera o lead
-  existente.
+  existente. Abas com ou sem cabeçalho, com a mesma leitura do upload (regras em `crm-app/README.md`, "Leitura das abas").
 - **Equipe**: "Adicionar Membro Manual" cria conta já ativa (senha inicial padrão `Skip@Pass`); convites
   `FORJA-XXXXX` com até 10 usos.
 - **Importação**: planilha/texto só registram a solicitação (`leadImports` `pendente`); pedidos `meta-ads` são
