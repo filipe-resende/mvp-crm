@@ -51,7 +51,7 @@ internal static partial class SpreadsheetLeadRows
     private static readonly string[] PhoneColumns =
     [
         "numero_do_whatsapp", "phone_number", "whatsapp", "whats", "telefone", "celular", "fone", "contato_tel",
-        "telefone_celular", "telefone_whatsapp",
+        "telefone_celular", "telefone_whatsapp", "work_phone_number",
     ];
     private static readonly string[] EmailColumns = ["email", "e_mail", "mail", "correio"];
     private static readonly string[] CampaignColumns = ["campaign_name", "empreendimento", "campanha", "projeto"];

@@ -43,6 +43,21 @@ public class SpreadsheetLeadRowsTests
     }
 
     [Fact]
+    public void Work_phone_number_do_meta_e_coluna_de_telefone_mesmo_com_caracteres_invisiveis()
+    {
+        var reading = Read("MCMV",
+            ["id", "created_time", "campaign_name", "qual_seu_valor_de_renda_?", "full_name", "work_phone_number", "lead_status"],
+            ["l:1", "2026-12-11T10:00:00-05:00", "Betim", "r$5.000_a_r$_10.000", "Ana Exemplo", "\u202a+55 31 90000\u20110001\u202c", "CREATED"]);
+
+        Assert.Equal(TabHeader.Complete, reading.Header);
+        var row = Assert.Single(reading.Rows);
+        Assert.Equal("Ana Exemplo", row.Name);
+        Assert.Equal("31900000001", row.PhoneDigits);
+        Assert.Equal("Betim", row.CampaignName);
+        Assert.Equal("r$5.000_a_r$_10.000", row.Income);
+    }
+
+    [Fact]
     public void Exportacao_do_meta_sem_cabecalho_traz_id_data_e_campanha()
     {
         var reading = Read("PALMARES",

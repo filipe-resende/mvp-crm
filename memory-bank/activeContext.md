@@ -343,6 +343,7 @@ as **Propostas Comerciais** (com o montador) e o **Armazenamento** (2026-12-08):
   6 abas puladas (cabeçalho com outros nomes, ou sem cabeçalho). `SpreadsheetLeadRows` passou a ser a única leitura; o
   leitor por cabeçalho do Meta saiu. Decisões minhas: nome sem cabeçalho pela coluna que menos se repete ("nome, cidade,
   telefone" pegava a cidade); `numero_do_whatsapp` antes de `phone_number`; aba sem cabeçalho só entra na sincronização
-  com metade das linhas válidas; "vaga de garagem" não é vaga de emprego. **Ainda não publicado** nem testado com as planilhas
-  reais. Ao publicar, abas antes puladas podem trazer muitos leads antigos (sem data = recebidos no dia) e a roleta os oferece:
-  antes, marcar como inativas as abas que não devem entrar.
+  com metade das linhas válidas; "vaga de garagem" não é vaga de emprego. Testado com o .xlsx real da
+  equipe da Laura (6 abas, banco em memória, sem o Google); `work_phone_number` entrou nas colunas de telefone. Publicado na
+  v1.0.12. Abas antes puladas podem trazer muitos leads antigos (sem data = recebidos no dia) e a roleta os oferece: marcar
+  como inativas as abas que não devem entrar.

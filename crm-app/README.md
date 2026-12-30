@@ -446,7 +446,7 @@ de uma não bloqueia as outras:
    **Leitura das abas** (sincronização, "Testar Conexão" e upload em Importar Leads):
    - **Com cabeçalho** (primeira linha com dados): colunas pelo nome, sem diferença de maiúsculas, acentos, espaços ou
      pontuação. Mínimo: nome (`full_name`, `nome`, `nome_completo`, `cliente`...) e telefone (`numero_do_whatsapp`,
-     `phone_number`, `telefone`, `celular`...) ou e-mail. Lista completa em `SpreadsheetLeadRows.cs`.
+     `phone_number`, `work_phone_number`, `telefone`, `celular`...) ou e-mail. Lista completa em `SpreadsheetLeadRows.cs`.
    - **Cabeçalho do Meta sem coluna conhecida de nome ou contato** (duas ou mais colunas como `id`, `created_time`, `ad_id`): as
      colunas conhecidas pelo nome, o resto pelo conteúdo das células.
    - **Sem cabeçalho**: telefone, e-mail, renda (`r$`), objetivo e os campos do Meta (`l:` id, `c:` campanha, data) pelo
